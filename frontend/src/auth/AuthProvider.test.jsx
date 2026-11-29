@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "./AuthProvider";
 import AnalyticsProvider, { useAnalytics } from "../analytics/AnalyticsProvider";
 import { createMemoryAdapter } from "../analytics/analyticsClient";
+import { REFERRAL_STORAGE_KEY, readReferralCode, rememberReferralCode } from "../lib/referral";
 
 // vi.mock factories are hoisted above top-level consts — see
 // SyncScheduleSettings.test.jsx for the same pattern already used in this repo.
@@ -163,6 +164,90 @@ describe("AuthProvider", () => {
     });
 
     expect(apiMocks.exchangeSession).toHaveBeenCalledWith("id-token-123", { termsAccepted: true });
+  });
+
+  describe("referral code", () => {
+    const account = {
+      user: { id: "u4", email: "dan@example.com" },
+      workspaces: [{ id: "w4", name: "Dan's workspace", role: "owner" }],
+      csrf_token: "csrf-4",
+    };
+
+    async function mountSignedOut() {
+      apiMocks.fetchMe.mockRejectedValueOnce({ response: { status: 401 } });
+      mount();
+      await waitFor(() => expect(screen.getByTestId("ready").textContent).toBe("true"));
+    }
+
+    it("sends a remembered code as referralCode and deletes it once the account exists", async () => {
+      rememberReferralCode("Ab3-xY_9");
+      await mountSignedOut();
+      apiMocks.exchangeSession.mockResolvedValueOnce(account);
+
+      await act(async () => {
+        screen.getByRole("button", { name: "login" }).click();
+      });
+
+      expect(apiMocks.exchangeSession).toHaveBeenCalledWith("id-token-123", { referralCode: "Ab3-xY_9" });
+      expect(readReferralCode()).toBeNull();
+      expect(localStorage.getItem(REFERRAL_STORAGE_KEY)).toBeNull();
+    });
+
+    it("combines it with the Terms acceptance", async () => {
+      rememberReferralCode("abc123");
+      await mountSignedOut();
+      apiMocks.exchangeSession.mockResolvedValueOnce(account);
+
+      await act(async () => {
+        screen.getByRole("button", { name: "login-accepted" }).click();
+      });
+
+      expect(apiMocks.exchangeSession).toHaveBeenCalledWith("id-token-123", { termsAccepted: true, referralCode: "abc123" });
+    });
+
+    it("keeps the code when the exchange fails, so a retry still carries it", async () => {
+      rememberReferralCode("abc123");
+      await mountSignedOut();
+      apiMocks.exchangeSession.mockRejectedValueOnce({ response: { status: 401, data: { code: "email_not_verified" } } });
+
+      await act(async () => {
+        screen.getByRole("button", { name: "login-safe" }).click();
+      });
+
+      await waitFor(() => expect(screen.getByTestId("login-error").textContent).toBe("email_not_verified"));
+      expect(readReferralCode()).toBe("abc123");
+    });
+
+    it("sends no referral at all when there is no code", async () => {
+      await mountSignedOut();
+      apiMocks.exchangeSession.mockResolvedValueOnce(account);
+
+      await act(async () => {
+        screen.getByRole("button", { name: "login" }).click();
+      });
+
+      expect(apiMocks.exchangeSession).toHaveBeenCalledWith("id-token-123");
+    });
+
+    it("repeats the code on the retry after the bot check", async () => {
+      vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
+      rememberReferralCode("abc123");
+      await mountSignedOut();
+      apiMocks.exchangeSession
+        .mockRejectedValueOnce({ response: { status: 403, data: { code: "bot_check_required" } } })
+        .mockResolvedValueOnce(account);
+
+      await act(async () => {
+        screen.getByRole("button", { name: "login" }).click();
+      });
+      await act(async () => {
+        (await screen.findByRole("button", { name: "solve-challenge" })).click();
+      });
+
+      await waitFor(() => expect(screen.getByTestId("email").textContent).toBe("dan@example.com"));
+      expect(apiMocks.exchangeSession).toHaveBeenNthCalledWith(2, "id-token-123", { turnstileToken: "tok", referralCode: "abc123" });
+      expect(readReferralCode()).toBeNull();
+    });
   });
 
   describe("new-account bot check", () => {

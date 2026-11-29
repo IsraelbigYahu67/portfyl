@@ -1599,4 +1599,15 @@ export default {
   "How Portfyl converts currencies": "Jak Portfyl przelicza waluty",
   "Help centre": "Centrum pomocy",
   "(opens in a new tab)": "(otwiera się w nowej karcie)",
+  // Recommend Portfyl (referral card in Settings)
+  "Recommend Portfyl": "Poleć Portfyl",
+  "Share your personal link. Once a friend you recommend pays their first invoice, you get a month of Pro.": "Udostępnij swój osobisty link. Gdy znajomy, któremu polecisz Portfyl, zapłaci pierwszą fakturę, dostaniesz miesiąc Pro.",
+  "Your personal link": "Twój osobisty link",
+  "Copy link": "Kopiuj link",
+  "Copied": "Skopiowano",
+  "Couldn't copy the link. Select it and copy it yourself.": "Nie udało się skopiować linku. Zaznacz go i skopiuj samodzielnie.",
+  "Friends who joined: {count}": "Znajomi, którzy dołączyli: {count}",
+  "Rewards received: {count}": "Otrzymane nagrody: {count}",
+  "You only see counts, never who joined.": "Widzisz tylko liczby, nigdy to, kto dołączył.",
+  "You can earn up to {limit} rewards per year.": "Możesz zdobyć najwyżej {limit} nagród rocznie.",
 };

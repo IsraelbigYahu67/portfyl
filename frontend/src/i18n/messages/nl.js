@@ -1599,4 +1599,15 @@ export default {
   "How Portfyl converts currencies": "Zo rekent Portfyl valuta's om",
   "Help centre": "Helpcentrum",
   "(opens in a new tab)": "(opent in een nieuw tabblad)",
+  // Recommend Portfyl (referral card in Settings)
+  "Recommend Portfyl": "Beveel Portfyl aan",
+  "Share your personal link. Once a friend you recommend pays their first invoice, you get a month of Pro.": "Deel je persoonlijke link. Zodra een kennis die je hebt aanbevolen zijn eerste factuur betaalt, krijg je een maand Pro.",
+  "Your personal link": "Je persoonlijke link",
+  "Copy link": "Link kopiëren",
+  "Copied": "Gekopieerd",
+  "Couldn't copy the link. Select it and copy it yourself.": "De link kon niet worden gekopieerd. Selecteer hem en kopieer hem zelf.",
+  "Friends who joined: {count}": "Vrienden die zich hebben aangemeld: {count}",
+  "Rewards received: {count}": "Ontvangen beloningen: {count}",
+  "You only see counts, never who joined.": "Je ziet alleen aantallen, nooit wie zich heeft aangemeld.",
+  "You can earn up to {limit} rewards per year.": "Je kunt maximaal {limit} beloningen per jaar krijgen.",
 };

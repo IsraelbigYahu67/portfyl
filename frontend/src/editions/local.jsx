@@ -34,6 +34,9 @@ export const fetchEditionPlanCapabilities = async () => null;
 // nothing there.
 export const EDITION_HELP_LINKS = false;
 
+// No referral programme in the local edition.
+export const EDITION_REFERRALS = false;
+
 // Local has no plans and no billing: every broker may sync.
 export const fetchEditionOnboardingPlan = async () => ({
   brokerSync: true,
