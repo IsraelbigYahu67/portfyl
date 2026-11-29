@@ -1592,4 +1592,11 @@ export default {
   "Couldn't share the image. Download it and share the file instead.": "Das Bild konnte nicht geteilt werden. Lade es herunter und teile stattdessen die Datei.",
   "Share": "Teilen",
   "Download image": "Bild herunterladen",
+  "How the import preview and undo work": "So funktionieren Import-Vorschau und Rückgängigmachen",
+  "Broker not supported? What you can do": "Broker nicht unterstützt? Das kannst du tun",
+  "Trading 212 API key: help and troubleshooting": "Trading-212-API-Schlüssel: Hilfe und Fehlerbehebung",
+  "How several portfolios work": "So funktionieren mehrere Portfolios",
+  "How Portfyl converts currencies": "So rechnet Portfyl Währungen um",
+  "Help centre": "Hilfecenter",
+  "(opens in a new tab)": "(öffnet in neuem Tab)",
 };
