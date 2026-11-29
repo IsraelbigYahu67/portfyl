@@ -37,6 +37,28 @@ describe("exchangeSession", () => {
   });
 });
 
+describe("exchangeSession referral code", () => {
+  it("adds referral_code only for a well-formed code", async () => {
+    const post = vi.spyOn(api, "post").mockResolvedValue({ data: {} });
+    await exchangeSession("id-token-123", { referralCode: "Ab3-xY_9" });
+    expect(post).toHaveBeenLastCalledWith("/auth/session", { id_token: "id-token-123", referral_code: "Ab3-xY_9" });
+    for (const bad of ["", "a b", "<x>", "A".repeat(65), 7, null]) {
+      await exchangeSession("id-token-123", { referralCode: bad });
+      expect(post).toHaveBeenLastCalledWith("/auth/session", { id_token: "id-token-123" });
+    }
+    post.mockRestore();
+  });
+});
+
+describe("referral requests", () => {
+  it("never get a portfolio_id injected", () => {
+    setActivePortfolioId("portfolio-1");
+    const config = applyRequestInterceptors({ method: "get", url: "/referrals/me", headers: {} });
+    expect(config.params?.portfolio_id).toBeUndefined();
+    setActivePortfolioId(null);
+  });
+});
+
 describe("recordSignupAcceptance", () => {
   it("posts the ID token and the flag only; versions and time are the server's", async () => {
     const post = vi.spyOn(api, "post").mockResolvedValue({ data: { status: "recorded" } });

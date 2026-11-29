@@ -6,6 +6,7 @@ import ForgotPassword from "./ForgotPassword";
 import { TRACKER_HOME } from "../lib/routes";
 import AnalyticsProvider from "../analytics/AnalyticsProvider";
 import { createMemoryAdapter } from "../analytics/analyticsClient";
+import { readReferralCode, rememberReferralCode } from "../lib/referral";
 
 const authMocks = vi.hoisted(() => ({
   loginWithIdToken: vi.fn(() => Promise.resolve({})),
@@ -231,6 +232,45 @@ describe("Register", () => {
     );
     const [, properties] = adapter.events.find(([name]) => name === "signup_started");
     expect(Object.keys(properties).sort()).toEqual(["language", "source_surface"]);
+  });
+
+  it("attributes a registration that came with ?ref= to the referral, remembers the code and never sends it to analytics", async () => {
+    const { adapter } = renderAt("/register?source=landing_broker_check&ref=Ab3-xY_9");
+    await waitFor(() =>
+      expect(adapter.events).toContainEqual(["signup_started", { source_surface: "referral", language: "en" }])
+    );
+    expect(readReferralCode()).toBe("Ab3-xY_9");
+    expect(JSON.stringify(adapter.events)).not.toContain("Ab3-xY_9");
+  });
+
+  it("uses a code remembered from the first page for the signup events", async () => {
+    rememberReferralCode("abc123");
+    const { adapter } = renderAt("/register");
+    await waitFor(() =>
+      expect(adapter.events).toContainEqual(["signup_started", { source_surface: "referral", language: "en" }])
+    );
+  });
+
+  it("silently drops an invalid ?ref= (no referral surface, nothing stored)", async () => {
+    const { adapter } = renderAt("/register?ref=%3Cscript%3E");
+    await waitFor(() =>
+      expect(adapter.events).toContainEqual(["signup_started", { source_surface: "direct", language: "en" }])
+    );
+    expect(readReferralCode()).toBeNull();
+    expect(localStorage.length).toBe(0);
+  });
+
+  it("captures signup_completed with source_surface=referral for a password sign-up that came with ?ref=", async () => {
+    firebaseMocks.registerWithEmailPassword.mockResolvedValueOnce({ email: "new@example.com" });
+    const { adapter } = renderAt("/register?ref=abc123");
+    fireEvent.change(screen.getByLabelText(/e-mail/i), { target: { value: "new@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "s3cret!123" } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: "s3cret!123" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /18 or older/i }));
+    fireEvent.click(screen.getByRole("button", { name: /create account/i }));
+    await waitFor(() =>
+      expect(adapter.events).toContainEqual(["signup_completed", { source_surface: "referral", auth_method: "password" }])
+    );
   });
 
   it("falls back to direct for ?source=demo: the public /demo is retired", async () => {

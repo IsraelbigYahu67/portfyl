@@ -19,6 +19,7 @@ const validEvents = [
   ["broker_request_sent", {}],
   ["calculator_used", { calculator: "compound-interest", language: "cs" }],
   ["share_card_created", { kind: "year", with_amounts: false }],
+  ["referral_link_copied", {}],
 ];
 
 describe("activation event contract", () => {
@@ -83,6 +84,19 @@ describe("activation event contract", () => {
     expect(sanitizeEvent("landing_minidemo_used", { minidemo: "stock" }, { strict: false })).toBeNull();
     expect(() => sanitizeEvent("landing_minidemo_used", { minidemo: "stock", language: "fr" }, { strict: true })).toThrow(/language/);
     expect(() => sanitizeEvent("landing_minidemo_used", { minidemo: "stock", language: "en", symbol: "MSFT" }, { strict: true })).toThrow(/symbol/);
+  });
+
+  it("accepts source_surface=referral on the three signup events", () => {
+    expect(sanitizeEvent("signup_cta_clicked", { source_surface: "referral", language: "en" }, { strict: true }).properties.source_surface).toBe("referral");
+    expect(sanitizeEvent("signup_started", { source_surface: "referral", language: "cs" }, { strict: true }).properties.source_surface).toBe("referral");
+    expect(sanitizeEvent("signup_completed", { source_surface: "referral", auth_method: "password" }, { strict: true }).properties.source_surface).toBe("referral");
+  });
+
+  it("takes no property on referral_link_copied, so neither the code nor the link can leave", () => {
+    expect(() => sanitizeEvent("referral_link_copied", { code: "abc123" }, { strict: true })).toThrow(/code/);
+    expect(() => sanitizeEvent("referral_link_copied", { link: "https://portfyl.com/?ref=abc123" }, { strict: true })).toThrow(/link/);
+    // Outside strict mode an extra property is dropped, never forwarded.
+    expect(sanitizeEvent("referral_link_copied", { code: "abc123" }, { strict: false })).toEqual({ name: "referral_link_copied", properties: {} });
   });
 
   it("rejects unknown fields and unsafe values in strict mode", () => {

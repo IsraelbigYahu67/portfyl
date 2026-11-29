@@ -1599,4 +1599,15 @@ export default {
   "How Portfyl converts currencies": "Jak Portfyl přepočítává měny",
   "Help centre": "Nápověda",
   "(opens in a new tab)": "(otevře se na nové kartě)",
+  // Recommend Portfyl (referral card in Settings)
+  "Recommend Portfyl": "Doporučte Portfyl",
+  "Share your personal link. Once a friend you recommend pays their first invoice, you get a month of Pro.": "Sdílejte svůj osobní odkaz. Až známý, kterého doporučíte, zaplatí první fakturu, získáte měsíc Pro.",
+  "Your personal link": "Váš osobní odkaz",
+  "Copy link": "Kopírovat odkaz",
+  "Copied": "Zkopírováno",
+  "Couldn't copy the link. Select it and copy it yourself.": "Odkaz se nepodařilo zkopírovat. Označte ho a zkopírujte ručně.",
+  "Friends who joined: {count}": "Přátelé, kteří se přidali: {count}",
+  "Rewards received: {count}": "Získané odměny: {count}",
+  "You only see counts, never who joined.": "Vidíte jen počty, nikdy ne to, kdo se přidal.",
+  "You can earn up to {limit} rewards per year.": "Odměn můžete získat nejvýše {limit} za rok.",
 };

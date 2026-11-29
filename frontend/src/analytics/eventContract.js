@@ -16,6 +16,7 @@ export const ANALYTICS_EVENTS = Object.freeze({
   BROKER_REQUEST_SENT: "broker_request_sent",
   CALCULATOR_USED: "calculator_used",
   SHARE_CARD_CREATED: "share_card_created",
+  REFERRAL_LINK_COPIED: "referral_link_copied",
 });
 
 const languages = new Set(["cs", "en", "de"]);
@@ -23,7 +24,7 @@ const miniDemoKinds = new Set(["allocation", "stock", "performance", "dividends"
 const referrerClasses = new Set(["direct", "search", "social", "referral", "internal", "unknown"]);
 const sourceTypes = new Set(["demo", "csv", "broker"]);
 const creationPaths = new Set(["blank", "demo", "csv", "broker"]);
-const sourceSurfaces = new Set(["landing_hero", "landing_closing", "landing_broker_check", "direct"]);
+const sourceSurfaces = new Set(["landing_hero", "landing_closing", "landing_broker_check", "referral", "direct"]);
 const authMethods = new Set(["password", "google"]);
 const onboardingSteps = new Set(["broker", "choices", "connect", "unsupported"]);
 // Supported broker keys come from the registry, never a typed name; an
@@ -84,6 +85,9 @@ const schemas = Object.freeze({
   [ANALYTICS_EVENTS.BROKER_REQUEST_SENT]: [],
   [ANALYTICS_EVENTS.CALCULATOR_USED]: ["calculator", "language"],
   [ANALYTICS_EVENTS.SHARE_CARD_CREATED]: ["kind", "with_amounts"],
+  // Referral programme (growth plan G5): no properties. Neither the code nor
+  // the link ever goes into an event.
+  [ANALYTICS_EVENTS.REFERRAL_LINK_COPIED]: [],
 });
 
 function fail(strict, message) {

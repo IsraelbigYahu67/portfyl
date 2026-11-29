@@ -8,6 +8,7 @@ import HelpLink from "../HelpLink";
 import SegmentedControl from "../ui/SegmentedControl";
 import Select from "../ui/Select";
 import BottomNavSetting from "./BottomNavSetting";
+import ReferralCard from "./ReferralCard";
 import { ONBOARDING_PREVIEW_PATH } from "../../lib/routes";
 import { useI18n } from "../../i18n/I18nProvider";
 import { APP_LANGUAGES } from "../../i18n/languages";
@@ -154,6 +155,8 @@ export default function PreferencesSettings({ headingRef }) {
           {t("Replay onboarding")}
         </Link>
       </div>
+
+      <ReferralCard />
     </section>
   );
 }

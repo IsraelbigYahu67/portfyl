@@ -13,6 +13,7 @@ import { useAnalytics } from "../analytics/AnalyticsProvider";
 import BotCheckDialog from "./BotCheckDialog";
 import { clearConnectStep } from "../lib/onboardingConnect";
 import { clearIntendedBroker } from "../lib/signupIntent";
+import { clearReferralCode, readReferralCode } from "../lib/referral";
 
 const AuthContext = createContext(null);
 
@@ -164,17 +165,23 @@ export function AuthProvider({ children }) {
     async (idToken, { termsAccepted = false } = {}) => {
       // Sent only when the register page's box was ticked (first Google sign-in).
       const accepted = termsAccepted ? { termsAccepted: true } : null;
+      // The code of the referral link this visitor arrived with, if any (the
+      // server uses it only when this exchange creates the account).
+      const referralCode = readReferralCode();
+      const extra = { ...accepted, ...(referralCode ? { referralCode } : {}) };
       let payload;
       try {
-        payload = await (accepted ? exchangeSession(idToken, accepted) : exchangeSession(idToken));
+        payload = await (Object.keys(extra).length ? exchangeSession(idToken, extra) : exchangeSession(idToken));
       } catch (error) {
         if (error?.response?.data?.code !== "bot_check_required") throw error;
         const turnstileToken = await askBotCheck();
         // Cancelled: the caller gets the original error. One retry only; a
         // `bot_check_failed` on it is the caller's to show.
         if (!turnstileToken) throw error;
-        payload = await exchangeSession(idToken, { turnstileToken, ...accepted });
+        payload = await exchangeSession(idToken, { turnstileToken, ...extra });
       }
+      // The exchange went through, so the code has done its job: forget it.
+      clearReferralCode();
       applyAccount(payload);
       // The backend session cookie is now the durable credential; the
       // Firebase client session served its one purpose (proving the e-mail)

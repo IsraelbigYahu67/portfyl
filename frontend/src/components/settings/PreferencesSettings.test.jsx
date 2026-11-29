@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
@@ -27,8 +28,19 @@ vi.mock("../../App", () => ({
   }),
 }));
 
+// In the cloud edition the page also holds the "Recommend Portfyl" card, which
+// asks the server (the programme is off here, so it draws nothing).
+vi.mock("../../api", async (importOriginal) => ({
+  ...(await importOriginal()),
+  fetchReferralInfo: vi.fn(() => Promise.resolve({ enabled: false })),
+}));
+
+function withQueries(children) {
+  return <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{children}</QueryClientProvider>;
+}
+
 function renderPreferences() {
-  return render(<MemoryRouter><PreferencesSettings /></MemoryRouter>);
+  return render(withQueries(<MemoryRouter><PreferencesSettings /></MemoryRouter>));
 }
 
 beforeEach(() => {
@@ -115,7 +127,7 @@ it("uses no legacy color classes", async () => {
 });
 
 it("changes the app language from the Language picker", async () => {
-  render(<I18nProvider initial="en"><MemoryRouter><PreferencesSettings /></MemoryRouter></I18nProvider>);
+  render(withQueries(<I18nProvider initial="en"><MemoryRouter><PreferencesSettings /></MemoryRouter></I18nProvider>));
 
   const picker = screen.getByRole("combobox", { name: "Language" });
   expect(picker).toHaveAttribute("data-value", "en");
