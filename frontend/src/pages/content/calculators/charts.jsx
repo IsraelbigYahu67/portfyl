@@ -73,8 +73,9 @@ export function StackedBarsChart({ rows, title, caption }) {
 }
 
 /**
- * Two lines over the years, the first series the "reference", the second the one to compare.
- * @param {{ points: Array<{ [key: string]: number }>, keys: [string, string], title: string, caption: string }} props
+ * One or two lines over the years. With two, the first series is the "reference" and the
+ * second the one to compare; with one, the line uses the first series color.
+ * @param {{ points: Array<{ [key: string]: number }>, keys: [string] | [string, string], title: string, caption: string }} props
  */
 export function TwoLinesChart({ points, keys, title, caption }) {
   const innerWidth = WIDTH - PAD.left - PAD.right;

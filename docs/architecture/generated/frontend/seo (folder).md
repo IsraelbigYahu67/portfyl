@@ -12,13 +12,16 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/seo/` (590 lines)
+**Source:** `frontend/src/seo/` (643 lines)
 
 ## Files
 - `frontend/src/seo/contentPages.js`: Validation and defaults for the content-page registry (src/seo/pages/index.js). Pure data in, pure data out: publicPages.js merges the result into PUBLIC_PAGES, and pages/content/ContentRoute.jsx reads it to render. A bad entry throws here, so the prerender (and with it `npm run build:cloud`) fails…
 - `frontend/src/seo/pages/index.js`: The registry of public content pages (guides, broker and feature pages, explainers, trust pages) on portfyl.com. It is EMPTY on purpose until a page is written and reviewed by a person: nothing here is a placeholder.
 - `frontend/src/seo/pages/kalkulacka-dopad-poplatku.js`: Fee impact calculator (growth plan G1, calculator 2). Czech only for now (owner decision D6). No broker fee table: the visitor types their own fees. targetQuery still needs the keyword check with the Sklik keyword tool and Search Console before it is final.
+- `frontend/src/seo/pages/kalkulacka-reinvestice-dividend.js`: Dividend reinvestment calculator (growth plan G1, calculator 6). Czech only for now (owner decision D6). A model with chosen assumptions, no real security and no tax content. targetQuery still needs the keyword check with the Sklik keyword tool and Search Console before it is final.
+- `frontend/src/seo/pages/kalkulacka-renta.js`: Portfolio income calculator (growth plan G1, calculator 4). Czech only for now (owner decision D6). A model with chosen assumptions: it recommends no withdrawal rate. targetQuery still needs the keyword check with the Sklik keyword tool and Search Console before it is final.
 - `frontend/src/seo/pages/kalkulacka-slozene-uroceni.js`: Compound interest calculator (growth plan G1, calculator 1). Czech only for now (owner decision D6). targetQuery still needs the keyword check with the Sklik keyword tool and Search Console before it is final.
+- `frontend/src/seo/pages/kalkulacka-vliv-kurzu.js`: Currency impact calculator (growth plan G1, calculator 5). Czech only for now (owner decision D6). The visitor types percentages, never exchange rates, so the page names no rate or price. targetQuery still needs the keyword check with the Sklik keyword tool and Search Console before it is final.
 - `frontend/src/seo/pages/kalkulacka-xirr.js`: XIRR calculator (growth plan G1, calculator 3). Czech only for now (owner decision D6). targetQuery still needs the keyword check with the Sklik keyword tool and Search Console before it is final.
 - `frontend/src/seo/pages/kalkulacky.js`: Index of the free calculators (growth plan G1). Its body lists the calculators from the registry by path prefix, so nothing here names them. A plain list that does not touch a decision, so no "not investment advice" note. targetQuery still needs the keyword check before it is final.
 - `frontend/src/seo/pages/napoveda-import-csv-nahled-a-vraceni.js`: Metadata of the help article "import-csv-nahled-a-vraceni" (growth plan G2, owner decision D5). The text is in src/pages/content/bodies/napoveda-import-csv-nahled-a-vraceni.jsx. Registered in CONTENT_PAGES (index.js). Pure how-to, so no "not investment advice" note. Update `lastmod` whenever the fl…

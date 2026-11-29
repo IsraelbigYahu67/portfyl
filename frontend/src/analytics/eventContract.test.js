@@ -135,8 +135,8 @@ describe("activation event contract", () => {
     });
   });
 
-  it("accepts calculator_used for the three calculators only, and never a typed value", () => {
-    for (const calculator of ["compound-interest", "fee-impact", "xirr"]) {
+  it("accepts calculator_used for the six calculators only, and never a typed value", () => {
+    for (const calculator of ["compound-interest", "fee-impact", "xirr", "portfolio-income", "currency-impact", "dividend-reinvestment"]) {
       expect(sanitizeEvent("calculator_used", { calculator, language: "cs" }, { strict: true }).properties).toEqual({ calculator, language: "cs" });
     }
     expect(() => sanitizeEvent("calculator_used", { calculator: "retirement", language: "cs" }, { strict: true })).toThrow(/calculator/);

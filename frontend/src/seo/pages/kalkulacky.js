@@ -7,9 +7,10 @@ export default {
   language: "cs",
   title: "Investiční kalkulačky zdarma: úročení, poplatky, XIRR",
   heading: "Investiční kalkulačky",
-  description: "Zdarma a bez registrace: kalkulačka složeného úročení, dopadu poplatků na investice a XIRR z vašich vkladů. Zadejte vlastní čísla a výsledek dostanete hned.",
+  description: "Zdarma a bez registrace: složené úročení, dopad poplatků, XIRR, kolik potřebuji na život z portfolia, vliv kurzu a reinvestice dividend. Čísla zadáte sami.",
   targetQuery: "investiční kalkulačky zdarma (rozcestník kalkulaček pro investory do akcií a ETF)",
   lastmod: "2026-11-29",
   body: "kalkulacky",
+  group: "kalkulacky-index", // the English index (W2-c2) uses the same string, so hreflang links the two
   adviceNote: false,
 };
