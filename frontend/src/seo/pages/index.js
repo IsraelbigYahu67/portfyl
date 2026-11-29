@@ -50,10 +50,26 @@ import kalkulackaSlozeneUroceni from "./kalkulacka-slozene-uroceni";
 import kalkulackaDopadPoplatku from "./kalkulacka-dopad-poplatku";
 import kalkulackaXirr from "./kalkulacka-xirr";
 import kalkulacky from "./kalkulacky";
+import napovedaPripojeniTrading212PresApi from "./napoveda-pripojeni-trading-212-pres-api";
+import napovedaImportCsvNahledAVraceni from "./napoveda-import-csv-nahled-a-vraceni";
+import napovedaProcSeVynosLisiOdBrokera from "./napoveda-proc-se-vynos-lisi-od-brokera";
+import napovedaJakPortfylPocitaDividendy from "./napoveda-jak-portfyl-pocita-dividendy";
+import napovedaJakPortfylPrepocitavaMeny from "./napoveda-jak-portfyl-prepocitava-meny";
+import napovedaVicePortfolii from "./napoveda-vice-portfolii";
+import napovedaNepodporovanyBroker from "./napoveda-nepodporovany-broker";
+import napoveda from "./napoveda";
 
 export const CONTENT_PAGES = [
   kalkulackaSlozeneUroceni,
   kalkulackaDopadPoplatku,
   kalkulackaXirr,
   kalkulacky,
+  napovedaPripojeniTrading212PresApi,
+  napovedaImportCsvNahledAVraceni,
+  napovedaProcSeVynosLisiOdBrokera,
+  napovedaJakPortfylPocitaDividendy,
+  napovedaJakPortfylPrepocitavaMeny,
+  napovedaVicePortfolii,
+  napovedaNepodporovanyBroker,
+  napoveda,
 ];

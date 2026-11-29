@@ -1,6 +1,7 @@
-// The Czech help articles (growth plan G2, W1-b). They are not registered in
-// CONTENT_PAGES yet (that is wave 2), so this test imports each metadata module
-// and body itself and checks them against the same contract the registry
+// The Czech help articles (growth plan G2, W1-b). They are registered in
+// CONTENT_PAGES (index.js), but this test imports each metadata module and body
+// itself (the index page /napoveda/ is not an article and is left out by the
+// `napoveda-*` globs) and checks them against the same contract the registry
 // enforces (src/seo/contentPages.js) plus the editorial rules of the plan.
 import { renderToStaticMarkup } from "react-dom/server";
 import { render, screen } from "@testing-library/react";
