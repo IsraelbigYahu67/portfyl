@@ -28,6 +28,8 @@ import {
 } from "../lib/gettingStarted";
 import { preferencesConfirmed } from "../lib/preferencesConfirmation";
 import CompositionCard from "../components/dashboard/CompositionCard";
+import ShareYearCard from "../components/share/ShareYearCard";
+import { YEAR_CARD_ENABLED } from "../components/share/yearCard";
 import DividendBarsCard from "../components/dashboard/DividendBarsCard";
 import InsiderBuysCard from "../components/dashboard/InsiderBuysCard";
 import { snapshotNetWorth, summarizePassiveIncome, splitDividendForecast } from "../lib/dashboardSummaries";
@@ -359,6 +361,15 @@ export default function Dashboard() {
           {priceLine && <p className="text-xs text-muted mt-0.5">{priceLine}</p>}
         </div>
         <div className="flex items-center gap-2">
+          {YEAR_CARD_ENABLED && (
+            <ShareYearCard
+              holdings={holdings}
+              summary={summary}
+              currency={currency}
+              dividendForecast={dividendForecast}
+              dividendsReceived={dividendsReceived.total}
+            />
+          )}
           <button
             onClick={() => setEditingLayout(!editingLayout)}
             className={`flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg border transition-colors ${
