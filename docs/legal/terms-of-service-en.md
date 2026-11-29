@@ -131,6 +131,62 @@ consumer law and with the landing claim "every new account gets 10 days"?]]`
 4.6 After the trial, or on the Free plan, your data is kept. Items beyond the
 Free limits become read-only (as in 4.4) until you subscribe or remove them.
 
+## 4a. Referral program
+
+`[[LAWYER: the whole of Section 4a is a new draft (2026-11-29) that nobody has reviewed; open questions are in the notes, point 11. The program is off in the Service until the Operator switches it on.]]`
+
+4a.1 **What the program is.** A user with an account can get a personal
+referral link with a code in the Service. When a new user registers through
+that link, we record who referred them (the "**referrer**" and the
+"**invitee**"). The program is voluntary and you can use the Service without
+it. The program runs only if the Operator switches it on in the Service; until
+then no referral code is stored or recorded.
+
+4a.2 **The invitee.** The referral code is used only to assign the referrer.
+The invitee gets the trial under Sections 4.3 and 4.5 exactly like any other
+new user; the code gives them no further benefit.
+
+4a.3 **When the entitlement arises.** The referrer's entitlement to the reward
+arises only when the invitee's workspace **pays its first invoice** for a paid
+plan (Section 5). Registration, the trial or an order that has not been paid do
+not create an entitlement.
+`[[DECIDE: what happens to the reward if the invitee's first payment is
+refunded (for example on withdrawal under Section 6); not decided yet.]]`
+
+4a.4 **The reward.** The reward is **1 month of the Pro plan**, granted as a
+right of access to the Service. It is not a payment, a discount or a credit; it
+has no monetary value and cannot be paid out, transferred to another user or
+exchanged. If you have a paid subscription when the entitlement arises, the
+reward is for now only recorded; it is not applied to the price or to the
+subscription payment, and the Operator does not promise any other way of
+applying it.
+
+4a.5 **Limit.** At most **12 referrals per year** are rewarded for one
+referrer. `[[TODO: calendar year or the last 12 months; to be filled in from
+the W3-a1 report.]]`
+
+4a.6 **No abuse.** You must not refer yourself, create duplicate or sham
+accounts, or use the program in a way that breaches Section 10 (including
+unsolicited messages). When sharing the link you must not make false or
+misleading statements about the Service. A referral that we find, or have
+reasonable grounds to believe, to be abuse, or that matches the referrer on the
+signals we use for the trial (Section 4.5), is rejected and no reward arises.
+The rejection is **silent**: we do not tell anyone that a referral was rejected
+or why. The invitee's account is not affected and stays fully usable.
+`[[LAWYER: is a silent rejection of a referral, without telling the referrer,
+compatible with consumer law and the principle of transparency; notes, point
+11.]]`
+
+4a.7 **Privacy.** We do not show the referrer who registered or paid through
+their link; they see only summary counts. We do not tell the invitee who
+referred them. How personal data is processed in the program is described in
+the [Privacy Policy](privacy-policy-en.md).
+
+4a.8 **Changing or ending the program.** We may change, suspend or end the
+program at any time. `[[LAWYER: how a change to the program is announced,
+whether Section 16 applies to it and what happens to entitlements that have
+already arisen; not decided yet.]]`
+
 ## 5. Payments and subscriptions
 
 5.1 Payments for paid plans are processed and accepted, as the seller

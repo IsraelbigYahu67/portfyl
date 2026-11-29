@@ -130,6 +130,60 @@ na úvodní stránce „každý nový účet dostane 10 dní“?]]`
 zachována. Položky nad limity tarifu Free budou jen ke čtení (jako v čl. 4.4),
 dokud si nezvolíte předplatné nebo je neodstraníte.
 
+## 4a. Doporučovací program
+
+`[[PRÁVNÍK: celý čl. 4a je nový návrh (2026-11-29), nikdo ho nerevidoval; otevřené otázky jsou v poznámkách, bod 11. Program je ve Službě vypnutý, dokud ho Provozovatel nezapne.]]`
+
+4a.1 **Co program je.** Uživatel s účtem může ve Službě získat osobní
+doporučovací odkaz s kódem. Zaregistruje-li se nový uživatel přes tento odkaz,
+zaznamenáme, kdo ho doporučil (dále „**doporučovatel**“ a „**pozvaný**“).
+Program je dobrovolný a Službu používáte i bez něj. Program běží, jen pokud ho
+Provozovatel ve Službě zapne; do té doby se doporučovací kód neukládá ani
+neeviduje.
+
+4a.2 **Pozvaný.** Doporučovací kód slouží jen k přiřazení doporučovatele.
+Pozvaný dostane zkušební období podle čl. 4.3 a 4.5 stejně jako každý jiný
+nový uživatel; kód mu žádnou další výhodu nepřináší.
+
+4a.3 **Vznik nároku.** Nárok na odměnu vzniká doporučovateli teprve tehdy,
+když pracovní prostor pozvaného **poprvé zaplatí fakturu** za placený tarif
+(čl. 5). Registrace, zkušební období ani objednávka, která nebyla zaplacena,
+nárok nezakládají.
+`[[ROZHODNOUT: co se stane s odměnou, když je první platba pozvaného vrácena
+(např. odstoupením podle čl. 6); zatím nerozhodnuto.]]`
+
+4a.4 **Odměna.** Odměnou je **1 měsíc tarifu Pro**, poskytnutý jako přístupové
+právo ke Službě. Není to peněžní plnění, sleva ani kredit; nemá peněžní
+hodnotu, nelze ji vyplatit, převést na jiného uživatele ani vyměnit. Máte-li
+v době vzniku nároku placené předplatné, odměna se zatím pouze eviduje; neuplatní
+se na ceně ani na platbě předplatného a jiný způsob jejího uplatnění
+Provozovatel neslibuje.
+
+4a.5 **Limit.** Za jednoho doporučovatele se odmění nejvýše **12 doporučení za
+rok**. `[[DOPLNIT: kalendářní rok, nebo posledních 12 měsíců; doplní se podle
+zprávy W3-a1.]]`
+
+4a.6 **Zákaz zneužití.** Nesmíte doporučovat sami sebe, zakládat duplicitní
+nebo účelové účty ani program využívat způsobem, který je v rozporu s čl. 10
+(včetně nevyžádaných sdělení). Při šíření odkazu nesmíte o Službě uvádět
+nepravdivé ani klamavé údaje. Doporučení, u něhož zjistíme nebo se důvodně
+domníváme, že jde o zneužití, nebo které se s doporučovatelem shoduje v
+signálech, které používáme u zkušebního období (čl. 4.5), odmítneme a odměna
+nevznikne. Odmítnutí probíhá **bez upozornění**: nesdělujeme, že bylo
+doporučení odmítnuto, ani z jakého důvodu. Účet pozvaného tím není dotčen
+a zůstává funkční.
+`[[PRÁVNÍK: je tiché odmítnutí doporučení bez oznámení doporučovateli v souladu
+se spotřebitelským právem a s principem transparentnosti; poznámky, bod 11.]]`
+
+4a.7 **Soukromí.** Doporučovateli neukazujeme, kdo se podle jeho odkazu
+zaregistroval ani zaplatil; vidí jen souhrnné počty. Pozvanému nesdělujeme,
+kdo ho doporučil. Zpracování osobních údajů v programu popisují
+[Zásady ochrany osobních údajů](zasady-ochrany-osobnich-udaju-cs.md).
+
+4a.8 **Změna a ukončení programu.** Program můžeme kdykoli změnit, pozastavit
+nebo ukončit. `[[PRÁVNÍK: jak se změna programu oznamuje, zda se na ni vztahuje
+čl. 16 a co se stane s již vzniklými nároky; zatím nerozhodnuto.]]`
+
 ## 5. Platby a předplatné
 
 5.1 Platby za placené tarify zpracovává a jako prodejce (tzv. *Merchant of

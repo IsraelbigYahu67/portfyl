@@ -37,6 +37,7 @@ have not appointed a Data Protection Officer because we are not required to.
 | **Subscription data** | plan, status and end of the paid period, a flag that the subscription is cancelled at period end, a scheduled plan change if any, customer, subscription and price identifiers at the Payment Partner; technical records of notices from Stripe (only the event identifier and type and the related object, no name or e-mail) | the Payment Partner; **we never receive your card number** and we do not store payment receipts ourselves |
 | **Technical and security data** | IP address, browser type, hashed session tokens, last sign-in time, security records (audit log), feature usage counts | automatically when you use the Service |
 | **Trial abuse-prevention records** | keyed hashes (HMAC-SHA256 with a secret key) of your canonical e-mail address (lower-case, without a `+tag`, Gmail dots folded), of your IP address (IPv6 reduced to its /64), of your broker account numbers and of the identifiers of your 5 oldest imported transactions; a marker that a trial was withheld. The raw values are not stored | derived by us at registration and when you import or sync broker data |
+| **Referral program** (draft; the program is off until we switch it on; see Section 4a of the terms) | your personal referral code (a random string, not derived from your e-mail or name); the referral code from the link through which you register; the link between the referrer and the invited user (internal account identifiers); the status of the referral and the recorded reward. The referrer sees only summary counts, never the identity of the invited users; the invited user does not learn who referred them. `[[LAWYER: this new category is an unreviewed draft; see notes, point 11.]]` | created by us; we take the referral code from the link at registration |
 | **Record of acceptance of the terms** | confirmation that you are at least 18, the versions of the terms and of this policy that were shown at registration, the time and the way you registered (by e-mail or with Google); before your e-mail is verified the record is kept under your Firebase identifier (unfinished registration, see Section 6) | created by our server at registration |
 | **Support communication** | the content of e-mails you send us | you |
 | **Analytics (consent only)** | pseudonymous app-usage events – after sign-in we link them to an internal account identifier, not to your e-mail or name; see Section 8 | automatically, only if you consent |
@@ -74,6 +75,8 @@ how the Service works.
 | Sending transactional e-mails about your account: e-mail verification, password reset, a notice that your password changed and a notice that your account was deleted (sent through our supplier Brevo, see Section 4) | **performance of a contract** – Art. 6(1)(b) |
 | Securing the Service, preventing abuse, protecting the separation of users' data, handling incidents, error records | **legitimate interest** in secure operation – Art. 6(1)(f) |
 | Offering one free trial per person (recognising that the same mailbox, network, broker account or transaction history already had one) | **legitimate interest** in protecting the free trial from abuse – Art. 6(1)(f) We have documented a balancing test and will give you a summary on request. `[[LAWYER: verify the balancing test; are keyed hashes pseudonymous personal data here?]]` |
+| Running the referral program: assigning the referrer, the arising and recording of the reward, summary counts for the referrer | **performance of a contract** (terms, Section 4a) – Art. 6(1)(b) `[[LAWYER: verify the legal basis, especially towards the invited user, who does not use the program actively]]` |
+| Checking the referral program for abuse (referring yourself, duplicate accounts); we use keyed hashes as for the trial | **legitimate interest** in protecting the program from abuse – Art. 6(1)(f) `[[LAWYER: extend the balancing test to this purpose; VERIFY from the W3-a1 report whether any new hashes are stored]]` |
 | Handling complaints, questions and requests to exercise your rights | **contract** / **legal obligation** – Art. 6(1)(b) and (c) |
 | Meeting tax and accounting obligations (to the extent the law requires us to keep records of payments received) | **legal obligation** – Art. 6(1)(c) |
 | Protecting our legal claims | **legitimate interest** – Art. 6(1)(f) |
@@ -87,7 +90,10 @@ We do not use automated decision-making or profiling with legal or similarly
 significant effects on you. Recognising that the same mailbox, network, broker
 account or transaction history already had a free trial is automated; however,
 withholding the trial has no legal or similarly significant effect – the
-Service remains available to you on the Free plan.
+Service remains available to you on the Free plan. Rejecting a referral in the
+referral program on suspicion of abuse is likewise automated and silent; the
+account of the referrer and of the invited user stays fully usable.
+`[[LAWYER: verify with regard to Art. 22 GDPR and the entitlement to the reward]]`
 
 ## 4. Who receives your data
 
@@ -168,6 +174,7 @@ what safeguards, data may be processed outside the European Economic Area.
 | Trial records: hashes of e-mail address and broker data | 12 months, and they are kept after account deletion so the same person cannot repeat the trial `[[LAWYER: Art. 17 erasure vs. keeping the hash after deletion]]` |
 | Trial record: hash of the IP address | 30 days |
 | Trial record of the workspace (start, end, reason, withheld marker) | deleted with the account |
+| Referral program records (code, link between referrer and invited user, referral status, reward) | `[[TODO: retention and what happens when the referrer's or the invited user's account is deleted; to be filled in from the W3-a1 report and the RLS decision]]` |
 | Support communication | 1 year after resolution |
 | Subscription data we hold (customer and subscription: identifiers at the Payment Partner, plan, status, end of period) | deleted at once with the workspace |
 | Technical records of notices from Stripe (identifier, type and status of the event and the related object; no name, e-mail or payment details) | not part of the workspace and not deleted when the account is deleted `[[TODO: retention period; the code does not delete these records today, owner decision pending]]` |
@@ -227,7 +234,8 @@ You have the right to:
 
 **Right to object.** You may object at any time, at support@portfyl.com, to
 processing we carry out on the basis of legitimate interest (security,
-protection of legal claims, the trial abuse-prevention records above). We will stop that processing unless we show
+protection of legal claims, the trial abuse-prevention records above and the
+abuse checks of the referral program). We will stop that processing unless we show
 compelling legitimate grounds that override your interests.
 
 **Trial abuse-prevention records.** A hash is one-way (keyed) and we cannot tell

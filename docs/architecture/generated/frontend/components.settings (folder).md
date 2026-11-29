@@ -47,6 +47,7 @@ generated: true
 - [[routers.etoro]]
 - [[routers.ibkr]]
 - [[routers.portfolio]]
+- [[routers.referrals]]
 
 ## Mentioned in docs
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

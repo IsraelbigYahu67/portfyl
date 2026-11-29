@@ -35,6 +35,7 @@ nejmenovali, protože nám tato povinnost nevzniká. `[[PRÁVNÍK: ověřit]]`
 | **Údaje o předplatném** | tarif, stav a konec zaplaceného období, příznak zrušení ke konci období, případná naplánovaná změna tarifu, identifikátory zákazníka, předplatného a ceny u Platebního partnera; technické záznamy o oznámeních od Stripe (jen identifikátor a typ události a související objekt, bez jména a e-mailu) | od Platebního partnera; **číslo karty nikdy nedostáváme** a platební doklady sami neukládáme |
 | **Technické a bezpečnostní údaje** | IP adresa, typ prohlížeče, otisky (hashe) přihlašovacích relací, čas posledního přihlášení, bezpečnostní záznamy (audit log), počty použití funkcí | automaticky při používání Služby |
 | **Záznamy proti zneužití zkušebního období** | klíčované otisky (HMAC-SHA256 s tajným klíčem) kanonického e-mailu (malá písmena, bez `+tagu`, u Gmailu bez teček), IP adresy (IPv6 zkrácená na /64), čísel účtů u brokerů a identifikátorů 5 nejstarších importovaných transakcí; značka, že zkušební období nebylo přiznáno. Samotné hodnoty neukládáme | vytváříme je my při registraci a při importu či synchronizaci dat od brokera |
+| **Doporučovací program** (návrh, program je vypnutý, dokud ho nezapneme; viz čl. 4a podmínek) | váš osobní doporučovací kód (náhodný řetězec, není odvozen z e-mailu ani z jména); doporučovací kód z odkazu, přes který se zaregistrujete; propojení doporučovatele a pozvaného uživatele (interní identifikátory účtů); stav doporučení a zaznamenaná odměna. Doporučovatel vidí jen souhrnné počty, nikdy identitu pozvaných; pozvaný se o doporučovateli nedozví. `[[PRÁVNÍK: nová kategorie je nerevidovaný návrh; viz poznámky, bod 11.]]` | vytváříme my; doporučovací kód přebíráme z odkazu při registraci |
 | **Záznam o přijetí podmínek** | potvrzení věku alespoň 18 let, verze obchodních podmínek a těchto zásad, které byly při registraci zobrazeny, čas a způsob registrace (e-mailem, nebo přes Google); před ověřením e-mailu je záznam veden pod identifikátorem Firebase (nedokončená registrace, viz čl. 6) | vytváří server při registraci |
 | **Komunikace s podporou** | obsah e-mailů, které nám pošlete | od vás |
 | **Analytika (jen se souhlasem)** | pseudonymní události o používání aplikace – po přihlášení je spojujeme s interním identifikátorem účtu, nikoli s e-mailem ani jménem; viz čl. 8 | automaticky, pouze pokud souhlasíte |
@@ -72,6 +73,8 @@ nemá vliv.
 | Zasílání transakčních e-mailů k účtu: ověření e-mailu, obnovení hesla, upozornění na změnu hesla a oznámení o smazání účtu (odesíláme je přes dodavatele Brevo, viz čl. 4) | **plnění smlouvy** – čl. 6 odst. 1 písm. b) |
 | Zabezpečení Služby, prevence zneužití, ochrana oddělení dat uživatelů, řešení incidentů, chybové záznamy | **oprávněný zájem** na bezpečném provozu – čl. 6 odst. 1 písm. f) |
 | Nabídnutí jednoho zkušebního období na osobu (rozpoznání, že stejná schránka, síť, účet u brokera nebo historie transakcí už zkušební období měly) | **oprávněný zájem** na ochraně zkušebního období před zneužitím – čl. 6 odst. 1 písm. f) Test vyváženosti máme zpracován a jeho shrnutí vám na požádání poskytneme. `[[PRÁVNÍK: ověřit test vyváženosti; jsou klíčované otisky zde pseudonymizovanými osobními údaji?]]` |
+| Provoz doporučovacího programu: přiřazení doporučovatele, vznik a evidence odměny, souhrnné počty pro doporučovatele | **plnění smlouvy** (podmínky, čl. 4a) – čl. 6 odst. 1 písm. b) `[[PRÁVNÍK: ověřit právní základ, zejména vůči pozvanému, který program sám nevyužívá]]` |
+| Kontrola zneužití doporučovacího programu (doporučení sebe sama, duplicitní účty); používáme k tomu klíčované otisky jako u zkušebního období | **oprávněný zájem** na ochraně programu před zneužitím – čl. 6 odst. 1 písm. f) `[[PRÁVNÍK: rozšířit test vyváženosti na tento účel; OVĚŘIT podle zprávy W3-a1, zda se ukládají nové otisky]]` |
 | Vyřizování reklamací, dotazů a uplatňování práv | **plnění smlouvy** / **právní povinnost** – čl. 6 odst. 1 písm. b) a c) |
 | Plnění daňových a účetních povinností (v rozsahu, v jakém nám zákon ukládá vést záznamy o přijatých platbách) | **právní povinnost** – čl. 6 odst. 1 písm. c) |
 | Ochrana našich právních nároků | **oprávněný zájem** – čl. 6 odst. 1 písm. f) |
@@ -85,7 +88,10 @@ Nepoužíváme automatizované rozhodování ani profilování, které by pro v�
 mělo právní nebo podobně závažné účinky. Rozpoznání, že stejná schránka,
 síť, účet u brokera nebo historie transakcí už zkušební období měly, probíhá
 automaticky; nepřiznání zkušebního období však nemá právní ani obdobně
-významný účinek – Služba vám zůstává dostupná v tarifu Free.
+významný účinek – Služba vám zůstává dostupná v tarifu Free. Také odmítnutí
+doporučení v doporučovacím programu při podezření na zneužití je automatické
+a bez upozornění; účet doporučovatele ani pozvaného tím zůstává plně funkční.
+`[[PRÁVNÍK: ověřit s ohledem na čl. 22 GDPR a na nárok na odměnu]]`
 
 ## 4. Komu údaje předáváme
 
@@ -168,6 +174,7 @@ zpracovávány mimo Evropský hospodářský prostor.
 | Záznamy o zkušebním období: otisky e-mailu a údajů o brokerovi | 12 měsíců; zůstávají i po smazání účtu, aby stejná osoba nemohla zkušební období opakovat `[[PRÁVNÍK: výmaz podle čl. 17 vs. uchování otisku po smazání]]` |
 | Záznam o zkušebním období: otisk IP adresy | 30 dní |
 | Záznam o zkušebním období pracovního prostoru (začátek, konec, důvod, značka odepření) | smaže se spolu s účtem |
+| Záznamy doporučovacího programu (kód, propojení doporučovatele a pozvaného, stav doporučení, odměna) | `[[DOPLNIT: doba uchování a chování při smazání účtu doporučovatele i pozvaného; doplní se podle zprávy W3-a1 a rozhodnutí o RLS]]` |
 | Komunikace s podporou | 1 rok od vyřízení |
 | Údaje o předplatném u nás (zákazník a předplatné: identifikátory u Platebního partnera, tarif, stav, konec období) | smažou se okamžitě spolu s pracovním prostorem |
 | Technické záznamy o oznámeních od Stripe (identifikátor, typ a stav události a související objekt; bez jména, e-mailu a platebních údajů) | nejsou součástí pracovního prostoru a smazáním účtu se nemažou `[[DOPLNIT: doba uchování; kód dnes tyto záznamy nemaže, rozhodnutí provozovatele čeká]]` |
@@ -225,7 +232,8 @@ Máte právo:
 
 **Právo vznést námitku.** Proti zpracování, které provádíme na základě
 oprávněného zájmu (zabezpečení, ochrana právních nároků, výše uvedené
-záznamy proti zneužití zkušebního období), můžete kdykoli
+záznamy proti zneužití zkušebního období a kontrola zneužití doporučovacího
+programu), můžete kdykoli
 vznést námitku na support@portfyl.com. Zpracování ukončíme, pokud
 neprokážeme závažné oprávněné důvody, které převažují nad vašimi zájmy.
 
