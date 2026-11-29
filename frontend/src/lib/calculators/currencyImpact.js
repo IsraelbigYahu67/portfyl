@@ -6,12 +6,6 @@
 //       the crown strengthened).
 // Return in crowns: (1 + r) * (1 + k) - 1. The two effects multiply, so the
 // result is not simply r + k.
-//
-// Split into two parts that add up exactly to the gain in crowns:
-//   - the part from the investment: amount * r (the gain measured at the
-//     starting rate);
-//   - the part from the exchange rate: amount * (1 + r) * k (the change of the
-//     rate acts on the whole grown amount, the earned part included).
 // The currency of the investment is not named: no rate or price is used.
 
 export const CURRENCY_LIMITS = Object.freeze({
@@ -21,9 +15,6 @@ export const CURRENCY_LIMITS = Object.freeze({
   maxRateChangePct: 1000,
   maxAmount: 1_000_000_000,
 });
-
-// Rate changes shown in the "what if the rate moves differently" table.
-export const SCENARIO_RATE_CHANGES = Object.freeze([-10, -5, 0, 5, 10]);
 
 const fail = (error) => ({ ok: false, error });
 const inRange = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
@@ -37,10 +28,8 @@ function validate({ returnPct, rateChangePct, amount }) {
 
 /**
  * @param {{ returnPct: number, rateChangePct: number, amount: number }} input
- * @returns {{ ok: true, totalReturnPct: number, finalValue: number, gain: number,
- *             investmentPart: number, rateEffect: number, valueWithoutRateChange: number }
+ * @returns {{ ok: true, totalReturnPct: number, finalValue: number, gain: number }
  *          | { ok: false, error: "return"|"rate"|"amount" }}
- * `investmentPart + rateEffect === gain` (up to rounding of floating point numbers).
  */
 export function currencyImpact({ returnPct, rateChangePct, amount }) {
   const error = validate({ returnPct, rateChangePct, amount });
@@ -53,20 +42,5 @@ export function currencyImpact({ returnPct, rateChangePct, amount }) {
     totalReturnPct: ((1 + r) * (1 + k) - 1) * 100,
     finalValue,
     gain: finalValue - amount,
-    investmentPart: amount * r,
-    rateEffect: amount * (1 + r) * k,
-    valueWithoutRateChange: amount * (1 + r),
   };
-}
-
-/**
- * The same investment return under a few different rate changes.
- * @returns {Array<{ rateChangePct: number, totalReturnPct: number, finalValue: number }>}
- *          one row per change, or [] when the input is not valid.
- */
-export function currencyScenarios({ returnPct, amount }, changes = SCENARIO_RATE_CHANGES) {
-  return changes.flatMap((rateChangePct) => {
-    const result = currencyImpact({ returnPct, rateChangePct, amount });
-    return result.ok ? [{ rateChangePct, totalReturnPct: result.totalReturnPct, finalValue: result.finalValue }] : [];
-  });
 }

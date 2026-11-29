@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/content/bodies/kalkulacka-vliv-kurzu.jsx` (158 lines)
+**Source:** `frontend/src/pages/content/bodies/kalkulacka-vliv-kurzu.jsx` (111 lines)
 
 ## Imports
 - [[lib.calculators.currencyImpact]]

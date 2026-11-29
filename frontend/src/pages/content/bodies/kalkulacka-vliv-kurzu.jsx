@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { currencyImpact, currencyScenarios } from "../../../lib/calculators/currencyImpact";
+import { currencyImpact } from "../../../lib/calculators/currencyImpact";
 import { parseDecimal } from "../../../lib/calculators/parse";
 import { czk, fieldText, percent } from "../../../lib/calculators/format";
 import { CalcError, CalcResult, NumberField, useMounted } from "../calculators/ui";
@@ -34,7 +34,6 @@ export default function KalkulackaVlivKurzu() {
     amount: parseDecimal(values.amount),
   }), [values]);
   const result = useMemo(() => currencyImpact(input), [input]);
-  const scenarios = useMemo(() => currencyScenarios(input), [input]);
   const invalid = result.ok ? [] : INVALID_FIELDS[result.error] ?? [];
   const field = (name, label, extra = {}) => (
     <NumberField label={label} value={values[name]} onChange={change(name)} readOnly={!mounted} invalid={invalid.includes(name)} {...extra} />
@@ -44,8 +43,8 @@ export default function KalkulackaVlivKurzu() {
     <>
       <p>
         Když investujete v cizí měně, váš výnos v korunách tvoří dvě věci: jak si investice vedla ve své měně a jak se mezitím změnila hodnota té měny
-        vůči koruně. Zadejte výnos investice, procentní změnu kurzu a částku. Kalkulačka spočítá výnos v korunách a rozdělí ho na část z investice
-        a část z kurzu. Nic se neposílá na server a nemusíte se registrovat.
+        vůči koruně. Zadejte výnos investice, procentní změnu kurzu a částku. Kalkulačka spočítá výnos v korunách.
+        Nic se neposílá na server a nemusíte se registrovat.
       </p>
       <p>
         <strong>Toto je model s předpoklady, ne investiční rada ani doporučení.</strong> Zadané procenta jsou ilustrace, ne předpověď kurzu ani výnosu.
@@ -55,7 +54,7 @@ export default function KalkulackaVlivKurzu() {
       <form className="calc-form" onSubmit={(event) => event.preventDefault()} noValidate aria-label="Kalkulačka vlivu měnového kurzu na výnos v korunách">
         {field("returnPct", "Výnos investice v cizí měně (%)", { hint: "Výnos před přepočtem na koruny. Záporné číslo je ztráta.", maxLength: 8 })}
         {field("rateChange", "Změna hodnoty cizí měny vůči koruně (%)", {
-          hint: "Kladné číslo: koruna oslabila, cizí měna je dražší. Záporné číslo: koruna posílila, cizí měna je levnější. Zadáváte procentní změnu, ne kurz.",
+          hint: "Kladné číslo: cizí měna zdražila vůči koruně. Záporné číslo: zlevnila. Zadáváte procentní změnu, ne kurz.",
           maxLength: 8,
         })}
         {field("amount", "Investovaná částka (Kč)", { hint: "Částka při nákupu přepočtená na koruny. Je jen ilustrační.", maxLength: 14 })}
@@ -68,50 +67,9 @@ export default function KalkulackaVlivKurzu() {
             text={
               `Investice s výnosem ${percent(input.returnPct, 1)} ve své měně a změnou hodnoty té měny vůči koruně o ${percent(input.rateChangePct, 1)} `
               + `vynese v korunách ${percent(result.totalReturnPct, 1)}. Z ${czk(input.amount)} se stane ${czk(result.finalValue)}, rozdíl oproti vložené částce je ${czk(result.gain)}. `
-              + `Z toho ${czk(result.investmentPart)} dává samotná investice a ${czk(result.rateEffect)} změna kurzu. `
               + `Výnosy se násobí, proto výsledek není prostý součet ${percent(input.returnPct + input.rateChangePct, 1)}.`
             }
           />
-
-          <table className="calc-table">
-            <caption>Rozklad výnosu v korunách</caption>
-            <thead>
-              <tr><th scope="col">Část</th><th scope="col">Částka</th><th scope="col">Z vložené částky</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Z investice v cizí měně</th>
-                <td>{czk(result.investmentPart)}</td>
-                <td>{percent(input.returnPct, 1)}</td>
-              </tr>
-              <tr>
-                <th scope="row">Ze změny kurzu</th>
-                <td>{czk(result.rateEffect)}</td>
-                <td>{percent((result.rateEffect / input.amount) * 100, 1)}</td>
-              </tr>
-              <tr>
-                <th scope="row">Celkem v korunách</th>
-                <td>{czk(result.gain)}</td>
-                <td>{percent(result.totalReturnPct, 1)}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <table className="calc-table">
-            <caption>Stejný výnos investice při jiné změně kurzu</caption>
-            <thead>
-              <tr><th scope="col">Změna hodnoty cizí měny</th><th scope="col">Výnos v korunách</th><th scope="col">Hodnota v korunách</th></tr>
-            </thead>
-            <tbody>
-              {scenarios.map((row) => (
-                <tr key={row.rateChangePct}>
-                  <th scope="row">{percent(row.rateChangePct, 0)}</th>
-                  <td>{percent(row.totalReturnPct, 1)}</td>
-                  <td>{czk(row.finalValue)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </>
       ) : (
         <CalcError>{ERRORS[result.error]}</CalcError>
@@ -122,11 +80,6 @@ export default function KalkulackaVlivKurzu() {
         Hodnota v korunách je hodnota investice ve své měně vynásobená změnou kurzu. Z toho plyne vzorec{" "}
         <code>výnos v korunách = (1 + výnos investice) × (1 + změna kurzu) − 1</code>. V příkladu výše je to 1,10 × 0,95 − 1 = 4,5 %. Obě
         procenta se násobí, takže výsledek není jejich součet: u 10 % a −5 % by prostý součet dal 5 %, ale kurz působí i na část, kterou investice vydělala.
-      </p>
-      <p>
-        Rozklad na dvě části je tento: část z investice je <code>částka × výnos investice</code> (zisk při původním kurzu) a část z kurzu je{" "}
-        <code>částka × (1 + výnos investice) × změna kurzu</code> (kurz působí na celou vyrostlou hodnotu). Obě části dají dohromady přesně celkový výnos
-        v korunách. Rozklad je konvence: kdybyste nejdřív započítali kurz a pak výnos, rozdělily by se stejná čísla jinak, součet by zůstal stejný.
       </p>
 
       <h2>Co kalkulačka nezohledňuje</h2>

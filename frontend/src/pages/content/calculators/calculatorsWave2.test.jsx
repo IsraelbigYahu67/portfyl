@@ -88,16 +88,15 @@ describe("prerendered worked examples 4-6 (no JavaScript, no browser globals)", 
     expect(html).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 
-  it("vliv kurzu shows 4,5 % for 10 % and a 5 % fall, the split in a table and a what-if table", () => {
+  it("vliv kurzu shows 4,5 % for 10 % and a 5 % fall in a sentence, with no table", () => {
     const html = renderToString(<VlivKurzu />);
     const result = currencyImpact(FX_DEFAULT);
     expect(html).toContain(`vynese v korunách ${percent(result.totalReturnPct, 1)}`);
     expect(html).toContain(percent(4.5, 1));
     expect(html).toContain(czk(104500));
-    expect(html).toContain(`${czk(result.investmentPart)} dává samotná investice a ${czk(result.rateEffect)} změna kurzu`);
+    expect(html).not.toMatch(/dává samotná investice|Rozklad výnosu|Stejný výnos investice při jiné změně/);
     expect(html).toContain("Toto je model s předpoklady, ne investiční rada ani doporučení.");
-    // 1 header + 3 split rows, and 1 header + 5 scenarios.
-    expect(html.match(/<tr>/g)).toHaveLength(4 + 6);
+    expect(html).not.toContain("<table");
     expect(html).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 
@@ -187,18 +186,18 @@ describe("vliv kurzu in the browser", () => {
     expect(screen.getByText(has(`vynese v korunách ${percent(-20, 1)}`))).toBeInTheDocument();
   });
 
-  it("shows an error sentence and no table for text that is not a number, and for a rate fall of 100 %", async () => {
+  it("shows an error sentence and no result for text that is not a number, and for a rate fall of 100 %", async () => {
     await unlocked(VlivKurzu, "Změna hodnoty cizí měny vůči koruně (%)");
     const rate = screen.getByLabelText("Změna hodnoty cizí měny vůči koruně (%)");
     fireEvent.change(rate, { target: { value: "abc" } });
     expect(screen.getByRole("alert")).toHaveTextContent("Změna kurzu musí být číslo");
     expect(rate).toHaveAttribute("aria-invalid", "true");
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByText(has("vynese v korunách"))).not.toBeInTheDocument();
     fireEvent.change(rate, { target: { value: "-100" } });
     expect(screen.getByRole("alert")).toBeInTheDocument();
     fireEvent.change(rate, { target: { value: "-5" } });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("table")).toHaveLength(2);
+    expect(screen.getByText(has("vynese v korunách"))).toBeInTheDocument();
   });
 });
 
@@ -264,7 +263,8 @@ describe("calculator_used analytics for calculators 4-6", () => {
         const field = screen.getByLabelText(label);
         await waitFor(() => expect(field).not.toHaveAttribute("readonly"));
         fireEvent.change(field, { target: { value: "7" } });
-        expect(screen.getAllByRole("table").length).toBeGreaterThan(0);
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        expect(document.querySelector(".calc-result")).not.toBeNull();
         await new Promise((resolve) => setTimeout(resolve, 20));
         expect(adapter.events).toEqual([]);
         unmount();

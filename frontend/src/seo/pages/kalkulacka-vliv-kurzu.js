@@ -8,7 +8,7 @@ export default {
   language: "cs",
   title: "Kalkulačka vlivu měnového kurzu na výnos v korunách",
   heading: "Kalkulačka vlivu měnového kurzu na výnos v Kč",
-  description: "Jak změna kurzu koruny ovlivní výnos investice v cizí měně? Zadejte výnos a procentní změnu kurzu a uvidíte výnos v korunách rozložený na investici a kurz.",
+  description: "Jak změna kurzu koruny ovlivní výnos investice v cizí měně? Zadejte výnos investice a procentní změnu kurzu a uvidíte výnos v korunách.",
   targetQuery: "vliv kurzu na výnos investice v Kč kalkulačka (jak kurz dolaru nebo eura změní zisk v korunách)",
   lastmod: "2026-11-29",
   body: "kalkulacka-vliv-kurzu",

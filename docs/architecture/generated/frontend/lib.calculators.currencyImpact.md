@@ -14,5 +14,5 @@ generated: true
 What a change in the value of a foreign currency does to a return counted in crowns. The visitor types two percentages and an amount, never quoted rates: r = return of the investment in its own (foreign) currency, in %; k = change of the foreign currency's value against the crown, in % (positive: t…
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/lib/calculators/currencyImpact.js` (73 lines)
-**Exports:** `CURRENCY_LIMITS`, `SCENARIO_RATE_CHANGES`, `currencyImpact`, `currencyScenarios`
+**Source:** `frontend/src/lib/calculators/currencyImpact.js` (47 lines)
+**Exports:** `CURRENCY_LIMITS`, `currencyImpact`
