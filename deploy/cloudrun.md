@@ -1214,7 +1214,10 @@ Job (step 5) before deploying the image that contains it.
 | Variable | Where | Notes |
 | --- | --- | --- |
 | `PORTFYL_REFERRALS_ENABLED` | env var | Default `0` (off). Off means no code is issued, `referral_code` at registration is ignored, and nothing is written. Applied only after `PORTFYL_BILLING_ENABLED=1`: the reward needs a paying customer, so do not set it earlier. |
+| `PORTFYL_REFERRAL_LINK_BASE` | env var | Optional. Base of the personal referral link; default `https://portfyl.com` (the link is `<base>/?ref=<code>`). Set it only if the public site moves. |
 | `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` | env var | Default `0`. **Not implemented in this wave: setting it has no effect.** It is reserved for a Stripe credit for a referrer who already pays. Until it is built, such a reward is only recorded as earned (`stripe_credit` / `earned`) and never applied on Stripe. |
+
+`PORTFYL_REFERRALS_ENABLED` also needs a valid `PORTFYL_TRIAL_FINGERPRINT_KEY` (at least 32 characters): the referral codes and guards use the same key as the trial guards, so with no key the program stays off (fail closed). Rotating the key invalidates referral links already in circulation.
 
 **Stripe credit, why it is not built:** Stripe's Managed Payments
 documentation neither confirms nor rules out a customer credit balance or a
