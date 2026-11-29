@@ -32,9 +32,10 @@ function renderWithAnalytics(Body, consent = "accepted") {
 }
 
 describe("registered calculator pages", () => {
-  it("registers the index and three calculators in Czech, dated today, each with a target query", () => {
-    expect(calculatorPages.map((page) => page.path)).toEqual([
+  it("registers the index and the Czech calculators, dated today, each with a target query", () => {
+    expect(calculatorPages.filter((page) => page.language === "cs").map((page) => page.path)).toEqual([
       "/kalkulacky/slozene-uroceni/", "/kalkulacky/dopad-poplatku/", "/kalkulacky/xirr/", "/kalkulacky/",
+      "/kalkulacky/renta/", "/kalkulacky/vliv-kurzu/", "/kalkulacky/reinvestice-dividend/",
     ]);
     for (const page of calculatorPages) {
       expect(page.language).toBe("cs");
@@ -103,7 +104,7 @@ describe("prerendered worked examples (no JavaScript, no browser globals)", () =
       if (page.path === "/kalkulacky/") expect(html).not.toContain(`href="${page.path}"`);
       else expect(html).toContain(`href="${page.path}"`);
     }
-    expect(html.match(/<li>/g)).toHaveLength(3);
+    expect(html.match(/<li>/g)).toHaveLength(6);
   });
 });
 

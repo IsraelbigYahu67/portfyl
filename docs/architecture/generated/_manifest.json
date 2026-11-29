@@ -1,6 +1,6 @@
 {
   "generator": "scripts/build_obsidian_architecture.py",
-  "notes": 371,
+  "notes": 377,
   "hubs": [
     "Account deletion and data lifecycle",
     "Alerts and integrations",
@@ -32,8 +32,8 @@
     "frontend/file": 7,
     "frontend/folder": 19,
     "frontend/hook": 12,
-    "frontend/lib": 54,
-    "frontend/page": 41,
+    "frontend/lib": 57,
+    "frontend/page": 44,
     "ops/folder": 1,
     "ops/ops": 22
   }

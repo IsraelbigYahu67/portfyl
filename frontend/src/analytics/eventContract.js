@@ -31,7 +31,9 @@ const onboardingSteps = new Set(["broker", "choices", "connect", "unsupported"])
 const brokerKeys = new Set([...SUPPORTED_BROKERS.map((broker) => broker.key), "unsupported"]);
 const brokerCheckResults = new Set(["supported", "unsupported"]);
 // Free calculators (growth plan G1): the page's own key, never what was typed.
-const calculators = new Set(["compound-interest", "fee-impact", "xirr"]);
+const calculators = new Set([
+  "compound-interest", "fee-impact", "xirr", "portfolio-income", "currency-impact", "dividend-reinvestment",
+]);
 // Share cards (growth plan G4): the kind of card, and whether the user chose to
 // include absolute amounts (off by default). Add a kind here with its feature.
 const shareCardKinds = new Set(["year"]);

@@ -58,6 +58,9 @@ import napovedaJakPortfylPrepocitavaMeny from "./napoveda-jak-portfyl-prepocitav
 import napovedaVicePortfolii from "./napoveda-vice-portfolii";
 import napovedaNepodporovanyBroker from "./napoveda-nepodporovany-broker";
 import napoveda from "./napoveda";
+import kalkulackaRenta from "./kalkulacka-renta";
+import kalkulackaVlivKurzu from "./kalkulacka-vliv-kurzu";
+import kalkulackaReinvesticeDividend from "./kalkulacka-reinvestice-dividend";
 
 export const CONTENT_PAGES = [
   kalkulackaSlozeneUroceni,
@@ -72,4 +75,7 @@ export const CONTENT_PAGES = [
   napovedaVicePortfolii,
   napovedaNepodporovanyBroker,
   napoveda,
+  kalkulackaRenta,
+  kalkulackaVlivKurzu,
+  kalkulackaReinvesticeDividend,
 ];

@@ -12,5 +12,5 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/content/calculators/charts.jsx` (94 lines)
+**Source:** `frontend/src/pages/content/calculators/charts.jsx` (95 lines)
 **Exports:** `SERIES_COLORS`, `StackedBarsChart`, `TwoLinesChart`
