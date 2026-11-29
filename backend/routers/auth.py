@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from rate_limit import client_ip as _client_ip, rate_limit
 import legal_acceptance
+import referrals
 import trials
 import turnstile
 
@@ -61,6 +62,11 @@ class SessionExchange(BaseModel):
     # Policy" box. Only the literal `true` counts; versions and time are set by
     # the server. Required only when this exchange creates a new account.
     terms_accepted: Any = None
+    # The `?ref=` code of a referral link, sent by the register flow. Used only
+    # when this exchange creates the account and the referral program is on;
+    # anything else (wrong type, malformed, unknown, program off) is ignored
+    # without any visible difference. Never stored in a cookie.
+    referral_code: Any = None
 
 
 class SignupAcceptance(BaseModel):
@@ -103,6 +109,7 @@ def _provision_identity(
     grant_trial: bool = False,
     client_ip: str | None = None,
     terms_accepted: bool = False,
+    referral_code: object = None,
 ) -> tuple[User, bool]:
     """Return the Portfyl user for a verified identity and whether this
     exchange created it (and its personal workspace). With `grant_trial` (the
@@ -175,6 +182,17 @@ def _provision_identity(
             now=_verified_now(),
             client_ip=client_ip,
             actor_user_id=user.id,
+        )
+    if referral_code is not None:
+        # Never raises and never tells the caller what it decided.
+        referrals.register_referral(
+            db,
+            user_id=user.id,
+            email=identity.email,
+            workspace_id=workspace_id,
+            raw_code=referral_code,
+            client_ip=client_ip,
+            now=_verified_now(),
         )
     return user, True
 
@@ -477,6 +495,7 @@ def exchange_session(
         identity,
         grant_trial=is_cloud,
         terms_accepted=terms_accepted,
+        referral_code=payload.referral_code if is_cloud else None,
         # The auth_session rate-limit dependency has already validated this
         # trusted Cloudflare header, so it cannot raise here.
         client_ip=_client_ip(request) if is_cloud else None,

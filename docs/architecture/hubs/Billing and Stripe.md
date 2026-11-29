@@ -17,8 +17,9 @@ Billing is switched off until `PORTFYL_BILLING_ENABLED=1` is set. While it is of
 - **Consent audit**: Managed Payments checkout cannot show custom text, so the customer ticks the "start now, 14-day withdrawal" consent on [[pages.Pricing]]. The API rejects a checkout without it and writes a `billing.checkout.created` audit event ([[audit]]) with the consent version.
 - **Changing plan**: `POST /api/billing/change-plan` books a switch to the other paid plan at the end of the period, with no proration. Cancelling or moving to Free goes through the Customer Portal (`POST /api/billing/portal`).
 - **Webhook**: `POST /api/billing/webhook` checks Stripe's signature and records each event once in [[stripe_events (table)]]. The event only says which subscription changed. [[billing_sync]] then re-fetches the subscription from the Stripe API and writes the result into [[subscriptions (table)]]. A forged or reordered event can therefore never set a status Stripe does not report.
+- **Referral hook**: after it writes a subscription, [[billing_sync]] tells [[referrals]] (`mark_qualified_if_paid`) so the first paid period of an invited workspace qualifies its referral; the reward is created afterwards, outside that transaction (see [[Referrals]]).
 - **Safety net**: the daily `billing_reconcile` job (`POST /api/internal/jobs/billing_reconcile`, see [[routers.internal_jobs]] and [[Jobs and Cloud Scheduler]]) re-reads every customer's subscriptions to catch lost webhooks. A failed renewal keeps paid features on for a 14-day grace period.
-- **Deciding the plan**: [[entitlements]] `resolve_entitlements` picks the effective plan in this order: live subscription, then the private test selection (only while billing is off), then an active free trial, then Free. It also enforces limits and per-capability access on every request.
+- **Deciding the plan**: [[entitlements]] `resolve_entitlements` picks the effective plan in this order: live subscription, then the private test selection (only while billing is off), then an active free trial, then an active referral grant (see [[Referrals]]), then Free. It also enforces limits and per-capability access on every request.
 - **Test switch**: [[routers.test_plans]] (`/api/test-plans`) stores a plan choice in the workspace settings. It is mounted only when billing is off (see the bottom of [[main]]).
 - **Frontend**: [[pages.Pricing]] shows plans and prices ([[lib.planPrices]]) and calls billing or test-plans. [[lib.billingStatusQuery]] reads `/api/billing/status`, and [[components.UpgradePrompt]] is shown when a feature needs a higher plan.
 
@@ -47,6 +48,7 @@ Billing is switched off until `PORTFYL_BILLING_ENABLED=1` is set. While it is of
 
 ## Related hubs
 - [[Free trial]]
+- [[Referrals]]
 - [[Edition boundary]]
 - [[Tenancy and RLS]]
 - [[Jobs and Cloud Scheduler]]

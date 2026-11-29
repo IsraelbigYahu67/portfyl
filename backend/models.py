@@ -399,6 +399,127 @@ class TrialBrokerMark(Base):
     first_seen_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
 
 
+REFERRAL_STATUSES = ("pending", "qualified", "rewarded", "rejected")
+REFERRAL_REWARD_KINDS = ("pro_grant", "stripe_credit")
+REFERRAL_REWARD_STATUSES = ("earned", "granted", "applied")
+
+
+class ReferralCode(Base):
+    """Global, non-tenant: the opaque referral code of one user (referral
+    program, `backend/referrals.py` is the only module that writes it). Only
+    the keyed hash of the code is stored (`code_hash`, looked up when someone
+    registers); the code itself is re-derived from the user id and a secret key
+    when its owner asks for it, so neither the e-mail nor the user id appears
+    in it. `email_fingerprint` and `ip_fingerprint` are HMACs (never the raw
+    values) used by the abuse guards; the IP one is dropped after 30 days."""
+
+    __tablename__ = "referral_codes"
+
+    id = _uuid_primary_key()
+    user_id = Column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+    workspace_id = _workspace_id()
+    code_hash = Column(String(64), nullable=False, unique=True, index=True)
+    email_fingerprint = Column(String(64), nullable=True)
+    ip_fingerprint = Column(String(64), nullable=True)
+    ip_seen_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class Referral(Base):
+    """Global, non-tenant: one invited user and what became of the invitation.
+    Spans two workspaces, so it is reached only through backend code and holds
+    user ids and status, no portfolio data. `referred_*` become NULL when the
+    invited account is deleted (the row stays, so the yearly reward cap cannot
+    be reset by deleting accounts); everything goes when the referrer goes."""
+
+    __tablename__ = "referrals"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN (" + ", ".join(f"'{status}'" for status in REFERRAL_STATUSES) + ")",
+            name="ck_referral_status",
+        ),
+        CheckConstraint(
+            "referred_user_id IS NULL OR referrer_user_id <> referred_user_id",
+            name="ck_referral_not_self",
+        ),
+    )
+
+    id = _uuid_primary_key()
+    public_id = _public_id()
+    referrer_user_id = Column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    referrer_workspace_id = _workspace_id()
+    referred_user_id = Column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        unique=True,
+    )
+    referred_workspace_id = Column(
+        Uuid(as_uuid=True),
+        ForeignKey("workspaces.id", ondelete="SET NULL"),
+        nullable=True,
+        unique=True,
+    )
+    status = Column(String, nullable=False, default="pending", server_default="pending", index=True)
+    reason = Column(String, nullable=True)
+    ip_fingerprint = Column(String(64), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    qualified_at = Column(DateTime(timezone=True), nullable=True)
+    rewarded_at = Column(DateTime(timezone=True), nullable=True)
+    rejected_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class ReferralReward(Base):
+    """Global, non-tenant: the reward a referrer earned for one referral (at
+    most one per referral). `pro_grant` is a Portfyl-owned Pro entitlement of
+    `workspace_id` until `grant_expires_at`; `stripe_credit` is only recorded
+    (`earned`) and applied to Stripe, if ever, by a later, separately switched
+    step."""
+
+    __tablename__ = "referral_rewards"
+    __table_args__ = (
+        CheckConstraint(
+            "reward_kind IN (" + ", ".join(f"'{kind}'" for kind in REFERRAL_REWARD_KINDS) + ")",
+            name="ck_referral_reward_kind",
+        ),
+        CheckConstraint(
+            "status IN (" + ", ".join(f"'{status}'" for status in REFERRAL_REWARD_STATUSES) + ")",
+            name="ck_referral_reward_status",
+        ),
+        CheckConstraint(
+            "reward_kind <> 'pro_grant' OR grant_expires_at IS NOT NULL",
+            name="ck_referral_reward_grant_end",
+        ),
+    )
+
+    id = _uuid_primary_key()
+    referral_id = Column(
+        Uuid(as_uuid=True),
+        ForeignKey("referrals.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+    )
+    workspace_id = _workspace_id()
+    reward_kind = Column(String, nullable=False)
+    status = Column(String, nullable=False, default="earned", server_default="earned", index=True)
+    earned_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    granted_at = Column(DateTime(timezone=True), nullable=True)
+    applied_at = Column(DateTime(timezone=True), nullable=True)
+    grant_expires_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
 class UsageReservation(Base):
     __tablename__ = "usage_reservations"
     __table_args__ = (

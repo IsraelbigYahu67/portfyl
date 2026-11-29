@@ -14,7 +14,7 @@ generated: true
 Server-side edition, plan, resource-limit, and usage enforcement.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `backend/entitlements.py` (653 lines)
+**Source:** `backend/entitlements.py` (663 lines)
 
 ## Imports
 - [[app_settings]]
@@ -24,6 +24,7 @@ Server-side edition, plan, resource-limit, and usage enforcement.
 - [[ledger_mutation]]
 - [[models]]
 - [[plans]]
+- [[referrals]]
 - [[tenancy]]
 - [[trials]]
 
