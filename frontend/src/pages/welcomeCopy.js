@@ -144,7 +144,7 @@ export const COPY = {
       { q: "Co se stane po 10 dnech?", a: "Účet přejde na plán Free. Data zůstanou, jen nad limit Free budou pouze ke čtení.", signupOnly: true },
     ],
     closing: "Podívejte se, jak vypadá portfolio v Portfylu.",
-    footer: { tagline: "Přehled investičního portfolia pro akcie a ETF.", product: "Produkt", legal: "Právní", contact: "Kontakt", examples: "Ukázky" },
+    footer: { tagline: "Přehled investičního portfolia pro akcie a ETF.", product: "Produkt", legal: "Právní", contact: "Kontakt", examples: "Ukázky", help: "Nápověda" },
     legal: [["terms", "Obchodní podmínky"], ["privacy", "Ochrana osobních údajů"], ["security", "Zabezpečení"]], legalLanguage: "cs", legalNavigation: "Právní dokumenty",
   },
   en: {

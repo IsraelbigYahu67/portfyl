@@ -204,7 +204,7 @@ it("shows the hero and the two feature screenshots, and no figure for pictures t
 it("keeps in-page navigation on the page and every other link a normal one", () => {
   renderWelcome({ language: "cs", signupOpen: true });
   const origin = APP_ORIGIN.replace(/[.]/g, "\\.");
-  const allowed = [/^#/, /^\/terms\?lang=cs$/, /^\/privacy\?lang=cs$/, /^\/security\?lang=cs$/, /^\/(en\/|de\/)?$/, /^mailto:support@portfyl\.com$/, new RegExp(`^${origin}/(login|register)`)];
+  const allowed = [/^#/, /^\/terms\?lang=cs$/, /^\/privacy\?lang=cs$/, /^\/security\?lang=cs$/, /^\/(en\/|de\/)?$/, /^\/napoveda\/$/, /^mailto:support@portfyl\.com$/, new RegExp(`^${origin}/(login|register)`)];
   for (const link of screen.getAllByRole("link")) {
     const href = link.getAttribute("href");
     expect(allowed.some((pattern) => pattern.test(href)), href).toBe(true);
