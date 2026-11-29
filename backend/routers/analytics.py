@@ -184,23 +184,32 @@ def _price_to_usd(price: float, ccy: str, fx_series: dict[str, pd.Series], idx) 
     return (float(price) / divisor) * rate
 
 
+# The display currencies the app offers (Settings). Anything else stays USD.
+DISPLAY_CURRENCIES = {"USD", "CZK", "EUR", "GBP", "PLN"}
+
+
 def _usd_series_to_display(
     V: pd.Series,
     C: pd.Series,
     start_date: date,
     display_currency: str,
 ) -> tuple[pd.Series, pd.Series]:
-    """Convert aligned USD value/flow series to the dashboard display currency."""
-    if display_currency.upper() != "CZK":
+    """Convert aligned USD value/flow series to the dashboard display currency.
+
+    Any currency the app offers as a display currency is converted with daily
+    FX (live rate when no history exists); USD and anything unknown stay USD,
+    so a label never claims a currency the numbers are not in."""
+    target = (display_currency or "USD").upper()
+    if target not in DISPLAY_CURRENCIES or target == "USD":
         return V, C
-    czk_usd = _fx_to_usd_series({"CZK"}, start_date, V.index).get("CZK")
-    if czk_usd is None:
-        fallback = _ccy_to_usd("CZK")
-        if fallback <= 0:
+    to_usd = _fx_to_usd_series({target}, start_date, V.index).get(target)
+    if to_usd is None:
+        fallback = _ccy_to_usd(target)
+        if not fallback or fallback <= 0:
             return V, C
         factor = pd.Series(1.0 / fallback, index=V.index)
     else:
-        factor = 1.0 / czk_usd.replace(0, np.nan)
+        factor = 1.0 / to_usd.replace(0, np.nan)
     factor = factor.reindex(V.index, method="ffill").ffill().bfill()
     return V * factor, C * factor
 
