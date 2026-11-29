@@ -12,16 +12,16 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/analytics/` (813 lines)
+**Source:** `frontend/src/analytics/` (829 lines)
 
 ## Files
-- `frontend/src/analytics/AnalyticsPreferences.jsx`
-- `frontend/src/analytics/AnalyticsProvider.jsx`
-- `frontend/src/analytics/ConsentBanner.jsx`
 - `frontend/src/analytics/activationState.js`
 - `frontend/src/analytics/analyticsClient.js`
 - `frontend/src/analytics/analyticsCopy.js`: Localized strings for the consent banner and analytics preferences panel. Language is read from the same localStorage key the landing page and the legal pages use -- no network localization, no IP geolocation.
+- `frontend/src/analytics/AnalyticsPreferences.jsx`
+- `frontend/src/analytics/AnalyticsProvider.jsx`
 - `frontend/src/analytics/consent.js`
+- `frontend/src/analytics/ConsentBanner.jsx`
 - `frontend/src/analytics/eventContract.js`
 - `frontend/src/analytics/useRegisteredActivation.js`
 
