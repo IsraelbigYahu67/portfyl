@@ -3,11 +3,15 @@ import { sourcePath } from "../test/sourcePath";
 import { COPY } from "../pages/welcomeCopy";
 import { HAS_PUBLIC_HOME, LANDING_PATHS, landingLanguage } from "../lib/routes";
 import {
-  DISALLOWED_PATHS, PUBLIC_PAGES, SEZNAM_VERIFICATION, TRAINING_CRAWLERS, alternatesFor, contentPublicPages, headTags, robotsTxt, sitemapXml, structuredData,
+  DISALLOWED_PATHS, PUBLIC_PAGES as ALL_PUBLIC_PAGES, SEZNAM_VERIFICATION, TRAINING_CRAWLERS, alternatesFor, contentPublicPages, headTags, robotsTxt, sitemapXml, structuredData,
 } from "./publicPages";
 import { FIXTURE_PAGES, fixtureCs, fixtureEn, fixtureNoindex, fixtureSolo } from "../test/contentFixtures";
 
-const publicDir = sourcePath(new URL("../../public", import.meta.url));
+// The tests below describe the three landing pages; the registered content
+// pages in ALL_PUBLIC_PAGES are checked in "content pages in the public list".
+const PUBLIC_PAGES = ALL_PUBLIC_PAGES.filter((page) => page.kind !== "content");
+
+const publicDir =sourcePath(new URL("../../public", import.meta.url));
 const publicFile = (path) => `${publicDir}${path}`;
 
 it("lists one page per landing language, each a URL the app renders as that language", () => {
@@ -103,8 +107,9 @@ describe("content pages in the public list", () => {
   const withContent = [...PUBLIC_PAGES, ...contentPublicPages(FIXTURE_PAGES)];
   const page = (path) => withContent.find((candidate) => candidate.path === path);
 
-  it("adds nothing in production and keeps the three landing pages first", () => {
-    expect(contentPublicPages()).toEqual([]);
+  it("lists the registered pages after the three landing pages, which stay first", () => {
+    expect(contentPublicPages().every((candidate) => candidate.kind === "content")).toBe(true);
+    expect(ALL_PUBLIC_PAGES).toEqual([...PUBLIC_PAGES, ...contentPublicPages()]);
     expect(withContent.slice(0, 3)).toEqual(PUBLIC_PAGES);
     expect(PUBLIC_PAGES.every((candidate) => candidate.kind === undefined)).toBe(true);
   });

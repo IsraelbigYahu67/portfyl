@@ -14,6 +14,8 @@ export const ANALYTICS_EVENTS = Object.freeze({
   ONBOARDING_BROKER_PICKED: "onboarding_broker_picked",
   BROKER_CHECK_USED: "broker_check_used",
   BROKER_REQUEST_SENT: "broker_request_sent",
+  CALCULATOR_USED: "calculator_used",
+  SHARE_CARD_CREATED: "share_card_created",
 });
 
 const languages = new Set(["cs", "en", "de"]);
@@ -28,6 +30,15 @@ const onboardingSteps = new Set(["broker", "choices", "connect", "unsupported"])
 // unsupported pick is reported as the fixed marker only.
 const brokerKeys = new Set([...SUPPORTED_BROKERS.map((broker) => broker.key), "unsupported"]);
 const brokerCheckResults = new Set(["supported", "unsupported"]);
+// Free calculators (growth plan G1): the page's own key, never what was typed.
+const calculators = new Set(["compound-interest", "fee-impact", "xirr"]);
+// Share cards (growth plan G4): the kind of card, and whether the user chose to
+// include absolute amounts (off by default). Add a kind here with its feature.
+const shareCardKinds = new Set(["year"]);
+
+function booleanField(value) {
+  return typeof value === "boolean" ? value : null;
+}
 
 function stringField(value, { max = 80, values } = {}) {
   if (typeof value !== "string") return null;
@@ -50,6 +61,9 @@ const fields = Object.freeze({
   step: (value) => stringField(value, { values: onboardingSteps }),
   broker_key: (value) => stringField(value, { values: brokerKeys }),
   result: (value) => stringField(value, { values: brokerCheckResults }),
+  calculator: (value) => stringField(value, { values: calculators }),
+  kind: (value) => stringField(value, { values: shareCardKinds }),
+  with_amounts: booleanField,
 });
 
 const schemas = Object.freeze({
@@ -66,6 +80,8 @@ const schemas = Object.freeze({
   [ANALYTICS_EVENTS.ONBOARDING_BROKER_PICKED]: ["broker_key"],
   [ANALYTICS_EVENTS.BROKER_CHECK_USED]: ["result", "language"],
   [ANALYTICS_EVENTS.BROKER_REQUEST_SENT]: [],
+  [ANALYTICS_EVENTS.CALCULATOR_USED]: ["calculator", "language"],
+  [ANALYTICS_EVENTS.SHARE_CARD_CREATED]: ["kind", "with_amounts"],
 });
 
 function fail(strict, message) {

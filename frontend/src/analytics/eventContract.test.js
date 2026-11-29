@@ -17,6 +17,8 @@ const validEvents = [
   ["onboarding_broker_picked", { broker_key: "xtb" }],
   ["broker_check_used", { result: "supported", language: "cs" }],
   ["broker_request_sent", {}],
+  ["calculator_used", { calculator: "compound-interest", language: "cs" }],
+  ["share_card_created", { kind: "year", with_amounts: false }],
 ];
 
 describe("activation event contract", () => {
@@ -131,6 +133,25 @@ describe("activation event contract", () => {
         expect(sanitizeEvent(name, { source_type: "demo" }, { strict: true }).properties).toEqual({ source_type: "demo" });
       }
     });
+  });
+
+  it("accepts calculator_used for the three calculators only, and never a typed value", () => {
+    for (const calculator of ["compound-interest", "fee-impact", "xirr"]) {
+      expect(sanitizeEvent("calculator_used", { calculator, language: "cs" }, { strict: true }).properties).toEqual({ calculator, language: "cs" });
+    }
+    expect(() => sanitizeEvent("calculator_used", { calculator: "retirement", language: "cs" }, { strict: true })).toThrow(/calculator/);
+    expect(sanitizeEvent("calculator_used", { calculator: "xirr" }, { strict: false })).toBeNull();
+    expect(() => sanitizeEvent("calculator_used", { calculator: "xirr", language: "cs", years: 20 }, { strict: true })).toThrow(/years/);
+    expect(() => sanitizeEvent("calculator_used", { calculator: "xirr", language: "cs", result: "7,2 %" }, { strict: true })).toThrow(/result/);
+  });
+
+  it("accepts share_card_created with a card kind and a real boolean", () => {
+    expect(sanitizeEvent("share_card_created", { kind: "year", with_amounts: true }, { strict: true }).properties).toEqual({ kind: "year", with_amounts: true });
+    expect(sanitizeEvent("share_card_created", { kind: "year", with_amounts: false }, { strict: true }).properties).toEqual({ kind: "year", with_amounts: false });
+    expect(() => sanitizeEvent("share_card_created", { kind: "year", with_amounts: "false" }, { strict: true })).toThrow(/with_amounts/);
+    expect(() => sanitizeEvent("share_card_created", { kind: "portfolio", with_amounts: false }, { strict: true })).toThrow(/kind/);
+    expect(sanitizeEvent("share_card_created", { kind: "year" }, { strict: false })).toBeNull();
+    expect(() => sanitizeEvent("share_card_created", { kind: "year", with_amounts: false, value: 1 }, { strict: true })).toThrow(/value/);
   });
 
   it("keeps forbidden data-category words out of the contract source", () => {
