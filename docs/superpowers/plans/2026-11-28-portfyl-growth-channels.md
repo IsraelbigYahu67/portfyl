@@ -274,16 +274,27 @@ Rules (owner decision D1 confirms the reward):
 
 - Every user has one personal referral link `https://portfyl.com/?ref=<code>`
   (an opaque random code, not the e-mail or user ID).
-- The referred person gets a longer Pro trial (proposal: 30 days instead of
-  10). The referrer gets one month of Pro **when the referred workspace pays
-  its first invoice**, not at sign-up. Both rewards are Portfyl-owned
-  entitlement grants, like the trial, not Stripe coupons.
-- **Open question for D1:** a referrer who already pays gains nothing from a
-  Portfyl-side Pro grant, because Stripe still charges them. Either the reward
-  for paying referrers is a Stripe-side credit (first check in Stripe's docs
-  whether Managed Payments supports customer balance credits or coupons on
-  subscriptions), or the reward is something else for them. Decide before
-  building.
+- **Decided (D1, 2026-11-29):** the referred person gets the **normal** trial
+  (10 days, unchanged); the referral code only assigns the referrer. The
+  referrer gets one month of Pro **when the referred workspace pays its first
+  invoice**, not at sign-up. The reward is a Portfyl-owned entitlement grant,
+  like the trial, not a Stripe coupon.
+- **Open question (Stripe credit):** a referrer who already pays gains nothing
+  from a Portfyl-side Pro grant, because Stripe still charges them. The owner
+  wants a Stripe credit for them. **Stripe documentation check, 2026-11-29:**
+  the Managed Payments documentation neither confirms nor rules out a customer
+  credit balance or a discount on a subscription, so it must first be tested in
+  the Stripe sandbox. In wave 3 such a reward is only **recorded as earned**
+  (`stripe_credit` / `earned`) and is not applied on Stripe; the switch
+  `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` (default off) has no implementation.
+- **Switch:** `PORTFYL_REFERRALS_ENABLED` (default off), applied only after
+  `PORTFYL_BILLING_ENABLED=1`.
+- **Status of wave 3 (2026-11-29):** W3-a (this program) is **in progress
+  behind the switch**: backend, docs and legal drafts are being written and
+  nothing is switched on. W3-b (read-only share links, G4 part B) is **not
+  started**; it waits for three conditions (market-data rights for public
+  display, the security review, and the isolation-matrix rows), and because it
+  needs a migration it runs after W3-a merges.
 - Abuse guards: reuse the trial guard fingerprints (`backend/trials.py`:
   canonical e-mail, IP window, broker account and history marks). A referral
   whose new user matches the referrer on any of them is rejected silently.
@@ -463,9 +474,16 @@ the content is there with JavaScript off.
 
 ## 8. Owner decisions
 
-- **D1.** Referral reward: how long the referred person's trial is (30 days
-  proposed), the referrer's reward, and what a referrer who already pays gets
-  (Stripe credit, if Managed Payments allows it, or something else).
+- **D1.** Referral reward. **Decided 2026-11-29:** the referred person gets the
+  normal 10-day trial (not a longer one); the referrer gets 1 month of Pro when
+  the referred workspace first pays an invoice, as a Portfyl-owned entitlement
+  grant (not a Stripe coupon). **Still open:** what a referrer who already pays
+  gets. The owner wants a Stripe credit, but the Stripe Managed Payments
+  documentation neither confirms nor rules out a customer credit balance or a
+  discount on a subscription (checked 2026-11-29); a sandbox test must answer
+  it first. Until then the reward is only recorded (`stripe_credit` /
+  `earned`) and not applied on Stripe. Wave 3 status: W3-a in progress behind
+  `PORTFYL_REFERRALS_ENABLED`; W3-b not started (see G5).
 - **D2.** Year card: where the button lives (Dashboard or Analytics), and
   confirm the default is percentages and weights only, amounts opt-in.
 - **D3.** Videos and public screenshots use synthetic or blurred prices until
