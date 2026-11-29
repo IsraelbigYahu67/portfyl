@@ -28,7 +28,9 @@ from routers.portfolio import (
     _is_t212,
     _normalize_t212,
     _normalize_t212_detailed,
+    commit_import_csv,
     import_csv,
+    preview_import_csv,
 )
 from tests.helpers import T212_COVERAGE_FIELDS, make_t212_connection_with_coverage, make_txn
 
@@ -489,3 +491,76 @@ def test_t212_full_export_replace_clears_history_coverage(db_session, default_po
     assert result["replaced"] is True
     db_session.refresh(connection)
     assert [getattr(connection, field) for field in T212_COVERAGE_FIELDS] == [None] * len(T212_COVERAGE_FIELDS)
+
+
+def _split_leg(action: str, shares: float, price: float, export_id: str = "") -> dict:
+    return {
+        "Action": action,
+        "Time (UTC)": "2026-07-16 07:32:21",
+        "Ticker": "GNPX",
+        "No. of shares": shares,
+        "Price / share": price,
+        "Currency (Price / share)": "USD",
+        "ID": export_id,
+        "Total": 646.40,
+        "Currency (Total)": "CZK",
+    }
+
+
+@pytest.mark.parametrize("with_export_ids", [True, False])
+def test_split_repeated_in_overlap_of_joined_exports_is_applied_once(
+    db_session, default_portfolio, request_context, with_export_ids,
+):
+    """Two overlapping exports joined by hand repeat the split rows. The repeat
+    is a duplicate (dropped by import de-duplication), so the import is
+    accepted and the split is stored exactly once, not rejected."""
+    open_id, close_id = ("split-open-1", "split-close-1") if with_export_ids else ("", "")
+    legs = [
+        _split_leg("Stock split open", 15, 2.08, open_id),
+        _split_leg("Stock split close", 0.68, 45.79, close_id),
+    ]
+    payload = pd.DataFrame([
+        *legs,  # first export
+        {  # a row only the first export has
+            "Action": "Deposit", "Time (UTC)": "2026-01-19 19:21:23", "Ticker": "",
+            "No. of shares": "", "Price / share": "", "ID": "deposit-1",
+            "Total": 68050, "Currency (Total)": "CZK",
+        },
+        *legs,  # second export repeats the split inside the overlap
+    ]).to_csv(index=False).encode()
+
+    def upload():
+        return UploadFile(filename="joined-t212.csv", file=io.BytesIO(payload))
+
+    preview = preview_import_csv(
+        file=upload(), replace=False, db=db_session,
+        portfolio=default_portfolio, _context=request_context,
+    )
+    assert preview["counts"]["duplicates_in_file"] == 2
+    assert preview["counts"]["added"] == 3
+
+    commit_import_csv(
+        file=upload(), preview_id=preview["preview_id"], replace=False,
+        db=db_session, portfolio=default_portfolio, context=request_context,
+    )
+
+    stored = db_session.query(Transaction).filter(
+        Transaction.portfolio_id == default_portfolio.id
+    ).all()
+    assert sorted(t.type for t in stored) == ["deposit", "split_close", "split_open"]
+
+
+def test_conflicting_second_split_leg_is_still_rejected():
+    """The safety check stays: a different second open leg for the same split
+    (not a verbatim repeat) is ambiguous and must reject the import."""
+    df = pd.DataFrame([
+        _split_leg("Stock split open", 15, 2.08, "open-a"),
+        _split_leg("Stock split open", 15, 2.08, "open-b"),
+        _split_leg("Stock split close", 0.68, 45.79, "close-a"),
+    ])
+    df.columns = df.columns.str.lower().str.strip()
+
+    _, _, errors = _normalize_t212_detailed(df)
+
+    assert len(errors) == 1
+    assert "exactly one open and one close leg" in errors[0]

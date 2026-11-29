@@ -64,7 +64,14 @@ test("renders nothing for an unknown `only` guide", () => {
 test("has a Trading 212 guide", () => {
   render(<MemoryRouter><BrokerGuides only="trading212" /></MemoryRouter>);
   expect(screen.getByRole("heading", { name: "How to get the file from Trading 212" })).toBeInTheDocument();
-  expect(screen.getByText("Export history")).toBeInTheDocument();
+  expect(screen.getByText("Export history")).toBeInTheDocument();
+  expect(screen.getByText(/replaces the whole portfolio.*join them into one CSV file/)).toBeInTheDocument();
+});
+
+test("does not promise safe overlapping exports for Trading 212", () => {
+  mount();
+  const note = screen.getByText(/overlapping exports are safe/);
+  expect(note).toHaveTextContent("For brokers other than Trading 212");
 });
 
 test("shows a guide's screenshots lazily after its steps", () => {

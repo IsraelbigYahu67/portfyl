@@ -877,7 +877,7 @@ export default {
   "Give it the <b>Read</b> permission for the <b>Real</b> environment.": "Nadaj mu uprawnienie <b>Read</b> dla środowiska <b>Real</b>.",
   "Paste the key in <link>Settings → Connections</link>.": "Wklej klucz w <link>Ustawienia → Połączenia</link>.",
   "How to export from your broker": "Jak wyeksportować dane od brokera",
-  "Rows already in the portfolio are recognized and skipped, so overlapping exports are safe.": "Wiersze, które już są w portfelu, zostaną rozpoznane i pominięte, więc nakładające się eksporty są bezpieczne.",
+  "For brokers other than Trading 212, rows already in the portfolio are recognized and skipped, so overlapping exports are safe.": "W przypadku brokerów innych niż Trading 212 wiersze, które już są w portfelu, zostaną rozpoznane i pominięte, więc nakładające się eksporty są bezpieczne.",
   "your own transactions": "Twoje własne transakcje",
   "sample data": "dane przykładowe",
   "{list} and {last}": "{list} i {last}",
@@ -1520,6 +1520,7 @@ export default {
   // onboarding-flow Task 6
   "In Trading 212 open <b>History</b> and choose <b>Export history</b>.": "W Trading 212 otwórz <b>History</b> i wybierz <b>Export history</b>.",
   "Choose the whole period and every data type, then download the CSV and upload it here.": "Wybierz cały okres i wszystkie typy danych, pobierz plik CSV i prześlij go tutaj.",
+  "A Trading 212 upload replaces the whole portfolio. If you have several exports, join them into one CSV file first (rows repeated in the overlap are removed) and upload that.": "Przesłanie pliku z Trading 212 zastępuje cały portfel. Jeśli masz kilka eksportów, najpierw połącz je w jeden plik CSV (wiersze powtórzone w części wspólnej zostaną usunięte) i prześlij go.",
   "How to get the file from {broker}": "Jak pobrać plik z {broker}",
   // onboarding-flow Task 7
   "Notify me when {name} is supported": "Powiadom mnie, gdy {name} będzie obsługiwany",

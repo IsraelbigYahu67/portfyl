@@ -24,6 +24,7 @@ function guides(t) {
       steps: [
         ink(t("In Trading 212 open <b>History</b> and choose <b>Export history</b>.")),
         t("Choose the whole period and every data type, then download the CSV and upload it here."),
+        t("A Trading 212 upload replaces the whole portfolio. If you have several exports, join them into one CSV file first (rows repeated in the overlap are removed) and upload that."),
       ],
     },
     {
@@ -124,7 +125,7 @@ export default function BrokerGuides({ initialOpen = null, only = null }) {
     <section aria-labelledby="broker-guides-heading" className="card space-y-3">
       <div>
         <h2 id="broker-guides-heading" className="font-semibold">{t("How to export from your broker")}</h2>
-        <p className="mt-1 text-xs text-muted">{t("Rows already in the portfolio are recognized and skipped, so overlapping exports are safe.")}</p>
+        <p className="mt-1 text-xs text-muted">{t("For brokers other than Trading 212, rows already in the portfolio are recognized and skipped, so overlapping exports are safe.")}</p>
       </div>
       <ul className="space-y-2">
         {guides(t).map((guide) => {

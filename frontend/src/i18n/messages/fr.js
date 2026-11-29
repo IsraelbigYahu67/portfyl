@@ -877,7 +877,7 @@ export default {
   "Give it the <b>Read</b> permission for the <b>Real</b> environment.": "Donnez-lui l'autorisation <b>Read</b> pour l'environnement <b>Real</b>.",
   "Paste the key in <link>Settings → Connections</link>.": "Collez la clé dans <link>Paramètres → Connexions</link>.",
   "How to export from your broker": "Comment exporter depuis votre broker",
-  "Rows already in the portfolio are recognized and skipped, so overlapping exports are safe.": "Les lignes déjà dans le portefeuille sont reconnues et ignorées : des exports qui se chevauchent ne posent pas de problème.",
+  "For brokers other than Trading 212, rows already in the portfolio are recognized and skipped, so overlapping exports are safe.": "Pour les brokers autres que Trading 212, les lignes déjà dans le portefeuille sont reconnues et ignorées : des exports qui se chevauchent ne posent pas de problème.",
   "your own transactions": "vos propres transactions",
   "sample data": "des données d'exemple",
   "{list} and {last}": "{list} et {last}",
@@ -1520,6 +1520,7 @@ export default {
   // onboarding-flow Task 6
   "In Trading 212 open <b>History</b> and choose <b>Export history</b>.": "Dans Trading 212, ouvrez <b>History</b> et choisissez <b>Export history</b>.",
   "Choose the whole period and every data type, then download the CSV and upload it here.": "Choisissez toute la période et tous les types de données, téléchargez le CSV puis importez-le ici.",
+  "A Trading 212 upload replaces the whole portfolio. If you have several exports, join them into one CSV file first (rows repeated in the overlap are removed) and upload that.": "Un import Trading 212 remplace tout le portefeuille. Si vous avez plusieurs exports, réunissez-les d'abord dans un seul fichier CSV (les lignes répétées dans le chevauchement sont supprimées), puis importez-le.",
   "How to get the file from {broker}": "Comment obtenir le fichier de {broker}",
   // onboarding-flow Task 7
   "Notify me when {name} is supported": "Me prévenir quand {name} sera pris en charge",

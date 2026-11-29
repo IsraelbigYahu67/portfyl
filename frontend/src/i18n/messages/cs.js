@@ -877,7 +877,7 @@ export default {
   "Give it the <b>Read</b> permission for the <b>Real</b> environment.": "Dejte mu oprávnění <b>Read</b> pro prostředí <b>Real</b>.",
   "Paste the key in <link>Settings → Connections</link>.": "Vložte klíč v <link>Nastavení → Připojení</link>.",
   "How to export from your broker": "Jak exportovat data od brokera",
-  "Rows already in the portfolio are recognized and skipped, so overlapping exports are safe.": "Řádky, které už v portfoliu jsou, se rozpoznají a přeskočí, takže překrývající se exporty jsou v pořádku.",
+  "For brokers other than Trading 212, rows already in the portfolio are recognized and skipped, so overlapping exports are safe.": "U jiných brokerů než Trading 212 se řádky, které už v portfoliu jsou, rozpoznají a přeskočí, takže překrývající se exporty jsou v pořádku.",
   "your own transactions": "vaše vlastní transakce",
   "sample data": "ukázková data",
   "{list} and {last}": "{list} a {last}",
@@ -1520,6 +1520,7 @@ export default {
   // onboarding-flow Task 6
   "In Trading 212 open <b>History</b> and choose <b>Export history</b>.": "V Trading 212 otevřete <b>History</b> a zvolte <b>Export history</b>.",
   "Choose the whole period and every data type, then download the CSV and upload it here.": "Zvolte celé období a všechny typy dat, stáhněte CSV a nahrajte ho sem.",
+  "A Trading 212 upload replaces the whole portfolio. If you have several exports, join them into one CSV file first (rows repeated in the overlap are removed) and upload that.": "Nahrání souboru z Trading 212 nahradí celé portfolio. Máte-li několik exportů, nejdřív je spojte do jednoho souboru CSV (řádky opakující se v překryvu se odstraní) a nahrajte ten.",
   "How to get the file from {broker}": "Jak získat soubor z {broker}",
   // onboarding-flow Task 7
   "Notify me when {name} is supported": "Dejte mi vědět, až bude {name} podporován",

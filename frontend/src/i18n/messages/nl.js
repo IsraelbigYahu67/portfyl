@@ -877,7 +877,7 @@ export default {
   "Give it the <b>Read</b> permission for the <b>Real</b> environment.": "Geef hem de rechten <b>Read</b> voor de omgeving <b>Real</b>.",
   "Paste the key in <link>Settings → Connections</link>.": "Plak de sleutel in <link>Instellingen → Koppelingen</link>.",
   "How to export from your broker": "Zo exporteer je bij je broker",
-  "Rows already in the portfolio are recognized and skipped, so overlapping exports are safe.": "Rijen die al in de portefeuille staan, worden herkend en overgeslagen, dus overlappende exports zijn veilig.",
+  "For brokers other than Trading 212, rows already in the portfolio are recognized and skipped, so overlapping exports are safe.": "Bij andere brokers dan Trading 212 worden rijen die al in de portefeuille staan, herkend en overgeslagen, dus overlappende exports zijn veilig.",
   "your own transactions": "je eigen transacties",
   "sample data": "voorbeeldgegevens",
   "{list} and {last}": "{list} en {last}",
@@ -1520,6 +1520,7 @@ export default {
   // onboarding-flow Task 6
   "In Trading 212 open <b>History</b> and choose <b>Export history</b>.": "Open in Trading 212 <b>History</b> en kies <b>Export history</b>.",
   "Choose the whole period and every data type, then download the CSV and upload it here.": "Kies de hele periode en alle gegevenstypen, download de CSV en upload hem hier.",
+  "A Trading 212 upload replaces the whole portfolio. If you have several exports, join them into one CSV file first (rows repeated in the overlap are removed) and upload that.": "Een upload van Trading 212 vervangt de hele portefeuille. Heb je meerdere exports, voeg ze dan eerst samen in één CSV-bestand (rijen die in de overlap dubbel voorkomen, worden verwijderd) en upload dat.",
   "How to get the file from {broker}": "Zo haal je het bestand uit {broker}",
   // onboarding-flow Task 7
   "Notify me when {name} is supported": "Laat het me weten als {name} wordt ondersteund",

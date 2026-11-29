@@ -877,7 +877,7 @@ export default {
   "Give it the <b>Read</b> permission for the <b>Real</b> environment.": "Geben Sie ihm die Berechtigung <b>Read</b> für die Umgebung <b>Real</b>.",
   "Paste the key in <link>Settings → Connections</link>.": "Fügen Sie den Schlüssel unter <link>Einstellungen → Verbindungen</link> ein.",
   "How to export from your broker": "So exportieren Sie bei Ihrem Broker",
-  "Rows already in the portfolio are recognized and skipped, so overlapping exports are safe.": "Bereits vorhandene Zeilen werden erkannt und übersprungen, überlappende Exporte sind also sicher.",
+  "For brokers other than Trading 212, rows already in the portfolio are recognized and skipped, so overlapping exports are safe.": "Bei anderen Brokern als Trading 212 werden bereits vorhandene Zeilen erkannt und übersprungen, überlappende Exporte sind also sicher.",
   "your own transactions": "Ihre eigenen Transaktionen",
   "sample data": "Beispieldaten",
   "{list} and {last}": "{list} und {last}",
@@ -1520,6 +1520,7 @@ export default {
   // onboarding-flow Task 6
   "In Trading 212 open <b>History</b> and choose <b>Export history</b>.": "Öffnen Sie in Trading 212 <b>History</b> und wählen Sie <b>Export history</b>.",
   "Choose the whole period and every data type, then download the CSV and upload it here.": "Wählen Sie den gesamten Zeitraum und alle Datentypen, laden Sie die CSV-Datei herunter und laden Sie sie hier hoch.",
+  "A Trading 212 upload replaces the whole portfolio. If you have several exports, join them into one CSV file first (rows repeated in the overlap are removed) and upload that.": "Ein Trading-212-Upload ersetzt das gesamte Portfolio. Wenn Sie mehrere Exporte haben, fügen Sie sie zuerst zu einer CSV-Datei zusammen (in der Überlappung wiederholte Zeilen werden entfernt) und laden Sie diese hoch.",
   "How to get the file from {broker}": "So erhalten Sie die Datei von {broker}",
   // onboarding-flow Task 7
   "Notify me when {name} is supported": "Benachrichtige mich, wenn {name} unterstützt wird",

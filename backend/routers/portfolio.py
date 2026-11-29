@@ -39,7 +39,7 @@ from ledger_mutation import acquire_workspace_ledger_lock, is_broker_managed
 from cache import tenant_cache_key
 from tenancy import RequestContext, get_request_context, require_csrf
 import market_data
-from import_workflow import build_preview
+from import_workflow import build_preview, canonical_transaction, deduplicate_rows
 from import_undo import (
     capture_portfolio_state,
     clear_undo_snapshot,
@@ -97,7 +97,10 @@ def _t212_action_to_type(action: str) -> str | None:
         return "dividend"
     if a in _T212_CASH_ACTIONS:
         return _T212_CASH_ACTIONS[a]
-    return None  # lending interest / unknown → skip
+    # Not a buy/sell/dividend/cash action. Lending interest is already mapped to
+    # "interest" via _T212_CASH_ACTIONS; an unknown action returns None and the
+    # caller reports it as an import error (it is not silently skipped).
+    return None
 
 
 def _t212_num(row, col) -> float | None:
@@ -195,15 +198,13 @@ def _normalize_t212_detailed(df: pd.DataFrame) -> tuple[list[dict], int, list[st
                 continue
             split_key = (ticker, txn_time.isoformat())
             event = split_events.setdefault(
-                split_key, {"open": 0, "close": 0, "rows": []}
+                split_key, {"open": 0, "close": 0, "rows": [], "seen": set()}
             )
             leg = "open" if action_lc.endswith("open") else "close"
-            event[leg] += 1
-            event["rows"].append(row_num)
             currency = normalize_currency(_t212_str(row, "currency (price / share)", "USD"))
             rate = _t212_num(row, "exchange rate")
             fx_to_czk = 1.0 if currency == "CZK" else (1.0 / rate if rate else None)
-            rows.append({
+            split_row = {
                 "ticker": ticker,
                 "name": _t212_str(row, "name", ticker),
                 "type": "split_open" if action_lc.endswith("open") else "split_close",
@@ -216,7 +217,18 @@ def _normalize_t212_detailed(df: pd.DataFrame) -> tuple[list[dict], int, list[st
                 "cash_amount": None,
                 "cash_currency": None,
                 **_t212_csv_provenance(row, txn_time, leg=leg),
-            })
+            }
+            # A leg repeated verbatim (the same export id, or the same business
+            # fields when the export has no id) is a duplicate that import
+            # de-duplication later drops, so it counts once. That keeps a split
+            # in the overlap of two hand-joined exports valid, while a second,
+            # different leg still fails the one-open-one-close check below.
+            identity = canonical_transaction(split_row)
+            if identity not in event["seen"]:
+                event["seen"].add(identity)
+                event[leg] += 1
+                event["rows"].append(row_num)
+            rows.append(split_row)
             continue
 
         if action_lc == "currency conversion":
@@ -1303,7 +1315,9 @@ def import_csv(
                     "errors": normalization_errors,
                 },
             )
-        new_rows = normalised
+        # Drop verbatim repeats (e.g. the overlap of two exports joined by hand)
+        # so a repeated row, a split included, is never stored twice.
+        new_rows, _ = deduplicate_rows(normalised)
         time_col = "time (utc)" if "time (utc)" in df.columns else "time"
         # SQLite persists DateTime without timezone metadata; store a naive UTC
         # value and normalize it back to aware UTC inside broker sync.
