@@ -46,4 +46,14 @@
 // fails on a bad one. Prerender, sitemap.xml, robots.txt, hreflang and the
 // backend all read this one list through `src/seo/publicPages.js`. Tests use
 // fixture pages passed in as an override; never add one here.
-export const CONTENT_PAGES = [];
+import kalkulackaSlozeneUroceni from "./kalkulacka-slozene-uroceni";
+import kalkulackaDopadPoplatku from "./kalkulacka-dopad-poplatku";
+import kalkulackaXirr from "./kalkulacka-xirr";
+import kalkulacky from "./kalkulacky";
+
+export const CONTENT_PAGES = [
+  kalkulackaSlozeneUroceni,
+  kalkulackaDopadPoplatku,
+  kalkulackaXirr,
+  kalkulacky,
+];

@@ -7,9 +7,10 @@ import { FIXTURE_PAGES, fixtureCs, fixtureEn, fixtureNoindex, fixtureSolo } from
 
 const make = (overrides) => ({ ...fixtureCs, ...overrides });
 
-it("ships an empty registry that validates: no page is a placeholder", () => {
-  expect(CONTENT_PAGES).toEqual([]);
-  expect(normalizeContentPages(CONTENT_PAGES)).toEqual([]);
+it("ships a registry that validates: every entry is a real page, none is a placeholder", () => {
+  const pages = normalizeContentPages(CONTENT_PAGES);
+  expect(pages).toHaveLength(CONTENT_PAGES.length);
+  for (const page of pages) expect(page.path).not.toMatch(/fixture|placeholder|example/);
 });
 
 it("accepts the fixture pages and fills in the defaults", () => {
