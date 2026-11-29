@@ -4,6 +4,7 @@
 export default {
   path: "/kalkulacky/xirr/",
   language: "cs",
+  group: "kalkulacka-xirr", // hreflang group shared with /en/calculators/xirr/
   title: "Kalkulačka XIRR: roční výnos z vašich vkladů",
   heading: "Kalkulačka XIRR: roční výnos z vašich vkladů a hodnoty účtu",
   description: "Zadejte data a částky svých vkladů a hodnotu účtu a spočítejte XIRR, roční výnos s ohledem na to, kdy jste peníze vložili. Vysvětlení vzorce, zdarma, bez registrace.",

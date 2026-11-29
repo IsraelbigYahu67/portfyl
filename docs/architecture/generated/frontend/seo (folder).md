@@ -12,10 +12,14 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/seo/` (643 lines)
+**Source:** `frontend/src/seo/` (718 lines)
 
 ## Files
 - `frontend/src/seo/contentPages.js`: Validation and defaults for the content-page registry (src/seo/pages/index.js). Pure data in, pure data out: publicPages.js merges the result into PUBLIC_PAGES, and pages/content/ContentRoute.jsx reads it to render. A bad entry throws here, so the prerender (and with it `npm run build:cloud`) fails…
+- `frontend/src/seo/pages/calculator-compound-interest.js`: English version of the compound interest calculator (growth plan G1, W2-c2). Shares the hreflang group with the Czech page. Amounts stay in CZK. targetQuery still needs the keyword check (Search Console, autocomplete) before it is final.
+- `frontend/src/seo/pages/calculator-fee-impact.js`: English version of the fee impact calculator (growth plan G1, W2-c2). Shares the hreflang group with the Czech page. No broker fee table: the visitor types their own fees. Amounts stay in CZK. targetQuery still needs the keyword check (Search Console, autocomplete) before it is final.
+- `frontend/src/seo/pages/calculator-xirr.js`: English version of the XIRR calculator (growth plan G1, W2-c2). Shares the hreflang group with the Czech page. Amounts stay in CZK. targetQuery still needs the keyword check (Search Console, autocomplete) before it is final.
+- `frontend/src/seo/pages/calculators.js`: English index of the free calculators (growth plan G1, W2-c2). Its body lists the English calculators from the registry by path prefix, so nothing here names them. Shares the hreflang group "kalkulacky-index" with the Czech index. A plain list that does not touch a decision, so no "not investment a…
 - `frontend/src/seo/pages/index.js`: The registry of public content pages (guides, broker and feature pages, explainers, trust pages) on portfyl.com. It is EMPTY on purpose until a page is written and reviewed by a person: nothing here is a placeholder.
 - `frontend/src/seo/pages/kalkulacka-dopad-poplatku.js`: Fee impact calculator (growth plan G1, calculator 2). Czech only for now (owner decision D6). No broker fee table: the visitor types their own fees. targetQuery still needs the keyword check with the Sklik keyword tool and Search Console before it is final.
 - `frontend/src/seo/pages/kalkulacka-reinvestice-dividend.js`: Dividend reinvestment calculator (growth plan G1, calculator 6). Czech only for now (owner decision D6). A model with chosen assumptions, no real security and no tax content. targetQuery still needs the keyword check with the Sklik keyword tool and Search Console before it is final.

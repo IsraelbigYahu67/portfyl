@@ -61,6 +61,10 @@ import napoveda from "./napoveda";
 import kalkulackaRenta from "./kalkulacka-renta";
 import kalkulackaVlivKurzu from "./kalkulacka-vliv-kurzu";
 import kalkulackaReinvesticeDividend from "./kalkulacka-reinvestice-dividend";
+import calculatorCompoundInterest from "./calculator-compound-interest";
+import calculatorFeeImpact from "./calculator-fee-impact";
+import calculatorXirr from "./calculator-xirr";
+import calculators from "./calculators";
 
 export const CONTENT_PAGES = [
   kalkulackaSlozeneUroceni,
@@ -78,4 +82,8 @@ export const CONTENT_PAGES = [
   kalkulackaRenta,
   kalkulackaVlivKurzu,
   kalkulackaReinvesticeDividend,
+  calculatorCompoundInterest,
+  calculatorFeeImpact,
+  calculatorXirr,
+  calculators,
 ];
