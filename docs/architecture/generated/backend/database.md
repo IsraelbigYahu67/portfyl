@@ -13,10 +13,10 @@ generated: true
 
 **Hub:** [[Backend]] · [[Database and migrations]]
 **Source:** `backend/database.py` (229 lines)
-`EXPECTED_ALEMBIC_HEAD` = `0029_terms_acceptances`
+`EXPECTED_ALEMBIC_HEAD` = `0030_referrals`
 
 ## Expected Alembic head
-- [[0029_terms_acceptances]]
+- [[0030_referrals]]
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]

@@ -14,7 +14,7 @@ generated: true
 Project canonical Stripe subscription state into Portfyl (cloud only).
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `backend/billing_sync.py` (294 lines)
+**Source:** `backend/billing_sync.py` (327 lines)
 
 ## Imports
 - [[billing_config]]
@@ -22,6 +22,7 @@ Project canonical Stripe subscription state into Portfyl (cloud only).
 - [[jobs]]
 - [[models]]
 - [[plans]]
+- [[referrals]]
 - [[stripe_client]]
 
 ## Tables used

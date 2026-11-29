@@ -194,6 +194,11 @@ if PORTFYL_EDITION is Edition.CLOUD:
     # cookie, so it has no request context; csrf_guard lets cookie-less
     # requests through and stays only to keep every mutating route covered.
     app.include_router(billing.webhook_router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
+    # Always mounted in cloud; the route answers {"enabled": false} while
+    # PORTFYL_REFERRALS_ENABLED is off.
+    from routers import referrals as referrals_router
+
+    app.include_router(referrals_router.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
     if not app.state.billing_config.enabled:
         # No-payment plan switching for the private test. Never mounted once
         # real payments are on (entitlements also ignores it then).

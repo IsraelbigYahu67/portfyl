@@ -79,7 +79,7 @@ class Base(DeclarativeBase):
     pass
 
 
-EXPECTED_ALEMBIC_HEAD = "0029_terms_acceptances"
+EXPECTED_ALEMBIC_HEAD = "0030_referrals"
 
 
 def assert_alembic_head(

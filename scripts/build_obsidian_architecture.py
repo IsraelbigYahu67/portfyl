@@ -81,6 +81,10 @@ HUB_RULES: list[tuple[str, str]] = [
     # --- Edition boundary
     (r"^(edition|routers\.capabilities|routers\.local_features|routers\.options|services\.screener_jobs|universes|cloud_gate|plans)$", "Edition boundary"),
     (r"^(editions/|pages/TaxReport|edition)", "Edition boundary"),
+    # --- Referrals
+    (r"^(referrals|routers\.referrals)$", "Referrals"),
+    (r"^table:referral\w*$", "Referrals"),
+    (r"^migration:0030_", "Referrals"),
     # --- Billing
     (r"^(billing_config|billing_sync|stripe_client|routers\.billing|routers\.test_plans|entitlements|plans)$", "Billing and Stripe"),
     (r"^(pages/Pricing|components/billing|components/UpgradePrompt|lib/(plan|billing|entitle))", "Billing and Stripe"),

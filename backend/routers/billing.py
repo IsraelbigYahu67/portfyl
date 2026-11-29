@@ -37,6 +37,7 @@ from billing_sync import (
     live_subscription,
     make_stripe_client,
     resolve_workspace_id,
+    reward_referrals_after_commit,
     scope_to_workspace,
     subscription_id_from_event,
     workspace_public_id_of,
@@ -464,4 +465,7 @@ def stripe_webhook(
         _mark(db, row, "failed", "concurrent_update")
         raise HTTPException(status_code=503, detail={"code": "retry_later"}) from exc
     _mark(db, row, "processed")
+    # Last: it moves the session's workspace scope to the referrer's. A no-op
+    # while PORTFYL_REFERRALS_ENABLED is off.
+    reward_referrals_after_commit(db)
     return {"received": True}

@@ -40,6 +40,7 @@ Portfyl is a portfolio analytics app for an investor who uses Trading 212 or Int
 - [[Jobs and Cloud Scheduler]]: periodic background passes.
 - [[Billing and Stripe]]: plans, Stripe checkout, entitlements.
 - [[Free trial]]: the 10-day Pro trial without a card.
+- [[Referrals]]: the referral program (invite link, reward when the invited workspace pays).
 - [[Broker importers and sync]]: file importers and broker API syncs.
 - [[Market data]]: prices, FX, fundamentals and their sources.
 - [[Portfolio analytics]]: performance, allocation, dividends, tax.

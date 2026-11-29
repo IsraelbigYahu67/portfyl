@@ -15,7 +15,8 @@ A guard that fails never blocks sign-up. The workspace simply starts on Free, an
 - **Guards at sign-up** (checked in this order by `trial_block_reason`): the e-mail domain is on a disposable-domain list, the canonical e-mail already had a trial, or 3 trials were already granted from the same IP within 30 days. A failed guard writes a `trial.withheld` event to the [[audit]] log (reason only) and the workspace setting `trial_withheld`.
 - **Fingerprints, never raw data**: e-mails, IPs and broker account numbers are stored only as HMAC fingerprints. The HMAC key is read from `PORTFYL_TRIAL_FINGERPRINT_KEY`; it is required while trials are on and must be at least 32 characters. The global guard rows survive account deletion on purpose (one trial per mailbox) and are purged on a schedule.
 - **Broker check**: the broker account is unknown at sign-up, so `check_broker` in [[trials]] runs for a workspace whose trial is active after every CSV import commit ([[routers.portfolio]]), every Trading 212 connect ([[routers.broker]]), and every IBKR or eToro sync ([[routers.ibkr]], [[routers.etoro]]). If the same broker account, or the same oldest ledger history, was already seen in another trial, the trial ends early with a reason (`broker_account_reused` or `history_reused`). IBKR paper accounts and Trading 212 demo accounts are skipped. The check is best effort inside a savepoint, so it can never fail an import.
-- **Using the trial**: [[entitlements]] asks `trial_state`. While a grant is active the workspace is treated as Pro; afterwards it falls back to Free with an "ended" reason. A live subscription always wins (see [[Billing and Stripe]]).
+- **Using the trial**: [[entitlements]] asks `trial_state`. While a grant is active the workspace is treated as Pro; afterwards it falls back to Free with an "ended" reason (or to an active referral grant, see [[Referrals]]). A live subscription always wins (see [[Billing and Stripe]]).
+- **Referral reuse**: the [[Referrals]] program reuses the fingerprints here (`keyed_hash`, `ip_fingerprint`, canonical e-mail), and `record_broker_marks` tells it when an invited workspace shares a broker account with its referrer.
 - **Cleanup**: the daily account-deletion cleanup pass in [[jobs]] calls `purge_trial_records`: identities and broker marks after 12 months, IP marks after 30 days. See [[Jobs and Cloud Scheduler]].
 - **Frontend**: [[lib.trial]] turns the `/api/billing/status` payload into a phase (active, ended, not eligible). [[components.billing (folder)]] holds the `TrialBanner` countdown, and [[pages.Pricing]] shows the same message. The landing page ([[pages.Welcome]]) advertises the trial.
 
@@ -40,6 +41,7 @@ A guard that fails never blocks sign-up. The workspace simply starts on Free, an
 
 ## Related hubs
 - [[Billing and Stripe]]
+- [[Referrals]]
 - [[Broker importers and sync]]
 - [[Auth and sessions]]
 - [[Tenancy and RLS]]
