@@ -35,6 +35,8 @@ Trading 212 snapshot-first synchronization.
 ## Mentioned in docs
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[research/2026-10-16-broker-integrations]]
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
+- [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/sledovani-dividend]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]

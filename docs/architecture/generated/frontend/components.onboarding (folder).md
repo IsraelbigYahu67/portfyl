@@ -27,3 +27,6 @@ generated: true
 - [[lib.displayCurrency]]
 - [[lib.onboardingBrokers]]
 - [[lib.preferencesConfirmation]]
+
+## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]

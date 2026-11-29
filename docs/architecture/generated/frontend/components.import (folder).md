@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Onboarding and CSV import]]
-**Source:** `frontend/src/components/import/` (160 lines)
+**Source:** `frontend/src/components/import/` (161 lines)
 
 ## Files
 - `frontend/src/components/import/BrokerGuides.jsx`
@@ -23,5 +23,6 @@ generated: true
 - [[lib.ibkrFlex]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]

@@ -17,6 +17,7 @@ generated: true
 
 ## Mentioned in docs
 - [[ideas]]
+- [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/rozlozeni-portfolia]]
 - [[seo/content-drafts/sledovani-dividend]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

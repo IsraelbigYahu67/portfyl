@@ -18,6 +18,8 @@ Cash ledger: pure balance/interest math + the trade/cash type discriminator.
 
 ## Mentioned in docs
 - [[research/t212-cash-transaction-encoding]]
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
+- [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/sledovani-dividend]]
 - [[seo/content-drafts/vykonnost-portfolia-vs-benchmark]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]

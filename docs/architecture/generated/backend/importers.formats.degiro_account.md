@@ -26,4 +26,5 @@ Degiro Account statement CSV: dividends, withholding, deposits, fees, FX.
 - [[importers.numbers]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/o-nas]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]

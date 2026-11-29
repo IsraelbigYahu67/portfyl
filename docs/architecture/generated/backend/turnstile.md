@@ -20,4 +20,5 @@ Cloudflare Turnstile bot check for new Portfyl identities.
 - [[edition]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]

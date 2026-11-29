@@ -47,6 +47,7 @@ generated: true
 - [[universes]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]

@@ -25,4 +25,5 @@ Degiro Inbox -> Transactions CSV (trades only; cash events are in Account.csv).
 - [[importers.numbers]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/o-nas]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]

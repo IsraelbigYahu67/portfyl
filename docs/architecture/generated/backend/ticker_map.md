@@ -17,6 +17,7 @@ Yahoo Finance ticker remapping.
 **Source:** `backend/ticker_map.py` (21 lines)
 
 ## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

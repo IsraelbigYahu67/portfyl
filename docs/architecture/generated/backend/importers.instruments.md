@@ -21,6 +21,7 @@ Broker instrument identity -> Yahoo Finance symbol.
 - [[importers.openfigi]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

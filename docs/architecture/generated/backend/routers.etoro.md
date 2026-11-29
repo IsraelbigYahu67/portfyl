@@ -43,6 +43,8 @@ eToro connection via the Public API with the user's personal (Read) key.
 - [[transactions (table)]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/o-nas]]
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/specs/2026-11-14-onboarding-broker-connect-design]]

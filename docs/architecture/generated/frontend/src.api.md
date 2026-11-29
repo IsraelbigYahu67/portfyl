@@ -43,7 +43,10 @@ Axios client: injects `portfolio_id`, `X-Workspace-ID` and `X-CSRF-Token` (see P
 
 ## Mentioned in docs
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
+- [[seo/content-drafts/metodika-vypoctu]]
+- [[seo/content-drafts/porovnani-portfolia-s-indexem]]
 - [[seo/content-drafts/twr-vs-xirr]]
+- [[seo/content-drafts/vykonnost-portfolia-vs-benchmark]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]
 - [[superpowers/plans/2026-09-24-t212-corporate-actions-incremental-sync]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]

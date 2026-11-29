@@ -90,6 +90,7 @@ generated: true
 
 ## Mentioned in docs
 - [[operations/scheduler-monitoring]]
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]

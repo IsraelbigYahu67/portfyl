@@ -16,3 +16,6 @@ One broker per portfolio: a new import or connection goes into its own portfolio
 **Hub:** [[Broker importers and sync]]
 **Source:** `frontend/src/lib/brokerPortfolio.js` (72 lines)
 **Exports:** `BROKER_LABELS`, `brokerLabel`, `needsOwnPortfolio`, `uniquePortfolioName`, `describeSplit`, `splitNote`
+
+## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]

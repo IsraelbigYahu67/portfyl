@@ -22,4 +22,5 @@ Brokers offered on the first-run onboarding (pages/Onboarding.jsx). Keys are the
 - [[lib.brokerPortfolio]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

@@ -46,6 +46,8 @@ generated: true
 
 ## Mentioned in docs
 - [[research/2026-10-16-broker-integrations]]
+- [[seo/content-drafts/o-nas]]
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]

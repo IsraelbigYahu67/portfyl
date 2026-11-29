@@ -30,6 +30,7 @@ generated: true
 - [[routers.billing]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]

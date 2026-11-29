@@ -18,5 +18,7 @@ Human-readable quote freshness for the price fields the backend attaches to /por
 **Exports:** `priceFreshnessLine`, `priceFreshnessTitle`, `hasPriceProblem`
 
 ## Mentioned in docs
+- [[seo/content-drafts/metodika-vypoctu]]
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

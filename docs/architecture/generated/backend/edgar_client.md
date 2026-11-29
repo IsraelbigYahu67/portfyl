@@ -15,3 +15,6 @@ Client for SEC EDGAR's public filing archive.
 
 **Hub:** [[Market data]]
 **Source:** `backend/edgar_client.py` (135 lines)
+
+## Mentioned in docs
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]

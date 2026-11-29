@@ -22,3 +22,6 @@ Which broker a portfolio's data comes from.
 ## Tables used
 - [[broker_connections (table)]]
 - [[transactions (table)]]
+
+## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]

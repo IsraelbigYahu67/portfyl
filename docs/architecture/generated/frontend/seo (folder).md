@@ -12,11 +12,17 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/seo/` (373 lines)
+**Source:** `frontend/src/seo/` (484 lines)
 
 ## Files
 - `frontend/src/seo/contentPages.js`: Validation and defaults for the content-page registry (src/seo/pages/index.js). Pure data in, pure data out: publicPages.js merges the result into PUBLIC_PAGES, and pages/content/ContentRoute.jsx reads it to render. A bad entry throws here, so the prerender (and with it `npm run build:cloud`) fails…
-- `frontend/src/seo/pages/index.js`: The registry of public content pages (guides, broker and feature pages, explainers, trust pages) on portfyl.com. It is EMPTY on purpose until a page is written and reviewed by a person: nothing here is a placeholder.
+- `frontend/src/seo/pages/index.js`: The registry of public content pages (guides, broker and feature pages, explainers, trust pages) on portfyl.com. A page goes in only after a person has written and reviewed it: nothing here is a placeholder. Drafts that still wait for owner input live in docs/seo/content-drafts/ and are not registe…
+- `frontend/src/seo/pages/porovnani-portfolia-s-indexem.js`: Metadata of /porovnani-portfolia-s-indexem/ (contract: seo/pages/index.js). Target query from docs/seo/keyword-research-cs.md, section S10c (how-to phrasing, weak top results). This is the EXPLAINER: how to compare fairly, with worked examples; the product is only a pointer. The product page /vykon…
+- `frontend/src/seo/pages/rozlozeni-portfolia.js`: Metadata of /rozlozeni-portfolia/ (contract: seo/pages/index.js). Target query from docs/seo/keyword-research-cs.md, section S9c. The angle is the split by sector, country and currency for an investor who thinks in CZK (currency exposure), with the plan boundary and the ETF limit stated plainly. Re…
+- `frontend/src/seo/pages/sledovani-dividend.js`: Metadata of /sledovani-dividend/ (contract: seo/pages/index.js). Target query from docs/seo/keyword-research-cs.md, section S9a. The angle is received and expected dividends by month and company, with the paid-plan boundary stated plainly and no tax claims. Registered in index.js by the lead, not h…
+- `frontend/src/seo/pages/sledovani-portfolia-trading-212.js`: Metadata of /sledovani-portfolia-trading-212/ (contract: seo/pages/index.js). Target query from docs/seo/keyword-research-cs.md, section S7. The angle is performance, allocation and dividends in the user's currency, with no tax claims. Registered in index.js by the lead, not here.
+- `frontend/src/seo/pages/vykonnost-portfolia-vs-benchmark.js`: Metadata of /vykonnost-portfolia-vs-benchmark/ (contract: seo/pages/index.js). Target query from docs/seo/keyword-research-cs.md, section S9b (candidate 4, "benchmark portfolia"). This is the PRODUCT page: what Portfyl shows and its limits. The how-to article /porovnani-portfolia-s-indexem/ targets…
+- `frontend/src/seo/pages/yield-on-cost.js`: Metadata of /yield-on-cost/ (contract: seo/pages/index.js). Target query from docs/seo/keyword-research-cs.md, section S10b. "dividendy" disambiguates from the real-estate meaning, and the body opens by saying the page is about dividends. Registered in index.js by the lead, not here.
 - `frontend/src/seo/publicPages.js`: The single list of public, indexable pages on portfyl.com and their head metadata. The build-time prerender (scripts/prerender.mjs) renders exactly these, writes sitemap.xml and robots.txt from them, and the backend serves a prerendered file only when one exists -- so a page missing here is not pub…
 
 ## Imports
@@ -24,6 +30,7 @@ generated: true
 - [[pages.welcomeCopy]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-dividend]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[seo/keyword-research-cs]]

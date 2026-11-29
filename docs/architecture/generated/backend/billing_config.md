@@ -23,4 +23,5 @@ Cloud billing configuration (Stripe Managed Payments).
 - [[compliance/data-processing-inventory]]
 - [[operations/billing-verification-2026-09-05]]
 - [[operations/withdrawal-refund]]
+- [[seo/content-drafts/o-nas]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

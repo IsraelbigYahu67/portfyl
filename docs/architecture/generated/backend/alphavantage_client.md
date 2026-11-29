@@ -15,3 +15,6 @@ Client for Alpha Vantage's free REST API -- used only for the on-demand Congress
 
 **Hub:** [[Market data]]
 **Source:** `backend/alphavantage_client.py` (64 lines)
+
+## Mentioned in docs
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]

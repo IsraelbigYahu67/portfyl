@@ -23,4 +23,5 @@ Delete stored state of the removed DeepSeek AI assistant.
 - [[compliance/2026-11-06-privacy-notice-review]]
 - [[compliance/data-processing-inventory]]
 - [[legal/poznamky-pro-pravnika]]
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/ux-08-assistant-performance-verification]]

@@ -28,6 +28,7 @@ generated: true
 - [[routers.benchmarks]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/porovnani-portfolia-s-indexem]]
 - [[seo/content-drafts/twr-vs-xirr]]
 - [[seo/content-drafts/vykonnost-portfolia-vs-benchmark]]

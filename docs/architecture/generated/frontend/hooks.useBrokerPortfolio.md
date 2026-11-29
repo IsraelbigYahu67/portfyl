@@ -24,3 +24,6 @@ generated: true
 
 ## Calls backend
 - [[routers.portfolios]]
+
+## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]

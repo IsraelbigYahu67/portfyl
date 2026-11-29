@@ -45,8 +45,11 @@ generated: true
 - [[routers.portfolio]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/porovnani-portfolia-s-indexem]]
+- [[seo/content-drafts/rozlozeni-portfolia]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
+- [[seo/content-drafts/twr-vs-xirr]]
 - [[seo/content-drafts/vykonnost-portfolia-vs-benchmark]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]

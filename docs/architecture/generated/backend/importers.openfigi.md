@@ -17,4 +17,5 @@ Minimal sync OpenFIGI v3 /mapping client.
 **Source:** `backend/importers/openfigi.py` (63 lines)
 
 ## Mentioned in docs
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]

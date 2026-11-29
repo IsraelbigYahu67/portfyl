@@ -22,4 +22,5 @@ XTB xStation 5 Account History export (XLSX), cash-operations sheet.
 - [[importers.instruments]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/o-nas]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]

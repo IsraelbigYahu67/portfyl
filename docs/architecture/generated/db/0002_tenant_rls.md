@@ -45,6 +45,7 @@ Enable and force tenant row-level security.
 
 ## Mentioned in docs
 - [[security/tenant-isolation-matrix]]
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]

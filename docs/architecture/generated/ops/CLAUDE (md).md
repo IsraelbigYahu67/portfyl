@@ -14,7 +14,7 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `CLAUDE.md` (399 lines)
+**Source:** `CLAUDE.md` (404 lines)
 
 ## Headings
 - Portfyl
@@ -78,7 +78,9 @@ Markdown outside the vault; its top headings are listed below.
 ## Mentioned in docs
 - [[compliance/2026-11-06-privacy-notice-review]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
+- [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]

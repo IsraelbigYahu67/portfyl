@@ -23,5 +23,7 @@ IBKR Activity Flex Query XML -> ledger rows (stocks/ETFs, cash, splits).
 - [[importers.instruments]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/metodika-vypoctu]]
+- [[seo/content-drafts/o-nas]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]

@@ -37,5 +37,6 @@ generated: true
 - [[src.errorMonitoring]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
 - [[superpowers/specs/2026-09-13-portfyl-ux-product-coherence-design]]

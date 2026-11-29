@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `backend/routers/portfolio.py` (2923 lines)
+**Source:** `backend/routers/portfolio.py` (2937 lines)
 **API prefix:** `/api/portfolio`
 
 ## Endpoints
@@ -78,6 +78,9 @@ generated: true
 ## Mentioned in docs
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[research/t212-corporate-action-encoding]]
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
+- [[seo/content-drafts/metodika-vypoctu]]
+- [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/porovnani-portfolia-s-indexem]]
 - [[seo/content-drafts/rozlozeni-portfolia]]
 - [[seo/content-drafts/sledovani-dividend]]
@@ -85,6 +88,7 @@ generated: true
 - [[seo/content-drafts/twr-vs-xirr]]
 - [[seo/content-drafts/vykonnost-portfolia-vs-benchmark]]
 - [[seo/content-drafts/yield-on-cost]]
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]
 - [[superpowers/plans/2026-09-24-t212-corporate-actions-incremental-sync]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]

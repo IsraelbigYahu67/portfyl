@@ -18,3 +18,6 @@ Envelope-encryption cipher for secrets stored at rest.
 
 ## Imports
 - [[edition]]
+
+## Mentioned in docs
+- [[seo/content-drafts/zdroje-dat-a-soukromi]]
