@@ -4,6 +4,7 @@
 export default {
   path: "/kalkulacky/slozene-uroceni/",
   language: "cs",
+  group: "kalkulacka-slozene-uroceni", // hreflang group shared with /en/calculators/compound-interest/
   title: "Kalkulačka složeného úročení s pravidelným vkladem",
   heading: "Kalkulačka složeného úročení s pravidelnými vklady",
   description: "Spočítejte, kolik vám vyroste z počátečního i pravidelného vkladu při zvoleném ročním výnosu. Tabulka po letech, graf a vysvětlení vzorce. Zdarma, bez registrace.",
