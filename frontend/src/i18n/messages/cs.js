@@ -1592,4 +1592,11 @@ export default {
   "Couldn't share the image. Download it and share the file instead.": "Obrázek se nepodařilo sdílet. Stáhněte si ho a sdílejte soubor.",
   "Share": "Sdílet",
   "Download image": "Stáhnout obrázek",
+  "How the import preview and undo work": "Jak fungují náhled importu a jeho vrácení",
+  "Broker not supported? What you can do": "Broker není podporovaný? Co můžete udělat",
+  "Trading 212 API key: help and troubleshooting": "Klíč API Trading 212: nápověda a řešení potíží",
+  "How several portfolios work": "Jak funguje více portfolií",
+  "How Portfyl converts currencies": "Jak Portfyl přepočítává měny",
+  "Help centre": "Nápověda",
+  "(opens in a new tab)": "(otevře se na nové kartě)",
 };

@@ -19,6 +19,7 @@ import {
   undoLastImport,
 } from "../api";
 import BrokerGuides from "../components/import/BrokerGuides";
+import HelpLink from "../components/HelpLink";
 import PreferencesChip from "../components/onboarding/PreferencesChip";
 import { Badge } from "../components/ui/Badge";
 import { useConfirm } from "../components/ui/ConfirmDialog";
@@ -381,6 +382,7 @@ export default function Import({ focused = false }) {
             )}
           </p>
         </div>
+        <HelpLink article="unsupportedBroker" />
       </section>
 
       <div className={`grid gap-6 xl:items-start ${file ? "" : "xl:grid-cols-2"}`}>
@@ -522,6 +524,7 @@ export default function Import({ focused = false }) {
               </p>
             )}
             <SkippedReasons reasons={preview.skipped_reasons} total={preview.counts.skipped} />
+            <HelpLink article="importPreview" className="mt-1" />
           </div>
 
           {preview.sample.length > 0 && (
@@ -589,7 +592,14 @@ export default function Import({ focused = false }) {
       {error && (
         <div role="alert" className="card border border-loss/40 bg-loss/10 flex items-start gap-3">
           <AlertCircle size={18} className="text-loss mt-0.5 shrink-0" />
-          <div><p className="font-semibold text-loss">{t("Import not applied")}</p><p className="text-sm text-loss mt-1">{error}</p></div>
+          <div>
+            <p className="font-semibold text-loss">{t("Import not applied")}</p>
+            <p className="text-sm text-loss mt-1">{error}</p>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 empty:hidden">
+              <HelpLink article="importPreview" />
+              <HelpLink article="unsupportedBroker" />
+            </div>
+          </div>
         </div>
       )}
 

@@ -4,6 +4,7 @@ import { Loader2, Monitor, Moon, PlayCircle, Sun } from "lucide-react";
 
 import { EditionViewModeSetting } from "@edition-manifest";
 import { useCurrency, usePalette } from "../../App";
+import HelpLink from "../HelpLink";
 import SegmentedControl from "../ui/SegmentedControl";
 import Select from "../ui/Select";
 import BottomNavSetting from "./BottomNavSetting";
@@ -132,6 +133,7 @@ export default function PreferencesSettings({ headingRef }) {
           />
           {currency !== "USD" && rate != null && <p className="mt-2 text-xs text-muted tabular-nums">1 USD = {rate.toFixed(2)} {currencySymbol(currency)}</p>}
           {rateUnavailable && <p className="mt-2 text-xs text-loss">{t("The {currency} rate is unavailable right now, so some amounts stay in USD.", { currency })}</p>}
+          <HelpLink article="currencies" className="mt-2" />
         </div>
 
         <BottomNavSetting />
