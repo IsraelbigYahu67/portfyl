@@ -57,19 +57,27 @@ Pozor na krátká období: XIRR i CAGR jsou přepočet na rok. Z pár týdnů vy
 
 ## Jak to počítá Portfyl
 
-**TWR.** Portfyl denně sleduje hodnotu portfolia a pohyby peněz zvenku (vklady, výběry) a denní výnos počítá metodou Modified Dietz: výnos dne = (hodnota dnes − hodnota včera − tok dne) / (hodnota včera + 0,5 × tok dne). Denní výnosy se násobí. Je to tedy denní aproximace „čistého“ TWR: rozdíl může vzniknout jen uvnitř jednoho dne, kdy se předpokládá, že peníze přišly v půlce dne. Pokud import obsahuje vklady a výběry, jsou jediným vnějším tokem a nákupy a prodeje jsou jen přesun mezi hotovostí a akciemi. Dividendy a poplatky hodnotu portfolia mění, ale tokem nejsou.
+**TWR.** Portfyl denně sleduje hodnotu portfolia a pohyby peněz zvenku (vklady, výběry) a denní výnos počítá metodou Modified Dietz: výnos dne = (hodnota dnes − hodnota včera − tok dne) / (hodnota včera + 0,5 × tok dne). Denní výnosy se násobí. Je to tedy denní aproximace „čistého“ TWR: rozdíl může vzniknout jen uvnitř jednoho dne, kdy se předpokládá, že peníze přišly v půlce dne. Co je hodnota a co tok, záleží na historii:
 
-**XIRR.** Portfyl řeší stejnou rovnici s dny děleno 365, jak ji zná Excel. Toky jsou vklady a výběry a na konci dnešní hodnota. Je to výnos za celou historii portfolia, ne za zvolené období.
+- **S vklady a výběry** (například export z Trading 212): hodnota je pozice plus hotovost ve všech měnách a tokem jsou vklady a výběry (u Trading 212 i platby kartou a cashback). Nákupy a prodeje jsou jen přesun mezi hotovostí a akciemi. Dividendy a úroky hodnotu zvyšují, poplatky snižují, ale tokem nejsou.
+- **Jen obchody** (například vlastní CSV jen s nákupy, prodeji a dividendami): hodnota jsou jen pozice a tokem jsou nákupy minus prodeje v den obchodu. Dividendy ani poplatky se v tomto výnosu neprojeví, jde o cenový výnos pozic.
 
-**Měna.** Stránka Analytics počítá TWR i XIRR v amerických dolarech (přepočet kurzem). Výkonnostní graf na přehledu ukazuje stejný výpočet ve vybrané měně zobrazení.
+**XIRR.** Portfyl řeší stejnou rovnici s dny děleno 365, jak ji zná Excel. Je to výnos za celou historii portfolia, ne za zvolené období. Které toky vstupují, záleží na historii:
+
+- **S vklady a výběry:** vklady (záporně), výběry (kladně) a na konci dnešní hodnota celého účtu včetně hotovosti (kladně). Dividendy jsou obsažené v hotovosti, a tím v konečné hodnotě.
+- **Jen obchody:** nákupy (záporně), prodeje a dividendy (kladně) a na konci dnešní hodnota pozic. Prodej kusů, ke kterým v historii chybí nákup, se vynechá.
+
+Pokud jsou toky méně než dva, mají všechny stejné znaménko, nebo se řešení nenajde, Portfyl místo čísla ukáže pomlčku, ne 0 %.
+
+**Měna.** Stránka Analytics počítá TWR i XIRR v amerických dolarech. XIRR převádí historické toky dnešním kurzem, ne kurzem dne toku. Pokud vkládáte jen v jedné měně, třeba v korunách, vynásobí se všechny toky prakticky stejným kurzem a výsledek odpovídá výnosu v korunách. U historie jen s obchody vychází výnos v měnách samotných cenných papírů: dolarová akcie má dolarový výnos, bez vlivu kurzu koruny. Výkonnostní graf na přehledu počítá růst v měně zobrazení (Kč, USD, EUR, GBP nebo PLN) s denními kurzy. Když kurzová historie chybí, použije se dnešní kurz.
 
 ## Co si z toho odnést
 
-TWR není lepší než XIRR ani naopak. Každé odpovídá na jinou otázku, a když znáte obě odpovědi, rozumíte svému výsledku lépe. Zkuste si to na vlastních číslech: do Portfyl nahrajete export z Trading 212 (CSV) a oba ukazatele uvidíte vedle sebe. Můžete začít i s ukázkovým portfoliem.
+TWR není lepší než XIRR ani naopak. Každé odpovídá na jinou otázku, a když znáte obě odpovědi, rozumíte svému výsledku lépe. Zkuste si to na vlastních číslech: do Portfyl nahrajete export z Trading 212 (CSV) a oba ukazatele uvidíte vedle sebe.
 
 *Není investiční poradenství.* Text je jen vzdělávací. Minulé výnosy nezaručují budoucí. Příklady jsou smyšlené.
 
-**Odkazy (návrh):** [domovská stránka Portfyl](/) · [Yield on cost](/yield-on-cost) · [Jak porovnat portfolio s indexem](/porovnani-portfolia-s-indexem) (URL jsou orientační, vychází z routy S4).
+**Odkazy:** [domovská stránka Portfyl](/) · [Yield on cost](/yield-on-cost/) · [Jak porovnat portfolio s indexem](/porovnani-portfolia-s-indexem/) · [Metodika výpočtu](/metodika-vypoctu/)
 
 ## Výpočet
 
@@ -89,13 +97,16 @@ Skript načetl funkce `_xirr` (backend/routers/portfolio.py) a `_modified_dietz_
 | Dividendy/poplatky mění hodnotu, tokem nejsou | docstring `_build_value_cashflow_series` |
 | XIRR: dny/365, Newton + bisekce | `portfolio._xirr`; popis v `frontend/src/pages/Analytics.jsx` (INFO.xirr) |
 | XIRR je za celou historii | `analytics._lifetime_money_weighted` |
-| Toky XIRR = vklady/výběry + čistá hodnota na konci (cash-aware větev) | `_lifetime_money_weighted` |
-| Stránka Analytics v USD; graf výkonu v měně zobrazení | `analytics.risk_metrics` volá `_build_value_cashflow_series(transactions, start_date)` bez `display_currency` (výchozí USD), `_lifetime_money_weighted` má `"currency": "USD"`; `frontend/src/api.js` `fetchRiskMetrics` neposílá měnu; `portfolio.get_performance` předává `display_currency=currency` |
+| Toky XIRR s vklady/výběry = vklady, výběry + hodnota celého účtu na konci; bez nich = nákupy, prodeje, dividendy + hodnota pozic; prodej bez nákupu se vynechá | `_lifetime_money_weighted` (obě větve, komentář "Unmatched portions ... are skipped"); stejně v `metodika-vypoctu.md` |
+| Jen obchody: hodnota = pozice, tok = nákupy − prodeje | `_build_value_cashflow_series` větev `else` |
+| XIRR nedostupné → pomlčka, ne 0 % | od 5085f2f: `portfolio._xirr` vrací `None` (méně než 2 toky, stejné znaménko, žádný kořen), `_lifetime_money_weighted` předá `None`, `Analytics.jsx` (`Number.isFinite(metrics.lifetime.xirr)`) a `Dashboard.jsx` ukážou pomlčku |
+| Jednotná měna vkladů → XIRR prakticky v této měně | všechny toky se násobí stejným kurzem (`_live_to_usd`), NPV je homogenní; ověřeno v `metodika-vypoctu.md` (−3,6817 % před i po vynásobení) |
+| Stránka Analytics v USD; graf výkonu v měně zobrazení (Kč, USD, EUR, GBP, PLN) s denními kurzy, bez historie kurzů dnešní kurz | `analytics.risk_metrics` volá `_build_value_cashflow_series(transactions, start_date)` bez `display_currency` (výchozí USD), `_lifetime_money_weighted` má `"currency": "USD"`; `frontend/src/api.js` `fetchRiskMetrics` neposílá měnu; `portfolio.get_performance` předává `display_currency=currency`, `analytics._usd_series_to_display` převádí na kteroukoli měnu z `DISPLAY_CURRENCIES` (USD, CZK, EUR, GBP, PLN) denním kurzem z `_fx_to_usd_series`, při jeho absenci dnešním `_ccy_to_usd`; neznámá měna zůstane USD |
 
 **Rozdíly oproti učebnici (k rozhodnutí vlastníka):**
 1. TWR je denní aproximace (konce dnů, toky v půlce dne), ne přesné přecenění při každém toku. Pro denní data běžné.
-2. XIRR se počítá v USD a historické toky se převádějí aktuálním kurzem (`_live_to_usd`), ne kurzem v den toku (komentář v kódu to uvádí). Pro investora v CZK to není „čisté“ XIRR v korunách.
-3. Pokud `_xirr` nenajde kořen (nebo všechny toky mají stejné znaménko), vrací 0,0, tedy UI ukáže 0 %, ne „nelze spočítat“.
+2. XIRR se počítá v USD a historické toky se převádějí aktuálním kurzem (`_live_to_usd`), ne kurzem v den toku (komentář v kódu to uvádí). Při vkladech v jedné měně (třeba v korunách) se všechny toky násobí stejným kurzem, takže výsledek prakticky odpovídá výnosu v této měně. Rozdíl od „čistého“ XIRR v korunách vzniká jen při vkladech ve více měnách nebo u historie jen s obchody.
+3. Pokud `_xirr` nenajde kořen (nebo je toků méně než dva, nebo mají všechny stejné znaménko), vrací od 5085f2f `None` a UI ukáže pomlčku, ne 0 %.
 
 ## Neověřeno
 

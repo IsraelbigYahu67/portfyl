@@ -10,7 +10,7 @@ status: draft-needs-owner-review
 
 # Sledování dividend po měsících
 
-Dividendy z akcií a ETF chodí od různých firem a v různých měsících. Portfyl je sečte za celé portfolio: kolik přišlo, od koho a jak váš dividendový příjem roste. Vychází z obchodů a dividend, které do Portfylu nahrajete z Trading 212 nebo z vlastního souboru CSV. Jak data dostat dovnitř, popisuje [stránka o sledování portfolia z Trading 212](/sledovani-portfolia-trading-212).
+Dividendy z akcií a ETF chodí od různých firem a v různých měsících. Portfyl je sečte za celé portfolio: kolik přišlo, od koho a jak váš dividendový příjem roste. Vychází z obchodů a dividend, které do Portfylu nahrajete z Trading 212 nebo z vlastního souboru CSV. Jak data dostat dovnitř, popisuje [stránka o sledování portfolia z Trading 212](/sledovani-portfolia-trading-212/).
 
 ## Co přehled dividend ukazuje
 
@@ -48,17 +48,13 @@ Odhad je tedy prodloužená minulost, ne příslib. Firma může dividendu změn
 
 ## Související
 
-Jak se mění hodnota portfolia a jak si stojí proti indexu, popisuje článek [Výkonnost portfolia a srovnání s indexem](/vykonnost-portfolia-vs-benchmark). Jak jsou rozložené vaše pozice, ukazuje článek [Rozložení portfolia podle sektorů a měn](/rozlozeni-portfolia).
+Jak se mění hodnota portfolia a jak si stojí proti indexu, popisuje článek [Výkonnost portfolia a srovnání s indexem](/vykonnost-portfolia-vs-benchmark/). Jak jsou rozložené vaše pozice, ukazuje článek [Rozložení portfolia podle sektorů a měn](/rozlozeni-portfolia/).
 
 ## Není investiční poradenství
 
 Přehled dividend slouží k orientaci ve vašem vlastním portfoliu. Není to investiční poradenství ani daňový podklad a rozhodnutí zůstávají na vás.
 
-## Podívejte se, jak přehled vypadá
-
-Na [úvodní stránce](/#funkce) si u funkce Dividendy měsíc po měsíci můžete vyzkoušet ukázku na vymyšlených datech. Registraci k tomu nepotřebujete.
-
-<!-- OWNER: CTA wording depends on whether public sign-up is open (O6 in the SEO plan). -->
+<!-- Výzva k akci a řádek „aktualizováno“ vkládá šablona stránky (ContentPage), do textu nepatří. -->
 
 ## Ověření tvrzení
 
@@ -80,8 +76,7 @@ Na [úvodní stránce](/#funkce) si u funkce Dividendy měsíc po měsíci můž
 | 14 | Data z veřejně dostupného zdroje, mohou chybět | hub Market data (yfinance, "possibly delisted"); `backend/market_data.py`; `portfolio.py:1914` (řádky bez sazby se vynechají, data výplaty z `calendar` jako fallback) |
 | 15 | Kalendář a odhad jen pro držené pozice, přijaté zahrnují i prodané | `portfolio.py:1914` a `:2127` (`_build_holdings(transactions)` = aktivní pozice); přijaté: smyčka přes všechny `Transaction` typu `dividend` |
 | 16 | Odhad a růst nejsou v každém typu účtu, kalendář ano | `backend/plans.py:69-90` MINIMUM_PLAN (`dividend_analysis` = Investor, `dividends` = Free); dekorátory `require_capability("dividend_analysis")` na `portfolio.py:2127` a `:2307`, bez dekorátoru na `:1914` |
-| 17 | Ukázka na vymyšlených datech bez registrace | `welcomeCopy.js` cs.questions[0], cs.miniDemo.disclaimer; `cs.features[3].demo = "dividends"` |
-| 18 | Nejde o investiční poradenství | `welcomeCopy.js` cs.questions[3] |
+| 17 | Nejde o investiční poradenství | `welcomeCopy.js` cs.questions[3] |
 
 ## Neověřeno
 

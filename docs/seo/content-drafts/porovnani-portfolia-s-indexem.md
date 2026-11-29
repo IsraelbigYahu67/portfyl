@@ -22,7 +22,7 @@ Index i portfolio musí být měřeny od stejného dne do stejného dne. Pokud j
 
 ## Pravidlo 2: odstraňte vliv vkladů
 
-Index nemá žádné vklady a výběry. Vaše portfolio ano. Proto nelze prostě podělit konečnou hodnotu počáteční. Použijte výnos, který vklady neutralizuje, tedy časově vážený výnos (TWR), viz [TWR vs XIRR](/twr-vs-xirr).
+Index nemá žádné vklady a výběry. Vaše portfolio ano. Proto nelze prostě podělit konečnou hodnotu počáteční. Použijte výnos, který vklady neutralizuje, tedy časově vážený výnos (TWR), viz [TWR vs XIRR](/twr-vs-xirr/).
 
 **Příklad (smyšlená čísla).** Začnete se 100 000 Kč. Po půl roce má portfolio 108 000 Kč (+8 %), vložíte 50 000 Kč a na konci roku máte 168 000 Kč. Index za stejné dva úseky: +8 % a +6 %.
 
@@ -56,15 +56,15 @@ Samotný výnos neříká všechno. Dvě portfolia se stejným výnosem se mohou
 
 Stránka Analytics porovnává portfolio s vybraným benchmarkem. Jako předvolby nabízí S&P 500, NASDAQ 100, Dow Jones, STOXX 50, MSCI World, MSCI ACWI a kombinaci 60/40 (světové akcie a dluhopisy), a můžete přidat vlastní benchmark: jeden ticker nebo košík s váhami.
 
-Postup je tentýž jako výše: portfolio se přepočte na denní výnosy, které neutralizují vklady a výběry (metoda Modified Dietz, viz [TWR vs XIRR](/twr-vs-xirr)). Stejně se spočítají denní výnosy benchmarku. Obě řady se spojí v dnech, kdy jsou k dispozici obě, a složí se do kumulativních křivek. Aktivní výnos je kumulativní výnos portfolia minus kumulativní výnos benchmarku, v procentních bodech. Z denních výnosů Portfyl dopočítá i betu, tracking error a další míry. Na přehledu lze do grafu výkonnosti přidat také jednoduché srovnání s indexem: procentní změna ceny indexu od začátku zvoleného období.
+Postup je tentýž jako výše: portfolio se přepočte na denní výnosy, které neutralizují vklady a výběry (metoda Modified Dietz, viz [TWR vs XIRR](/twr-vs-xirr/)). Stejně se spočítají denní výnosy benchmarku. Obě řady se spojí v dnech, kdy jsou k dispozici obě, a složí se do kumulativních křivek. Aktivní výnos je kumulativní výnos portfolia minus kumulativní výnos benchmarku, v procentních bodech. Z denních výnosů Portfyl dopočítá i betu, tracking error a další míry. Na přehledu lze do grafu výkonnosti přidat také jednoduché srovnání s indexem: procentní změna ceny indexu od začátku zvoleného období.
 
-Dvě poznámky: benchmark bere Portfyl v měně, v níž je kótovaný, bez přepočtu na měnu portfolia. Stránka Analytics navíc počítá portfolio v amerických dolarech. U indexu v jiné měně se proto do rozdílu promítne i vývoj kurzu (viz pravidlo 4).
+Dvě poznámky k měně (viz pravidlo 4). Stránka Analytics počítá portfolio i benchmark ve stejné měně, dnes v amerických dolarech, a obě strany přepočítává denními kurzy, takže kurzový pohyb je v obou číslech stejný. Výnos v dolarech se ale může lišit od výnosu v korunách. Pokud pro benchmark chybí historie kurzů, zůstane v měně, v níž je kótovaný, a stránka na to neupozorní. Jednoduché srovnání na přehledu je jiné: křivka indexu je změna ceny v měně indexu, bez přepočtu, a portfolio je vedle ní v měně zobrazení.
 
-Chcete-li si to vyzkoušet na vlastních datech, nahrajte export z Trading 212 (CSV). Můžete začít i s ukázkovým portfoliem.
+Chcete-li si to vyzkoušet na vlastních datech, nahrajte export z Trading 212 (CSV).
 
 *Není investiční poradenství.* Text je jen vzdělávací. Minulé výnosy nezaručují budoucí. Příklady jsou smyšlené.
 
-**Odkazy (návrh):** [domovská stránka Portfyl](/) · [TWR vs XIRR](/twr-vs-xirr) · [Yield on cost](/yield-on-cost) (URL jsou orientační).
+**Odkazy:** [domovská stránka Portfyl](/) · [TWR vs XIRR](/twr-vs-xirr/) · [Yield on cost](/yield-on-cost/)
 
 ## Výpočet
 
@@ -85,12 +85,12 @@ Přepočítáno v Pythonu (Python 3.14).
 | Aktivní výnos = výnos portfolia − výnos benchmarku (p. b.) | `routers/benchmarks.py` `benchmark_comparison` (`active_return`), `frontend/src/pages/Analytics.jsx` (INFO „PortfolioReturn − BenchmarkReturn“) |
 | Kumulativní křivky z denních výnosů, jen společné dny | `benchmark_comparison` (`pd.DataFrame(...).dropna()`, `(1 + ...).cumprod() - 1`) |
 | Beta, tracking error atd. z denních výnosů | `analytics._benchmark_compare_metrics` |
-| Benchmark bez přepočtu měny | `analytics._ticker_daily_returns` (jen `pct_change` z kurzu v měně kótace); portfolio v USD: `risk_metrics`/`benchmark_comparison` volají `_build_value_cashflow_series` bez `display_currency` |
-| Jednoduché srovnání na přehledu: % změna ceny od začátku období | `routers/portfolio.py` `get_benchmarks` (`(v - base) / base`), `BENCHMARK_TICKERS`; použití `Dashboard.jsx` (`fetchBenchmarks`) |
+| Stránka Analytics: portfolio i benchmark ve stejné měně (dnes USD), obě denními kurzy; chybí-li kurz benchmarku, zůstane v měně kotace bez upozornění | od commitu c245497: `risk_metrics` a `benchmarks.benchmark_comparison` (parametr `currency`, výchozí "USD", odpověď nese `currency_basis`); portfolio `_usd_series_to_display`, benchmark `_benchmark_daily_returns` / `_ticker_daily_returns` / `_close_to_display` (denní FX, při chybějícím FX `BASIS_NATIVE`); `frontend/src/api.js` měnu neposílá, `currency_basis` se ve frontendu nečte |
+| Jednoduché srovnání na přehledu: % změna ceny od začátku období, v měně indexu, bez přepočtu | `routers/portfolio.py` `get_benchmarks` (`(v - base) / base`, bez FX), `BENCHMARK_TICKERS`; použití `Dashboard.jsx` (`fetchBenchmarks`) |
 
 **Rozdíly oproti učebnici / možné slabiny (k rozhodnutí vlastníka):**
-1. Žádný přepočet měny u benchmarku. U STOXX 50 (EUR) a podobných vzniká měnový rozdíl v „aktivním výnosu“. Buď to zůstane přiznané v textu (jako teď), nebo se opraví v kódu a text se přepíše.
-2. Srovnání na Analytics je v USD, ne v CZK, i když zbytek aplikace normalizuje na CZK.
+1. Na přehledu zůstává křivka indexu v měně indexu bez přepočtu (STOXX 50 v EUR, S&P 500 v USD), zatímco portfolio je ve zvolené měně. Tam měnový rozdíl vzniká a text ho přiznává. Na stránce Analytics je od c245497 přepočet do stejné měny na obou stranách.
+2. Srovnání na Analytics je dnes v USD, ne v CZK. Backend umí `currency` (CZK), frontend ho neposílá. Poslat zobrazovací měnu by srovnání pro českého investora zpřesnilo.
 3. Přehledový graf (`/portfolio/benchmarks`) bere cenu indexu od prvního dne období, portfolio je v tomtéž grafu TWR, takže definice jsou mírně jiné než na stránce Analytics.
 
 ## Neověřeno

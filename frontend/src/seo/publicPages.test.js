@@ -10,13 +10,17 @@ import { FIXTURE_PAGES, fixtureCs, fixtureEn, fixtureNoindex, fixtureSolo } from
 const publicDir = sourcePath(new URL("../../public", import.meta.url));
 const publicFile = (path) => `${publicDir}${path}`;
 
+// The real registry (src/seo/pages/index.js) adds content pages after the three
+// landing pages; the landing tests below look at the landing pages only.
+const LANDING = PUBLIC_PAGES.filter((page) => page.kind === undefined);
+
 it("lists one page per landing language, each a URL the app renders as that language", () => {
-  expect(PUBLIC_PAGES.map(({ path, language }) => [path, language])).toEqual([["/", "cs"], ["/en/", "en"], ["/de/", "de"]]);
-  if (HAS_PUBLIC_HOME) for (const page of PUBLIC_PAGES) expect(landingLanguage(page.path)).toBe(page.language);
-  expect(Object.values(LANDING_PATHS)).toEqual(PUBLIC_PAGES.map((page) => page.path));
+  expect(LANDING.map(({ path, language }) => [path, language])).toEqual([["/", "cs"], ["/en/", "en"], ["/de/", "de"]]);
+  if (HAS_PUBLIC_HOME) for (const page of LANDING) expect(landingLanguage(page.path)).toBe(page.language);
+  expect(Object.values(LANDING_PATHS)).toEqual(LANDING.map((page) => page.path));
 });
 
-it.each(PUBLIC_PAGES)("gives $path a snippet-sized description and the page's own title", (page) => {
+it.each(LANDING)("gives $path a snippet-sized description and the page's own title", (page) => {
   expect(page.title).toBe(COPY[page.language].title);
   expect(page.description.length).toBeGreaterThanOrEqual(110);
   expect(page.description.length).toBeLessThanOrEqual(165);
@@ -27,14 +31,14 @@ it.each(PUBLIC_PAGES)("gives $path a snippet-sized description and the page's ow
 });
 
 it("promises interactive examples in each language", () => {
-  const byLanguage = Object.fromEntries(PUBLIC_PAGES.map((page) => [page.language, page.description]));
+  const byLanguage = Object.fromEntries(LANDING.map((page) => [page.language, page.description]));
   expect(byLanguage.cs).toContain("Vyzkoušejte interaktivní ukázky.");
   expect(byLanguage.en).toContain("Try the interactive examples.");
   expect(byLanguage.de).toContain("Probiere die interaktiven Beispiele aus.");
 });
 
 it("links every language version reciprocally, with English as x-default", () => {
-  const sets = PUBLIC_PAGES.map((page) => alternatesFor(page));
+  const sets = LANDING.map((page) => alternatesFor(page));
   for (const set of sets) expect(set).toEqual(sets[0]);
   expect(sets[0]).toEqual([
     { hreflang: "cs", href: "https://portfyl.com/" },
@@ -100,13 +104,14 @@ it("neither disallows nor lists the retired /demo", () => {
 // Content pages: the registry is empty in production, so these tests hand
 // fixture pages to the same functions the prerender calls.
 describe("content pages in the public list", () => {
-  const withContent = [...PUBLIC_PAGES, ...contentPublicPages(FIXTURE_PAGES)];
+  const withContent = [...LANDING, ...contentPublicPages(FIXTURE_PAGES)];
   const page = (path) => withContent.find((candidate) => candidate.path === path);
 
-  it("adds nothing in production and keeps the three landing pages first", () => {
-    expect(contentPublicPages()).toEqual([]);
-    expect(withContent.slice(0, 3)).toEqual(PUBLIC_PAGES);
-    expect(PUBLIC_PAGES.every((candidate) => candidate.kind === undefined)).toBe(true);
+  it("lists the registered content pages after the three landing pages", () => {
+    expect(PUBLIC_PAGES.slice(0, 3)).toEqual(LANDING);
+    expect(PUBLIC_PAGES.slice(3).every((candidate) => candidate.kind === "content")).toBe(true);
+    expect(withContent.slice(0, 3)).toEqual(LANDING);
+    expect(LANDING.every((candidate) => candidate.kind === undefined)).toBe(true);
   });
 
   it("marks content pages and gives them the language's Open Graph locale", () => {
@@ -132,8 +137,8 @@ describe("content pages in the public list", () => {
   });
 
   it("leaves the landing pages' hreflang untouched", () => {
-    expect(alternatesFor(PUBLIC_PAGES[0], withContent)).toEqual(alternatesFor(PUBLIC_PAGES[0]));
-    expect(alternatesFor(PUBLIC_PAGES[0], withContent)).toHaveLength(4);
+    expect(alternatesFor(LANDING[0], withContent)).toEqual(alternatesFor(LANDING[0]));
+    expect(alternatesFor(LANDING[0], withContent)).toHaveLength(4);
   });
 
   it("renders an article's head: self canonical, hreflang, article type and a data-only Article", () => {
@@ -179,7 +184,7 @@ describe("content pages in the public list", () => {
     expect(xml).toContain("<loc>https://portfyl.com/fixture-sledovani-portfolia/</loc>\n    <lastmod>2026-11-20</lastmod>");
     expect(xml).toContain("<loc>https://portfyl.com/en/fixture-portfolio-tracker/</loc>\n    <lastmod>2026-11-21</lastmod>");
     expect(xml).toContain("<loc>https://portfyl.com/en/</loc>\n    <lastmod>2026-11-22</lastmod>");
-    expect(sitemapXml(PUBLIC_PAGES, "2026-11-22")).toBe(sitemapXml(withContent.slice(0, 3), "2026-11-22"));
+    expect(sitemapXml(LANDING, "2026-11-22")).toBe(sitemapXml(withContent.slice(0, 3), "2026-11-22"));
   });
 
   it("never lists a content page under a disallowed path", () => {

@@ -24,7 +24,7 @@ Pět akcií z jednoho oboru, nebo pět akcií z pěti? Většina portfolia v jed
 
 **Země.** Na přehledu (úvodní obrazovce) můžete skupiny přepnout mezi sektory, zeměmi a kategoriemi. U každé skupiny vidíte váhu, hodnotu a celkový zisk, tedy realizovaný i nerealizovaný.
 
-Hodnota pozice je aktuální cena krát počet kusů, přepočtená kurzem do měny, kterou si zvolíte. Menší skupiny se v grafu slučují do jedné položky (skupiny pod 2 % váhy), zatímco v tabulce zůstanou všechny. Pokud o hotovosti portfolio ví (z napojení Trading 212 nebo z vkladů a výběrů v historii), objeví se jako samostatná skupina u sektorů, kategorií a měn. U zemí ne, protože hotovost žádnou zemi nemá, a váhy zemí se proto počítají jen z pozic.
+Hodnota pozice je aktuální cena krát počet kusů, přepočtená aktuálním kurzem do měny, kterou si zvolíte (Kč, USD, EUR, GBP nebo PLN). Rozložení podle sektorů, zemí, kategorií i měn se počítá ve stejné zvolené měně. Menší skupiny se v grafu slučují do jedné položky (skupiny pod 2 % váhy), zatímco v tabulce zůstanou všechny. Pokud o hotovosti portfolio ví (z napojení Trading 212 nebo z vkladů a výběrů v historii), objeví se jako samostatná skupina u sektorů, kategorií a měn. U zemí ne, protože hotovost žádnou zemi nemá, a váhy zemí se proto počítají jen z pozic.
 
 ## Jak se skupiny určují
 
@@ -44,21 +44,17 @@ Je to nástroj na hlídání vlastního plánu. Neříká, jaké cílové váhy 
 
 ## Co je dostupné vždy a co závisí na typu účtu
 
-Rozložení podle pozic a cílové váhy jsou k dispozici vždy. Rozpad podle sektorů, zemí, kategorií a měn je součástí rozšířené analytiky a jeho dostupnost závisí na typu účtu. Podrobnosti najdete v části Ceník na [úvodní stránce](/).
+Rozložení podle pozic, sektorů, kategorií (typů aktiv) a měn na stránce Alokace a cílové váhy jsou k dispozici ve všech plánech. Rozložení podle zemí je jen v kartě Složení portfolia na přehledu a jen v placených plánech. Co je v kterém plánu, najdete v části Ceník na [úvodní stránce](/).
 
 ## Související
 
-Jak se portfolio vyvíjí a jak si stojí proti indexu, ukazuje článek [Výkonnost portfolia a srovnání s indexem](/vykonnost-portfolia-vs-benchmark). Kolik z něj plyne na dividendách, popisuje článek [Sledování dividend po měsících](/sledovani-dividend). Jak data z Trading 212 dostat do Portfylu, vysvětluje [stránka o sledování portfolia z Trading 212](/sledovani-portfolia-trading-212).
+Jak se portfolio vyvíjí a jak si stojí proti indexu, ukazuje článek [Výkonnost portfolia a srovnání s indexem](/vykonnost-portfolia-vs-benchmark/). Kolik z něj plyne na dividendách, popisuje článek [Sledování dividend po měsících](/sledovani-dividend/). Jak data z Trading 212 dostat do Portfylu, vysvětluje [stránka o sledování portfolia z Trading 212](/sledovani-portfolia-trading-212/).
 
 ## Není investiční poradenství
 
 Portfyl ukazuje vaše vlastní data a veřejné údaje o firmách. Rozložení portfolia ani cílové váhy nejsou investiční poradenství a rozhodnutí o tom, jak mají vypadat, zůstávají na vás.
 
-## Podívejte se, jak rozložení vypadá
-
-Na [úvodní stránce](/#funkce) si u funkce Rozložení podle pozic, sektorů a měn můžete vyzkoušet ukázku na vymyšlených datech a přepínat mezi pozicemi, sektory a měnami. Registraci k tomu nepotřebujete.
-
-<!-- OWNER: CTA wording depends on whether public sign-up is open (O6 in the SEO plan). -->
+<!-- Výzva k akci a řádek „aktualizováno“ vkládá šablona stránky (ContentPage), do textu nepatří. -->
 
 ## Ověření tvrzení
 
@@ -81,13 +77,14 @@ Na [úvodní stránce](/#funkce) si u funkce Rozložení podle pozic, sektorů a
 | 15 | Sektory, kategorie a měny mají hotovost v základu; pozice ne | viz body 4 a 10 |
 | 16 | Cílové váhy v %, skupiny, součet nesmí přesáhnout 100 %, uložit lze i neúplně | `backend/allocation_targets.py:59` `validate_target_set` (`MAX_GROUP_LENGTH`, "A partial set ... is allowed", chyba jen při součtu nad 100 %); `backend/routers/allocation_targets.py:81` |
 | 17 | Odchylka v procentních bodech a částka do cíle; pozice bez cíle se ukážou bez odchylky | `allocation_targets.py:84-137` `compute_drift` (`drift_pct`, `value_to_target`, řádky s `target_pct: None`) |
-| 18 | Rozložení podle pozic a cílové váhy vždy; rozpad podle sektorů/zemí/kategorií/měn v rozšířené analytice | `backend/plans.py:69-90` (`allocation` = Free, `portfolio_analytics` = Investor); `analytics.py:1510` `sector_breakdown` s `require_capability("portfolio_analytics")`; `routers/allocation_targets.py` a `get_holdings` bez omezení |
-| 19 | Nejde o investiční poradenství; ukázka na vymyšlených datech, přepínání pozice/sektory/měny | `welcomeCopy.js` cs.questions[3], cs.miniDemo.allocation.groupings, cs.questions[0] |
+| 18 | Pozice, sektory, kategorie, měny a cílové váhy na stránce Alokace ve všech plánech; země jen v kartě na přehledu v placených plánech | `backend/plans.py` (`allocation` = Free, `portfolio_analytics` = Investor); `analytics.sector_breakdown` je od opravy gatovaný `require_capability("allocation")` (komentář nad endpointem: nevracet na `portfolio_analytics`); `Dashboard.jsx` vykresluje `CompositionCard` jen při `hasAnalytics` (`capabilities.has("portfolio_analytics")`); `routers/allocation_targets.py` a `get_holdings` bez omezení |
+| 19 | Zobrazovací měna Kč, USD, EUR, GBP nebo PLN; rozložení se počítá ve zvolené měně | `analytics.sector_breakdown` (od 37575e6: `normalize_currency(currency)`, jen neplatný kód spadne na USD, vrací `currency`), `_allocation_totals(db, portfolio, display_ccy)`; `frontend/src/lib/displayCurrency.js` `DISPLAY_CURRENCIES`; test `backend/tests/test_sector_breakdown_currency.py` |
+| 20 | Nejde o investiční poradenství | `welcomeCopy.js` cs.questions[3] |
 
 ## Neověřeno
 
 - **Země v UI jen na přehledu.** Stránka Rozložení (`Allocation.jsx`) země nenabízí, jen sektory, kategorie a měny. Země jsou jen v kartě na přehledu (`CompositionCard.jsx`). Plán S9 (§5) mluví o "sektorech, měnách, zemích", text tedy zeměmi nelže, ale říká, kde jsou. Úvodní stránka země nezmiňuje.
-- **Rozpad podle sektorů v jiné měně než CZK nebo USD.** `sector_breakdown` počítá jen v CZK nebo USD (`display_ccy = "CZK" if ... else "USD"`, `analytics.py:1516`) a stránka Rozložení tento údaj posílá s označením zvolené měny (`Allocation.jsx` `currencyLabel`). Pro zobrazení v EUR, GBP nebo PLN je tedy možné, že částky v tabulce jsou v dolarech s jiným označením. Jde o potenciální chybu produktu. Text proto slibuje jen váhy a "přepočtenou hodnotu" obecně. Před publikací to prověřte, případně opravte v kódu, a zvažte, zda přidat výslovný příklad v eurech.
+- **Rozpad podle sektorů v jiné měně než CZK nebo USD** je opravený (37575e6). Dřívější verze draftu uváděla, že `sector_breakdown` počítá jen v CZK nebo USD a že částky v EUR, GBP nebo PLN mohou být v dolarech s jiným označením. Dnes endpoint počítá ve zvolené měně (viz řádek 19 výše). Ověřeno čtením kódu a testu, ne živým voláním.
 - **Víc brokerů najednou v jednom rozložení.** Karta "Account" se na stránce Rozložení ukáže, jen když `breakdown.accounts` existuje, ale `sector_breakdown` toto pole nevrací. Text sloučení účtů do jedné tabulky netvrdí.
 - **Přesnost sektorů a zemí** z veřejného zdroje (yfinance) se neměřila. Pojmenování zdroje v textu není (práva k zobrazování tržních dat jsou otevřená).
 - **České názvy** pohledů ("Kategorie", "Země", "Sektory") jsou z `CompositionCard.jsx` a `welcomeCopy.js`; v aplikaci mohou být jinak. Před publikací sjednotit s `frontend/src/i18n/messages/cs.js`.
@@ -97,7 +94,7 @@ Na [úvodní stránce](/#funkce) si u funkce Rozložení podle pozic, sektorů a
 
 1. **Pohled dovnitř ETF.** Většina investorů z Trading 212 drží ETF. Stránka přiznává, že Portfyl ETF nerozpadá. Je to poctivé, ale i slabé místo proti konkurenci. Chcete to říkat takto otevřeně?
 2. **Země jako samostatný pohled.** Chcete ho přidat i na stránku Rozložení, než na ni začneme lákat?
-3. **Dostupnost podle typu účtu.** Sektory, země, měny jsou v rozšířené analytice. Zmínka je jen odkazem na Ceník (zadání zakazuje zmiňovat plány).
+3. **Dostupnost podle typu účtu.** Sektory, kategorie a měny na stránce Alokace jsou ve všech plánech, země jen v kartě na přehledu v placených plánech. Zmínka o plánech zůstává stručná a odkazuje na Ceník.
 
 ## Related
 

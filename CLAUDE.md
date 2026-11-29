@@ -282,8 +282,13 @@ mockup) and does not override it.
   `database.release_connection` before slow outbound calls.
   `tests/test_event_loop_not_blocked.py` enforces this.
 - **Money / FX**: transactions carry `fx_to_czk`; values are normalized to **CZK**.
-  Missing rates are backfilled at startup via `fx.bulk_fetch_fx`. Preserve this
-  when touching valuation/performance code.
+  There is no startup backfill. A missing rate is filled when the row is
+  written, via `fx.bulk_fetch_fx` / `fx.fetch_fx_to_czk`: file imports and the
+  IBKR/eToro API syncs (`portfolio._prepare_import_transactions`), the Trading
+  212 sync (`t212_sync`), and manually added transactions and cash entries.
+  A row still without a rate is valued at today's rate when read
+  (`portfolio._DisplayFx`). Preserve this when touching valuation/performance
+  code.
 - **Valuation uses the 5-year average P/E, not the current P/E.** This is a
   deliberate methodology choice for fair-value / valuation calcs.
 - **yfinance is noisy.** "possibly delisted" / "no earnings dates" errors are
@@ -350,7 +355,7 @@ plus Portfyl's own opaque sessions (`__Host-portfyl_session` /
   `@testing-library/react` + `@testing-library/jest-dom`.
 - Run from `frontend/`: `npm test` for a single run, `npm run test:watch` for
   watch mode.
-- 11 test files exist today, e.g. `src/pages/Overview.test.jsx`,
+- Over 170 test files exist today, e.g. `src/pages/Welcome.test.jsx`,
   `src/components/ui/primitives.test.jsx`, `src/lib/format.test.js` — a
   reasonable starting point for existing patterns.
 - Run `npm test`, `npm run test:cloud`, `npm run build`, and

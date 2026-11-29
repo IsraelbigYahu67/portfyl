@@ -15,9 +15,9 @@ Portfyl načte obchody, dividendy a hotovost z vašeho účtu Trading 212 a spo�
 ## Co z Trading 212 v Portfylu uvidíte
 
 - **Pozice.** U každé pozice její váhu a hodnotu. Hned poznáte, jestli vám jedna akcie nebo jeden sektor netvoří příliš velkou část portfolia.
-- **Výkonnost.** Vývoj hodnoty portfolia a jeho růst v procentech za zvolené období. Svůj výsledek můžete porovnat s indexy S&P 500, NASDAQ 100 nebo STOXX 50. Podrobnosti jsou v článku [Výkonnost portfolia a srovnání s indexem](/vykonnost-portfolia-vs-benchmark).
-- **Rozložení.** Portfolio podle pozic, sektorů a měn. Více v článku [Rozložení portfolia podle sektorů a měn](/rozlozeni-portfolia).
-- **Dividendy.** Kolik přišlo, od koho a v kterém měsíci. Podrobnosti najdete v článku [Sledování dividend po měsících](/sledovani-dividend).
+- **Výkonnost.** Vývoj hodnoty portfolia a jeho růst v procentech za zvolené období. Svůj výsledek můžete porovnat s indexy S&P 500, NASDAQ 100 nebo STOXX 50. Podrobnosti jsou v článku [Výkonnost portfolia a srovnání s indexem](/vykonnost-portfolia-vs-benchmark/).
+- **Rozložení.** Portfolio podle pozic, sektorů a měn. Více v článku [Rozložení portfolia podle sektorů a měn](/rozlozeni-portfolia/).
+- **Dividendy.** Kolik přišlo, od koho a v kterém měsíci. Podrobnosti najdete v článku [Sledování dividend po měsících](/sledovani-dividend/).
 - **Hotovost.** Pokud ji Portfyl z vašich dat zná, ukáže se jako samostatná položka v rozložení portfolia.
 
 Hodnoty přepočítáme do měny, kterou si zvolíte, a účty u různých brokerů můžete mít vedle sebe jako samostatná portfolia.
@@ -73,11 +73,7 @@ Pro transakce z jiných míst můžete použít vlastní CSV se sloupci `date`, 
 
 Portfyl ukazuje vaše vlastní data a veřejné údaje o firmách. Není to investiční poradenství a rozhodnutí zůstávají na vás.
 
-## Vyzkoušejte, jak portfolio v Portfylu vypadá
-
-Na [úvodní stránce](/#funkce) si u každé funkce můžete vyzkoušet ukázku na vymyšlených datech, bez registrace.
-
-<!-- OWNER: CTA wording depends on whether public sign-up is open (O6 in the SEO plan). While the beta is closed, keep the examples link only. -->
+<!-- Výzva k akci a řádek „aktualizováno“ vkládá šablona stránky (ContentPage), do textu nepatří. -->
 
 ## Ověření tvrzení
 
@@ -117,7 +113,7 @@ Na [úvodní stránce](/#funkce) si u každé funkce můžete vyzkoušet ukázku
 | 32 | Portfyl neobchoduje, jen čte a zobrazuje | `welcomeCopy.js` cs.questions[1] |
 | 33 | Tržní data z veřejně dostupných zdrojů, mohou být zpožděná nebo chybět | hub Market data (yfinance, bounded timeouts, "possibly delisted"); `backend/market_data.py` |
 | 34 | U jiných brokerů vlastní CSV | `welcomeCopy.js` cs.questions[2] |
-| 35 | Nejde o investiční poradenství; ukázky na vymyšlených datech bez registrace | `welcomeCopy.js` cs.questions[0], cs.questions[3], cs.status |
+| 35 | Nejde o investiční poradenství | `welcomeCopy.js` cs.questions[3] |
 
 ## Neověřeno
 
@@ -133,7 +129,7 @@ Nic z tohoto není v textu jako tvrzení. Co je zde, buď v textu vůbec není, 
 ### Rozhodnutí pro vlastníka
 
 1. **Zmínka o typech účtu.** Text jen odkazuje na Ceník, protože Free nemá API napojení (`plans.py:45`). Chcete výslovněji říct, že API je placená funkce? Pravidla zadání plány a ceny zakazují, ale bez toho může mít návštěvník pocit, že ho text o funkci nechává v nejistotě.
-2. **CTA.** Registrace jsou zatím jen na pozvánku (cs.status "Uzavřená beta"), `/demo` je od 2026-11-15 zrušené (`frontend/src/lib/routes.js`), takže SEO plán s odkazem na `/demo` je zastaralý. Text proto odkazuje na `/#funkce`. Rozhodnout (O6), kdy přepnout na registrační CTA.
+2. **CTA.** Registrace jsou zatím jen na pozvánku (cs.status "Uzavřená beta"). Veřejná ukázka `/demo` je od 2026-11-15 zrušená (`frontend/src/lib/routes.js`), takže text na ni ani na kotvu `/#funkce` neodkazuje a výzvu k akci vkládá šablona stránky. Rozhodnout (O6), kdy přepnout na registrační CTA.
 3. **Slug a adresa.** Stránka musí přijít do `frontend/src/seo/publicPages.js` jako jediný zdroj; to tento draft nedělá.
 4. **Autor a podpis (O5)**: YMYL text zatím nemá uvedeného autora.
 

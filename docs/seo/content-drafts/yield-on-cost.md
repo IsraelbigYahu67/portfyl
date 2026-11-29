@@ -51,13 +51,13 @@ Doplníte dalších 100 akcií za 80 USD (8 000 USD). Pořizovací cena pozice j
 - **Nic o růstu ceny.** Akcie z příkladu zdvojnásobila cenu. Zisk z ceny je 4 000 USD a v YoC není.
 - **Nic o tom, zda je držení výhodné dnes.** Peníze zamčené v pozici za 8 000 USD vynášejí 2,5 %, ne 5 %. Pro srovnání s alternativou (jiná akcie, spořicí účet) použijte hodnotu pozice, ne původní cenu.
 - **Nic o tom, že dividenda zůstane.** YoC počítá s dnešní výší dividendy, ta se ale může snížit nebo zrušit.
-- **Žádný „výnos celého portfolia“.** YoC je ukazatel příjmu. Celkový výnos (cena plus dividendy) počítají jiné ukazatele, například [TWR a XIRR](/twr-vs-xirr).
+- **Žádný „výnos celého portfolia“.** YoC je ukazatel příjmu. Celkový výnos (cena plus dividendy) počítají jiné ukazatele, například [TWR a XIRR](/twr-vs-xirr/).
 
 YoC s věkem pozice téměř vždy roste, i když firma jen drží dividendu a akcie klesá. Pomalu rostoucí číslo proto samo nic nedokazuje.
 
 ## Detaily, na kterých se výpočty liší
 
-**Hrubé, nebo čisté dividendy?** Z dividend se často strhává srážková daň. Aby čísla šla porovnat, používejte pořád totéž. Při hypotetické srážce 15 % by z 400 USD zbylo 340 USD a YoC pozice by byl 340 / 12 000 = **2,83 %**, ne 3,33 %. (Sazba je jen příklad. Skutečná závisí na zemi a vašem postavení.) Portfyl ukládá a sčítá čisté dividendy, tedy to, co vám skutečně přišlo.
+**Hrubé, nebo čisté dividendy?** Z dividend se často strhává srážková daň. Aby čísla šla porovnat, používejte pořád totéž. Při hypotetické srážce 15 % by z 400 USD zbylo 340 USD a YoC pozice by byl 340 / 12 000 = **2,83 %**, ne 3,33 %. (Sazba je jen příklad. Skutečná závisí na zemi a vašem postavení.) Portfyl ukládá u každé výplaty jednu částku, ta ale není u všech brokerů totéž: u Interactive Brokers, Degiro a XTB je to čistá dividenda po srážkové dani, u Trading 212 částka, kterou export nebo API uvádí jako připsanou. Zda Trading 212 uvádí hrubou, nebo čistou částku, Portfyl neověřuje.
 
 **Měna.** Při zahraniční akcii přepočítáváte kurzy. Pořizovací cena se přepočte kurzem v den nákupu, dividenda kurzem v den výplaty. Příklad: 4 000 USD při kurzu 22 Kč/USD je 88 000 Kč, dividenda 200 USD při kurzu 24 Kč/USD je 4 800 Kč. YoC v korunách je 4 800 / 88 000 = **5,45 %**, v dolarech 5,0 %. Rozdíl vznikl jen pohybem kurzu.
 
@@ -67,11 +67,11 @@ YoC s věkem pozice téměř vždy roste, i když firma jen drží dividendu a a
 
 Portfyl yield on cost jako samostatné číslo zatím neukazuje. U každé pozice ale zobrazuje nákupní cenu a přijaté dividendy (součet za celou dobu) a stránka Dividendy ukazuje přijaté dividendy za letošní rok i za celou dobu, takže YoC si podle vzorce výše spočítáte sami. Průměrná nákupní cena se v Portfyl počítá průběžným průměrem: při dokoupení se cena váží počtem kusů, při prodeji se z pozice odebere část nákladů podle průměru. Přepočet do vybrané měny používá kurz dne transakce. Dividendový výnos na přehledu je odhad ročního příjmu vůči aktuální hodnotě portfolia, tedy běžný výnos, ne YoC.
 
-Do Portfyl můžete nahrát export z Trading 212 (CSV) a nákupní ceny i dividendy uvidíte po pozicích bez ručního přepisování. Můžete začít i s ukázkovým portfoliem.
+Do Portfyl můžete nahrát export z Trading 212 (CSV) a nákupní ceny i dividendy uvidíte po pozicích bez ručního přepisování.
 
 *Není investiční poradenství.* Text je jen vzdělávací. Příklady jsou smyšlené a nic nenaznačují o skutečných akciích.
 
-**Odkazy (návrh):** [domovská stránka Portfyl](/) · [TWR vs XIRR](/twr-vs-xirr) · [Jak porovnat portfolio s indexem](/porovnani-portfolia-s-indexem) (URL jsou orientační).
+**Odkazy:** [domovská stránka Portfyl](/) · [TWR vs XIRR](/twr-vs-xirr/) · [Jak porovnat portfolio s indexem](/porovnani-portfolia-s-indexem/)
 
 ## Výpočet
 
@@ -90,7 +90,7 @@ Každé číslo bylo přepočítáno v Pythonu (Python 3.14), výsledky jsou ní
 |---|---|
 | Průměrná cena = průběžný vážený průměr, při prodeji se odebírá podíl nákladů | `routers/portfolio.py` `_build_holdings` (running `cost`, `avg = cost / shares`) |
 | Cena se přepočítává kurzem dne transakce, dividenda kurzem dne výplaty | `_DisplayFx` (docstring), `_received_dividend_in_currency` |
-| Portfyl ukládá čisté dividendy (po srážkové dani) | `importers/dividends.py` (modul docstring: one net ledger dividend); T212 `cash_amount` = zaplacená částka |
+| Dividenda je uložena jako jedna částka: IBKR, Degiro a XTB čistá po srážce, T212 připsaná částka (hrubá/čistá neověřena) | `importers/dividends.net_dividend_rows` (používají jen IBKR Flex, Degiro a XTB: hrubá + srážka do jednoho čistého řádku); T212: CSV `_normalize_t212_detailed` (`cash_amount = abs(total)`), API `t212_sync._finalize_dividend_event` (`amount`); `cash_ledger.signed_cash` |
 | Pozice vrací `cost_basis`, `avg_cost` a `dividends` (celkem přijaté za celou dobu) | `routers/portfolio.py` `get_holdings` (pole `cost_basis`, `avg_cost`, `dividends`) |
 | Dividendový výnos na přehledu = odhad ročního příjmu / aktuální hodnota | `frontend/src/lib/dashboardSummaries.js` `summarizePassiveIncome` (`yieldPct = annualIncome / totalValue`), `annual_income = shares * rate` v `_normalize_dividend_row` (sazba z Yahoo Finance) |
 | Portfyl nemá metriku yield on cost | prohledán backend i `frontend/src` (žádný výskyt `yield on cost`/`yoc`) |
@@ -99,6 +99,7 @@ Každé číslo bylo přepočítáno v Pythonu (Python 3.14), výsledky jsou ní
 
 ## Neověřeno
 
+- **Že částka dividendy z Trading 212 je čistá po srážce.** Kód ukládá připsanou částku (`Total` z CSV, `amount` z API), ale na reálném řádku se srážkou to ověřeno nebylo. Text proto říká „připsaná“, ne „čistá“.
 - Jaká srážková daň se uplatní na dividendy u konkrétního uživatele. Záměrně mimo text (daňová otázka, YMYL); v textu je jen hypotetických 15 % jako ilustrace.
 - Vzhled stránky Dividendy pro reálná data (popis vychází z kódu `Dividends.jsx`, ne ze screenshotu).
 - Jakákoli reálná čísla firem, dividend nebo cen: nepoužita.

@@ -152,12 +152,13 @@ describe("Pricing with Stripe payments", () => {
     fetchBillingStatus.mockResolvedValue(billingStatus({
       plan: "pro",
       source: "trial",
-      effective_until: "2026-11-28T12:00:00+00:00",
+      // Far in the future so the trial never expires underneath the test.
+      effective_until: "2099-11-28T12:00:00+00:00",
     }));
     startCheckout.mockResolvedValue({ url: "https://checkout.stripe.test/cs_2" });
     render(<Pricing />);
 
-    expect(await screen.findByText("Pro trial until November 28, 2026")).toBeInTheDocument();
+    expect(await screen.findByText("Pro trial until November 28, 2099")).toBeInTheDocument();
     expect(screen.getByText(/Nothing is charged automatically/)).toBeInTheDocument();
     const pro = screen.getByRole("region", { name: "Pro" });
     expect(within(pro).getByText("Trial")).toBeInTheDocument();

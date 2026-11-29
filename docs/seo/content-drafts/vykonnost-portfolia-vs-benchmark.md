@@ -36,11 +36,12 @@ IRR je naproti tomu peněžně vážený roční výnos. Zohledňuje načasován
 
 ### Měna
 
-Zobrazení hodnoty portfolia si přepočítáte do měny, kterou zvolíte. Na stránce Analytika se výnos portfolia počítá v dolarech.
+- **Přehled.** Růst portfolia se počítá v měně, kterou máte v nastavení pro zobrazení. Křivky indexů v grafu jsou ale změnou ceny indexu v měně, ve které je index kótovaný (S&P 500 a NASDAQ 100 v dolarech, STOXX 50 v eurech), bez přepočtu. Pohyb kurzu se tak promítne do křivky portfolia v korunách, do křivky indexu ne.
+- **Analytika.** Stránka počítá portfolio i index v amerických dolarech, bez ohledu na měnu zobrazení, a obě strany přepočítává denními kurzy. Kurzový vývoj je tedy v obou číslech stejný. Výnos v dolarech se ale může lišit od výnosu v korunách. Pokud chybí historie kurzů, počítá se index v měně, ve které je kótovaný, a stránka na to neupozorní.
 
 ## Co srovnání s indexem neříká
 
-- **Křivka indexu se nepřepočítává do vaší měny.** Je vedená v měně, ve které se index počítá. Výsledek vašeho portfolia ve zvolené měně a výsledek indexu tedy nejsou měřené stejnou měnou.
+- **Na přehledu se křivka indexu nepřepočítává do vaší měny.** Je vedená v měně, ve které se index počítá, takže výsledek vašeho portfolia ve zvolené měně a křivka indexu nejsou měřené stejnou měnou. Srovnání na stránce Analytika přepočítává obě strany do dolarů denními kurzy.
 - **Portfolio a index nejsou měřené úplně stejně.** Pokud historie obsahuje vklady a výběry, počítá se do portfolia i přijatá dividenda a úrok z hotovosti. Křivka indexu vychází jen z jeho denních zavíracích cen.
 - **Alfa a Sharpeův poměr počítají s pevně danou bezrizikovou sazbou 5 % ročně.** Neodpovídá aktuálnímu trhu.
 - **Ukazatele vůči indexu potřebují dost dat.** Aby se spočítaly, musí portfolio a index překrývat nejméně 10 obchodních dnů.
@@ -51,17 +52,13 @@ Minulá výkonnost nezaručuje budoucí.
 
 ## Související
 
-Jak se portfolio skládá, ukazuje článek [Rozložení portfolia podle sektorů a měn](/rozlozeni-portfolia). Kolik přichází na dividendách, popisuje článek [Sledování dividend po měsících](/sledovani-dividend). Jak data z Trading 212 dostat do Portfylu, vysvětluje [stránka o sledování portfolia z Trading 212](/sledovani-portfolia-trading-212).
+Jak se portfolio skládá, ukazuje článek [Rozložení portfolia podle sektorů a měn](/rozlozeni-portfolia/). Kolik přichází na dividendách, popisuje článek [Sledování dividend po měsících](/sledovani-dividend/). Jak data z Trading 212 dostat do Portfylu, vysvětluje [stránka o sledování portfolia z Trading 212](/sledovani-portfolia-trading-212/).
 
 ## Není investiční poradenství
 
 Portfyl ukazuje vaše vlastní data a veřejné údaje. Srovnání s indexem slouží k orientaci a není to investiční poradenství. Rozhodnutí zůstávají na vás.
 
-## Podívejte se, jak srovnání vypadá
-
-Na [úvodní stránce](/#funkce) si u funkce Výkonnost proti indexům můžete vyzkoušet ukázku na vymyšlených datech a porovnat ukázkové portfolio s indexem S&P 500. Registraci k tomu nepotřebujete.
-
-<!-- OWNER: CTA wording depends on whether public sign-up is open (O6 in the SEO plan). -->
+<!-- Výzva k akci a řádek „aktualizováno“ vkládá šablona stránky (ContentPage), do textu nepatří. -->
 
 ## Ověření tvrzení
 
@@ -80,19 +77,19 @@ Na [úvodní stránce](/#funkce) si u funkce Výkonnost proti indexům můžete 
 | 11 | Export z Trading 212 obsahuje vklady a výběry | `backend/routers/portfolio.py:78-84` `_T212_CASH_ACTIONS` (deposit, withdrawal, ...) |
 | 12 | IRR je peněžně vážený roční výnos, bere v úvahu načasování vkladů | `analytics.py:1151-1270` `_lifetime_money_weighted` (xirr_flows z vkladů a výběrů); `Analytics.jsx:99` "Annualized IRR (XIRR)" |
 | 13 | Zobrazení přepočteno do zvolené měny (přehled) | `portfolio.py:2420` `get_performance(currency=...)` -> `_build_value_cashflow_series(display_currency=currency)`; `frontend/src/lib/displayCurrency.js:5` |
-| 14 | Na stránce Analytika se výnos portfolia počítá v dolarech | `benchmarks.py:299` a `analytics.py:1039` volají `_build_value_cashflow_series(transactions, start_date)` s výchozím `display_currency="USD"` |
-| 15 | Křivka indexu se nepřepočítává do vaší měny, je v měně indexu | `portfolio.py:2772` `get_benchmarks` (procentní změna zavíracích cen, bez FX); `analytics.py:950` `_benchmark_daily_returns` / `_ticker_daily_returns` (bez FX) |
+| 14 | Na stránce Analytika se portfolio i index počítají v dolarech, obě strany denními kurzy; chybí-li kurz, index zůstane v měně kotace bez upozornění | od commitu c245497: `benchmarks.benchmark_comparison` a `analytics.risk_metrics` mají parametr `currency` (výchozí "USD"), portfolio jde přes `_usd_series_to_display`, benchmark přes `_benchmark_daily_returns` / `_ticker_daily_returns` / `_close_to_display` (denní FX); odpověď nese `currency_basis`, při chybějícím FX `BASIS_NATIVE`; `frontend/src/api.js` `fetchRiskMetrics` a `fetchBenchmarkComparison` měnu neposílají a `currency_basis` se ve frontendu nečte |
+| 15 | Na přehledu je křivka indexu v měně indexu, bez přepočtu; portfolio ve zvolené měně | `portfolio.py` `get_benchmarks` (procentní změna zavíracích cen, bez FX); `get_performance(currency=...)` |
 | 16 | Křivka indexu vychází z denních zavíracích cen | `portfolio.py:2795-2813` (`raw["Close"]`); `analytics.py:908` `_ticker_daily_returns` (`pct_change` zavíracích cen) |
 | 17 | Do portfolia se počítá i dividenda a úrok z hotovosti, jen když historie obsahuje vklady a výběry | viz bod 10 |
 | 18 | Alfa a Sharpe s pevnou bezrizikovou sazbou 5 % | `analytics.py:25` `RISK_FREE_RATE = 0.05`, použito na `:1019` (alfa), `:1080` (Sharpe), `:1084` (Sortino) |
 | 19 | Ukazatele vůči indexu potřebují aspoň 10 překrývajících se dnů | `analytics.py:1006` `_benchmark_compare_metrics` (`if len(aligned) < 10: return {}`) |
 | 20 | Ceny z veřejně dostupného zdroje; chybějící ceny dají neúplnou křivku nebo žádnou | hub Market data; `analytics.py:689` (`return None, None, None` bez cenových dat), `benchmarks.py:299` (prázdná `series`), `Analytics.jsx:324` ("No overlapping data with this benchmark") |
 | 21 | Dostupnost: graf na přehledu a překryv indexů dostupné vždy; srovnání na Analytice, beta, alfa, IRR v rozšířené analytice | `portfolio.py:2420` a `:2772` bez `require_capability`; `benchmarks.py:299` a `analytics.py:1039` mají `require_capability("portfolio_analytics")`; `backend/plans.py:81` (`portfolio_analytics` = Investor) |
-| 22 | Nejde o investiční poradenství; ukázka na vymyšlených datech bez registrace | `welcomeCopy.js` cs.questions[3], cs.questions[0], `cs.miniDemo.performance` (S&P 500) |
+| 22 | Nejde o investiční poradenství | `welcomeCopy.js` cs.questions[3] |
 
 ## Neověřeno
 
-- **Měnová nesrovnalost je skutečná a text ji přiznává.** Na přehledu se portfolio počítá ve zvolené měně a křivka indexu je v měně indexu. Na stránce Analytika se portfolio počítá v dolarech a index ve své měně. Pro investora v koruně to znamená, že srovnání míchá kurzovou změnu koruny. Je to rozhodnutí o metodice, ne chyba textu. Než stránku spustíte, zvažte, jestli chcete index převádět do zobrazovací měny. Text dnes říká jen pravdu o tom, co kód dělá.
+- **Měnová nesrovnalost se zúžila a text ji přiznává jen tam, kde zůstala.** Od commitu c245497 se na stránce Analytika portfolio i index převádějí do stejné měny (dolary) denními kurzy. Na přehledu je portfolio ve zvolené měně a křivka indexu v měně indexu, bez přepočtu. Pro investora v koruně to na přehledu znamená, že rozdíl obou křivek obsahuje kurzový pohyb koruny. Když chybí historie kurzů, Analytika nechá index v měně kotace a nijak na to neupozorní (`currency_basis` se ve frontendu nečte). Analytika dnes počítá jen v dolarech, protože frontend měnu neposílá.
 - **Že index ze zdroje neobsahuje dividendy.** Kód stahuje zavírací ceny (`auto_adjust=True`) a věta v textu říká jen, že index vychází z cen. Zda použité symboly (`^GSPC`, `^NDX`, `^STOXX50E`) jsou čistě cenové indexy, je znalost z venku, kód ji nedokazuje. Text proto neříká, že index dividendy "nezahrnuje".
 - **Přesnost cen a indexů ze zdroje** (yfinance) se neměřila. Pojmenování zdroje v textu není (práva k zobrazování tržních dat jsou otevřená).
 - **Předvolená období v UI**: úvodní stránka slibuje "týden, rok i celou historii" a přehled to splňuje (7D, 1Y, All). Stránka Analytika má jen 3M až 2Y. Text rozlišuje obě.
@@ -102,7 +99,7 @@ Na [úvodní stránce](/#funkce) si u funkce Výkonnost proti indexům můžete 
 
 ### Rozhodnutí pro vlastníka
 
-1. **Měna srovnání** (viz první bod výše): přepočítat index do zobrazovací měny, nebo nechat a přiznávat?
+1. **Měna srovnání** (viz první bod výše): přepočítat na přehledu index do zobrazovací měny, nebo nechat a přiznávat? Má Analytika dostat zobrazovací měnu (backend ji umí, frontend neposílá)?
 2. **Zmínka o Bitcoinu.** Přehled nabízí vedle indexů i křivku Bitcoinu, v textu není, protože úvodní stránka ho nezmiňuje.
 3. **IRR a TWR vedle sebe.** Je to hodnotný výklad, který konkurence tak jasně nedává (plán S10). Chcete na něj navázat samostatný článek (TWR vs XIRR)?
 

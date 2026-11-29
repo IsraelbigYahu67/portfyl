@@ -1,6 +1,7 @@
 // The registry of public content pages (guides, broker and feature pages,
-// explainers, trust pages) on portfyl.com. It is EMPTY on purpose until a
-// page is written and reviewed by a person: nothing here is a placeholder.
+// explainers, trust pages) on portfyl.com. A page goes in only after a person
+// has written and reviewed it: nothing here is a placeholder. Drafts that still
+// wait for owner input live in docs/seo/content-drafts/ and are not registered.
 //
 // Adding a page is three steps, and nothing else needs a second copy:
 //
@@ -46,4 +47,18 @@
 // fails on a bad one. Prerender, sitemap.xml, robots.txt, hreflang and the
 // backend all read this one list through `src/seo/publicPages.js`. Tests use
 // fixture pages passed in as an override; never add one here.
-export const CONTENT_PAGES = [];
+import sledovaniPortfoliaTrading212 from "./sledovani-portfolia-trading-212";
+import sledovaniDividend from "./sledovani-dividend";
+import yieldOnCost from "./yield-on-cost";
+import rozlozeniPortfolia from "./rozlozeni-portfolia";
+import vykonnostPortfoliaVsBenchmark from "./vykonnost-portfolia-vs-benchmark";
+import porovnaniPortfoliaSIndexem from "./porovnani-portfolia-s-indexem";
+
+export const CONTENT_PAGES = [
+  sledovaniPortfoliaTrading212,
+  sledovaniDividend,
+  yieldOnCost,
+  rozlozeniPortfolia,
+  vykonnostPortfoliaVsBenchmark,
+  porovnaniPortfoliaSIndexem,
+];
