@@ -6,6 +6,7 @@
 export default {
   path: "/metodika-vypoctu/",
   language: "cs",
+  group: "calculation-methodology",
   title: "Metodika: jak Portfyl počítá výnos, TWR a XIRR",
   description: "Jak Portfyl počítá výkonnost portfolia: TWR, XIRR, přepočet měn, dividendy a srovnání s indexem. Vzorce, příklad s čísly a známá omezení výpočtů.",
   heading: "Jak Portfyl počítá výnos portfolia: metodika výpočtu",

@@ -5,10 +5,11 @@
 export default {
   path: "/twr-vs-xirr/",
   language: "cs",
+  group: "twr-vs-xirr",
   title: "TWR vs XIRR: který výnos portfolia je ten pravý?",
   description: "Rozdíl mezi TWR a XIRR na příkladu s vklady: TWR měří investice, XIRR vaše peníze. Kdy použít který ukazatel a jak oba výnosy počítá Portfyl.",
   heading: "TWR vs XIRR: který výnos portfolia je ten pravý?",
-  targetQuery: "TWR vs XIRR",
+  targetQuery: "TWR vs XIRR rozdíl",
   lastmod: "2026-11-30",
   body: "twr-vs-xirr",
 };
