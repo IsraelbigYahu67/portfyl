@@ -122,7 +122,7 @@ export default function Welcome({ language, signupOpen = import.meta.env.VITE_PU
   }, [ready, language, capture]);
 
   return (
-    <div className="welcome theme-clay" id="nahoru" style={CLAY_STYLE}>
+    <div className="welcome" id="nahoru" style={CLAY_STYLE}>
       <a className="welcome-skip" href="#obsah">{copy.skip}</a>
       <LandingHeader copy={copy} language={language} signupOpen={signupOpen} />
       <LanguageSuggestion pageLanguage={language} />

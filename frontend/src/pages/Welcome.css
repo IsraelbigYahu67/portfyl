@@ -90,7 +90,7 @@
 
 /* The second raised object: the frame of a live mini demo (MiniDemoSlot). Same
    frame as a screenshot; inside, .welcome-minidemo-app carries the app's own
-   Clay tokens and the landing's heading, paragraph and link rules above do not
+   default Premium tokens and the landing's heading, paragraph and link rules above do not
    apply (see their :where(:not(.welcome-minidemo-app *)) guard). */
 .welcome-minidemo { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 20px; overflow: hidden; border: 1px solid var(--w-line); border-radius: 16px; background: var(--bg); box-shadow: 0 24px 60px -24px var(--w-shadow); }
 .welcome-minidemo-label { color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
@@ -105,7 +105,18 @@
 .welcome-minidemo-placeholder img { display: block; width: 100%; height: auto; border-radius: 10px; }
 .welcome-minidemo-text { color: var(--muted); font-size: 0.9375rem; }
 .welcome-minidemo-more { font-size: 0.9375rem; }
-.welcome-minidemo-app { min-width: 0; border-radius: 12px; font-size: 1rem; line-height: 1.5; font-weight: 400; }
+/* The app's default Premium look, drawn inside the frame: the warm mesh
+   gradient (the same layers index.css puts on `.theme-premium body`, kept equal
+   by appPremiumScope.test.js) sits on this element instead of <body>, so the
+   translucent, blurred cards have something to refract. Scroll-attached, not
+   fixed: a fixed background would follow the viewport out of the frame. */
+.welcome-minidemo-app {
+  min-width: 0; padding: 16px; border-radius: 12px; font-size: 1rem; line-height: 1.5; font-weight: 400;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 15% -10%, rgba(169, 171, 136, 0.20), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 100% 0%, rgba(219, 170, 137, 0.18), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(212, 195, 161, 0.16), transparent 60%);
+}
 
 /* Brokers */
 .welcome-brokers { padding-block: 40px; }
@@ -226,6 +237,8 @@
   .welcome-footer-about { grid-column: 1 / -1; }
   .welcome-shot { border-radius: 12px; }
   .welcome-minidemo { padding: 12px; border-radius: 12px; }
+  /* The mesh bleeds 8px into the frame padding, so the content keeps the same 12px inset as before. */
+  .welcome-minidemo-app { margin-inline: -8px; padding: 8px; }
   .welcome-nav > nav:not(.welcome-links) { gap: 12px; font-size: 0.875rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
