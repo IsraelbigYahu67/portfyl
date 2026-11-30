@@ -5,7 +5,11 @@ title: "Metodika: jak Portfyl počítá výnos, TWR a XIRR"
 meta_description: "Jak Portfyl počítá výkonnost portfolia: TWR, XIRR, přepočet měn přes koruny, dividendy po srážce a srovnání s indexem. Vzorce, příklad i známá omezení."
 h1: "Jak Portfyl počítá výnos portfolia"
 language: cs
-status: draft-needs-owner-review
+status: published-2026-11-30
+# Published text: frontend/src/pages/content/bodies/metodika-vypoctu.jsx (source of truth; re-verified 2026-11-30).
+# Changes vs this draft: page names Dashboard/Analýza; currency section split (tables via CZK, chart and Analýza
+# via daily USD FX); XIRR end value = last daily close, not live price; T212 FX-fee paragraph dropped (unverified);
+# links to non-existent /zdroje-dat-a-soukromi/ and /o-nas/ removed; custom benchmark = Pro.
 verified_against:
   - backend/routers/analytics.py (_build_value_cashflow_series, _modified_dietz_daily_returns, _usd_series_to_display, _normalize_display_currency, _close_to_display, _ticker_daily_returns, _basket_daily_returns, _benchmark_daily_returns, resolve_benchmark, _benchmark_compare_metrics, risk_metrics, _lifetime_money_weighted, _load_close_panel, _allocation_totals, _weighted, RISK_FREE_RATE)
   - backend/routers/portfolio.py (_xirr, get_performance, get_benchmarks, BENCHMARK_TICKERS, _build_holdings, _DisplayFx, _live_fx_to_czk, _received_dividend_in_currency, get_holdings, get_summary, _normalize_t212_detailed, _prepare_import_transactions)

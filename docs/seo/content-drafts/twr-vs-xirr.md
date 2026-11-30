@@ -5,7 +5,10 @@ title: "TWR vs XIRR: jak počítat výnos portfolia"
 meta_description: "TWR měří, jak si vedly vaše investice. XIRR měří, jak si vedly vaše peníze. Rozdíl na příkladu s čísly a jak oba výnosy počítá Portfyl."
 h1: "TWR vs XIRR: jak počítat výnos portfolia"
 language: cs
-status: draft-needs-owner-review
+status: published-2026-11-30
+# Published text: frontend/src/pages/content/bodies/twr-vs-xirr.jsx (source of truth; re-verified 2026-11-30).
+# Changes vs this draft: title/H1 from keyword-research-cs.md S10a; example as a table; XIRR end value = last daily
+# close; page names Dashboard/Analýza; plan availability added.
 ---
 
 # TWR vs XIRR: jak počítat výnos portfolia

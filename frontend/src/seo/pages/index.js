@@ -59,6 +59,8 @@ import enYieldOnCost from "./en-yield-on-cost";
 import enPortfolioAllocation from "./en-portfolio-allocation";
 import enPortfolioVsBenchmark from "./en-portfolio-vs-benchmark";
 import enComparePortfolioToIndex from "./en-compare-portfolio-to-index";
+import metodikaVypoctu from "./metodika-vypoctu";
+import twrVsXirr from "./twr-vs-xirr";
 
 export const CONTENT_PAGES = [
   sledovaniPortfoliaTrading212,
@@ -73,4 +75,6 @@ export const CONTENT_PAGES = [
   enPortfolioAllocation,
   enPortfolioVsBenchmark,
   enComparePortfolioToIndex,
+  metodikaVypoctu,
+  twrVsXirr,
 ];
