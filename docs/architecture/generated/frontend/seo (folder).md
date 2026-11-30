@@ -59,6 +59,7 @@ generated: true
 - [[pages.welcomeCopy]]
 
 ## Mentioned in docs
+- [[operations/press-fact-sheet]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-dividend]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

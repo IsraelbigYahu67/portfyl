@@ -20,4 +20,5 @@ Envelope-encryption cipher for secrets stored at rest.
 - [[edition]]
 
 ## Mentioned in docs
+- [[operations/press-fact-sheet]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
