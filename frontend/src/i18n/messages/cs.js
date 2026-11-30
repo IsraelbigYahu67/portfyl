@@ -715,7 +715,7 @@ export default {
   "synced {time}": "synchronizováno {time}",
   "Total Return (TWR)": "Celkový výnos (TWR)",
   "Cumulative time-weighted return over the selected period. Strips out the timing of your deposits/withdrawals so the % reflects investment performance only — the same methodology funds use on their factsheets.": "Kumulovaný časově vážený výnos za zvolené období. Odfiltruje načasování vkladů a výběrů, takže % ukazuje jen výkonnost investic — stejnou metodiku používají fondy ve svých přehledech.",
-  "Cᵢ = net buys minus sells on day i (Modified-Dietz).": "Cᵢ = čisté nákupy minus prodeje v den i (Modified-Dietz).",
+  "Cᵢ = external cash flow on day i: deposits minus withdrawals, or net buys minus sells if the portfolio has no deposits or withdrawals (Modified-Dietz).": "Cᵢ = externí tok peněz v den i: vklady minus výběry, nebo čisté nákupy minus prodeje, pokud portfolio žádné vklady ani výběry nemá (Modified-Dietz).",
   "Annualized Return (Arithmetic)": "Roční výnos (aritmetický)",
   "Average daily return scaled to one year. Used inside Sharpe/Sortino. Not the same as CAGR — this one ignores compounding.": "Průměrný denní výnos přepočtený na rok. Používá se uvnitř Sharpe/Sortino. Není to totéž co CAGR — nezohledňuje složené úročení.",
   "CAGR (Geometric)": "CAGR (geometrický)",

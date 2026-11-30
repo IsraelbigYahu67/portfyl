@@ -30,7 +30,7 @@ const INFO = {
     title: msg("Total Return (TWR)"),
     what: msg("Cumulative time-weighted return over the selected period. Strips out the timing of your deposits/withdrawals so the % reflects investment performance only — the same methodology funds use on their factsheets."),
     formula: "∏(1 + rᵢ) − 1, where rᵢ = (Vᵢ − Vᵢ₋₁ − Cᵢ) / (Vᵢ₋₁ + 0.5·Cᵢ)",
-    note: msg("Cᵢ = net buys minus sells on day i (Modified-Dietz)."),
+    note: msg("Cᵢ = external cash flow on day i: deposits minus withdrawals, or net buys minus sells if the portfolio has no deposits or withdrawals (Modified-Dietz)."),
   },
   ann_return: {
     title: msg("Annualized Return (Arithmetic)"),

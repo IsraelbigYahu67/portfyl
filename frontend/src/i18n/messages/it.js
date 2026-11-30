@@ -715,7 +715,7 @@ export default {
   "synced {time}": "sincronizzato {time}",
   "Total Return (TWR)": "Rendimento totale (TWR)",
   "Cumulative time-weighted return over the selected period. Strips out the timing of your deposits/withdrawals so the % reflects investment performance only — the same methodology funds use on their factsheets.": "Rendimento cumulato ponderato nel tempo nel periodo scelto. Elimina l'effetto dei tempi di versamenti e prelievi, così la % riflette solo il rendimento dell'investimento — lo stesso metodo usato dai fondi nelle schede.",
-  "Cᵢ = net buys minus sells on day i (Modified-Dietz).": "Cᵢ = acquisti netti meno vendite nel giorno i (Modified Dietz).",
+  "Cᵢ = external cash flow on day i: deposits minus withdrawals, or net buys minus sells if the portfolio has no deposits or withdrawals (Modified-Dietz).": "Cᵢ = flusso di cassa esterno nel giorno i: depositi meno prelievi, oppure acquisti netti meno vendite se il portafoglio non ha depositi né prelievi (Modified Dietz).",
   "Annualized Return (Arithmetic)": "Rendimento annualizzato (aritmetico)",
   "Average daily return scaled to one year. Used inside Sharpe/Sortino. Not the same as CAGR — this one ignores compounding.": "Rendimento giornaliero medio riportato a un anno. Usato in Sharpe/Sortino. Non è il CAGR — ignora la capitalizzazione.",
   "CAGR (Geometric)": "CAGR (geometrico)",
