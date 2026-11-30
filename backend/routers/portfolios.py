@@ -476,7 +476,11 @@ def portfolios_overview(
     from routers.analytics import _allocation_totals, _weighted
     from routers.portfolio import get_summary
 
-    display_ccy = "CZK" if currency.upper() == "CZK" else "USD"
+    from currency_codes import normalize_currency
+
+    display_ccy = normalize_currency(currency)
+    if len(display_ccy) != 3 or not display_ccy.isalpha() or display_ccy == "GBX":
+        display_ccy = "USD"  # not a currency code: keep the historic default
     rows = db.scalars(
         select(Portfolio).where(Portfolio.workspace_id == context.workspace.id)
     ).all()
@@ -492,7 +496,7 @@ def portfolios_overview(
         # ._allocation_totals to take the authorized Portfolio object rather
         # than a bare (tenant-unsafe) integer id -- these two calls are the
         # only cross-router consumers of that interface change.
-        summary = get_summary(currency=currency, db=db, portfolio=portfolio)
+        summary = get_summary(currency=display_ccy, db=db, portfolio=portfolio)
         total_nw += summary.get("net_worth") or 0.0
         total_dc += summary.get("day_change") or 0.0
 
