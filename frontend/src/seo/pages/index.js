@@ -53,6 +53,8 @@ import yieldOnCost from "./yield-on-cost";
 import rozlozeniPortfolia from "./rozlozeni-portfolia";
 import vykonnostPortfoliaVsBenchmark from "./vykonnost-portfolia-vs-benchmark";
 import porovnaniPortfoliaSIndexem from "./porovnani-portfolia-s-indexem";
+import metodikaVypoctu from "./metodika-vypoctu";
+import twrVsXirr from "./twr-vs-xirr";
 
 export const CONTENT_PAGES = [
   sledovaniPortfoliaTrading212,
@@ -61,4 +63,6 @@ export const CONTENT_PAGES = [
   rozlozeniPortfolia,
   vykonnostPortfoliaVsBenchmark,
   porovnaniPortfoliaSIndexem,
+  metodikaVypoctu,
+  twrVsXirr,
 ];
