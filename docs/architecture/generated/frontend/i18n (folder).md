@@ -27,6 +27,7 @@ generated: true
 - `frontend/src/i18n/messages/pt.js`: Portuguese (European). Keys are the English source text (see ../languages.js for the glossary of anglicisms that stay in English).
 
 ## Mentioned in docs
+- [[seo/content-drafts/comparison-notes]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/o-nas]]

@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Onboarding and CSV import]]
-**Source:** `frontend/src/pages/Welcome.jsx` (149 lines)
+**Source:** `frontend/src/pages/Welcome.jsx` (162 lines)
 **Exports:** `suggestedLanguage`
 
 ## Imports
@@ -24,6 +24,7 @@ generated: true
 - [[pages.welcomeCopy]]
 
 ## Mentioned in docs
+- [[operations/2026-11-22-seo-baseline]]
 - [[operations/posthog-activation-analytics]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-11-06-portfyl-app-languages]]

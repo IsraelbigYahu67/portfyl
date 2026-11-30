@@ -78,7 +78,9 @@ Markdown outside the vault; its top headings are listed below.
 ## Mentioned in docs
 - [[compliance/2026-11-06-privacy-notice-review]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
+- [[seo/content-drafts/comparison-notes]]
 - [[seo/content-drafts/o-nas]]
+- [[seo/content-drafts/porovnani-portfyl-vs-snowball-analytics]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]

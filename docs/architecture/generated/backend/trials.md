@@ -33,4 +33,5 @@ The free Pro trial: grant, abuse guards, lookup and purge.
 - [[compliance/data-processing-inventory]]
 - [[compliance/trial-fingerprint-balancing-test]]
 - [[operations/billing-verification-2026-09-05]]
+- [[seo/content-drafts/comparison-notes]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]

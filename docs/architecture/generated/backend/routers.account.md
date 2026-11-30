@@ -36,4 +36,5 @@ Workspace data portability and verified deletion endpoints.
 - [[workspace_export]]
 
 ## Mentioned in docs
+- [[seo/content-drafts/comparison-notes]]
 - [[superpowers/specs/2026-09-07-portfyl-data-export-account-deletion-design]]

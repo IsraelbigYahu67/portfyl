@@ -17,9 +17,13 @@ Provider-neutral cloud plan capabilities and resource limits.
 **Source:** `backend/plans.py` (102 lines)
 
 ## Mentioned in docs
+- [[seo/content-drafts/comparison-notes]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/o-nas]]
+- [[seo/content-drafts/porovnani-portfyl-vs-parqet]]
+- [[seo/content-drafts/porovnani-portfyl-vs-sharesight]]
+- [[seo/content-drafts/porovnani-portfyl-vs-snowball-analytics]]
 - [[seo/content-drafts/rozlozeni-portfolia]]
 - [[seo/content-drafts/sledovani-dividend]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
