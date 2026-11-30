@@ -5,6 +5,7 @@
 export default {
   path: "/yield-on-cost/",
   language: "cs",
+  group: "yield-on-cost",
   title: "Yield on cost (YOC): jak ho spočítat u dividend",
   description: "Co je yield on cost u dividendových akcií, vzorec a příklad s čísly. Rozdíl proti běžnému dividendovému výnosu a to, co z YOC nevyčtete.",
   heading: "Yield on cost (YOC) u dividend: co to je a jak ho spočítat",

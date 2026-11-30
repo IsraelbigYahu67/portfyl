@@ -53,6 +53,12 @@ import yieldOnCost from "./yield-on-cost";
 import rozlozeniPortfolia from "./rozlozeni-portfolia";
 import vykonnostPortfoliaVsBenchmark from "./vykonnost-portfolia-vs-benchmark";
 import porovnaniPortfoliaSIndexem from "./porovnani-portfolia-s-indexem";
+import enTrading212PortfolioTracker from "./en-trading-212-portfolio-tracker";
+import enDividendTracker from "./en-dividend-tracker";
+import enYieldOnCost from "./en-yield-on-cost";
+import enPortfolioAllocation from "./en-portfolio-allocation";
+import enPortfolioVsBenchmark from "./en-portfolio-vs-benchmark";
+import enComparePortfolioToIndex from "./en-compare-portfolio-to-index";
 
 export const CONTENT_PAGES = [
   sledovaniPortfoliaTrading212,
@@ -61,4 +67,10 @@ export const CONTENT_PAGES = [
   rozlozeniPortfolia,
   vykonnostPortfoliaVsBenchmark,
   porovnaniPortfoliaSIndexem,
+  enTrading212PortfolioTracker,
+  enDividendTracker,
+  enYieldOnCost,
+  enPortfolioAllocation,
+  enPortfolioVsBenchmark,
+  enComparePortfolioToIndex,
 ];

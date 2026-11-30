@@ -6,6 +6,7 @@
 export default {
   path: "/sledovani-dividend/",
   language: "cs",
+  group: "dividend-tracking",
   title: "Sledování dividend: přehled příjmů z akcií a ETF",
   description: "Jak sledovat dividendy z akcií a ETF po měsících a po firmách. Co Portfyl ukáže, jak počítá odhad na 12 měsíců a co je jen v placených plánech.",
   heading: "Sledování dividend: přijaté platby, odhad na 12 měsíců a růst dividend",

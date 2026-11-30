@@ -7,6 +7,7 @@
 export default {
   path: "/vykonnost-portfolia-vs-benchmark/",
   language: "cs",
+  group: "portfolio-benchmark",
   title: "Benchmark portfolia: výkonnost a srovnání s indexem",
   description: "Jak Portfyl počítá výkonnost portfolia (TWR) a srovnává ji s indexy S&P 500, NASDAQ 100 a STOXX 50. Co je v kterém plánu a jaké má srovnání limity.",
   heading: "Výkonnost portfolia vs benchmark: srovnání s indexy S&P 500, NASDAQ 100 a STOXX 50",

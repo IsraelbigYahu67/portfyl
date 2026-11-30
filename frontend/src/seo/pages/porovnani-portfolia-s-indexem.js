@@ -7,6 +7,7 @@
 export default {
   path: "/porovnani-portfolia-s-indexem/",
   language: "cs",
+  group: "portfolio-index-comparison",
   title: "Jak porovnat portfolio s indexem: postup s příkladem",
   description: "Jak férově porovnat výnos portfolia s indexem: stejné období, vklady, měna, cenový a total return index, procentní body. S příklady a čísly.",
   heading: "Jak porovnat portfolio s indexem: pět pravidel s příklady",

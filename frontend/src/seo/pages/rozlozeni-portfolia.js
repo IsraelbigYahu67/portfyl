@@ -6,6 +6,7 @@
 export default {
   path: "/rozlozeni-portfolia/",
   language: "cs",
+  group: "portfolio-allocation",
   title: "Rozložení portfolia podle sektorů, zemí a měn",
   description: "Jak vypadá portfolio podle sektorů, zemí a měn, i z pohledu investora v Kč. Co Portfyl ukáže, odkud data jsou a proč se ETF nerozpadá na složky.",
   heading: "Rozložení portfolia podle sektorů, zemí a měn",
