@@ -215,6 +215,67 @@ manual `site:` search from a normal logged-in browser. Bing was not checked
    tool), real-crawler behaviour from verified Googlebot/SeznamBot IPs, Google
    index count, the meaning of the `ai_search` and `ai_agents` settings.
 
+## CLS re-check 2026-11-30
+
+Finding 4 (layout shift on `/en/` and `/de/`) re-measured and fixed on branch
+`fix/landing-cls` (SEO plan S5). Method: the cloud build served statically
+(prerendered pages merged with `dist/`), Chrome via Playwright, viewport 412 CSS
+px wide, CPU 4x slowdown, network 1.6 Mbit/s with 150 ms latency, a Czech
+browser (`cs-CZ`, as on the 2026-11-22 run), `PerformanceObserver` of
+`layout-shift` entries without recent input. Five runs per page and cache state
+(cold = cache cleared before every run, warm = repeat load), then a scroll
+through the whole page to wake the lazy mini demos.
+
+| Page | Cache | Before: load | Before: after scroll | After: load | After: after scroll |
+|---|---|---|---|---|---|
+| `/` | cold | 0.0002 | 0.0002 | 0 | 0 |
+| `/` | warm | 0 to 0.046 | 0 to 0.52 | 0 | 0 |
+| `/en/` | cold | 0.122 | 0.16 | 0 | 0 |
+| `/en/` | warm | 0.081 to 0.253 | 0.12 to 0.79 | 0 | 0 |
+| `/de/` | cold | 0.082 | 0.082 | 0 | 0 |
+| `/de/` | warm | 0.081 | 0.081 to 0.54 | 0 | 0 |
+
+Also 0 in 3 cold runs each for saved language `en`/`de`/`cs` offers on all
+three pages, at 360, 390, 412, 768 and 1280 px.
+
+What was really shifting (the hero image was not one of the causes; its
+`width`/`height` plus `height: auto` already reserve the ratio):
+
+1. **The language offer bar** (`LanguageSuggestion` in `Welcome.jsx`) is drawn
+   after mount and pushed `main#obsah` down by 64 to 94 px. It shows to every
+   visitor whose browser language differs from the page's, so it hit the
+   Czech-browser run on `/en/` and `/de/` but not `/`. Fix: `public/theme-init.js`
+   (already loaded before first paint) flags `data-language-offer` on `<html>` by
+   the same rule as `suggestedLanguage()`, and the always-rendered
+   `.welcome-language-slot` reserves the bar's measured height from that flag
+   (94 px under 540 px width, where the bar wraps to two rows, else 64 px). The
+   component gives the room back when it decides against the offer or on dismiss.
+   `themeInit.test.js` keeps the script and `suggestedLanguage()` in step.
+2. **The web-font swap** re-wrapped the hero and the cookie banner (up to 0.14 on
+   a cold `/de/`). Fix: the build now preloads the Latin subsets of Inter and
+   Plus Jakarta Sans (plus Latin Extended on the Czech page) in each prerendered
+   page (`criticalFontFiles` in `scripts/prerender.mjs`), and `src/fonts.css` adds
+   `Inter Fallback` and `Plus Jakarta Sans Fallback`, Arial scaled with
+   `size-adjust` to the measured width of the web font; they sit right after the
+   web font in `Welcome.css` and `tailwind.config.js`.
+3. **The lazy mini demos** (0.27 to 0.79 once scrolled): the frame body reserved
+   `34/59/30/24/26 rem`, but the finished demos are 26 to 92 rem tall depending
+   on width, so each demo replacing its placeholder moved everything below it.
+   Fix: `--demo-h` per demo kind, stepped at the widths where the demo wraps
+   differently (measured at 300 to 1440 px in cs, en and de, rounded up), and
+   the placeholder is clipped to it. Re-measure if a demo's layout changes.
+
+Budget: `vite.config.js` no longer inlines `.woff2` files as base64 `data:` URLs.
+Two small Cyrillic Extended subsets (Plus Jakarta Sans and JetBrains Mono) were
+embedded in the first stylesheet, about 3.8 KB gzip of font bytes no landing
+page used; as files they load only when a page needs their characters. The
+fix above alone added about 0.4 KB; the Welcome closure went from 104,666 B to
+101,268 B gzip, so it fits the guard (`landing-bundle-guard.mjs` passes).
+
+Not measured: real-device or CrUX field CLS (lab only), a browser other than
+Chromium, and the Android system fonts (the stand-ins use `local(Arial)` or
+`local('Liberation Sans')`, which Android may lack).
+
 ## Related
 
 - [[Deploy and operations]]

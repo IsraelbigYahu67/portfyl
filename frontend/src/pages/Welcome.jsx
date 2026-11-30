@@ -36,27 +36,40 @@ function suggestionDismissed() {
   try { return sessionStorage.getItem(SUGGESTION_DISMISSED_KEY) === "1"; } catch { return false; }
 }
 
+// The room the offer needs is reserved before first paint: public/theme-init.js
+// sets `data-language-offer` on <html> by the same rule as suggestedLanguage(),
+// and `.welcome-language-slot` (always rendered, so the prerendered HTML and
+// the hydrated tree match) takes the bar's height from it. Whatever decides
+// against the offer here gives the room back.
+function releaseOfferSpace() { document.documentElement.removeAttribute("data-language-offer"); }
+
 // A one-line offer of the visitor's own language. Rendered only after mount
 // (it depends on storage and the browser), so the prerendered HTML -- what
 // crawlers index -- is the page's language alone. Never redirects.
 function LanguageSuggestion({ pageLanguage }) {
   const [offer, setOffer] = useState(null);
   useEffect(() => {
-    if (suggestionDismissed()) return;
-    const code = suggestedLanguage(pageLanguage, { browserLanguages: navigator.languages?.length ? navigator.languages : [navigator.language] });
+    const code = suggestionDismissed()
+      ? null
+      : suggestedLanguage(pageLanguage, { browserLanguages: navigator.languages?.length ? navigator.languages : [navigator.language] });
+    if (!code) releaseOfferSpace();
     setOffer(code ? LANGUAGES.find((language) => language.code === code) : null);
   }, [pageLanguage]);
-  if (!offer) return null;
   function dismiss() {
+    releaseOfferSpace();
     setOffer(null);
     try { sessionStorage.setItem(SUGGESTION_DISMISSED_KEY, "1"); } catch { /* Storage may be unavailable. */ }
   }
   return (
-    <aside className="welcome-language-suggestion welcome-container" lang={offer.code} aria-label={offer.suggestion}>
-      <span>{offer.suggestion}</span>
-      <a href={LANDING_PATHS[offer.code]} hrefLang={offer.code} onClick={() => rememberLanguage(offer.code)}>{offer.action}</a>
-      <button type="button" onClick={dismiss} aria-label={offer.dismiss} title={offer.dismiss}><X size={16} aria-hidden="true" /></button>
-    </aside>
+    <div className="welcome-language-slot">
+      {offer && (
+        <aside className="welcome-language-suggestion welcome-container" lang={offer.code} aria-label={offer.suggestion}>
+          <span>{offer.suggestion}</span>
+          <a href={LANDING_PATHS[offer.code]} hrefLang={offer.code} onClick={() => rememberLanguage(offer.code)}>{offer.action}</a>
+          <button type="button" onClick={dismiss} aria-label={offer.dismiss} title={offer.dismiss}><X size={16} aria-hidden="true" /></button>
+        </aside>
+      )}
+    </div>
   );
 }
 

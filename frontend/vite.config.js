@@ -11,7 +11,15 @@ export function createConfig({ mode, env = process.env }) {
     plugins: [react()],
     // The cloud prerender (scripts/prerender.mjs) reads the manifest to link
     // a prerendered page's chunk CSS; measure:bundle reads it too.
-    build: { manifest: edition === "cloud" },
+    build: {
+      manifest: edition === "cloud",
+      // Never inline a font as a base64 data: URL. Two small Cyrillic Extended
+      // subsets of the fontsource faces were inlined, which put about 3.8 KB
+      // (gzip) of unused font bytes into the first stylesheet of every page; as
+      // files they are fetched only when a page uses their unicode-range.
+      // `undefined` keeps Vite's default for everything else.
+      assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
+    },
     resolve: {
       alias: {
         "@edition-manifest": editionManifestPath(edition),

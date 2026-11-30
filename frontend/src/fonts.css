@@ -1,3 +1,14 @@
 @import '@fontsource-variable/plus-jakarta-sans';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
+
+/* Stand-ins for Inter and Plus Jakarta Sans while their files load (the
+   fontsource faces use font-display: swap). Each is Arial (or its metric twin)
+   scaled to the width of the web font, measured over the landing copy in
+   cs/en/de, so text wraps the same before and after the swap and nothing
+   below it moves (layout shift). Only the width matters: the app's
+   line-heights are plain numbers. They sit right after the web font in the
+   font stacks (tailwind.config.js, pages/Welcome.css). */
+@font-face { font-family: 'Inter Fallback'; font-weight: 100 599; src: local('Arial'), local('Liberation Sans'); size-adjust: 106.5%; }
+@font-face { font-family: 'Inter Fallback'; font-weight: 600 900; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); size-adjust: 101%; }
+@font-face { font-family: 'Plus Jakarta Sans Fallback'; font-weight: 600 900; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); size-adjust: 100%; }
