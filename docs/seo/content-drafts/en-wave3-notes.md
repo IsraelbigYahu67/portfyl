@@ -43,3 +43,36 @@ already exists in Czech.
 - **Not translated:** the Czech page's remark that Czech readers use "yield on
   cost" as a loanword (dropped, not meaningful in English) and the CZK
   worked examples (replaced by EUR ones).
+
+## Added 2026-11-30: methodology and TWR vs XIRR (S11, second part)
+
+| EN path | Czech sibling | Target query | Why |
+|---|---|---|---|
+| `/en/how-portfyl-calculates-returns/` | `/metodika-vypoctu/` | how portfolio return is calculated TWR XIRR | The generic "how is portfolio return calculated" intent is crowded by finance explainers and broker help pages (Trading 212 Learn, justETF, CFI), so a tool-specific page will not outrank them on the generic phrase. Its job is trust and a stable link target for the other English pages, with TWR and XIRR in title and description. Slug and query are a judgement call after two standard searches, no volume data. |
+| `/en/twr-vs-xirr/` | `/twr-vs-xirr/` | TWR vs XIRR | The head term itself. Results are mostly explainers and forum posts (stocks.cafe, Marcellus help docs, justETF, Trading 212 Learn). The angle here is one deposit-timing example where TWR is equal and XIRR differs, plus the exact method used in the product. |
+
+Notes and doubts:
+
+- **Currency in the methodology page.** The Czech page explains conversion via
+  the koruna. The English page states plainly that the internal reference
+  currency is the Czech koruna: the earlier EN pages could leave it out, but
+  here it is part of the mechanism and hiding it would make the conversion
+  formula wrong. Worth a product decision whether to keep saying it. The worked
+  example is euro-based (an account in EUR shown in EUR). Every Czech number is
+  the euro number times 25 (rates 23 and 22 CZK become 0.92 and 0.88 EUR per
+  USD, same percentages), recomputed by hand: TWR -1.17%, total gain -28.52 EUR
+  = -1.55% of buys, FX -1.96%, XIRR -3.68% (152 days), weights 67.03% / 32.97%.
+  The sentence that the koruna route equals the same-day USD/EUR rate is a
+  mathematical consequence of the formula, not a separate code claim.
+- **Export-supplied rate.** Kept as in Czech: the broker export's own rate is
+  used only when the account is in koruna (Trading 212, IBKR); other accounts
+  get the daily closing rate. The English text says "for example ... kept in
+  koruna" and "otherwise the daily closing rate".
+- **TWR vs XIRR example** is the Czech one in euros (amounts divided by ten):
+  A 11,000 -> 21,000 -> 18,900, B 9,000 -> 19,000 -> 20,900, TWR -1.0% for
+  both, XIRR -7.28% and +6.02% (re-solved numerically, 182 and 365 days).
+- **Known limits kept as in Czech:** Analytics calculates in dollars and XIRR
+  converts at today's rate.
+- Not re-run against the backend in this task: product claims come from the
+  Czech pages' verification tables (2026-11-30); the worked-example arithmetic
+  was recomputed here.

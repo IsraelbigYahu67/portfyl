@@ -61,6 +61,8 @@ import enPortfolioVsBenchmark from "./en-portfolio-vs-benchmark";
 import enComparePortfolioToIndex from "./en-compare-portfolio-to-index";
 import metodikaVypoctu from "./metodika-vypoctu";
 import twrVsXirr from "./twr-vs-xirr";
+import enHowPortfylCalculatesReturns from "./en-how-portfyl-calculates-returns";
+import enTwrVsXirr from "./en-twr-vs-xirr";
 
 export const CONTENT_PAGES = [
   sledovaniPortfoliaTrading212,
@@ -77,4 +79,6 @@ export const CONTENT_PAGES = [
   enComparePortfolioToIndex,
   metodikaVypoctu,
   twrVsXirr,
+  enHowPortfylCalculatesReturns,
+  enTwrVsXirr,
 ];
