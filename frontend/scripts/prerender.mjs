@@ -12,7 +12,7 @@
 // The build fails when a page lacks one <h1>, a title, a description or a
 // canonical link, renders the loading fallback, or contains an inline script
 // (the CSP allows script-src 'self' only; JSON-LD data blocks are not code).
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -85,12 +85,36 @@ export function assetsForPage(manifest, page, landingAssets) {
     : route;
 }
 
+// The web fonts the first paint needs, as `assets/<file>.woff2` paths picked
+// from the built asset names (their hashes change every build). The Latin
+// subset of Inter (text) and Plus Jakarta Sans (headings) serves every page;
+// Czech also needs the Latin Extended subset (the diacritics), German does
+// not (its umlauts are in the Latin subset). Without the preload the fonts
+// are found only after the stylesheet is parsed and swap in late, which
+// re-wraps the text (layout shift). JetBrains Mono is left out: it only
+// draws small fixed-size numerals.
+export function criticalFontFiles(assetNames, language) {
+  const subsets = language === 'cs' ? ['latin', 'latin-ext'] : ['latin'];
+  const files = [];
+  for (const family of ['plus-jakarta-sans', 'inter']) {
+    for (const subset of subsets) {
+      const pattern = new RegExp(String.raw`^${family}-${subset}-wght-normal-[\w-]+\.woff2$`);
+      const match = assetNames.find((name) => pattern.test(name));
+      if (match) files.push(`assets/${match}`);
+    }
+  }
+  return files;
+}
+
 // The page's own stylesheets and modules go last in <head>, after the
 // entry's, so the cascade order matches a client-side load (entry CSS first,
 // then the lazy chunk's). Files the template already references are skipped.
-export function injectPage(template, { language, head, markup, css, modules }) {
+export function injectPage(template, { language, head, markup, css, modules, fonts = [] }) {
   const referenced = (file) => template.includes(`/${file}"`);
+  // Fonts are fetched in CORS mode, so the preload needs `crossorigin` too or
+  // the browser downloads the file twice.
   const assets = [
+    ...fonts.map((file) => `<link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin />`),
     ...css.filter((file) => !referenced(file)).map((file) => `<link rel="stylesheet" href="/${file}" />`),
     ...modules.filter((file) => !referenced(file)).map((file) => `<link rel="modulepreload" href="/${file}" />`),
   ];
@@ -128,10 +152,11 @@ export async function prerender({ root = resolve(dirname(fileURLToPath(import.me
     const manifest = JSON.parse(readFileSync(resolve(dist, '.vite/manifest.json'), 'utf8'));
     const landingAssets = collectChunkAssets(manifest, WELCOME_CHUNK);
     rmSync(resolve(dist, PRERENDER_DIR), { recursive: true, force: true });
+    const assetNames = readdirSync(resolve(dist, 'assets'));
     for (const page of server.PUBLIC_PAGES) {
       const markup = await server.render(page.path);
       validateMarkup(page.path, markup);
-      const html = injectPage(template, { language: page.language, head: server.headTags(page), markup, ...assetsForPage(manifest, page, landingAssets) });
+      const html = injectPage(template, { language: page.language, head: server.headTags(page), markup, fonts: criticalFontFiles(assetNames, page.language), ...assetsForPage(manifest, page, landingAssets) });
       validateDocument(page.path, html);
       const target = resolve(dist, PRERENDER_DIR, outputPath(page.path));
       mkdirSync(dirname(target), { recursive: true });

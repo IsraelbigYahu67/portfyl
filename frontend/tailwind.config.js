@@ -16,8 +16,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
-        sans: ['"Inter Variable"', "Inter", ...defaultTheme.fontFamily.sans],
+        // "... Fallback" faces are scaled Arial stand-ins (src/fonts.css) so the
+        // swap to the web font does not re-wrap text.
+        display: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans Fallback"', '"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
+        sans: ['"Inter Variable"', '"Inter Fallback"', "Inter", ...defaultTheme.fontFamily.sans],
         mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
       },
       colors: {

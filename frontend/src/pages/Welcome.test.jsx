@@ -245,6 +245,34 @@ describe("suggestedLanguage", () => {
   });
 });
 
+describe("room for the language offer (no layout shift)", () => {
+  const flagged = () => document.documentElement.hasAttribute("data-language-offer");
+  afterEach(() => { document.documentElement.removeAttribute("data-language-offer"); });
+
+  it("always renders the slot, empty until the offer shows, so prerender and hydration match", async () => {
+    vi.spyOn(window.navigator, "languages", "get").mockReturnValue(["cs-CZ"]);
+    const { container } = renderWelcome({ language: "cs" });
+    expect(container.querySelector(".welcome-language-slot")).toBeEmptyDOMElement();
+  });
+
+  it("keeps the room the pre-paint script reserved while the offer shows, and gives it back on dismiss", async () => {
+    document.documentElement.setAttribute("data-language-offer", "");
+    vi.spyOn(window.navigator, "languages", "get").mockReturnValue(["de-DE", "de"]);
+    renderWelcome({ language: "cs" });
+    const offer = await screen.findByRole("complementary");
+    expect(flagged()).toBe(true);
+    fireEvent.click(within(offer).getByRole("button", { name: "Schließen" }));
+    expect(flagged()).toBe(false);
+  });
+
+  it("gives the room back when there is nothing to offer", async () => {
+    document.documentElement.setAttribute("data-language-offer", "");
+    vi.spyOn(window.navigator, "languages", "get").mockReturnValue(["cs-CZ"]);
+    renderWelcome({ language: "cs" });
+    await waitFor(() => expect(flagged()).toBe(false));
+  });
+});
+
 it("offers a German visitor the German page from the Czech root, and stays dismissed", async () => {
   vi.spyOn(window.navigator, "languages", "get").mockReturnValue(["de-DE", "de"]);
   const { unmount } = renderWelcome({ language: "cs" });

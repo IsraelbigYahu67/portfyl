@@ -3,9 +3,11 @@
    from the Clay tokens Welcome.jsx scopes onto the root (CLAY_STYLE, which
    includes --landing-paper) and color-mix() tints of them; see DESIGN.md
    section 10. */
+/* 'Inter Fallback' and 'Plus Jakarta Sans Fallback' (src/fonts.css) stand in
+   until the web fonts arrive, so text wraps the same before and after. */
 .welcome {
-  --w-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
-  --w-body: 'Inter Variable', Inter, 'Segoe UI', system-ui, sans-serif;
+  --w-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans Fallback', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --w-body: 'Inter Variable', 'Inter Fallback', Inter, 'Segoe UI', system-ui, sans-serif;
   --w-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
   --w-line: color-mix(in srgb, var(--muted) 32%, transparent);
   --w-on-brand: var(--landing-paper);
@@ -70,7 +72,16 @@
    until they move to LandingHeader (plan Task 4). */
 .welcome-nav > nav:not(.welcome-links) { display: flex; gap: 20px; margin-left: auto; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
 
-/* Offer of the visitor's own language (after mount only, never a redirect). */
+/* Offer of the visitor's own language (after mount only, never a redirect).
+   The slot keeps the bar's room from first paint when public/theme-init.js
+   flagged an offer, so the bar appearing moves nothing below it: one row
+   (10px + 44px button + 10px) from about 540px up, where the sentence, the
+   link and the button fit on one line, else two rows (measured for every
+   pair of cs, en and de at 300-1024px). */
+html[data-language-offer] .welcome-language-slot { min-height: 94px; }
+@media (min-width: 540px) {
+  html[data-language-offer] .welcome-language-slot { min-height: 64px; }
+}
 .welcome-language-suggestion { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding-block: 10px; color: var(--muted); font-size: 0.875rem; }
 .welcome .welcome-language-suggestion a { color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .welcome-language-suggestion button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: auto; background: none; border: 0; color: var(--muted); cursor: pointer; }
@@ -95,13 +106,28 @@
 .welcome-minidemo { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 20px; overflow: hidden; border: 1px solid var(--w-line); border-radius: 16px; background: var(--bg); box-shadow: 0 24px 60px -24px var(--w-shadow); }
 .welcome-minidemo-label { color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
 .welcome-minidemo-label strong { color: var(--ink); font-weight: 600; }
-.welcome-minidemo-body { min-width: 0; }
-.welcome-minidemo[data-minidemo="allocation"] .welcome-minidemo-body { min-height: 34rem; }
-.welcome-minidemo[data-minidemo="stock"] .welcome-minidemo-body { min-height: 59rem; }
-.welcome-minidemo[data-minidemo="performance"] .welcome-minidemo-body { min-height: 30rem; }
-.welcome-minidemo[data-minidemo="dividends"] .welcome-minidemo-body { min-height: 24rem; }
-.welcome-minidemo[data-minidemo="portfolios"] .welcome-minidemo-body { min-height: 26rem; }
-.welcome-minidemo-placeholder { display: grid; gap: 12px; align-content: start; }
+/* The body keeps the height of the finished demo from first paint, so the
+   demo replacing the placeholder (when the frame nears the screen) moves
+   nothing below it. --demo-h is the demo's measured height per kind (cs, en
+   and de, rounded up), stepped at the viewport widths where the demo wraps
+   differently: under 360, 360-409, 410-439, 440-639, 640-699, 700-859,
+   860-1023 and 1024px up. The placeholder is clipped to it, so a stack of
+   screenshots cannot be taller. Re-measure when a demo's layout changes. */
+.welcome-minidemo-body { min-width: 0; min-height: var(--demo-h, 0); }
+.welcome-minidemo { --h-alloc: 57.2rem; --h-stock: 91.8rem; --h-perf: 43.5rem; --h-div: 26.6rem; --h-port: 30.3rem; }
+.welcome-minidemo[data-minidemo="allocation"] { --demo-h: var(--h-alloc); }
+.welcome-minidemo[data-minidemo="stock"] { --demo-h: var(--h-stock); }
+.welcome-minidemo[data-minidemo="performance"] { --demo-h: var(--h-perf); }
+.welcome-minidemo[data-minidemo="dividends"] { --demo-h: var(--h-div); }
+.welcome-minidemo[data-minidemo="portfolios"] { --demo-h: var(--h-port); }
+@media (min-width: 360px) { .welcome-minidemo { --h-alloc: 56.7rem; --h-stock: 89.7rem; --h-perf: 42.5rem; } }
+@media (min-width: 410px) { .welcome-minidemo { --h-stock: 87rem; --h-port: 29.8rem; } }
+@media (min-width: 440px) { .welcome-minidemo { --h-stock: 83.5rem; --h-port: 27.9rem; } }
+@media (min-width: 640px) { .welcome-minidemo { --h-alloc: 53.8rem; --h-stock: 69.9rem; --h-perf: 32.4rem; --h-div: 26.1rem; --h-port: 28rem; } }
+@media (min-width: 700px) { .welcome-minidemo { --h-stock: 67.9rem; } }
+@media (min-width: 860px) { .welcome-minidemo { --h-alloc: 54.8rem; --h-stock: 68.9rem; --h-perf: 33.4rem; --h-div: 27.1rem; --h-port: 29.6rem; } }
+@media (min-width: 1024px) { .welcome-minidemo { --h-stock: 62.7rem; } }
+.welcome-minidemo-placeholder { display: grid; gap: 12px; align-content: start; max-height: var(--demo-h, none); overflow: hidden; }
 .welcome-minidemo-placeholder img { display: block; width: 100%; height: auto; border-radius: 10px; }
 .welcome-minidemo-text { color: var(--muted); font-size: 0.9375rem; }
 .welcome-minidemo-more { font-size: 0.9375rem; }

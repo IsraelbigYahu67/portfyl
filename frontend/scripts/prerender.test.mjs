@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { assetsForPage, collectChunkAssets, injectPage, mergeAssets, outputPath, validateDocument, validateMarkup } from './prerender.mjs';
+import { assetsForPage, collectChunkAssets, criticalFontFiles, injectPage, mergeAssets, outputPath, validateDocument, validateMarkup } from './prerender.mjs';
 
 const TEMPLATE = `<!DOCTYPE html>
 <html lang="en">
@@ -50,6 +50,33 @@ test('injects language, head, page assets after the entry CSS, and markup', () =
   assert.ok(html.indexOf('index-a.css') < html.indexOf('Welcome-b.css'), 'page CSS comes after entry CSS');
   assert.match(html, /<link rel="modulepreload" href="\/assets\/Welcome-b\.js" \/>/);
   assert.match(html, /<div id="root"><h1>Vaše investice\.<\/h1><\/div>/);
+});
+
+test('preloads the critical web fonts, with crossorigin, before the page assets', () => {
+  const html = injectPage(TEMPLATE, {
+    language: 'en', head: '<title>x</title>', markup: '<h1>x</h1>',
+    css: ['assets/Welcome-b.css'], modules: ['assets/Welcome-b.js'],
+    fonts: ['assets/inter-latin-wght-normal-AAA.woff2'],
+  });
+  assert.match(html, /<link rel="preload" href="\/assets\/inter-latin-wght-normal-AAA\.woff2" as="font" type="font\/woff2" crossorigin \/>/);
+  assert.ok(html.indexOf('rel="preload"') < html.indexOf('Welcome-b.css'), 'font preload comes before the page stylesheet');
+});
+
+test('picks the Latin font subsets a language needs from the built asset names', () => {
+  const assets = [
+    'inter-latin-wght-normal-Dx4kXJAl.woff2', 'inter-latin-ext-wght-normal-DO1Apj_S.woff2', 'inter-cyrillic-wght-normal-Dq.woff2',
+    'plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2', 'plus-jakarta-sans-latin-ext-wght-normal-DmpS2jIq.woff2',
+    'jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2', 'index-lP-q31Is.js',
+  ];
+  assert.deepEqual(criticalFontFiles(assets, 'en'), [
+    'assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2', 'assets/inter-latin-wght-normal-Dx4kXJAl.woff2',
+  ]);
+  assert.deepEqual(criticalFontFiles(assets, 'de'), criticalFontFiles(assets, 'en'));
+  assert.deepEqual(criticalFontFiles(assets, 'cs'), [
+    'assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2', 'assets/plus-jakarta-sans-latin-ext-wght-normal-DmpS2jIq.woff2',
+    'assets/inter-latin-wght-normal-Dx4kXJAl.woff2', 'assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2',
+  ]);
+  assert.deepEqual(criticalFontFiles(['index-lP-q31Is.js'], 'cs'), []);
 });
 
 test('refuses a template it no longer understands', () => {
