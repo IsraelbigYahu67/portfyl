@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/landing/` (878 lines)
+**Source:** `frontend/src/components/landing/` (886 lines)
 
 ## Files
 - `frontend/src/components/landing/Brand.jsx`
@@ -26,7 +26,7 @@ generated: true
 - `frontend/src/components/landing/LandingHero.jsx`
 - `frontend/src/components/landing/landingImages.js`: Product screenshots on the landing page. English UI, one set for all three languages. A null entry is a picture that has not been shot yet: its figure is not rendered. Until the owner's new set arrives (plan Task 5) the 2026-09-11 captures stand in for hero, allocation and stock.
 - `frontend/src/components/landing/languagePrefs.js`
-- `frontend/src/components/landing/minidemo/appClayScope.js`
+- `frontend/src/components/landing/minidemo/appPremiumScope.js`
 - `frontend/src/components/landing/minidemo/AppScope.jsx`
 - `frontend/src/components/landing/minidemo/MiniAllocation.jsx`
 - `frontend/src/components/landing/minidemo/miniDemoLabels.js`: Pure mappers from the page copy (COPY[language].miniDemo, written in pages/welcomeCopy.js) onto the `labels` objects the shared panels in components/showcase take. A panel translates nothing: every string it shows arrives from here, so the demos never hold a text of their own.

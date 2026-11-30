@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/lib/clayStyle.js` (29 lines)
+**Source:** `frontend/src/lib/clayStyle.js` (30 lines)
 **Exports:** `CLAY_STYLE`
 
 ## Imports
