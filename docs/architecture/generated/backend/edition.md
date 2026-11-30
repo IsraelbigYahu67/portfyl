@@ -19,6 +19,7 @@ Edition and capability classification for the shared Portfyl codebase.
 ## Mentioned in docs
 - [[finished]]
 - [[operations/neon-backup-restore]]
+- [[operations/press-fact-sheet]]
 - [[research/2026-10-16-broker-integrations]]
 - [[seo/content-drafts/comparison-notes]]
 - [[seo/content-drafts/porovnani-portfyl-vs-parqet]]

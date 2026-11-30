@@ -50,6 +50,7 @@ generated: true
 - [[transactions (table)]]
 
 ## Mentioned in docs
+- [[operations/press-fact-sheet]]
 - [[research/2026-10-16-broker-integrations]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

@@ -45,6 +45,7 @@ generated: true
 - [[portfolios (table)]]
 
 ## Mentioned in docs
+- [[operations/press-fact-sheet]]
 - [[research/2026-10-16-broker-integrations]]
 - [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]

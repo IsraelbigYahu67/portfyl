@@ -77,6 +77,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[operations/billing-verification-2026-09-05]]
 - [[operations/neon-backup-restore]]
 - [[operations/posthog-activation-analytics]]
+- [[operations/press-fact-sheet]]
 - [[operations/private-beta-access]]
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
