@@ -12,10 +12,11 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Onboarding and CSV import]]
-**Source:** `frontend/src/pages/Import.jsx` (633 lines)
+**Source:** `frontend/src/pages/Import.jsx` (643 lines)
 
 ## Imports
 - [[analytics (folder)]]
+- [[components.HelpLink]]
 - [[components.import (folder)]]
 - [[components.onboarding (folder)]]
 - [[components.ui (folder)]]

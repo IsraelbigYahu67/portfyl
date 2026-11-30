@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/settings/` (1053 lines)
+**Source:** `frontend/src/components/settings/` (1184 lines)
 
 ## Files
 - `frontend/src/components/settings/BottomNavSetting.jsx`
@@ -22,10 +22,13 @@ generated: true
 - `frontend/src/components/settings/IBKRConnectionCard.jsx`
 - `frontend/src/components/settings/PortfolioDataManagement.jsx`
 - `frontend/src/components/settings/PreferencesSettings.jsx`
+- `frontend/src/components/settings/ReferralCard.jsx`
 - `frontend/src/components/settings/SettingsSectionNav.jsx`
 - `frontend/src/components/settings/T212ApiGuide.jsx`: Exact click-path for creating the Trading 212 API credentials Portfyl needs. Shared by Settings → Connections (next to the key fields) and the first-run onboarding (step 3 for Trading 212), so both always show the same steps. Portfyl only reads: the two write permissions stay unticked on purpose. T…
 
 ## Imports
+- [[analytics (folder)]]
+- [[components.HelpLink]]
 - [[components.layout (folder)]]
 - [[components.ui (folder)]]
 - [[editions.cloud]]
@@ -44,6 +47,7 @@ generated: true
 - [[routers.etoro]]
 - [[routers.ibkr]]
 - [[routers.portfolio]]
+- [[routers.referrals]]
 
 ## Mentioned in docs
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

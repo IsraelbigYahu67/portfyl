@@ -22,6 +22,7 @@ from edition import CAPABILITY_REGISTRY, CapabilityClass, Edition, edition_allow
 from ledger_mutation import acquire_workspace_ledger_lock
 from models import BrokerConnection, Portfolio, Subscription, UsageCounter, UsageReservation
 from tenancy import RequestContext, RequestContextError, get_request_context, require_portfolio
+from referrals import active_referral_grant as _active_referral_grant
 from trials import trial_state as _trial_state
 
 
@@ -130,7 +131,7 @@ def resolve_entitlements(
 
     # Resolution order: live subscription (above) -> private test selection
     # (only while billing is off and a valid one is stored) -> active free
-    # trial -> Free.
+    # trial -> active referral grant -> Free.
     grant, trial_ended_reason = _trial_state(db, workspace_id, now)
 
     if not billing_enabled(env if env is not None else os.environ):
@@ -157,6 +158,15 @@ def resolve_entitlements(
             edition=edition,
             env=env,
             effective_until=_as_utc(grant.ends_at),
+        )
+    reward = _active_referral_grant(db, workspace_id, now)
+    if reward is not None:
+        return _tier_entitlements(
+            PlanTier.PRO,
+            source="referral",
+            edition=edition,
+            env=env,
+            effective_until=_as_utc(reward.grant_expires_at),
         )
     return _tier_entitlements(
         PlanTier.FREE,

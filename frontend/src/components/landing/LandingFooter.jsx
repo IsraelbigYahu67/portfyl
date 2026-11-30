@@ -1,10 +1,15 @@
 import { LANGUAGES } from "../../pages/welcomeCopy";
-import { LANDING_PATHS } from "../../lib/routes";
+import { HAS_PUBLIC_HOME, LANDING_PATHS } from "../../lib/routes";
 import { useAnalytics } from "../../analytics/AnalyticsProvider";
 import { ANALYTICS_COPY } from "../../analytics/analyticsCopy";
 import Brand from "./Brand";
 import { NAV_TARGETS } from "./LandingHeader";
 import { rememberLanguage } from "./languagePrefs";
+
+// The help centre exists in Czech only (growth plan G2), so only a copy that
+// defines `footer.help` (cs) shows the link. It is a public cloud page: the
+// local edition has no public pages, so its footer (Legal) gets no link.
+const HELP_CENTRE_PATH = "/napoveda/";
 
 function AnalyticsPreferencesLink({ language }) {
   const { reopenAnalyticsPreferences } = useAnalytics();
@@ -28,6 +33,7 @@ export default function LandingFooter({ copy, language, anchorBase = "", languag
           <ul>
             {NAV_TARGETS.slice(0, 3).map((id, index) => <li key={id}><a href={`${anchorBase}#${id}`}>{copy.nav[index]}</a></li>)}
             <li><a href={`${anchorBase}#funkce`}>{copy.footer.examples}</a></li>
+            {HAS_PUBLIC_HOME && copy.footer.help && <li><a href={HELP_CENTRE_PATH}>{copy.footer.help}</a></li>}
           </ul>
         </div>
         <div>

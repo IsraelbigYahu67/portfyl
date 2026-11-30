@@ -1,6 +1,6 @@
 {
   "generator": "scripts/build_obsidian_architecture.py",
-  "notes": 362,
+  "notes": 407,
   "hubs": [
     "Account deletion and data lifecycle",
     "Alerts and integrations",
@@ -18,22 +18,23 @@
     "Market data",
     "Onboarding and CSV import",
     "Portfolio analytics",
+    "Referrals",
     "Secrets and security",
     "Tenancy and RLS",
     "Testing"
   ],
   "by_kind": {
     "backend/folder": 2,
-    "backend/module": 87,
-    "backend/router": 26,
-    "db/migration": 29,
-    "db/table": 44,
-    "frontend/component": 26,
+    "backend/module": 88,
+    "backend/router": 27,
+    "db/migration": 30,
+    "db/table": 47,
+    "frontend/component": 27,
     "frontend/file": 7,
-    "frontend/folder": 18,
+    "frontend/folder": 19,
     "frontend/hook": 12,
-    "frontend/lib": 47,
-    "frontend/page": 41,
+    "frontend/lib": 60,
+    "frontend/page": 65,
     "ops/folder": 1,
     "ops/ops": 22
   }

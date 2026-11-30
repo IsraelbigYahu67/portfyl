@@ -24,6 +24,8 @@ vi.mock("../api", () => ({
   syncT212: mocks.syncT212,
   retryT212History: mocks.retryT212History,
   setT212AutoSync: vi.fn(),
+  // The cloud edition's "Recommend Portfyl" card (off here: it draws nothing).
+  fetchReferralInfo: vi.fn(() => Promise.resolve({ enabled: false })),
 }));
 
 vi.mock("../App", () => ({

@@ -38,7 +38,20 @@ before starting any auth, tenancy, database, or billing work.
   (migration `0027_free_trial`); env `PORTFYL_TRIAL_DAYS` (default 10, `0` = off)
   and secret `PORTFYL_TRIAL_FINGERPRINT_KEY` (required while on; see
   `deploy/cloudrun.md`). `resolve_entitlements` order: live subscription,
-  private test selection, active trial, Free. Tax Report and
+  private test selection, active trial, active referral grant, Free. The
+  **referral program** (plan `2026-11-28-portfyl-growth-channels` §G5, in
+  progress behind `PORTFYL_REFERRALS_ENABLED`, default off, applied only after
+  `PORTFYL_BILLING_ENABLED=1`) is Portfyl-owned like the trial: an invited
+  user gets the normal trial and the code only assigns the referrer; the
+  referrer earns 1 month of Pro (an entitlement grant, not a Stripe coupon)
+  when the invited workspace first pays an invoice, at most 12 rewarded
+  referrals a year, and sees only counts, never who joined. It uses global
+  tables `referral_codes` / `referrals` / `referral_rewards` (user IDs only, no
+  portfolio data; RLS treatment pending security review) and reuses the trial
+  fingerprints as abuse guards, rejecting a match silently. A Stripe credit
+  for a referrer who already pays is **not built** (Managed Payments support
+  unconfirmed; `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` has no
+  implementation, such a reward is only recorded). Tax Report and
   Screener are **permanently excluded from cloud** — not deferred, a deliberate
   product decision (see plan §2, §7, §12).
 - **Workstreams B (PostgreSQL/Alembic foundation), C (Firebase identity,

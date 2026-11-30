@@ -14,13 +14,14 @@ generated: true
 The free Pro trial: grant, abuse guards, lookup and purge.
 
 **Hub:** [[Free trial]]
-**Source:** `backend/trials.py` (589 lines)
+**Source:** `backend/trials.py` (648 lines)
 
 ## Imports
 - [[account_identity]]
 - [[app_settings]]
 - [[audit]]
 - [[models]]
+- [[referrals]]
 
 ## Tables used
 - [[memberships (table)]]
@@ -35,3 +36,4 @@ The free Pro trial: grant, abuse guards, lookup and purge.
 - [[operations/billing-verification-2026-09-05]]
 - [[seo/content-drafts/comparison-notes]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
+- [[superpowers/plans/2026-11-28-portfyl-growth-channels]]

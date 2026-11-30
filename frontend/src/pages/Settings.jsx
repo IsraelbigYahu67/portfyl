@@ -7,6 +7,7 @@ import { connectT212, disconnectT212, setT212AutoSync } from "../api";
 import { useCurrency, usePortfolio } from "../App";
 import { T212CredentialsForm } from "../components/settings/brokerCredentialForms";
 import BrokerPositionSnapshot from "../components/BrokerPositionSnapshot";
+import HelpLink from "../components/HelpLink";
 import DataPrivacySettings from "../components/DataPrivacySettings";
 import DiscordSettings from "../components/DiscordSettings";
 import EtoroConnectionCard from "../components/settings/EtoroConnectionCard";
@@ -260,6 +261,7 @@ function ConnectionsSettings({ headingRef }) {
           {!connected && (
             <div className="space-y-3">
               <T212ApiGuide />
+              <HelpLink article="t212Api" />
               <T212CredentialsForm
                 values={{ apiKey, apiSecret }}
                 onChange={(next) => { setApiKey(next.apiKey); setApiSecret(next.apiSecret); }}
@@ -272,7 +274,7 @@ function ConnectionsSettings({ headingRef }) {
 
           {connected && (
             <div className="space-y-4">
-              {status.needs_attention && <div className="flex items-start gap-2 rounded-lg border border-loss/30 bg-loss/10 px-4 py-3 text-sm text-loss"><AlertCircle size={16} className="mt-0.5 shrink-0" /><div><div className="font-medium">{t("Connection needs attention")}</div>{status.last_error && <div className="mt-0.5 text-xs">{status.last_error}</div>}</div></div>}
+              {status.needs_attention && <div className="flex items-start gap-2 rounded-lg border border-loss/30 bg-loss/10 px-4 py-3 text-sm text-loss"><AlertCircle size={16} className="mt-0.5 shrink-0" /><div><div className="font-medium">{t("Connection needs attention")}</div>{status.last_error && <div className="mt-0.5 text-xs">{status.last_error}</div>}<HelpLink article="t212Api" className="mt-1" /></div></div>}
               <div className="space-y-2 rounded-lg bg-surface-hover p-4 text-sm">
                 <div className="flex justify-between"><span className="text-muted">{t("API Key")}</span><span className="font-mono text-ink">{status.api_key_preview}</span></div>
                 {status.last_synced_at && <div className="flex justify-between"><span className="text-muted">{t("Last synced")}</span><span>{new Date(status.last_synced_at).toLocaleString()}</span></div>}
@@ -306,6 +308,7 @@ function ConnectionsSettings({ headingRef }) {
           <span>{t("Managing connection for portfolio")}</span>
           <span className="font-medium text-ink">{currentPortfolio.name}</span>
           <span className="ml-auto text-xs">{t("Each portfolio holds its own broker connections — data is never mixed.")}</span>
+          <HelpLink article="multiplePortfolios" className="basis-full sm:basis-auto" />
         </div>
       )}
 

@@ -46,6 +46,7 @@ def test_cloud_free_resolution_reads_subscription_then_test_plan_setting(test_wo
     monkeypatch.delenv("PORTFYL_BILLING_ENABLED", raising=False)
     monkeypatch.setattr(entitlements_module, "_live_subscription", no_subscription)
     monkeypatch.setattr(entitlements_module, "_trial_state", lambda db, workspace_id, now: (None, None))
+    monkeypatch.setattr(entitlements_module, "_active_referral_grant", lambda db, workspace_id, now: None)
     monkeypatch.setattr(entitlements_module, "get_workspace_setting", get_test_setting)
     result = resolve_entitlements(
         DatabaseMustNotBeUsed(),

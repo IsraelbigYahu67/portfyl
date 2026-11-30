@@ -3,11 +3,15 @@ import { sourcePath } from "../test/sourcePath";
 import { COPY } from "../pages/welcomeCopy";
 import { HAS_PUBLIC_HOME, LANDING_PATHS, landingLanguage } from "../lib/routes";
 import {
-  DISALLOWED_PATHS, PUBLIC_PAGES, SEZNAM_VERIFICATION, TRAINING_CRAWLERS, alternatesFor, contentPublicPages, headTags, robotsTxt, sitemapXml, structuredData,
+  DISALLOWED_PATHS, PUBLIC_PAGES as ALL_PUBLIC_PAGES, SEZNAM_VERIFICATION, TRAINING_CRAWLERS, alternatesFor, contentPublicPages, headTags, robotsTxt, sitemapXml, structuredData,
 } from "./publicPages";
 import { FIXTURE_PAGES, fixtureCs, fixtureEn, fixtureNoindex, fixtureSolo } from "../test/contentFixtures";
 
-const publicDir = sourcePath(new URL("../../public", import.meta.url));
+// The tests below describe the three landing pages; the registered content
+// pages in ALL_PUBLIC_PAGES are checked in "content pages in the public list".
+const PUBLIC_PAGES = ALL_PUBLIC_PAGES.filter((page) => page.kind !== "content");
+
+const publicDir =sourcePath(new URL("../../public", import.meta.url));
 const publicFile = (path) => `${publicDir}${path}`;
 
 // The real registry (src/seo/pages/index.js) adds content pages after the three
@@ -107,11 +111,11 @@ describe("content pages in the public list", () => {
   const withContent = [...LANDING, ...contentPublicPages(FIXTURE_PAGES)];
   const page = (path) => withContent.find((candidate) => candidate.path === path);
 
-  it("lists the registered content pages after the three landing pages", () => {
-    expect(PUBLIC_PAGES.slice(0, 3)).toEqual(LANDING);
-    expect(PUBLIC_PAGES.slice(3).every((candidate) => candidate.kind === "content")).toBe(true);
-    expect(withContent.slice(0, 3)).toEqual(LANDING);
-    expect(LANDING.every((candidate) => candidate.kind === undefined)).toBe(true);
+  it("lists the registered pages after the three landing pages, which stay first", () => {
+    expect(contentPublicPages().every((candidate) => candidate.kind === "content")).toBe(true);
+    expect(ALL_PUBLIC_PAGES).toEqual([...PUBLIC_PAGES, ...contentPublicPages()]);
+    expect(withContent.slice(0, 3)).toEqual(PUBLIC_PAGES);
+    expect(PUBLIC_PAGES.every((candidate) => candidate.kind === undefined)).toBe(true);
   });
 
   it("marks content pages and gives them the language's Open Graph locale", () => {

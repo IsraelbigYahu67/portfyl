@@ -44,6 +44,9 @@ REMOVED_BILLING_API_PATHS = {
     "/api/billing/prices",
     "/api/billing/entitlements",
 }
+REFERRAL_API_PATHS = {
+    "/api/referrals/me",
+}
 TEST_PLAN_API_PATHS = {
     "/api/test-plans",
 }
@@ -62,6 +65,7 @@ def test_local_edition_registers_owner_only_routes(monkeypatch):
     assert LOCAL_ONLY_API_PATHS <= set(main.app.openapi()["paths"])
     assert BILLING_API_PATHS.isdisjoint(main.app.openapi()["paths"])
     assert TEST_PLAN_API_PATHS.isdisjoint(main.app.openapi()["paths"])
+    assert REFERRAL_API_PATHS.isdisjoint(main.app.openapi()["paths"])
     client = TestClient(main.app)
     for path in LOCAL_ONLY_API_PATHS:
         # Authentication may reject the request, but the route itself exists.
@@ -76,6 +80,7 @@ def test_cloud_edition_omits_owner_only_routes_and_mounts_billing(monkeypatch):
 
         assert LOCAL_ONLY_API_PATHS.isdisjoint(paths)
         assert BILLING_API_PATHS <= paths
+        assert REFERRAL_API_PATHS <= paths
         assert REMOVED_BILLING_API_PATHS.isdisjoint(paths)
         # Payments are off by default, so the private test switch is mounted.
         assert TEST_PLAN_API_PATHS <= paths

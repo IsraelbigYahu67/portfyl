@@ -17,6 +17,7 @@ from uuid import UUID
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+import referrals
 from billing_config import BillingConfig
 from database import set_rls_context
 from models import BillingCustomer, Subscription, Workspace
@@ -243,6 +244,12 @@ def apply_subscription(
         row.grace_ends_at = None
     row.ended_at = (_timestamp(_value(remote, "ended_at")) or now) if ended else None
     db.flush()
+    # The first paid period of an invited workspace qualifies its referral. The
+    # reward itself is created outside this transaction (`referrals.
+    # process_pending_rewards`), because it works in the referrer's workspace.
+    referrals.mark_qualified_if_paid(
+        db, workspace_id=workspace_id, subscription_status=status, now=now
+    )
     return row
 
 
@@ -253,6 +260,7 @@ async def billing_reconcile_pass(db: Session) -> list[dict]:
 
     config = BillingConfig.from_env(os.environ)
     if not config.enabled:
+        _run_referral_maintenance(db)
         return []
     client = make_stripe_client(config)
     results: list[dict] = []
@@ -290,4 +298,29 @@ async def billing_reconcile_pass(db: Session) -> list[dict]:
                 results.append({"subscription": _value(remote, "id"), "status": "quarantined"})
         db.commit()
         results.append({"workspace": str(workspace_id), "status": "reconciled"})
+    # Last, because it changes the session's workspace scope.
+    _run_referral_maintenance(db)
     return results
+
+
+def reward_referrals_after_commit(db: Session) -> None:
+    """Best effort, after a billing write has been committed: reward qualified
+    referrals. Never raises (a referral problem must not fail a webhook; the
+    daily reconcile retries) and moves the session's RLS scope, so call it
+    only when nothing else needs the caller's workspace."""
+    try:
+        referrals.process_pending_rewards(db)
+    except Exception as exc:
+        db.rollback()
+        log.warning("referral_reward_pass_failed error=%s", type(exc).__name__)
+
+
+def _run_referral_maintenance(db: Session) -> None:
+    try:
+        summary = referrals.run_maintenance(db)
+    except Exception as exc:
+        db.rollback()
+        log.warning("referral_maintenance_failed error=%s", type(exc).__name__)
+        return
+    if summary:
+        log.info("referral_maintenance %s", " ".join(f"{k}={v}" for k, v in summary.items()))

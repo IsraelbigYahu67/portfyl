@@ -40,11 +40,12 @@ def _row(**overrides) -> TermsAcceptance:
     return TermsAcceptance(**values)
 
 
-def test_there_is_exactly_one_head_and_it_is_0029():
+def test_there_is_exactly_one_head_and_0029_is_still_in_the_chain():
     config = Config(str(BACKEND_ROOT / "alembic.ini"))
     script = ScriptDirectory.from_config(config)
 
-    assert script.get_heads() == [EXPECTED_ALEMBIC_HEAD] == [REVISION]
+    assert script.get_heads() == [EXPECTED_ALEMBIC_HEAD]
+    assert script.get_revision(EXPECTED_ALEMBIC_HEAD).down_revision == REVISION
     assert script.get_revision(REVISION).down_revision == "0028_password_changed_seen"
 
 

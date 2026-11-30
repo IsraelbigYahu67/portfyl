@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { editionManifestPath, resolveFrontendEdition } from "../edition.config.js";
 import {
+  EDITION_HELP_LINKS as CLOUD_HELP_LINKS,
   EDITION_NAVIGATION as CLOUD_NAVIGATION,
   EDITION_ROUTES as CLOUD_ROUTES,
   fetchEditionDashboardSignals as cloudDashboardSignals,
@@ -11,6 +12,7 @@ import {
 import cloudManifestSource from "./editions/cloud.jsx?raw";
 import localManifestSource from "./editions/local.jsx?raw";
 import {
+  EDITION_HELP_LINKS as LOCAL_HELP_LINKS,
   EDITION_NAVIGATION as LOCAL_NAVIGATION,
   EDITION_ROUTES as LOCAL_ROUTES,
   fetchEditionDashboardSignals as localDashboardSignals,
@@ -66,6 +68,10 @@ describe("edition manifests", () => {
       }
     }
     expect(cloudManifestSource).not.toMatch(/TaxReport|Screener/);
+  });
+  it("links to the public help centre only in the cloud edition", () => {
+    expect(CLOUD_HELP_LINKS).toBe(true);
+    expect(LOCAL_HELP_LINKS).toBe(false);
   });
   it("keeps the mobile-preview frame out of the cloud manifest", () => {
     expect(cloudManifestSource).not.toContain("viewMode");

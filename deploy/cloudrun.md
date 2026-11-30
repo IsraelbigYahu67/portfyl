@@ -1200,6 +1200,59 @@ Turnstile secret and site key ("Sign-up bot check" below), (3)
 `PORTFYL_TRIAL_DAYS` unset or `10`, (4) build with `VITE_PUBLIC_SIGNUP=true`,
 (5) only then open Cloudflare Access.
 
+## Referral program switches
+
+The referral program (plan `docs/superpowers/plans/2026-11-28-portfyl-growth-channels.md`
+section G5; decision D1) is built behind two env vars. **Both are off in
+production and stay off until the conditions below are met.** The program is
+Portfyl-owned state like the trial: an invited user gets the normal trial, and
+the referrer earns 1 month of Pro (an entitlement grant, not a Stripe coupon)
+when the invited workspace first pays an invoice. It adds three global tables
+(`referral_codes`, `referrals`, `referral_rewards`), so run the migration
+Job (step 5) before deploying the image that contains it.
+
+| Variable | Where | Notes |
+| --- | --- | --- |
+| `PORTFYL_REFERRALS_ENABLED` | env var | Default `0` (off). Off means no code is issued, `referral_code` at registration is ignored, and nothing is written. Applied only after `PORTFYL_BILLING_ENABLED=1`: the reward needs a paying customer, so do not set it earlier. |
+| `PORTFYL_REFERRAL_LINK_BASE` | env var | Optional. Base of the personal referral link; default `https://portfyl.com` (the link is `<base>/?ref=<code>`). Set it only if the public site moves. |
+| `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` | env var | Default `0`. **Not implemented in this wave: setting it has no effect.** It is reserved for a Stripe credit for a referrer who already pays. Until it is built, such a reward is only recorded as earned (`stripe_credit` / `earned`) and never applied on Stripe. |
+
+`PORTFYL_REFERRALS_ENABLED` also needs a valid `PORTFYL_TRIAL_FINGERPRINT_KEY` (at least 32 characters): the referral codes and guards use the same key as the trial guards, so with no key the program stays off (fail closed). Rotating the key invalidates referral links already in circulation.
+
+**Stripe credit, why it is not built:** Stripe's Managed Payments
+documentation neither confirms nor rules out a customer credit balance or a
+discount on a subscription (checked 2026-11-29). Test it in the **sandbox**
+account first (see "Stripe Managed Payments"): create a customer credit or a
+subscription discount on a Managed Payments subscription and check that the
+next invoice, the receipt and the VAT treatment are correct. Only then decide
+whether to build it. Never test it with the live account.
+
+**Turn `PORTFYL_REFERRALS_ENABLED` on only when all of these are true:**
+
+1. `PORTFYL_BILLING_ENABLED=1` is deployed and a real first payment has gone
+   through (see "Stripe Managed Payments").
+2. A lawyer has reviewed the new article 4a of the terms and the referral
+   parts of the privacy policy (`docs/legal/poznamky-pro-pravnika.md`,
+   point 11), and `LEGAL_TERMS_VERSION` / `LEGAL_PRIVACY_VERSION` were raised.
+3. The security review has confirmed the RLS treatment and grants of the
+   three referral tables and the isolation-matrix rows for referrals are
+   backed by passing PostgreSQL tests (`docs/security/tenant-isolation-matrix.md`).
+4. The trial guards are on (`PORTFYL_TRIAL_DAYS` above 0 and
+   `PORTFYL_TRIAL_FINGERPRINT_KEY` set, see "Free trial"), because the referral
+   abuse guards reuse their fingerprints.
+
+**What to check before and after switching it on:** the migration head matches
+`EXPECTED_ALEMBIC_HEAD`; `GET /api/referrals/me` returns only the caller's own
+code and counts; a registration with an unknown `referral_code` behaves like
+one without it; a self-referral and a referral that matches the referrer's
+guard fingerprints earns no reward and nothing visible tells the referrer why;
+the first paid invoice of an invited workspace (sandbox first) creates exactly
+one reward and a second invoice creates none; the 12-per-year limit holds.
+**Roll back** by unsetting `PORTFYL_REFERRALS_ENABLED`; no new code or
+referral is recorded afterwards. What happens to rewards already granted is
+not decided here: take it from the W3-a1 report and update this section when
+the exact behaviour is known.
+
 ## Sign-up bot check (Cloudflare Turnstile)
 
 A brand-new Portfyl identity must pass a Cloudflare Turnstile challenge.

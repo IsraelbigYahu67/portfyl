@@ -3,9 +3,12 @@ import ReactDOM from "react-dom/client";
 import Root from "./Root";
 import { contentPageFor, isTrackerHost, landingLanguage } from "./lib/routes";
 import { initErrorMonitoring } from "./errorMonitoring";
+import { initReferralCapture } from "./lib/referral";
 import "./index.css";
 
 initErrorMonitoring();
+// Remembers a ?ref=<code> (cloud only) until the account exists; see lib/referral.js.
+initReferralCapture();
 
 const container = document.getElementById("root");
 const app = (

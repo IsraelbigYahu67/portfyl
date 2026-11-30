@@ -12,13 +12,14 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/Settings.jsx` (415 lines)
+**Source:** `frontend/src/pages/Settings.jsx` (418 lines)
 **Exports:** `HistoryBackfillStatus`, `DataSettings`
 
 ## Imports
 - [[components.BrokerPositionSnapshot]]
 - [[components.DataPrivacySettings]]
 - [[components.DiscordSettings]]
+- [[components.HelpLink]]
 - [[components.SyncScheduleSettings]]
 - [[components.settings (folder)]]
 - [[components.ui (folder)]]

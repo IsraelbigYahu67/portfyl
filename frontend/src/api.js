@@ -1,4 +1,5 @@
 import axios from "axios";
+import { normalizeReferralCode } from "./lib/referral";
 
 // Single source of truth for the active portfolio id, mirrored from React state
 // by PortfolioProvider via setActivePortfolioId(). The axios interceptor below
@@ -36,7 +37,7 @@ export const api = axios.create({ baseURL: "/api" });
 
 // Endpoints that are NOT portfolio-scoped — these must not receive portfolio_id
 // or they'd 404 / mis-route.
-const PORTFOLIO_AGNOSTIC_PREFIXES = ["/portfolios", "/market", "/watchlists", "/settings", "/auth", "/capabilities", "/test-plans", "/billing", "/broker-requests"];
+const PORTFOLIO_AGNOSTIC_PREFIXES = ["/portfolios", "/market", "/watchlists", "/settings", "/auth", "/capabilities", "/test-plans", "/billing", "/broker-requests", "/referrals"];
 
 function isPortfolioAgnostic(url) {
   if (!url) return false;
@@ -179,14 +180,19 @@ export const fetchMe = () => api.get("/auth/me").then((r) => r.data);
 // check (`bot_check_required`), so a normal exchange posts exactly `{ id_token }`.
 // `termsAccepted` is the register page's "18+ / Terms / Privacy" box, sent only
 // as `true` (first Google sign-in); the server sets versions and time itself.
-export const exchangeSession = (idToken, { turnstileToken, termsAccepted } = {}) =>
-  api
+// `referralCode` is the opaque code of the link the visitor arrived with
+// (lib/referral.js); only a well-formed one is sent, as `referral_code`.
+export const exchangeSession = (idToken, { turnstileToken, termsAccepted, referralCode } = {}) => {
+  const referral = normalizeReferralCode(referralCode);
+  return api
     .post("/auth/session", {
       id_token: idToken,
       ...(turnstileToken ? { turnstile_token: turnstileToken } : {}),
       ...(termsAccepted === true ? { terms_accepted: true } : {}),
+      ...(referral ? { referral_code: referral } : {}),
     })
     .then((r) => r.data);
+};
 // E-mail sign-up: the address is verified later (maybe on another device), so
 // the register page records the Terms acceptance right after creating the
 // Firebase user. The ID token proves whose acceptance it is.
@@ -203,6 +209,9 @@ export const reportPasswordResetDone = (email, lang) =>
 export const logoutSession = () => api.post("/auth/logout").then((r) => r.data);
 export const logoutAllSessions = () => api.post("/auth/logout-all").then((r) => r.data);
 export const fetchCapabilities = () => api.get("/capabilities").then((r) => r.data);
+// "Recommend Portfyl" (cloud): { enabled: false } while the programme is off,
+// otherwise the personal link and counts (never names).
+export const fetchReferralInfo = () => api.get("/referrals/me").then((r) => r.data);
 export const fetchTestPlan = () => api.get("/test-plans").then((r) => r.data);
 export const updateTestPlan = (plan) => api.put("/test-plans", { plan }).then((r) => r.data);
 

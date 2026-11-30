@@ -14,6 +14,9 @@ export const ANALYTICS_EVENTS = Object.freeze({
   ONBOARDING_BROKER_PICKED: "onboarding_broker_picked",
   BROKER_CHECK_USED: "broker_check_used",
   BROKER_REQUEST_SENT: "broker_request_sent",
+  CALCULATOR_USED: "calculator_used",
+  SHARE_CARD_CREATED: "share_card_created",
+  REFERRAL_LINK_COPIED: "referral_link_copied",
 });
 
 const languages = new Set(["cs", "en", "de"]);
@@ -21,13 +24,24 @@ const miniDemoKinds = new Set(["allocation", "stock", "performance", "dividends"
 const referrerClasses = new Set(["direct", "search", "social", "referral", "internal", "unknown"]);
 const sourceTypes = new Set(["demo", "csv", "broker"]);
 const creationPaths = new Set(["blank", "demo", "csv", "broker"]);
-const sourceSurfaces = new Set(["landing_hero", "landing_closing", "landing_broker_check", "direct"]);
+const sourceSurfaces = new Set(["landing_hero", "landing_closing", "landing_broker_check", "referral", "direct"]);
 const authMethods = new Set(["password", "google"]);
 const onboardingSteps = new Set(["broker", "choices", "connect", "unsupported"]);
 // Supported broker keys come from the registry, never a typed name; an
 // unsupported pick is reported as the fixed marker only.
 const brokerKeys = new Set([...SUPPORTED_BROKERS.map((broker) => broker.key), "unsupported"]);
 const brokerCheckResults = new Set(["supported", "unsupported"]);
+// Free calculators (growth plan G1): the page's own key, never what was typed.
+const calculators = new Set([
+  "compound-interest", "fee-impact", "xirr", "portfolio-income", "currency-impact", "dividend-reinvestment",
+]);
+// Share cards (growth plan G4): the kind of card, and whether the user chose to
+// include absolute amounts (off by default). Add a kind here with its feature.
+const shareCardKinds = new Set(["year"]);
+
+function booleanField(value) {
+  return typeof value === "boolean" ? value : null;
+}
 
 function stringField(value, { max = 80, values } = {}) {
   if (typeof value !== "string") return null;
@@ -50,6 +64,9 @@ const fields = Object.freeze({
   step: (value) => stringField(value, { values: onboardingSteps }),
   broker_key: (value) => stringField(value, { values: brokerKeys }),
   result: (value) => stringField(value, { values: brokerCheckResults }),
+  calculator: (value) => stringField(value, { values: calculators }),
+  kind: (value) => stringField(value, { values: shareCardKinds }),
+  with_amounts: booleanField,
 });
 
 const schemas = Object.freeze({
@@ -66,6 +83,11 @@ const schemas = Object.freeze({
   [ANALYTICS_EVENTS.ONBOARDING_BROKER_PICKED]: ["broker_key"],
   [ANALYTICS_EVENTS.BROKER_CHECK_USED]: ["result", "language"],
   [ANALYTICS_EVENTS.BROKER_REQUEST_SENT]: [],
+  [ANALYTICS_EVENTS.CALCULATOR_USED]: ["calculator", "language"],
+  [ANALYTICS_EVENTS.SHARE_CARD_CREATED]: ["kind", "with_amounts"],
+  // Referral programme (growth plan G5): no properties. Neither the code nor
+  // the link ever goes into an event.
+  [ANALYTICS_EVENTS.REFERRAL_LINK_COPIED]: [],
 });
 
 function fail(strict, message) {

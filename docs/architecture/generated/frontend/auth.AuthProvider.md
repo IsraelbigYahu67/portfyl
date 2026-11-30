@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `frontend/src/auth/AuthProvider.jsx` (291 lines)
+**Source:** `frontend/src/auth/AuthProvider.jsx` (298 lines)
 **Exports:** `useAuth`, `AuthProvider`
 
 ## Imports
@@ -20,6 +20,7 @@ generated: true
 - [[auth.BotCheckDialog]]
 - [[auth.firebase]]
 - [[lib.onboardingConnect]]
+- [[lib.referral]]
 - [[lib.signupIntent]]
 - [[src.api]]
 

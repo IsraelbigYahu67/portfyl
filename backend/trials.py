@@ -144,6 +144,23 @@ def identity_fingerprint(email: str, env: Mapping[str, str]) -> str:
     return _hmac("email", canonical_email(email), env)
 
 
+def keyed_hash(purpose: str, value: str, env: Mapping[str, str]) -> str:
+    """HMAC-SHA256 of `value` under the trial fingerprint key, separated by
+    `purpose` (the referral program reuses the key for its own fingerprints).
+    Raises `RuntimeError` when the key is missing or too short."""
+    return _hmac(purpose, value, env)
+
+
+def fingerprint_key_available(env: Mapping[str, str]) -> bool:
+    """True when `PORTFYL_TRIAL_FINGERPRINT_KEY` is usable."""
+    return len(env.get(FINGERPRINT_KEY_ENV, "").strip()) >= MIN_KEY_LENGTH
+
+
+def ip_fingerprint(client_ip: str, env: Mapping[str, str]) -> str | None:
+    """Public name of `_ip_fingerprint` (HMAC of the IP; IPv6 reduced to /64)."""
+    return _ip_fingerprint(client_ip, env)
+
+
 def _ip_fingerprint(client_ip: str, env: Mapping[str, str]) -> str | None:
     """HMAC of the client IP, or None for an unparseable address. IPv6 is
     reduced to its /64, because one subscriber owns the whole prefix and could
@@ -415,6 +432,27 @@ def _foreign_marks(
     ) or 0
 
 
+def _foreign_mark_owners(
+    db: Session, fingerprints: Sequence[str], workspace_id: UUID, kind: str
+) -> set[UUID]:
+    """The workspaces (never NULL, never `workspace_id` itself) that already
+    own one of `fingerprints`."""
+    if not fingerprints:
+        return set()
+    return {
+        owner
+        for owner in db.scalars(
+            select(TrialBrokerMark.workspace_id).where(
+                TrialBrokerMark.fingerprint.in_(list(fingerprints)),
+                TrialBrokerMark.kind == kind,
+                TrialBrokerMark.workspace_id.is_not(None),
+                TrialBrokerMark.workspace_id != workspace_id,
+            )
+        )
+        if owner is not None
+    }
+
+
 def _insert_marks(
     db: Session, fingerprints: Iterable[str], kind: str, workspace_id: UUID, now: datetime
 ) -> None:
@@ -491,15 +529,19 @@ def record_broker_marks(
     ))
 
     reason = None
+    owners: set[UUID] = set()
     if _foreign_marks(db, accounts, workspace_id, _ACCOUNT_KIND):
         reason = BROKER_ACCOUNT_REUSED
+        owners = _foreign_mark_owners(db, accounts, workspace_id, _ACCOUNT_KIND)
     elif _foreign_marks(db, history, workspace_id, _HISTORY_KIND) >= HISTORY_MATCHES_TO_END:
         reason = HISTORY_REUSED
+        owners = _foreign_mark_owners(db, history, workspace_id, _HISTORY_KIND)
 
     _insert_marks(db, accounts, _ACCOUNT_KIND, workspace_id, now)
     _insert_marks(db, history, _HISTORY_KIND, workspace_id, now)
     if reason is None:
         return None
+    _reject_referral_on_broker_match(db, workspace_id, owners, reason, now)
 
     grant.ended_reason = reason
     # ck_trial_period_order needs ends_at > started_at, also when the trial
@@ -518,6 +560,23 @@ def record_broker_marks(
             metadata={"reason": reason},
         )
     return reason
+
+
+def _reject_referral_on_broker_match(
+    db: Session, workspace_id: UUID, owners: set[UUID], reason: str, now: datetime
+) -> None:
+    """A referred workspace whose broker account or history was first seen in
+    its referrer's workspace gets no referral reward (silently). Never raises:
+    the trial check itself must not depend on the referral program."""
+    if not owners:
+        return
+    try:
+        from referrals import reject_on_broker_match
+
+        with db.begin_nested():
+            reject_on_broker_match(db, workspace_id, owners, reason=reason, now=now)
+    except Exception:
+        logger.warning("Referral broker check failed; the trial check is unaffected", exc_info=True)
 
 
 def _is_real_account_id(broker: str, account_id: object) -> bool:

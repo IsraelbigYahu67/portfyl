@@ -1,6 +1,6 @@
 # Právní dokumenty Portfyl – otevřené body a poznámky pro právníka
 
-Stav k 2026-11-24. Návrhy v této složce jsou **pracovní verze 0.1** a nesmí se
+Stav k 2026-11-29. Návrhy v této složce jsou **pracovní verze 0.1** a nesmí se
 zveřejnit, dokud nejsou vyřešeny body označené **BLOKUJE** a texty
 nezkontroluje český advokát (viz brána ve
 [../compliance/private-test-legal-status.md](../compliance/private-test-legal-status.md)).
@@ -155,6 +155,35 @@ dostupné). **Všechno níže je k ověření právníkem.**
 - Nový podklad: [../compliance/trial-fingerprint-balancing-test.md](../compliance/trial-fingerprint-balancing-test.md)
   (test vyváženosti; **otevřené rozhodnutí o zkrácení 12 měsíců**, např. na 90 dní).
 - `data-processing-inventory.md`: číslo schématu exportu 9 (dříve 8).
+
+## Změny 2026-11-29 (doporučovací program, návrh za vypínačem)
+
+Pozadí: rozhodnutí vlastníka D1 k doporučovacímu programu (plán růstových
+kanálů, G5). Program je ve vývoji za vypínačem `PORTFYL_REFERRALS_ENABLED`
+(výchozí vypnuto) a nezapíná se dřív než platby (`PORTFYL_BILLING_ENABLED=1`)
+a než ho projdete vy a bezpečnostní revize. **Nic z toho není revidováno
+právníkem ani nasazeno.**
+
+- **Podmínky (CS i EN):** nový čl. **4a** Doporučovací program (4a.1 až 4a.8),
+  vložený za čl. 4, aby se nezměnilo číslování ostatních článků. Značky
+  `[[PRÁVNÍK]]`, `[[ROZHODNOUT]]` a `[[DOPLNIT]]` v něm označují nerozhodnuté
+  body.
+- **Zásady (CS i EN):** nová kategorie údajů „Doporučovací program“ (čl. 2),
+  dva nové účely (čl. 3: provoz programu, kontrola zneužití), věta o
+  automatickém tichém odmítnutí doporučení (čl. 3), řádek o době uchování
+  (čl. 6, doplní se) a rozšíření práva vznést námitku (čl. 7).
+- Hlavička (datum a verze) i `LEGAL_TERMS_VERSION` / `LEGAL_PRIVACY_VERSION`
+  se **nezměnily**; zvýšení verze (a oznámení změny podle čl. 16) je
+  rozhodnutí před zveřejněním, ne součást tohoto návrhu. Veřejné stránky
+  `/terms` a `/privacy` čtou tyto soubory přímo, takže nový článek se na nich
+  zobrazí jako nerevidovaný návrh se značkami „čeká na doplnění“.
+- Co je rozhodnuto (D1): pozvaný dostane běžné zkušební období; odměna
+  doporučovatele je 1 měsíc Pro po první zaplacené faktuře pozvaného, jako
+  přístupové právo (ne Stripe kupón); limit 12 odměněných doporučení na
+  doporučovatele za rok; doporučovatel vidí jen počty. Co **není** rozhodnuto:
+  Stripe kredit pro platícího doporučovatele (viz bod 11 d), vrácení odměny
+  při vrácení první platby, jak se program mění a ukončuje, doba uchování
+  záznamů.
 
 ## Otevřené body
 
@@ -334,6 +363,73 @@ Otevřené otázky:
 7. Minimalizace údajů u otisků historie transakcí (5 nejstarších transakcí,
    shoda alespoň 3 z 5).
 
+### 11. Doporučovací program (návrh 2026-11-29, za vypínačem)
+
+Co kód (podle plánu G5 a rozhodnutí D1) dělá: každý uživatel má osobní
+doporučovací odkaz `https://portfyl.com/?ref=<kód>` (náhodný kód, ne e-mail ani
+ID). Pozvaný dostane **běžné** zkušební období; kód jen přiřadí doporučovatele.
+Doporučovatel získá **1 měsíc Pro**, až pozvaný pracovní prostor poprvé
+**zaplatí fakturu**; je to přístupové právo vedené u nás (ne kupón u Stripe).
+Nejvýše 12 odměněných doporučení na doporučovatele za rok. Kontrola zneužití
+znovu používá klíčované otisky ze zkušebního období; doporučení, které se s
+doporučovatelem shoduje, se **tiše odmítne**. Doporučovatel vidí jen počty
+(např. „2 přátelé se přidali, 1 odměna“), nikdy kdo; odmítnutá doporučení a
+jejich důvody se nikdy nevracejí. Tři nové globální tabulky (`referral_codes`,
+`referrals`, `referral_rewards`) nesou jen ID uživatelů, žádná data portfolia.
+Podmínky: čl. 4a; zásady: čl. 2, 3, 6, 7.
+
+Otevřené otázky:
+
+a) **Odměna jako přístupové právo.** Je „1 měsíc Pro“ bez peněžní hodnoty,
+   nepřevoditelný a nevyplatitelný, správně popsán v čl. 4a.4? Je to
+   protiplnění, nebo bezplatná výhoda, a má to dopad na čl. 4.3 až 4.6
+   (zkušební období a jeho zneužití) a na čl. 15.2 (zrušení účtu za zneužití)?
+   Co s odměnou, když je první platba pozvaného vrácena (odstoupením podle
+   čl. 6, reklamací nebo chargebackem)? (Značka `[[ROZHODNOUT]]` v čl. 4a.3.)
+   Je limit 12 za rok přiměřený a má být „rok“ kalendářní, nebo klouzavý?
+b) **Spotřebitelská ochrana a nekalé praktiky.** Je odměna za doporučení
+   v souladu se zákonem o ochraně spotřebitele a se směrnicí 2005/29/ES
+   (příloha I, nekalé praktiky, zejména „pyramidové“ systémy), když odměna
+   plyne jen z platby pozvaného a je omezena limitem? Má doporučovací odkaz nebo
+   karta v aplikaci nést označení reklamního sdělení nebo uvádět odměnu a její
+   podmínky a kdo za označení odpovídá, když odkaz sdílí uživatel (čl. 4a.6
+   zakazuje nepravdivé údaje a spam)? Jsou podmínky programu dost jasné a
+   dostupné předem (čl. 4a)?
+c) **Osobní údaje.** Doporučovací kód (náhodný, spojený s uživatelem), vazba
+   dvou uživatelů (doporučovatel, pozvaný) a stav/odměna jsou osobní údaje;
+   doporučovatel dostává jen počty bez identity. Právní základ: plnění smlouvy
+   (provoz programu) a oprávněný zájem (kontrola zneužití, znovupoužití
+   otisků ze zkušebního období). Je znovupoužití otisků pro nový účel slučitelné
+   s původním účelem a potřebuje nový test vyváženosti
+   ([../compliance/trial-fingerprint-balancing-test.md](../compliance/trial-fingerprint-balancing-test.md))?
+   Čím se řídí doba uchování a smazání při smazání účtu doporučovatele nebo
+   pozvaného (čl. 17 GDPR; záznam o vazbě odhaluje třetí osobě, že spolu
+   jsou propojeni)? Je vyloučeno, aby doporučovatel z počtů zpětně poznal
+   konkrétního pozvaného (malá čísla)? Zásady (čl. 2, 3, 6, 7) jsou
+   nerevidovaný návrh.
+d) **Stripe kredit pro platícího doporučovatele (otevřená otázka).** Doporučovatel,
+   který už platí, nemá z přístupového práva Pro nic: platí dál. Vlastník by pro
+   něj chtěl Stripe kredit, ale **dokumentace Stripe Managed Payments
+   (ověřeno 2026-11-29) kredit ani zůstatek zákazníka, ani slevy na
+   předplatném nepotvrzuje ani nevylučuje**. Nejdřív to musí ověřit test
+   v sandboxu. V této vlně se odměna takového doporučovatele jen **eviduje**
+   jako získaná a na Stripe se neaplikuje; vypínač
+   `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` (výchozí vypnuto) nemá
+   implementaci. Otázky pro právníka a daňového poradce, než se to případně
+   zapne: je Stripe/Link jako prodejce (Merchant of Record) oprávněn a ochoten
+   uplatnit kredit; jak se kredit nebo sleva promítne do DPH, daňových dokladů
+   a dobropisů, které vystavuje Stripe/Link a ne my; jaký je vztah k
+   odstoupení (čl. 6.3, vrácení „celé zaplacené ceny“, když by část ceny
+   pokryl kredit); musí se spotřebitel
+   o kreditu informovat předem. Čl. 4a.4 proto o Stripe kreditu **nic neslibuje**.
+e) **Tiché odmítnutí podezřelých doporučení.** Doporučení, které se shoduje s
+   doporučovatelem v otiscích ze zkušebního období (e-mail, síť, účet u
+   brokera, historie), se odmítne bez upozornění doporučovatele i pozvaného
+   a bez odměny. Je to v souladu se spotřebitelským právem a s transparentností
+   (čl. 12 a 13 GDPR; čl. 22 GDPR, jde-li o rozhodnutí s významným účinkem na
+   nárok)? Má se doporučovatel o odmítnutí dozvědět, nebo stačí obecný zákaz
+   zneužití v čl. 4a.6? Navazuje na otázku 7 (odepření zkušebního období).
+
 ## Otázky pro právníka (souhrn k 2026-11-24)
 
 Číslování je pevné; **NOVÉ** = přibylo 2026-11-24. Starší otázky zůstávají v
@@ -382,6 +478,20 @@ bodech 3, 9 a 10 výše a nejsou zde opakovány.
     Doplnit?
 17. **NOVÉ** Anglický překlad vzorového formuláře a poučení: stačí, když oficiální
     je jen český text (nařízení č. 29/2023 Sb.)?
+18. **NOVÉ (2026-11-29)** Doporučovací program: je odměna „1 měsíc Pro“ jako
+    přístupové právo bez peněžní hodnoty správně pojatá a co s ní při vrácení
+    první platby pozvaného? (Bod 11 a.)
+19. **NOVÉ (2026-11-29)** Je odměna za doporučení slučitelná se zákazem
+    nekalých obchodních praktik a je nutné označit doporučovací odkaz jako
+    reklamní sdělení? (Bod 11 b.)
+20. **NOVÉ (2026-11-29)** Doporučovací kód a vazba doporučovatel–pozvaný jako
+    osobní údaje: právní základ, znovupoužití otisků ze zkušebního období,
+    doba uchování, smazání, počty bez identity. (Bod 11 c.)
+21. **NOVÉ (2026-11-29)** Stripe kredit pro platícího doporučovatele u
+    Managed Payments (Merchant of Record Stripe/Link): možnost, DPH a
+    dobropisy; do vyjasnění se slíbit nesmí. (Bod 11 d.)
+22. **NOVÉ (2026-11-29)** Tiché odmítnutí podezřelých doporučení bez
+    upozornění: transparentnost a čl. 22 GDPR. (Bod 11 e.)
 
 ## Co musí doplnit provozovatel
 
@@ -402,6 +512,7 @@ body označené BLOKUJE a texty nezkontroluje právník.
 | podmínky | 4.3 | rozhodnutí: zkušební období zůstává bez karty (jinak přepsat) |
 | podmínky | 4.5 | právník: antiabuzivní odepření zkušebního období |
 | podmínky, zásady | 5.1; zásady 4 | přesný název a sídlo prodávajícího subjektu Stripe/Link (z podmínek pro kupující na platební stránce) (**BLOKUJE**) |
+| podmínky | 4a | právník: celý nový čl. 4a (doporučovací program); rozhodnout: odměna při vrácení první platby (4a.3), kalendářní nebo klouzavý rok limitu (4a.5, doplní W3-a1), jak se program mění a ukončuje (4a.8); body 11 a–e |
 | podmínky | 6 | právník: otázky (a)–(e); ověřit znění poučení a formuláře a § 1832 OZ |
 | podmínky | 11 | právník: ustanovení o licenci (§ 2358 a násl. OZ) a § 66 autorského zákona |
 | podmínky | 14.3, 14.4 | právník: výše stropu odpovědnosti pro podnikatele a strop pro spotřebitele |
@@ -416,7 +527,10 @@ body označené BLOKUJE a texty nezkontroluje právník.
 | zásady | 6 | právník: výmaz podle čl. 17 vs. uchování otisku po smazání (a rozhodnutí o zkrácení z 12 měsíců, viz B) |
 | zásady | 6 | doba uchování `stripe_events` (kód dnes nemaže); rozhodnutí provozovatele |
 | zásady | 6 | lhůta pro naše účetní a daňové záznamy a co vedeme mimo aplikaci (daňový poradce) |
+| zásady | 2, 3 | právník: doporučovací program (kategorie údajů, dva účely, právní základy, automatické tiché odmítnutí; bod 11 c, e); doplnit podle zprávy W3-a1, zda se ukládají nové otisky |
+| zásady | 6 | doba uchování záznamů doporučovacího programu a chování při smazání účtu doporučovatele i pozvaného (doplní se podle W3-a1 a rozhodnutí o RLS) |
 | zásady | 7 | právník: postup vyřízení námitky/výmazu otisku |
+| zásady | 8 | ověřit podle zprávy W3-a2, zda se doporučovací kód z odkazu do registrace ukládá v prohlížeči (název klíče a doba), a případně doplnit do tabulky úložiště |
 | zásady | 8 | právník: skript Google při zobrazení přihlášení; Turnstile jako „nezbytně nutný“ |
 
 ### B. Další otevřené položky (mimo značky)

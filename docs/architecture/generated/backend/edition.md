@@ -25,4 +25,5 @@ Edition and capability classification for the shared Portfyl codebase.
 - [[seo/content-drafts/porovnani-portfyl-vs-sharesight]]
 - [[seo/content-drafts/porovnani-portfyl-vs-snowball-analytics]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
+- [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]

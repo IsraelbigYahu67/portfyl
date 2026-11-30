@@ -17,6 +17,9 @@ const validEvents = [
   ["onboarding_broker_picked", { broker_key: "xtb" }],
   ["broker_check_used", { result: "supported", language: "cs" }],
   ["broker_request_sent", {}],
+  ["calculator_used", { calculator: "compound-interest", language: "cs" }],
+  ["share_card_created", { kind: "year", with_amounts: false }],
+  ["referral_link_copied", {}],
 ];
 
 describe("activation event contract", () => {
@@ -83,6 +86,19 @@ describe("activation event contract", () => {
     expect(() => sanitizeEvent("landing_minidemo_used", { minidemo: "stock", language: "en", symbol: "MSFT" }, { strict: true })).toThrow(/symbol/);
   });
 
+  it("accepts source_surface=referral on the three signup events", () => {
+    expect(sanitizeEvent("signup_cta_clicked", { source_surface: "referral", language: "en" }, { strict: true }).properties.source_surface).toBe("referral");
+    expect(sanitizeEvent("signup_started", { source_surface: "referral", language: "cs" }, { strict: true }).properties.source_surface).toBe("referral");
+    expect(sanitizeEvent("signup_completed", { source_surface: "referral", auth_method: "password" }, { strict: true }).properties.source_surface).toBe("referral");
+  });
+
+  it("takes no property on referral_link_copied, so neither the code nor the link can leave", () => {
+    expect(() => sanitizeEvent("referral_link_copied", { code: "abc123" }, { strict: true })).toThrow(/code/);
+    expect(() => sanitizeEvent("referral_link_copied", { link: "https://portfyl.com/?ref=abc123" }, { strict: true })).toThrow(/link/);
+    // Outside strict mode an extra property is dropped, never forwarded.
+    expect(sanitizeEvent("referral_link_copied", { code: "abc123" }, { strict: false })).toEqual({ name: "referral_link_copied", properties: {} });
+  });
+
   it("rejects unknown fields and unsafe values in strict mode", () => {
     expect(() => sanitizeEvent("unknown", {}, { strict: true })).toThrow(/event/i);
     expect(() => sanitizeEvent("broker_check_used", { result: "supported", language: "en", extra: "no" }, { strict: true })).toThrow(/extra/i);
@@ -131,6 +147,25 @@ describe("activation event contract", () => {
         expect(sanitizeEvent(name, { source_type: "demo" }, { strict: true }).properties).toEqual({ source_type: "demo" });
       }
     });
+  });
+
+  it("accepts calculator_used for the six calculators only, and never a typed value", () => {
+    for (const calculator of ["compound-interest", "fee-impact", "xirr", "portfolio-income", "currency-impact", "dividend-reinvestment"]) {
+      expect(sanitizeEvent("calculator_used", { calculator, language: "cs" }, { strict: true }).properties).toEqual({ calculator, language: "cs" });
+    }
+    expect(() => sanitizeEvent("calculator_used", { calculator: "retirement", language: "cs" }, { strict: true })).toThrow(/calculator/);
+    expect(sanitizeEvent("calculator_used", { calculator: "xirr" }, { strict: false })).toBeNull();
+    expect(() => sanitizeEvent("calculator_used", { calculator: "xirr", language: "cs", years: 20 }, { strict: true })).toThrow(/years/);
+    expect(() => sanitizeEvent("calculator_used", { calculator: "xirr", language: "cs", result: "7,2 %" }, { strict: true })).toThrow(/result/);
+  });
+
+  it("accepts share_card_created with a card kind and a real boolean", () => {
+    expect(sanitizeEvent("share_card_created", { kind: "year", with_amounts: true }, { strict: true }).properties).toEqual({ kind: "year", with_amounts: true });
+    expect(sanitizeEvent("share_card_created", { kind: "year", with_amounts: false }, { strict: true }).properties).toEqual({ kind: "year", with_amounts: false });
+    expect(() => sanitizeEvent("share_card_created", { kind: "year", with_amounts: "false" }, { strict: true })).toThrow(/with_amounts/);
+    expect(() => sanitizeEvent("share_card_created", { kind: "portfolio", with_amounts: false }, { strict: true })).toThrow(/kind/);
+    expect(sanitizeEvent("share_card_created", { kind: "year" }, { strict: false })).toBeNull();
+    expect(() => sanitizeEvent("share_card_created", { kind: "year", with_amounts: false, value: 1 }, { strict: true })).toThrow(/value/);
   });
 
   it("keeps forbidden data-category words out of the contract source", () => {

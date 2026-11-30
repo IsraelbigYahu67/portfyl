@@ -15,6 +15,14 @@ export const EDITION_NAVIGATION = Object.freeze([
 ]);
 export const EditionShell = CloudShell;
 
+// Help-centre links point at the public portfyl.com site, which only the cloud
+// edition has (components/HelpLink.jsx).
+export const EDITION_HELP_LINKS = true;
+
+// The "Recommend Portfyl" card in Settings (the backend decides whether the
+// programme is on; see components/settings/ReferralCard.jsx).
+export const EDITION_REFERRALS = true;
+
 // The desktop-side mobile preview exists only in the local edition.
 export const EditionAppFrame = ({ children }) => children;
 export const EditionViewModeSetting = () => null;

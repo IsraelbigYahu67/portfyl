@@ -30,6 +30,13 @@ export const fetchEditionDashboardSignals = async () => ({
 // narrows the capabilities /api/capabilities returns.
 export const fetchEditionPlanCapabilities = async () => null;
 
+// The local edition has no public help centre to link to, so HelpLink renders
+// nothing there.
+export const EDITION_HELP_LINKS = false;
+
+// No referral programme in the local edition.
+export const EDITION_REFERRALS = false;
+
 // Local has no plans and no billing: every broker may sync.
 export const fetchEditionOnboardingPlan = async () => ({
   brokerSync: true,

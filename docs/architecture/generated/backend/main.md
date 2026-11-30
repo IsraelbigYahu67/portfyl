@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Backend]]
-**Source:** `backend/main.py` (521 lines)
+**Source:** `backend/main.py` (526 lines)
 
 ## Mounts routers
 - [[routers.account]]
@@ -38,6 +38,7 @@ generated: true
 - [[routers.polymarket]]
 - [[routers.portfolio]]
 - [[routers.portfolios]]
+- [[routers.referrals]]
 - [[routers.settings]]
 - [[routers.test_plans]]
 - [[routers.watchlists]]
@@ -77,6 +78,7 @@ generated: true
 - [[routers.polymarket]]
 - [[routers.portfolio]]
 - [[routers.portfolios]]
+- [[routers.referrals]]
 - [[routers.settings]]
 - [[routers.test_plans]]
 - [[routers.watchlists]]

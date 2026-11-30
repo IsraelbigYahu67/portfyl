@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/analytics/` (813 lines)
+**Source:** `frontend/src/analytics/` (835 lines)
 
 ## Files
 - `frontend/src/analytics/activationState.js`
@@ -39,3 +39,4 @@ generated: true
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
+- [[superpowers/plans/2026-11-28-portfyl-growth-channels]]

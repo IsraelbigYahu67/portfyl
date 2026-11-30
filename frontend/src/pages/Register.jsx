@@ -17,6 +17,7 @@ import { ANALYTICS_EVENTS } from "../analytics/eventContract";
 import { getAnalyticsLanguage } from "../analytics/analyticsCopy";
 import { rich, useI18n } from "../i18n/I18nProvider";
 import { hasSavedLanguage } from "../i18n/languages";
+import { readReferralCode, referralFromSearch, rememberReferralCode } from "../lib/referral";
 import { readSignupIntent, rememberIntendedBroker } from "../lib/signupIntent";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -25,7 +26,10 @@ const MIN_PASSWORD_LENGTH = 8;
 // other value (or none) is "direct" -- arbitrary query parameters are never
 // forwarded into analytics.
 const SOURCE_SURFACES = Object.freeze({ landing_broker_check: "landing_broker_check" });
+// A registration that arrived with a referral code (in the link, or remembered
+// from the first page, see lib/referral.js) is attributed to the referral.
 function sourceSurfaceFrom(searchParams) {
+  if (referralFromSearch(searchParams) || readReferralCode()) return "referral";
   const source = searchParams.get("source");
   return Object.hasOwn(SOURCE_SURFACES, source) ? SOURCE_SURFACES[source] : "direct";
 }
@@ -79,6 +83,9 @@ export default function Register() {
     const intent = readSignupIntent(searchParams);
     if (intent.broker) rememberIntendedBroker(intent.broker);
     if (intent.lang && !hasSavedLanguage()) setLanguage(intent.lang);
+    // A code carried in the link survives the round trip to the verification
+    // e-mail on this device; an invalid one is silently ignored.
+    rememberReferralCode(searchParams.get("ref"));
     // Mount only: the URL is read once per visit to this page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

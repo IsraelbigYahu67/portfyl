@@ -12,8 +12,8 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Edition boundary]]
-**Source:** `frontend/src/editions/cloud.jsx` (46 lines)
-**Exports:** `EDITION_ROUTES`, `EDITION_NAVIGATION`, `EditionShell`, `EditionAppFrame`, `EditionViewModeSetting`, `fetchEditionDashboardSignals`, `fetchEditionPlanCapabilities`, `fetchEditionOnboardingPlan`
+**Source:** `frontend/src/editions/cloud.jsx` (54 lines)
+**Exports:** `EDITION_ROUTES`, `EDITION_NAVIGATION`, `EditionShell`, `EDITION_HELP_LINKS`, `EDITION_REFERRALS`, `EditionAppFrame`, `EditionViewModeSetting`, `fetchEditionDashboardSignals`, `fetchEditionPlanCapabilities`, `fetchEditionOnboardingPlan`
 
 ## Imports
 - [[components.billing (folder)]]
