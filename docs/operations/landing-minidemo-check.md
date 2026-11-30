@@ -8,7 +8,7 @@ Checked on 2026-11-19 with `npx vite --mode edition-cloud --port 5183` (dev serv
 ## What was built
 
 Five live mini demos under the features on `/`, `/en/` and `/de/`. Each one is the shared panel from
-`components/showcase/` inside `AppScope` (Clay tokens and the app's dictionary for the page language):
+`components/showcase/` inside `AppScope` (the app's default Premium tokens and the app's dictionary for the page language):
 
 | Demo | Panel | Data | Opens with | Control |
 |---|---|---|---|---|
@@ -53,7 +53,7 @@ for the shot) plus the built-in browser for keyboard checks. 45 frame screenshot
 
 - All 15 frames became live on `/`, `/en/`, `/de/` at 1280, 768 and 360 px.
 - Horizontal scroll: `document.documentElement.scrollWidth` equals the viewport width (1280, 768, 360) on all three pages.
-- Look: the frames show the app's Clay look (warm cards, 24 px radius, Clay shadow, sliding `SegmentedControl`, chart colors in
+- Look (2026-11-30, after owner decision O1): the frames show the app's default Premium look (warm mesh-gradient background, translucent blurred cards, 20 px radius, dual neumorphic shadow, sliding `SegmentedControl`, chart colors in
   the `--chart-N` order). Headings, paragraphs and links outside the frames keep the flat landing look (full-page screenshot
   of `/en/` reviewed; `Welcome.css` rules for them are untouched and guarded by `:where(:not(.welcome-minidemo-app *))`).
 - Keyboard (built-in browser, `/en/`): Tab moves between the buttons of a demo, Enter and Space both change the selection
@@ -90,7 +90,7 @@ Screenshots (not tracked in git): `C:\Users\tomzo\AppData\Local\Temp\claude\4f72
 
 ## Open questions for the owner (O1 to O3 from the plan)
 
-- **O1 look**: demos draw Clay (recommended). Premium (mesh gradient, translucent cards) would need separate work inside the frame.
+- **O1 look**: decided 2026-11-30, the owner chose the basic Premium look; done in `appPremiumScope.js`.
 - **O2 main button while sign-ups are closed**: recommended "Try the examples" scrolling to `#funkce`; alternative a text only
   "Closed beta". Plan wave 3 assumes the recommended one.
 - **O3 after launch**: watch `landing_minidemo_used` and `signup_cta_clicked` / `signup_started` in PostHog against the period

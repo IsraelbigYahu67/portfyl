@@ -324,9 +324,10 @@ none of the Clay shapes: no raised cards, no inset troughs, no blobs, no
 pills with dots, no two-tone headings, no decorative icons, no `01/02/03`
 counters, no arrow icons on links. It renders outside `App.jsx`, so
 `applyAppearance()` never runs there: `Welcome.jsx` scopes the `CLAY_TOKENS`
-variables onto the `.welcome` root (`CLAY_STYLE` in `lib/clayStyle.js`) and adds
-`theme-clay`. `Welcome.css` holds no hex colors (a test enforces it); hairlines
-and shadows are `color-mix()` of `--muted` / `--ink`.
+variables onto the `.welcome` root (`CLAY_STYLE` in `lib/clayStyle.js`; the
+home adds no `theme-clay` class, because its mini demos draw the Premium
+look; the legal and content pages still add it). `Welcome.css` holds no hex
+colors (a test enforces it); hairlines and shadows are `color-mix()` of `--muted` / `--ink`.
 
 - **Surface:** the page is `--landing-paper` (`#FAF5ED`, the Clay card tint at
   full opacity; defined once in `clayStyle.js`). Bands (how it works) use `--bg`.
@@ -355,10 +356,19 @@ and shadows are `color-mix()` of `--muted` / `--ink`.
   languages; a `null` entry renders no figure). A mini demo (`MiniDemoSlot`,
   one per feature, `MINI_DEMO_KINDS`) uses the same frame
   (`.welcome-minidemo`), and inside it draws the app's own components in the
-  app's Clay tokens: `APP_CLAY_SCOPE` (`components/landing/minidemo/appClayScope.js`,
-  a test keeps it equal to the warm branch of `applyAppearance()`) on
+  app's default **Premium** look, not Clay: `APP_PREMIUM_SCOPE`
+  (`components/landing/minidemo/appPremiumScope.js`, from `NEU_TOKENS`; a test
+  keeps it equal to the warm branch of `applyAppearance()`) on
   `.welcome-minidemo-app`, plus the app's dictionary for the page's language
-  (`I18nProvider`, not saved). The landing rules for headings, paragraphs,
+  (`I18nProvider`, not saved). The app puts Premium's warm mesh gradient on
+  `<body>`; here the same gradient (a test keeps it equal to
+  `.theme-premium body`) is the background of `.welcome-minidemo-app` itself,
+  so the translucent, blurred cards have something to refract, and nothing
+  reaches the page around the frame. The one deviation from Premium's tokens:
+  `--gain` / `--loss` are the darker Clay text variants, because Premium's pair
+  is only 3:1 and the demos print them as small text. The landing root carries
+  no `theme-clay` class (it would give the demo cards Clay shapes); the Clay
+  token variables on it come from `CLAY_STYLE`. The landing rules for headings, paragraphs,
   links and focus rings do not apply inside it (`Welcome.css` ends those
   selectors in `:where(:not(.welcome-minidemo-app *))`), so the app components
   look as they do in the app. The HTML holds only the frame's label ("Sample

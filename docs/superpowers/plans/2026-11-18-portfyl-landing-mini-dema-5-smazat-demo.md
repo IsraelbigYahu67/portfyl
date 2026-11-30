@@ -32,7 +32,7 @@
 
 ## Otázky pro majitele (rozhodne na náhledu, před vlnou 3)
 
-- **O1 – vzhled:** Clay (doporučeno, viz rozhodnutí 1), nebo Premium? Při Premium by se musel řešit mesh gradient a průsvitné karty uvnitř rámečku; je to samostatná práce.
+- **O1 – vzhled: ROZHODNUTO 2026-11-30, majitel zvolil základní Premium** (mesh gradient na `.welcome-minidemo-app`, tokeny `APP_PREMIUM_SCOPE`); původně: Clay (doporučeno, viz rozhodnutí 1), nebo Premium?
 - **O2 – hlavní tlačítko při zavřených registracích:** doporučeno „Vyzkoušet ukázky“ → `#funkce` (posun na sekci s ukázkami). Alternativa: jen text „Uzavřená beta“ bez tlačítka. Plán vlny 3 počítá s doporučenou variantou.
 - **O3 – po spuštění sledovat** v PostHog `landing_minidemo_used` a `signup_cta_clicked`/`signup_started` proti období před smazáním `/demo` (vědomá cena: z pěti stránek se proklikáváním akcií zbude pět malých ukázek).
 

@@ -2,8 +2,9 @@ import { CLAY_TOKENS } from "./themeTokens";
 
 // The public pages (landing, /terms, /privacy) render outside App.jsx, so
 // applyAppearance() never runs there. They scope the same Clay variables to
-// their root instead of retyping values; the theme-clay class then resolves
-// index.css's --clay-* shadows. See DESIGN.md section 10.
+// their root instead of retyping values. The legal and content pages add the
+// theme-clay class (index.css's --clay-* shadows); the home does not, because
+// its mini demos draw the Premium look. See DESIGN.md section 10.
 export const CLAY_STYLE = {
   // The landing's flat page color: the Clay card tint at full opacity, so
   // screenshots and bands (--bg) stand against it. Public pages only.
