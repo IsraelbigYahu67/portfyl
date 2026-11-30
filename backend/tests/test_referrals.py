@@ -589,6 +589,11 @@ def test_old_ip_fingerprints_are_dropped(db_session, on):
     _, _, referral = _invite(db_session, referrer, "friend", ip="203.0.113.5")
     row = db_session.scalar(select(ReferralCode))
     assert row.ip_fingerprint and referral.ip_fingerprint
+    # created_at comes from the database clock (server_default now()), so pin both
+    # timestamps to the test's fixed NOW; otherwise the test only passes on one day.
+    row.ip_seen_at = NOW
+    referral.created_at = NOW
+    db_session.flush()
     assert referrals.purge_stale_fingerprints(db_session, NOW + timedelta(days=5)) == 0
     assert referrals.purge_stale_fingerprints(db_session, NOW + timedelta(days=31)) == 2
     db_session.refresh(row)
