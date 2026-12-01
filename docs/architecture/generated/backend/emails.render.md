@@ -14,7 +14,7 @@ generated: true
 Layout: e-mail content + params -> subject, HTML and plain text.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/render.py` (278 lines)
+**Source:** `backend/emails/render.py` (295 lines)
 
 ## Imports
 - [[emails.catalog]]

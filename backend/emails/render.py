@@ -108,6 +108,7 @@ def _html(
     lang: str,
     params: Mapping[str, str],
     action_url: str | None,
+    link_url: str | None,
 ) -> str:
     font = f"font-family:{FONT_STACK};"
     preheader = escape(_plain(content.preheader, params), quote=True)
@@ -166,6 +167,12 @@ def _html(
             f'<p style="margin:0;{font}font-size:13px;line-height:1.5;color:{MUTED};">'
             f"{_rich(content.note, params)}</p>"
         )
+    if content.link:
+        blocks.append(
+            f'<p style="margin:8px 0 0;{font}font-size:13px;line-height:1.5;color:{MUTED};">'
+            f'<a href="{escape(link_url or "", quote=True)}" style="color:{BRAND};'
+            f'font-weight:600;text-decoration:underline;">{_rich(content.link, params)}</a></p>'
+        )
 
     reason = escape(locale.footer_reasons[content.footer_reason], quote=True)
     help_line = escape(locale.footer_help, quote=True).replace(
@@ -216,6 +223,7 @@ def _text(
     locale: Locale,
     params: Mapping[str, str],
     action_url: str | None,
+    link_url: str | None,
 ) -> str:
     blocks: list[str] = [_plain(content.heading, params)]
     blocks.extend(_plain(paragraph, params) for paragraph in content.paragraphs)
@@ -232,6 +240,8 @@ def _text(
         blocks.append(f"{_plain(content.button, params)}\n{action_url}")
     if content.note:
         blocks.append(_plain(content.note, params))
+    if content.link:
+        blocks.append(f"{_plain(content.link, params)}\n{link_url}")
     blocks.append(
         "\n".join(
             (
@@ -253,6 +263,7 @@ def render(
     *,
     params: Mapping[str, str],
     action_url: str | None = None,
+    link_url: str | None = None,
 ) -> RenderedEmail:
     """Render one e-mail kind in ``lang`` (any input; unknown -> English)."""
     code = normalize_language(lang)
@@ -270,8 +281,14 @@ def render(
         if not action_url.lower().startswith(("https://", "http://")):
             raise TemplateError("action_url must be an http(s) URL")
 
+    if content.link:
+        if not link_url:
+            raise TemplateError("this e-mail has a link but no link_url was given")
+        if not link_url.lower().startswith(("https://", "http://")):
+            raise TemplateError("link_url must be an http(s) URL")
+
     return RenderedEmail(
         subject=_plain(content.subject, params),
-        html=_html(content, locale, used_lang, params, action_url),
-        text=_text(content, locale, params, action_url),
+        html=_html(content, locale, used_lang, params, action_url, link_url),
+        text=_text(content, locale, params, action_url, link_url),
     )

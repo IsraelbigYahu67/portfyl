@@ -9,7 +9,7 @@ def _shape(content):
     texts = [content.subject, content.preheader, content.heading, *content.paragraphs,
              *content.bullets, *(v for _, v in content.facts), content.note]
     return (len(content.paragraphs), len(content.bullets), len(content.facts),
-            content.button is None, content.footer_reason,
+            content.button is None, content.link is None, content.footer_reason,
             sorted(set(PLACEHOLDER.findall(" ".join(texts)))),
             sum(t.count("**") for t in texts))
 
@@ -23,12 +23,14 @@ def test_locale_matches_english(lang):
         assert _shape(locale.messages[kind]) == _shape(ENGLISH.messages[kind])
         assert locale.messages[kind].subject != ENGLISH.messages[kind].subject
 
-PARAMS = {"email": "jana@example.com", "date": "16 Dec 2026", "datetime": "16 Nov 2026, 14:05 UTC"}
+PARAMS = {"email": "jana@example.com", "date": "16 Dec 2026", "datetime": "16 Nov 2026, 14:05 UTC",
+          "device": "Chrome on Windows", "country": "DE"}
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 @pytest.mark.parametrize("kind", list(EmailKind))
 def test_every_language_renders(lang, kind):
-    mail = render(kind, lang, params=PARAMS, action_url="https://app.portfyl.com/auth/action?x=1")
+    mail = render(kind, lang, params=PARAMS, action_url="https://app.portfyl.com/auth/action?x=1",
+                  link_url="https://app.portfyl.com/forgot-password")
     assert f'lang="{lang}"' in mail.html and "Portfyl" in mail.subject
     assert "{" not in mail.html and "{" not in mail.text and "**" not in mail.text
     assert "support@portfyl.com" in mail.text
@@ -51,6 +53,12 @@ def test_wave2_buttons_and_footer(lang):
     assert messages[EmailKind.ACCOUNT_DELETED].button is None
     for kind in (EmailKind.PASSWORD_CHANGED, EmailKind.ACCOUNT_DELETION_SCHEDULED, EmailKind.ACCOUNT_DELETED):
         assert messages[kind].footer_reason == "account"
+
+@pytest.mark.parametrize("lang", [code for code in LANGUAGES if code != "en"])
+def test_sign_in_alert_fallbacks_are_translated(lang):
+    locale = locale_for(lang)
+    assert locale.unknown_device != ENGLISH.unknown_device
+    assert locale.unknown_country != ENGLISH.unknown_country
 
 @pytest.mark.parametrize("lang", [code for code in LANGUAGES if code != "en"])
 def test_date_settings_are_complete(lang):

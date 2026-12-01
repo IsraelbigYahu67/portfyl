@@ -99,6 +99,7 @@ def send_account_notice(
     lang: str,
     params: Mapping[str, Any],
     action_url: str | None = None,
+    link_url: str | None = None,
     mailer: Any = None,
 ) -> bool:
     """Render ``kind`` in ``lang`` and send it to ``to``. Never raises.
@@ -119,7 +120,8 @@ def send_account_notice(
             logger.info("account_notice kind=%s lang=%s outcome=unavailable", kind_name, code)
             return False
         rendered = render(
-            kind, code, params=_prepare_params(code, params), action_url=action_url
+            kind, code, params=_prepare_params(code, params),
+            action_url=action_url, link_url=link_url,
         )
         message_id = transport.send(to=to, email=rendered, tag=kind.value)
     except Exception as exc:  # noqa: BLE001 - a notice must never break its caller
