@@ -4,7 +4,7 @@ import logging
 import os
 from datetime import datetime, timezone
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, Response
@@ -15,12 +15,14 @@ from sqlalchemy.orm import Session
 from rate_limit import client_ip as _client_ip, rate_limit
 import legal_acceptance
 import referrals
+import session_devices
 import trials
 import turnstile
 
 from audit import record_audit_event
 from beta_access import BetaAccessDenied, require_active_invite
 from auth import (
+    SESSION_IDLE_TIMEOUT,
     _as_utc,
     clear_session_cookie,
     create_session,
@@ -28,7 +30,9 @@ from auth import (
     resolve_session,
     revoke_all_sessions,
     derive_csrf_token,
+    revoke_other_sessions,
     revoke_session,
+    revoke_session_by_id,
     session_token_from_request,
     set_session_cookie,
 )
@@ -511,6 +515,8 @@ def exchange_session(
         db,
         user.id,
         user_agent=request.headers.get("User-Agent"),
+        # Country code only, never the IP address.
+        country=session_devices.normalize_country(request.headers.get("CF-IPCountry")),
     )
     response_payload = _account_payload(db, user, issued.csrf_token)
     # Lets the SPA tell a first Google sign-in (a signup) apart from a return
@@ -624,3 +630,104 @@ def logout_all(
     response = Response(status_code=204)
     clear_session_cookie(response)
     return response
+
+
+def _iso(value: datetime | None) -> str | None:
+    return None if value is None else _as_utc(value).isoformat()
+
+
+def _session_not_found() -> AuthAPIError:
+    # One answer for an unknown, a foreign and an already-revoked id.
+    return AuthAPIError(404, "session_not_found")
+
+
+@router.get("/sessions")
+def list_sessions(request: Request, db: Session = Depends(get_db)):
+    """The caller's active sessions (not revoked, not expired, not idle)."""
+    current, user = _require_session(db, request)
+    now = _verified_now()
+    rows = db.scalars(
+        select(AuthSession).where(
+            AuthSession.user_id == user.id,
+            AuthSession.revoked_at.is_(None),
+            AuthSession.expires_at > now,
+        )
+    ).all()
+    entries = []
+    for row in rows:
+        activity = _as_utc(row.last_seen_at or row.created_at)
+        if now - activity > SESSION_IDLE_TIMEOUT:
+            continue
+        browser, os_name = session_devices.device_family(row.user_agent)
+        is_current = row.id == current.id
+        entries.append((
+            is_current,
+            activity,
+            {
+                "id": str(row.id),
+                "browser": browser,
+                "os": os_name,
+                "country": row.country,
+                "created_at": _iso(row.created_at),
+                "last_seen_at": _iso(row.last_seen_at),
+                "current": is_current,
+            },
+        ))
+    # Newest activity first, then the current session on top (stable sorts).
+    entries.sort(key=lambda entry: entry[1], reverse=True)
+    entries.sort(key=lambda entry: not entry[0])
+    # Persist the last_seen_at refresh made while resolving the session.
+    db.commit()
+    return {"sessions": [entry[2] for entry in entries]}
+
+
+@router.delete(
+    "/sessions/{session_id}",
+    status_code=204,
+    dependencies=[Depends(rate_limit("auth_session", by="ip"))],
+)
+def revoke_one_session(session_id: str, request: Request, db: Session = Depends(get_db)):
+    current, user = _require_session(db, request)
+    _require_csrf(request, current)
+    try:
+        target_id = UUID(session_id)
+    except ValueError:
+        raise _session_not_found() from None
+    is_current = target_id == current.id
+    if not revoke_session_by_id(db, user.id, target_id):
+        raise _session_not_found()
+    set_rls_context(db, user_id=user.id, workspace_id=None)
+    record_audit_event(
+        db,
+        actor_user_id=user.id,
+        action="auth.session.revoked",
+        target_type="auth_session",
+        target_id=str(target_id),
+        metadata={"current": is_current},
+    )
+    db.commit()
+    response = Response(status_code=204)
+    if is_current:
+        clear_session_cookie(response)
+    return response
+
+
+@router.post(
+    "/sessions/revoke-others",
+    dependencies=[Depends(rate_limit("auth_session", by="ip"))],
+)
+def revoke_other_user_sessions(request: Request, db: Session = Depends(get_db)):
+    current, user = _require_session(db, request)
+    _require_csrf(request, current)
+    revoked = revoke_other_sessions(db, user.id, current.id)
+    set_rls_context(db, user_id=user.id, workspace_id=None)
+    record_audit_event(
+        db,
+        actor_user_id=user.id,
+        action="auth.session.revoked_others",
+        target_type="user",
+        target_id=str(user.id),
+        metadata={"count": revoked},
+    )
+    db.commit()
+    return {"revoked": revoked}
