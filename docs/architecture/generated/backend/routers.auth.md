@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/routers/auth.py` (734 lines)
+**Source:** `backend/routers/auth.py` (748 lines)
 **API prefix:** `/api/auth`
 
 ## Endpoints
@@ -40,6 +40,7 @@ generated: true
 - [[rate_limit]]
 - [[referrals]]
 - [[session_devices]]
+- [[sign_in_alerts]]
 - [[trials]]
 - [[turnstile]]
 

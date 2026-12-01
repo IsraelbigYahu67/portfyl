@@ -1309,6 +1309,15 @@ Run. But Access must not be opened for public sign-up before Turnstile is on:
 check `GET /health` for `checks.turnstile.status` = `ok` (`disabled` means no
 check; `test` means dummy keys).
 
+## Cloudflare IP Geolocation (country in the device list and sign-in alert)
+
+Portfyl stores the two-letter country of each session (never the IP address)
+from Cloudflare's `CF-IPCountry` request header. The header is only sent when
+**IP Geolocation** is on for the portfyl.com zone (Cloudflare dashboard:
+Network -> IP Geolocation; a free setting). Without it the country is null: the
+Settings -> Security list shows no country and the new sign-in alert compares
+on browser and operating system only. No env var or deploy change is needed.
+
 ## Ongoing rules
 
 - Scheduler schedules, retry limits, and JSON health matching are versioned
