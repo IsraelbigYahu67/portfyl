@@ -83,7 +83,11 @@ def _client(postgres_engine, person: Person, session_index: int = 0) -> tuple[Te
                 yield db
             finally:
                 db.rollback()
+                # SET ROLE survives a commit but not a rollback of its own
+                # transaction, so RESET ROLE must be committed or the pooled
+                # connection keeps the runtime role for the next test.
                 db.execute(text("RESET ROLE"))
+                db.commit()
 
     app.dependency_overrides[get_db] = override_get_db
     client = TestClient(app)
