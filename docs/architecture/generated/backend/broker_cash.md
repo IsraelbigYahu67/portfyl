@@ -27,4 +27,5 @@ Current broker cash snapshots shared by dashboard and allocation views.
 ## Mentioned in docs
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]

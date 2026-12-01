@@ -12,9 +12,10 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Tenancy and RLS]]
-**Source:** `frontend/src/components/PortfolioSwitcher.jsx` (300 lines)
+**Source:** `frontend/src/components/PortfolioSwitcher.jsx` (289 lines)
 
 ## Imports
+- [[components.BrokerIcon]]
 - [[components.ui (folder)]]
 - [[hooks.useFocusTrap]]
 - [[i18n (folder)]]
@@ -26,4 +27,5 @@ generated: true
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]

@@ -35,13 +35,13 @@ describe("InsightCards", () => {
     expect(screen.getByText("Earnings soon: ASML")).toBeInTheDocument();
   });
 
-  it("lets the user dismiss a card for this visit", () => {
-    renderWithRouter(<InsightCards alerts={alerts} />);
+  it("reports which card the user dismissed", () => {
+    const onDismiss = vi.fn();
+    renderWithRouter(<InsightCards alerts={alerts} onDismiss={onDismiss} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Dismiss No current price: MC" }));
 
-    expect(screen.queryByText("No current price: MC")).not.toBeInTheDocument();
-    expect(screen.getByText("Earnings soon: ASML")).toBeInTheDocument();
+    expect(onDismiss).toHaveBeenCalledWith(alerts[0]);
   });
 
   it("says so when nothing needs attention", () => {

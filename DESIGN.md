@@ -107,6 +107,12 @@ Classic themes keep `GLASS_CHART` (vivid blue/mint/amber/violet/sky/rose).
   `--clay-raise-brand` (primary button). A raised shadow has a warm dark
   bottom-right half and a bright top-left half; insets invert it.
 - Clay cards have no visible border; separation comes from depth.
+- A `<button>`/`<a>` that borrows the card classes (`bg-surface-card border`:
+  benchmark chips, ticker pills) is a pill with `--clay-raise-sm`, never the
+  card shadow; an `<input>` with them is an inset well. A row that scrolls
+  sideways (`overflow-x-auto`) clips shadows, so give it `p-3` with matching
+  negative margins. The desktop sidebar's sliding thumb carries the pressed
+  active look (16px radius) so no corner of it peeks out behind the link.
 - Pressed/inset = inputs, progress tracks, inactive toggle troughs, nested
   KPI tiles. Raised = cards, active segment, buttons.
 
@@ -258,6 +264,13 @@ cards and tiles still (Allocation does this: its data/text blocks do not move).
   the chosen one is brand-coloured with a check. Focus stays on the trigger
   (`aria-activedescendant`); it draws **no ring on click or tap**, only a quiet
   border change for keyboard users. Reduced motion turns the animation off.
+- **Portfolio switcher menu** (`PortfolioSwitcher.jsx`): every row starts with a
+  `BrokerIcon`, the same broker pictures as the onboarding broker picker
+  (`assets/brokers/*.png`; sparkles for sample data, a briefcase otherwise). The
+  menu unfolds downward from the button (`.pf-menu`, a 0.32s clip-path reveal)
+  and its rows fade up one after another (`.pf-row`, 28ms stagger). Rows show the
+  name only, on phone and desktop: no transaction count and no "Default" line.
+  Reduced motion turns the animation off.
 - Delta/gain-loss: tinted capsule or colored text, always with arrow or sign.
 - Badges and dialogs: status labels use `components/ui/Badge.jsx`, a pill with
   six tones (`gain`, `loss`, `warn` = `--chart-3`, `info` = `--chart-4` blue,

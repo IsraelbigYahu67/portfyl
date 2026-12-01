@@ -13,13 +13,12 @@ const SEVERITY = {
 
 const VISIBLE = 3;
 
-export default function InsightCards({ alerts = [] }) {
+// `alerts` are the signals still open: the page filters out dismissed ones
+// (lib/dismissedAlerts) and calls `onDismiss` to remember a new dismissal.
+export default function InsightCards({ alerts = [], onDismiss }) {
   const t = useT();
-  // Dismissal lasts for this visit only: the signals are derived from live
-  // data, so a still-true problem comes back on the next load.
-  const [dismissed, setDismissed] = useState(() => new Set());
   const [expanded, setExpanded] = useState(false);
-  const open = alerts.filter((alert) => !dismissed.has(alert.id));
+  const open = alerts;
 
   if (open.length === 0) {
     return <p className="text-sm text-muted py-4 text-center">{t("Nothing needs attention right now.")}</p>;
@@ -49,7 +48,7 @@ export default function InsightCards({ alerts = [] }) {
                 <button
                   type="button"
                   aria-label={t("Dismiss {title}", { title: alert.title })}
-                  onClick={() => setDismissed((prev) => new Set(prev).add(alert.id))}
+                  onClick={() => onDismiss?.(alert)}
                   className="grid place-items-center w-7 h-7 rounded-full text-muted hover:text-ink hover:bg-surface-hover"
                 >
                   <X size={14} aria-hidden="true" />

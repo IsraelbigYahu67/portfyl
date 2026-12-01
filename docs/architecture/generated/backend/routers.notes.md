@@ -33,4 +33,5 @@ generated: true
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]

@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/components/dashboard/` (867 lines)
+**Source:** `frontend/src/components/dashboard/` (803 lines)
 
 ## Files
 - `frontend/src/components/dashboard/CompositionCard.jsx`
@@ -20,7 +20,6 @@ generated: true
 - `frontend/src/components/dashboard/DividendBarsCard.jsx`
 - `frontend/src/components/dashboard/InsiderBuysCard.jsx`
 - `frontend/src/components/dashboard/InsightCards.jsx`
-- `frontend/src/components/dashboard/WelcomePanel.jsx`
 
 ## Imports
 - [[components.TickerLink]]

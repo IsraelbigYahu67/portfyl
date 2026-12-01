@@ -29,6 +29,7 @@ generated: true
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
+- [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-04-portfyl-cash-model-design]]
 - [[superpowers/specs/2026-09-07-portfyl-onboarding-import-safety-design]]

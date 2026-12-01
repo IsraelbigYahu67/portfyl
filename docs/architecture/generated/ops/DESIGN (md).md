@@ -14,7 +14,7 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Frontend structure]] · [[Deploy and operations]]
-**Source:** `DESIGN.md` (425 lines)
+**Source:** `DESIGN.md` (438 lines)
 
 ## Headings
 - Portfyl design system (source of truth for the live app)
@@ -31,6 +31,7 @@ Markdown outside the vault; its top headings are listed below.
 
 ## Mentions code
 - [[CLAUDE (md)]]
+- [[components.PortfolioSwitcher]]
 - [[lib.chartTheme]]
 - [[lib.clayStyle]]
 - [[lib.themeTokens]]
@@ -55,8 +56,11 @@ Markdown outside the vault; its top headings are listed below.
 - [[superpowers/plans/2026-11-17-portfyl-own-emails-session-handoff]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/specs/2026-10-23-clay-ui-audit]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]
 - [[superpowers/specs/2026-11-14-onboarding-broker-connect-design]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]
+- [[superpowers/specs/2026-12-01-portfyl-combined-portfolio-view-design]]

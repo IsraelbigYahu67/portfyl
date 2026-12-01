@@ -52,3 +52,4 @@ generated: true
 ## Mentioned in docs
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
+- [[superpowers/plans/2026-12-01-portfyl-session-security]]

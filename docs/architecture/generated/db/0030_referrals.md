@@ -23,3 +23,6 @@ Add the referral program tables (behind PORTFYL_REFERRALS_ENABLED).
 - [[referral_codes (table)]]
 - [[referral_rewards (table)]]
 - [[referrals (table)]]
+
+## Mentioned in docs
+- [[superpowers/plans/2026-12-01-portfyl-session-security]]

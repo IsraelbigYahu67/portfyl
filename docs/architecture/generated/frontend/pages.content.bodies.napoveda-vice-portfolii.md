@@ -15,3 +15,6 @@ Help article 6 (growth plan G2): several portfolios in one workspace. Written fr
 
 **Hub:** [[Frontend structure]]
 **Source:** `frontend/src/pages/content/bodies/napoveda-vice-portfolii.jsx` (92 lines)
+
+## Mentioned in docs
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]

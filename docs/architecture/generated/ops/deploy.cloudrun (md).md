@@ -96,6 +96,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-11-17-portfyl-own-emails-session-handoff]]
+- [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]
 - [[superpowers/specs/2026-09-05-portfyl-rate-limiting-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

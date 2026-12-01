@@ -29,3 +29,4 @@ generated: true
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
+- [[superpowers/plans/2026-12-01-portfyl-session-security]]

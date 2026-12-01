@@ -24,4 +24,5 @@ generated: true
 - [[routers.watchlists]]
 
 ## Mentioned in docs
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
 - [[superpowers/specs/2026-10-23-clay-ui-audit]]

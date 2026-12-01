@@ -195,6 +195,26 @@ it("orders dashboard widgets by purpose", async () => {
   }
 });
 
+it("shows no Attention signals block when there is nothing to flag", async () => {
+  api.fetchHoldings.mockResolvedValue([{ ticker: "MSFT", weight: 10, market_value: 1000 }]);
+  renderPage();
+
+  await screen.findByText("Healthy performance chart");
+  expect(screen.queryByText("Attention signals")).not.toBeInTheDocument();
+});
+
+it("removes the Attention signals block once its last signal is dismissed, and keeps it removed", async () => {
+  const first = renderPage();
+
+  fireEvent.click(await screen.findByRole("button", { name: /^Dismiss Concentration: MSFT/ }));
+  await waitFor(() => expect(screen.queryByText("Attention signals")).not.toBeInTheDocument());
+  first.unmount();
+
+  renderPage();
+  await screen.findByText("Healthy performance chart");
+  expect(screen.queryByText("Attention signals")).not.toBeInTheDocument();
+});
+
 it("keeps Top 10 Holdings and never calls insider buys without advanced research", async () => {
   renderPage();
 
@@ -434,45 +454,12 @@ describe("Investor-only widgets (standard_research)", () => {
 });
 
 describe("first-run onboarding aids", () => {
-  it("shows the getting-started panel with progress and the holdings insight", async () => {
+  it("shows no sample-data banner and no checklist on a regular portfolio", async () => {
     renderPage();
 
-    expect(await screen.findByText("Getting started")).toBeInTheDocument();
-    expect(screen.getByText("1 of 4 done")).toBeInTheDocument();
-    expect(await screen.findByText("You hold 1 position.")).toBeInTheDocument();
+    expect(await screen.findByText("Healthy performance chart")).toBeInTheDocument();
     expect(screen.queryByText("You're looking at sample data.")).not.toBeInTheDocument();
-  });
-
-  it("uses the plural for several positions", async () => {
-    api.fetchHoldings.mockResolvedValue([
-      { ticker: "MSFT", weight: 60, market_value: 600 },
-      { ticker: "AAPL", weight: 40, market_value: 400 },
-    ]);
-    renderPage();
-
-    expect(await screen.findByText("You hold 2 positions.")).toBeInTheDocument();
-  });
-
-  it("describes dividend income as a yearly estimate, never as a past figure", async () => {
-    api.fetchHoldings.mockResolvedValue([{ ticker: "MSFT", weight: 100, market_value: 1000, shares: 10, current_price: 100 }]);
-    api.fetchDividends.mockResolvedValue([{ ticker: "MSFT", income_status: "estimated", annual_income: 30 }]);
-    renderPage();
-
-    expect(await screen.findByText("Your dividends are on track to bring you about $30.00 a year.")).toBeInTheDocument();
-    expect(screen.queryByText(/last 12 months/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/You hold/)).not.toBeInTheDocument();
-  });
-
-  it("remembers a visit and the dismissal for the workspace", async () => {
-    renderPage();
-
-    fireEvent.click(await screen.findByRole("link", { name: /See your dividend calendar/ }));
-    expect(JSON.parse(localStorage.getItem("portfyl_getting_started:workspace-1")).visited).toEqual(["dividends"]);
-    expect(await screen.findByText("2 of 4 done")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Hide" }));
     expect(screen.queryByText("Getting started")).not.toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem("portfyl_getting_started:workspace-1")).dismissed).toBe(true);
   });
 
   it("shows the sample-data banner on the demo portfolio", async () => {
@@ -481,7 +468,6 @@ describe("first-run onboarding aids", () => {
 
     expect(await screen.findByText("You're looking at sample data.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Import your own portfolio" })).toHaveAttribute("href", "/import");
-    expect(screen.getByText("0 of 4 done")).toBeInTheDocument();
   });
 });
 

@@ -33,4 +33,5 @@ generated: true
 - [[seo/content-drafts/sledovani-dividend]]
 - [[seo/content-drafts/yield-on-cost]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
 - [[superpowers/specs/2026-07-24-dividend-growth-and-overview-design]]
