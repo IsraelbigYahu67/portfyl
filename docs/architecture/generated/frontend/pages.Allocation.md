@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/pages/Allocation.jsx` (431 lines)
+**Source:** `frontend/src/pages/Allocation.jsx` (437 lines)
 
 ## Imports
 - [[components.AllocationTargets]]

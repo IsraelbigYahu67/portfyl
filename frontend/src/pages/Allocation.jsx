@@ -141,10 +141,13 @@ export default function Allocation() {
   const toggle = (key) =>
     setSort((s) => ({ key, dir: s.key === key && s.dir === "desc" ? "asc" : "desc" }));
 
-  const Th = ({ label, k, pinned = false, left = false }) => (
+  // `wideOnly` columns (Company, Dividends) show from the xl breakpoint up; below
+  // it the remaining columns fit next to the sidebar without sideways scrolling.
+  const WIDE_ONLY = "hidden xl:table-cell";
+  const Th = ({ label, k, pinned = false, left = false, wideOnly = false }) => (
     <th
       onClick={() => toggle(k)}
-      className={`${left ? "text-left" : "text-center"} px-4 py-3 text-xs font-medium text-muted uppercase tracking-wider cursor-pointer hover:text-ink select-none ${pinned ? "sticky left-0 z-[1] bg-surface-card" : ""}`}
+      className={`${wideOnly ? `${WIDE_ONLY} ` : ""}${left ? "text-left" : "text-center"} px-4 py-3 text-xs font-medium text-muted uppercase tracking-wider cursor-pointer hover:text-ink select-none ${pinned ? "sticky left-0 z-[1] bg-surface-card" : ""}`}
     >
       {label}
       {sort.key === k && <span className="ml-1">{sort.dir === "asc" ? "↑" : "↓"}</span>}
@@ -189,7 +192,10 @@ export default function Allocation() {
             legendColumns={2}
             shortenTickers
           />
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {/* As many columns as fit with 22rem each (the widest legend row plus
+              card padding), so a narrow content area, such as a portrait monitor
+              next to the sidebar, wraps to 2 or 1 instead of clipping the legend. */}
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-6">
             {sideCategories.map(({ category, rows }) => (
               <BreakdownChart
                 key={category}
@@ -240,7 +246,7 @@ export default function Allocation() {
                 <thead className="border-b border-surface-border">
                   <tr>
                     <Th label={t("Ticker")} k="ticker" pinned left />
-                    <Th label={t("Company")} k="name" left />
+                    <Th label={t("Company")} k="name" left wideOnly />
                     <Th label={t("Shares")} k="shares" />
                     <Th label={t("Avg Cost")} k="avg_cost" />
                     <Th label={t("Price")} k="current_price" />
@@ -248,7 +254,7 @@ export default function Allocation() {
                     <Th label={t("P&L")} k="pnl" />
                     <Th label={t("P&L %")} k="pnl_percent" />
                     <Th label={t("Weight")} k="weight" />
-                    <Th label={t("Dividends")} k="dividends" />
+                    <Th label={t("Dividends")} k="dividends" wideOnly />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-surface-border">
@@ -265,7 +271,7 @@ export default function Allocation() {
                           <TickerLink ticker={h.ticker} className="text-left">{h.ticker}</TickerLink>
                           {closed && <span className="ml-1.5 financial-meta font-medium text-loss uppercase">{t("Sold")}</span>}
                         </td>
-                        <td className={`px-4 py-3 text-sm max-w-xs truncate mx-auto ${closed ? "text-muted" : "text-ink"}`}>{h.name}</td>
+                        <td className={`${WIDE_ONLY} px-4 py-3 text-sm max-w-xs truncate mx-auto ${closed ? "text-muted" : "text-ink"}`}>{h.name}</td>
                         <td className={`px-4 py-3 tabular-nums text-sm text-center ${closed ? "text-muted" : ""}`}>
                           {closed ? "—" : formatQuantity(h.shares, currency)}
                         </td>
@@ -327,7 +333,7 @@ export default function Allocation() {
                             </div>
                           )}
                         </td>
-                        <td className={`px-4 py-3 tabular-nums text-sm text-center ${closed ? "text-muted" : "text-muted"}`}>
+                        <td className={`${WIDE_ONLY} px-4 py-3 tabular-nums text-sm text-center text-muted`}>
                           {fmt(h.dividends)}
                         </td>
                       </tr>
