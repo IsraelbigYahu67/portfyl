@@ -23,8 +23,10 @@ vulnerability to us.
   using row-level security.
 - **Sessions.** After sign-in you receive a random opaque token; on the
   server we store only its hash, never the token itself. A session expires
-  after 30 days and can be revoked: by signing out, by signing out of all
-  devices or by changing your password. Data-changing requests are protected
+  after 30 days, or after 14 days without use, and can be revoked: by signing
+  out, by signing out any single device or all other devices in Settings, or
+  by changing your password. We warn you by e-mail when someone signs in from
+  a device or country we have not seen for your account. Data-changing requests are protected
   against CSRF and we rate-limit requests (including sign-in and e-mail
   sending).
 

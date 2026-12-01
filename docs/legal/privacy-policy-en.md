@@ -36,6 +36,7 @@ have not appointed a Data Protection Officer because we are not required to.
 | **Broker requests** | brokers you ask us to support (the name you typed), linked to your account | you |
 | **Subscription data** | plan, status and end of the paid period, a flag that the subscription is cancelled at period end, a scheduled plan change if any, customer, subscription and price identifiers at the Payment Partner; technical records of notices from Stripe (only the event identifier and type and the related object, no name or e-mail) | the Payment Partner; **we never receive your card number** and we do not store payment receipts ourselves |
 | **Technical and security data** | IP address, browser type, hashed session tokens, last sign-in time, security records (audit log), feature usage counts | automatically when you use the Service |
+| **Signed-in devices** | for each signed-in session: the browser and operating-system type (from the browser's user-agent text), the country (derived by Cloudflare from your IP address; **the IP address itself is not stored with the session**), and the creation and last-use time. Used only to show you your signed-in devices in Settings and to warn you by e-mail about a sign-in from a device or country we have not seen for your account | automatically when you sign in |
 | **Trial abuse-prevention records** | keyed hashes (HMAC-SHA256 with a secret key) of your canonical e-mail address (lower-case, without a `+tag`, Gmail dots folded), of your IP address (IPv6 reduced to its /64), of your broker account numbers and of the identifiers of your 5 oldest imported transactions; a marker that a trial was withheld. The raw values are not stored | derived by us at registration and when you import or sync broker data |
 | **Referral program** (draft; the program is off until we switch it on; see Section 4a of the terms) | your personal referral code (a random string, not derived from your e-mail or name); the referral code from the link through which you register; the link between the referrer and the invited user (internal account identifiers); the status of the referral and the recorded reward. The referrer sees only summary counts, never the identity of the invited users; the invited user does not learn who referred them. `[[LAWYER: this new category is an unreviewed draft; see notes, point 11.]]` | created by us; we take the referral code from the link at registration |
 | **Record of acceptance of the terms** | confirmation that you are at least 18, the versions of the terms and of this policy that were shown at registration, the time and the way you registered (by e-mail or with Google); before your e-mail is verified the record is kept under your Firebase identifier (unfinished registration, see Section 6) | created by our server at registration |
@@ -161,7 +162,7 @@ what safeguards, data may be processed outside the European Economic Area.
 | Account, portfolios and all in-app data | while your account exists; for deletion requests see below |
 | Database backups | the backups used to recover the database keep deleted data for at most 7 days, after which it is irreversibly overwritten |
 | Operational logs | 30 days; they contain no portfolio content or passwords |
-| Session records | 30 days after expiry or sign-out |
+| Session records (including the browser, system and country shown in your device list) | a session ends after 30 days, or after 14 days without use, or when you sign out; the record is then deleted after 30 days |
 | Record of acceptance of the terms | while your account exists; deleted with it. **Unfinished registration:** a record created before your e-mail is verified is removed after 30 days at the latest. A Firebase sign-in account that was neither verified nor completed is not yet removed automatically `[[DECIDE: introduce automatic removal, or until then delete manually in the Firebase console within 30 days, and adjust this text]]` |
 | Request rate-limit counters (a keyed digest, not the IP address itself) | until the relevant time window ends (minutes); expired records are removed hourly |
 | Feature-usage records (plan-limit reservations) | 90 days after they are completed or released; at the latest when your account is deleted |
@@ -260,7 +261,7 @@ remember your settings:
 
 | Name | Type | Purpose | Duration |
 |---|---|---|---|
-| `__Host-portfyl_session` | cookie | keeps you signed in (random session identifier) | up to 30 days |
+| `__Host-portfyl_session` | cookie | keeps you signed in (random session identifier) | up to 30 days (ends sooner after 14 days without use) |
 | `portfyl_analytics_consent` | first-party cookie shared by `portfyl.com` and subdomains | remembers your analytics consent choice | 180 days |
 | `sb_theme`, `sb_theme_style`, `sb_palette`, `sb_currency`, `sb_portfolio_id`, `sb_view_mode`, `portfyl_landing_language` | localStorage | appearance, currency, selected portfolio, view mode and landing-page language | until you clear them |
 | `portfyl_intended_broker` | localStorage | remembers the broker you checked before signing up | until you clear it or create your first portfolio |

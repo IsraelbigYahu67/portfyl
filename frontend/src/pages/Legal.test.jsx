@@ -89,6 +89,18 @@ it("covers the trial and the bot check in the terms and the privacy policy", () 
   expect(screen.getByRole("main").textContent).toMatch(/Cloudflare Turnstile/);
 });
 
+it("states that a session keeps browser, system and country but not the IP address", () => {
+  window.history.replaceState({}, "", "/privacy?lang=en");
+  const { unmount } = render(<Legal page="privacy" />);
+  expect(screen.getByRole("main").textContent).toMatch(/Signed-in devices/);
+  expect(screen.getByRole("main").textContent).toMatch(/IP address itself is not stored with the session/);
+  unmount();
+  window.history.replaceState({}, "", "/privacy?lang=cs");
+  render(<Legal page="privacy" />);
+  expect(screen.getByRole("main").textContent).toMatch(/Přihlášená zařízení/);
+  expect(screen.getByRole("main").textContent).toMatch(/IP adresu s relací neukládáme/);
+});
+
 it("picks the language from ?lang, then the landing choice, and switches in place", () => {
   localStorage.setItem(LANGUAGE_KEY, "de");
   render(<Legal page="terms" />);

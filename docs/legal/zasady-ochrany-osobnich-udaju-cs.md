@@ -34,6 +34,7 @@ nejmenovali, protože nám tato povinnost nevzniká. `[[PRÁVNÍK: ověřit]]`
 | **Požadavky na brokery** | brokeři, které nás požádáte podporovat (název, který jste napsali), propojení s vaším účtem | od vás |
 | **Údaje o předplatném** | tarif, stav a konec zaplaceného období, příznak zrušení ke konci období, případná naplánovaná změna tarifu, identifikátory zákazníka, předplatného a ceny u Platebního partnera; technické záznamy o oznámeních od Stripe (jen identifikátor a typ události a související objekt, bez jména a e-mailu) | od Platebního partnera; **číslo karty nikdy nedostáváme** a platební doklady sami neukládáme |
 | **Technické a bezpečnostní údaje** | IP adresa, typ prohlížeče, otisky (hashe) přihlašovacích relací, čas posledního přihlášení, bezpečnostní záznamy (audit log), počty použití funkcí | automaticky při používání Služby |
+| **Přihlášená zařízení** | u každé přihlášené relace: typ prohlížeče a operačního systému (z textu user-agent prohlížeče), země (určuje Cloudflare podle vaší IP adresy; **samotnou IP adresu s relací neukládáme**) a čas vytvoření a posledního použití. Používáme je jen k tomu, abychom vám v Nastavení ukázali přihlášená zařízení a e-mailem vás upozornili na přihlášení z neznámého zařízení nebo země | automaticky při přihlášení |
 | **Záznamy proti zneužití zkušebního období** | klíčované otisky (HMAC-SHA256 s tajným klíčem) kanonického e-mailu (malá písmena, bez `+tagu`, u Gmailu bez teček), IP adresy (IPv6 zkrácená na /64), čísel účtů u brokerů a identifikátorů 5 nejstarších importovaných transakcí; značka, že zkušební období nebylo přiznáno. Samotné hodnoty neukládáme | vytváříme je my při registraci a při importu či synchronizaci dat od brokera |
 | **Doporučovací program** (návrh, program je vypnutý, dokud ho nezapneme; viz čl. 4a podmínek) | váš osobní doporučovací kód (náhodný řetězec, není odvozen z e-mailu ani z jména); doporučovací kód z odkazu, přes který se zaregistrujete; propojení doporučovatele a pozvaného uživatele (interní identifikátory účtů); stav doporučení a zaznamenaná odměna. Doporučovatel vidí jen souhrnné počty, nikdy identitu pozvaných; pozvaný se o doporučovateli nedozví. `[[PRÁVNÍK: nová kategorie je nerevidovaný návrh; viz poznámky, bod 11.]]` | vytváříme my; doporučovací kód přebíráme z odkazu při registraci |
 | **Záznam o přijetí podmínek** | potvrzení věku alespoň 18 let, verze obchodních podmínek a těchto zásad, které byly při registraci zobrazeny, čas a způsob registrace (e-mailem, nebo přes Google); před ověřením e-mailu je záznam veden pod identifikátorem Firebase (nedokončená registrace, viz čl. 6) | vytváří server při registraci |
@@ -161,7 +162,7 @@ zpracovávány mimo Evropský hospodářský prostor.
 | Účet, portfolia a všechna data v aplikaci | po dobu existence účtu; po vaší žádosti o smazání viz níže |
 | Zálohy databáze | zálohy sloužící k obnovení databáze uchovávají smazaná data nejvýše 7 dní, poté jsou nenávratně přepsána |
 | Provozní záznamy (logy) | 30 dní; neobsahují obsah portfolia ani hesla |
-| Záznamy o přihlašovacích relacích | 30 dní po vypršení nebo odhlášení |
+| Záznamy o přihlašovacích relacích (včetně prohlížeče, systému a země ze seznamu vašich zařízení) | relace končí po 30 dnech, po 14 dnech bez použití nebo odhlášením; záznam se pak smaže po 30 dnech |
 | Záznam o přijetí podmínek | po dobu existence účtu, smaže se s ním. **Nedokončená registrace:** záznam vytvořený před ověřením e-mailu odstraníme nejpozději po 30 dnech. Účet v přihlašovací službě Firebase, který nebyl ověřen ani dokončen, zatím automaticky nemažeme `[[ROZHODNOUT: zavést automatické mazání, nebo do té doby mazat ručně v konzoli Firebase nejpozději po 30 dnech, a text upravit]]` |
 | Čítače omezení počtu požadavků (klíčovaný otisk, ne samotná IP adresa) | do uplynutí příslušného časového okna (řádově minuty); prošlé záznamy se mažou každou hodinu |
 | Záznamy o využití funkcí (rezervace limitů tarifu) | 90 dní po dokončení nebo uvolnění rezervace; nejpozději se smazáním účtu |
@@ -259,7 +260,7 @@ nastavení:
 
 | Název | Typ | K čemu slouží | Doba |
 |---|---|---|---|
-| `__Host-portfyl_session` | cookie | udržení přihlášení (náhodný identifikátor relace) | nejvýše 30 dní |
+| `__Host-portfyl_session` | cookie | udržení přihlášení (náhodný identifikátor relace) | nejvýše 30 dní (po 14 dnech bez použití končí dříve) |
 | `portfyl_analytics_consent` | cookie první strany, sdílená mezi `portfyl.com` a subdoménami | zapamatování vaší volby souhlasu s analytikou | 180 dní |
 | `sb_theme`, `sb_theme_style`, `sb_palette`, `sb_currency`, `sb_portfolio_id`, `sb_view_mode`, `portfyl_landing_language` | localStorage | vzhled, měna, vybrané portfolio, režim zobrazení a jazyk úvodní stránky | dokud je nesmažete |
 | `portfyl_intended_broker` | localStorage | zapamatování brokera, kterého jste si zvolili před registrací | dokud ho nesmažete nebo nevytvoříte první portfolio |

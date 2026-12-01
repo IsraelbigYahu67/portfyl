@@ -20,8 +20,10 @@ chráníme vaše data, co můžete udělat sami a jak nám nahlásit zranitelnos
   úrovni řádků (row-level security).
 - **Relace.** Po přihlášení dostanete náhodný neprůhlený token; na serveru
   ukládáme jen jeho otisk (hash), nikoli token samotný. Relace vyprší po
-  30 dnech a lze ji zneplatnit: odhlášením, odhlášením ze všech zařízení nebo
-  změnou hesla. Změny dat jsou chráněny proti CSRF a počet požadavků
+  30 dnech nebo po 14 dnech bez použití a lze ji zneplatnit: odhlášením,
+  odhlášením libovolného zařízení nebo všech ostatních zařízení v Nastavení
+  nebo změnou hesla. Když se k vašemu účtu někdo přihlásí ze zařízení nebo
+  země, které jsme u něj neviděli, upozorníme vás e-mailem. Změny dat jsou chráněny proti CSRF a počet požadavků
   (včetně přihlašování a odesílání e-mailů) omezujeme.
 
 ## 2. Přihlášení a hesla
