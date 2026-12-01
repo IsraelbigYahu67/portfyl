@@ -57,6 +57,17 @@ def test_create_session_stores_only_hash(postgres_session: Session, alice: User)
     assert row.user_agent == "pytest"
 
 
+def test_session_country_column_stores_a_two_letter_code(postgres_session: Session, alice: User):
+    create_session(postgres_session, alice.id, country="CZ")
+    create_session(postgres_session, alice.id)
+    postgres_session.flush()
+
+    countries = postgres_session.scalars(
+        select(AuthSession.country).where(AuthSession.user_id == alice.id)
+    ).all()
+    assert sorted(c or "" for c in countries) == ["", "CZ"]
+
+
 def test_revoked_session_cannot_resolve(postgres_session: Session, alice: User):
     issued = create_session(postgres_session, alice.id)
     revoke_session(postgres_session, issued.raw_token)

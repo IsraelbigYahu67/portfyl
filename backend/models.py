@@ -212,6 +212,8 @@ class AuthSession(Base):
     last_seen_at = Column(DateTime(timezone=True), nullable=True)
     revoked_at = Column(DateTime(timezone=True), nullable=True, index=True)
     user_agent = Column(String, nullable=True)
+    # Two-letter country of the sign-in, for the session list. Never an IP.
+    country = Column(String(2), nullable=True)
 
 
 class UserSetting(Base):

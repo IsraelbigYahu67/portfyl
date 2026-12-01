@@ -26,6 +26,10 @@ from models import AuthSession
 
 
 SESSION_MAX_AGE = timedelta(days=30)
+# A session that has not been seen for this long is dead even if its absolute
+# lifetime is not over. last_seen_at only moves every LAST_SEEN_RESOLUTION, so
+# this is measured against a value that lags real activity by a few minutes.
+SESSION_IDLE_TIMEOUT = timedelta(days=14)
 # last_seen_at is a coarse activity marker. Refreshing it on every request
 # turned every read into a pending write, so it moves at most this often.
 LAST_SEEN_RESOLUTION = timedelta(minutes=5)
@@ -82,6 +86,7 @@ def create_session(
     db: Session,
     user_id: UUID,
     user_agent: str | None = None,
+    country: str | None = None,
 ) -> IssuedSession:
     raw_token = secrets.token_urlsafe(32)
     csrf_token = derive_csrf_token(raw_token)
@@ -92,6 +97,7 @@ def create_session(
         csrf_digest=_digest(csrf_token),
         expires_at=expires_at,
         user_agent=user_agent,
+        country=country,
     ))
     db.flush()
     return IssuedSession(
@@ -122,6 +128,9 @@ def resolve_session(db: Session, raw_token: str) -> AuthSession | None:
         or _as_utc(row.expires_at) <= now
     ):
         return None
+    last_activity = row.last_seen_at or row.created_at
+    if last_activity is not None and now - _as_utc(last_activity) > SESSION_IDLE_TIMEOUT:
+        return None
     if row.last_seen_at is None or now - _as_utc(row.last_seen_at) >= LAST_SEEN_RESOLUTION:
         row.last_seen_at = now
     return row
@@ -141,6 +150,37 @@ def revoke_all_sessions(db: Session, user_id: UUID) -> int:
         update(AuthSession)
         .where(
             AuthSession.user_id == user_id,
+            AuthSession.revoked_at.is_(None),
+        )
+        .values(revoked_at=_utcnow())
+    )
+    db.flush()
+    return int(result.rowcount or 0)
+
+
+def revoke_session_by_id(db: Session, user_id: UUID, session_id: UUID) -> bool:
+    """Revoke one active session of this user. False when the id is unknown,
+    belongs to someone else, or is already revoked (all look the same)."""
+    result = db.execute(
+        update(AuthSession)
+        .where(
+            AuthSession.id == session_id,
+            AuthSession.user_id == user_id,
+            AuthSession.revoked_at.is_(None),
+        )
+        .values(revoked_at=_utcnow())
+    )
+    db.flush()
+    return bool(result.rowcount)
+
+
+def revoke_other_sessions(db: Session, user_id: UUID, keep_session_id: UUID) -> int:
+    """Revoke every active session of the user except the one being used."""
+    result = db.execute(
+        update(AuthSession)
+        .where(
+            AuthSession.user_id == user_id,
+            AuthSession.id != keep_session_id,
             AuthSession.revoked_at.is_(None),
         )
         .values(revoked_at=_utcnow())

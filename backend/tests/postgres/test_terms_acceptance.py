@@ -45,7 +45,7 @@ def test_there_is_exactly_one_head_and_0029_is_still_in_the_chain():
     script = ScriptDirectory.from_config(config)
 
     assert script.get_heads() == [EXPECTED_ALEMBIC_HEAD]
-    assert script.get_revision(EXPECTED_ALEMBIC_HEAD).down_revision == REVISION
+    assert REVISION in {r.revision for r in script.walk_revisions()}
     assert script.get_revision(REVISION).down_revision == "0028_password_changed_seen"
 
 

@@ -13,10 +13,10 @@ generated: true
 
 **Hub:** [[Backend]] · [[Database and migrations]]
 **Source:** `backend/database.py` (229 lines)
-`EXPECTED_ALEMBIC_HEAD` = `0030_referrals`
+`EXPECTED_ALEMBIC_HEAD` = `0031_session_country`
 
 ## Expected Alembic head
-- [[0030_referrals]]
+- [[0031_session_country]]
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]

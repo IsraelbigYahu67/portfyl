@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/referrals, hub/database-and-migrations]
-source: "backend/models.py:483"
+source: "backend/models.py:485"
 generated: true
 ---
 
@@ -14,7 +14,7 @@ generated: true
 Global, non-tenant: the reward a referrer earned for one referral (at most one per referral). `pro_grant` is a Portfyl-owned Pro entitlement of `workspace_id` until `grant_expires_at`; `stripe_credit` is only recorded (`earned`) and applied to Stripe, if ever, by a later, separately switched step.
 
 **Hub:** [[Referrals]] · [[Database and migrations]]
-**Source:** `backend/models.py:483`
+**Source:** `backend/models.py:485`
 **SQLAlchemy model:** `ReferralReward`
 
 ## Defined in

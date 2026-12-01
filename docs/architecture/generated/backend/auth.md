@@ -14,7 +14,7 @@ generated: true
 Opaque, revocable Portfyl sessions.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/auth.py` (201 lines)
+**Source:** `backend/auth.py` (241 lines)
 
 ## Imports
 - [[models]]
