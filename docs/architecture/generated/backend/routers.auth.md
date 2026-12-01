@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/routers/auth.py` (627 lines)
+**Source:** `backend/routers/auth.py` (734 lines)
 **API prefix:** `/api/auth`
 
 ## Endpoints
@@ -20,6 +20,9 @@ generated: true
 - `POST /api/auth/logout-all`
 - `GET /api/auth/me`
 - `POST /api/auth/session`
+- `GET /api/auth/sessions`
+- `POST /api/auth/sessions/revoke-others`
+- `DELETE /api/auth/sessions/{session_id}`
 - `POST /api/auth/signup-acceptance`
 
 ## Imports
@@ -36,6 +39,7 @@ generated: true
 - [[models]]
 - [[rate_limit]]
 - [[referrals]]
+- [[session_devices]]
 - [[trials]]
 - [[turnstile]]
 
