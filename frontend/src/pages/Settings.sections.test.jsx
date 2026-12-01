@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   retryT212History: vi.fn(),
   discordMount: vi.fn(),
   dataMount: vi.fn(),
+  apiGet: vi.fn(),
 }));
 
 vi.mock("../api", () => ({
@@ -26,7 +27,10 @@ vi.mock("../api", () => ({
   setT212AutoSync: vi.fn(),
   // The cloud edition's "Recommend Portfyl" card (off here: it draws nothing).
   fetchReferralInfo: vi.fn(() => Promise.resolve({ enabled: false })),
+  // The Security section's signed-in devices list.
+  api: { get: mocks.apiGet, delete: vi.fn(), post: vi.fn() },
 }));
+vi.mock("../auth/AuthProvider", () => ({ useAuth: () => ({ logout: vi.fn() }) }));
 
 vi.mock("../App", () => ({
   usePortfolio: () => ({ current: { id: "portfolio-1", name: "Imported portfolio" } }),
@@ -67,10 +71,25 @@ it.each([
   ["connections", "Connections"],
   ["preferences", "Preferences"],
   ["notifications", "Notifications"],
+  ["security", "Security"],
   ["data", "Data & Privacy"],
 ])("restores the %s section from its direct URL", async (section, heading) => {
   mount(`/settings?section=${section}`);
   expect(await screen.findByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
+});
+
+it("shows the signed-in devices card in the Security section (/settings?section=security)", async () => {
+  mocks.apiGet.mockResolvedValue({
+    data: { sessions: [{ id: "s1", browser: "Chrome", os: "Windows", country: "CZ", created_at: "2026-12-01T10:00:00Z", last_seen_at: "2026-12-01T10:05:00Z", current: true }] },
+  });
+  mount("/settings?section=security");
+  expect(await screen.findByRole("heading", { level: 2, name: "Security" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 3, name: "Signed-in devices" })).toBeInTheDocument();
+  expect(await screen.findByText("Chrome on Windows")).toBeInTheDocument();
+  expect(mocks.apiGet).toHaveBeenCalledWith("/auth/sessions");
+  expect(screen.getByLabelText("location")).toHaveTextContent("/settings?section=security");
+  expect(mocks.discordMount).not.toHaveBeenCalled();
+  expect(mocks.dataMount).not.toHaveBeenCalled();
 });
 
 it("links the legal pages from Data & Privacy in both editions", async () => {

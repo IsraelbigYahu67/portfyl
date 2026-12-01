@@ -14,6 +14,7 @@ import EtoroConnectionCard from "../components/settings/EtoroConnectionCard";
 import IBKRConnectionCard from "../components/settings/IBKRConnectionCard";
 import PreferencesSettings from "../components/settings/PreferencesSettings";
 import PortfolioDataManagement from "../components/settings/PortfolioDataManagement";
+import SessionsCard from "../components/settings/SessionsCard";
 import T212ApiGuide from "../components/settings/T212ApiGuide";
 import SettingsSectionNav, { SETTINGS_SECTIONS } from "../components/settings/SettingsSectionNav";
 import SyncScheduleSettings from "../components/SyncScheduleSettings";
@@ -329,6 +330,16 @@ function NotificationsSettings({ headingRef }) {
   );
 }
 
+function SecuritySettings({ headingRef }) {
+  const t = useT();
+  return (
+    <section aria-labelledby="settings-security-heading" className="space-y-6">
+      <SectionHeading id="settings-security-heading" headingRef={headingRef} description={t("Review the devices signed in to your account and sign out any you don't recognise.")}>{t("Security")}</SectionHeading>
+      <SessionsCard />
+    </section>
+  );
+}
+
 export function DataSettings({ headingRef, children }) {
   const t = useT();
   return (
@@ -409,6 +420,7 @@ export default function Settings({ dataManagement = <PortfolioDataManagement /> 
           {section === "connections" && <ConnectionsSettings headingRef={headingRef} />}
           {section === "preferences" && <PreferencesSettings headingRef={headingRef} />}
           {section === "notifications" && <NotificationsSettings headingRef={headingRef} />}
+          {section === "security" && <SecuritySettings headingRef={headingRef} />}
           {section === "data" && <DataSettings headingRef={headingRef}>{dataManagement}</DataSettings>}
         </div>
       </div>

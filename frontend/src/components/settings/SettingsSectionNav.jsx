@@ -7,6 +7,7 @@ export const SETTINGS_SECTIONS = [
   { value: "connections", label: msg("Connections") },
   { value: "preferences", label: msg("Preferences") },
   { value: "notifications", label: msg("Notifications") },
+  { value: "security", label: msg("Security") },
   { value: "data", label: msg("Data & Privacy") },
 ];
 
