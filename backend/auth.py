@@ -119,6 +119,15 @@ def _find_session(db: Session, raw_token: str) -> AuthSession | None:
     return row
 
 
+def find_session(db: Session, raw_token: str) -> AuthSession | None:
+    """The row for a raw token whatever its state (no validity checks).
+
+    For a caller that just issued the token and needs the row, e.g. to hand
+    it to the sign-in alert. Use `resolve_session` to authenticate a request.
+    """
+    return _find_session(db, raw_token)
+
+
 def resolve_session(db: Session, raw_token: str) -> AuthSession | None:
     row = _find_session(db, raw_token)
     now = _utcnow()

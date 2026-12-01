@@ -305,3 +305,102 @@ def test_session_routes_are_plain_sync_endpoints():
 
     for handler in (auth_router.list_sessions, auth_router.revoke_one_session, auth_router.revoke_other_user_sessions):
         assert not inspect.iscoroutinefunction(handler)
+
+
+# --- sign-in alert wired into /auth/session ------------------------------------
+
+class _AlertTransport:
+    def __init__(self, error=None):
+        self._error = error
+        self.sent = []
+
+    def available(self):
+        return True
+
+    def send(self, *, to, email, tag):
+        if self._error is not None:
+            raise self._error
+        self.sent.append((to, email, tag))
+        return "msg-1"
+
+    def probe(self):
+        return None
+
+
+class _AlertMailer:
+    def __init__(self, transport):
+        self.transport = transport
+
+
+@pytest.fixture
+def alert_transport(monkeypatch):
+    from emails import notify
+
+    monkeypatch.setenv("PORTFYL_EMAIL_TRANSPORT", "console")
+    monkeypatch.setenv("PORTFYL_EMAIL_APP_URL", "https://app.example.test")
+    monkeypatch.delenv("PORTFYL_BREVO_API_KEY", raising=False)
+    transport = _AlertTransport()
+    notify.set_default_mailer(_AlertMailer(transport))
+    yield transport
+    notify.set_default_mailer(None)
+
+
+def _sign_in(client, *, country=None, ua=CHROME_WIN):
+    headers = {"User-Agent": ua}
+    if country is not None:
+        headers["CF-IPCountry"] = country
+    client.cookies.clear()
+    return client.post("/api/auth/session", json={"id_token": "tok"}, headers=headers)
+
+
+def _new_sign_in_mails(transport):
+    return [m for m in transport.sent if m[2] == "new_sign_in"]
+
+
+def test_first_sign_in_sends_no_alert(client, alert_transport):
+    assert _sign_in(client, country="DE").status_code == 201
+    assert alert_transport.sent == []
+
+
+def test_second_sign_in_from_another_country_sends_one_alert(client, alert_transport):
+    assert _sign_in(client, country="DE").status_code == 201
+    assert _sign_in(client, country="CZ").status_code == 201
+
+    (to, email, tag), = _new_sign_in_mails(alert_transport)
+    assert to == "login@example.com" and tag == "new_sign_in"
+    assert "Chrome on Windows" in email.text
+    assert "CZ" in email.text
+    assert "/settings?section=security" in email.text
+
+
+def test_same_device_and_country_sends_no_alert(client, alert_transport):
+    assert _sign_in(client, country="DE").status_code == 201
+    assert _sign_in(client, country="DE").status_code == 201
+    assert alert_transport.sent == []
+
+
+def test_new_browser_sends_alert_without_country_header(client, alert_transport):
+    assert _sign_in(client).status_code == 201
+    assert _sign_in(client, ua=FIREFOX_LINUX).status_code == 201
+    assert len(_new_sign_in_mails(alert_transport)) == 1
+
+
+def test_mailer_failure_does_not_break_the_sign_in(client, alert_transport, db_session):
+    from emails.transport import EmailSendError
+
+    assert _sign_in(client, country="DE").status_code == 201
+    alert_transport._error = EmailSendError("boom")
+
+    response = _sign_in(client, country="CZ")
+
+    assert response.status_code == 201
+    assert SESSION_COOKIE_NAME in response.headers.get("set-cookie", "")
+    assert alert_transport.sent == []
+
+
+def test_alert_helper_crash_does_not_break_the_sign_in(client, monkeypatch):
+    def boom(*_a, **_k):
+        raise RuntimeError("unexpected")
+
+    monkeypatch.setattr(auth_router, "find_session", boom)
+    assert _sign_in(client, country="DE").status_code == 201

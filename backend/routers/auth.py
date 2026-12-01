@@ -16,6 +16,7 @@ from rate_limit import client_ip as _client_ip, rate_limit
 import legal_acceptance
 import referrals
 import session_devices
+import sign_in_alerts
 import trials
 import turnstile
 
@@ -30,6 +31,7 @@ from auth import (
     resolve_session,
     revoke_all_sessions,
     derive_csrf_token,
+    find_session,
     revoke_other_sessions,
     revoke_session,
     revoke_session_by_id,
@@ -534,10 +536,22 @@ def exchange_session(
         },
     )
     db.commit()
+    lang = normalize_language(payload.lang)
+    # Read the new row while the connection is still open: both notices below
+    # hand it back before their outbound call (loaded objects stay readable).
+    try:
+        new_session = find_session(db, issued.raw_token)
+    except Exception as exc:  # noqa: BLE001 - the alert must never break sign-in
+        log.warning("new_sign_in_notice outcome=failed error=%s", type(exc).__name__)
+        new_session = None
     if password_changed:
         # After the commit, so a failing hook can neither undo the sign-in nor
         # the session revocation.
-        notify_password_change(db, user, normalize_language(payload.lang))
+        notify_password_change(db, user, lang)
+    if new_session is not None:
+        # Last, after the commit and after the other notice. Best effort: it
+        # never raises, so it can neither delay nor fail the sign-in.
+        sign_in_alerts.maybe_notify_new_sign_in(db, user, new_session, lang)
     response = JSONResponse(response_payload, status_code=201)
     set_session_cookie(response, issued.raw_token)
     return response
