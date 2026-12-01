@@ -21,7 +21,7 @@ SOURCE_LANGUAGE = "en"
 
 # Placeholder names a template may use.
 PLACEHOLDERS: frozenset[str] = frozenset(
-    {"email", "date", "plan", "price", "broker", "datetime"}
+    {"email", "date", "plan", "price", "broker", "datetime", "device", "country"}
 )
 
 
@@ -31,6 +31,7 @@ class EmailKind(str, Enum):
     PASSWORD_CHANGED = "password_changed"
     ACCOUNT_DELETION_SCHEDULED = "account_deletion_scheduled"
     ACCOUNT_DELETED = "account_deleted"
+    NEW_SIGN_IN = "new_sign_in"
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,7 @@ class EmailContent:
     facts: tuple[tuple[str, str], ...] = ()  # (label, value)
     button: str | None = None  # label; the URL comes from the caller
     note: str = ""  # grey line under the button
+    link: str | None = None  # label of a text link under the note; URL from the caller
     footer_reason: Literal["account", "address"] = "account"
 
 
@@ -64,6 +66,9 @@ class Locale:
     )
     date_pattern: str = "{day} {month} {year}"
     datetime_pattern: str = "{date}, {time} UTC"
+    # Stand-ins for a value the sign-in alert cannot fill (see sign_in_alerts).
+    unknown_device: str = "Unknown device"
+    unknown_country: str = "Unknown"
 
 
 ENGLISH = Locale(
@@ -130,6 +135,21 @@ ENGLISH = Locale(
                 "You're welcome to come back and start a new one any time.",
             ),
             note="Questions about this? Write to support@portfyl.com.",
+            footer_reason="account",
+        ),
+        EmailKind.NEW_SIGN_IN: EmailContent(
+            subject="New sign-in to your Portfyl account",
+            preheader="If that was you, there's nothing more to do.",
+            heading="New sign-in to your account",
+            paragraphs=("We noticed a new sign-in to your Portfyl account.",),
+            facts=(
+                ("Device", "{device}"),
+                ("Country", "{country}"),
+                ("When", "{datetime}"),
+            ),
+            button="Review your devices",
+            note="Not you? Reset your password right away and sign out other devices.",
+            link="Reset my password",
             footer_reason="account",
         ),
     },

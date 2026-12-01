@@ -14,7 +14,7 @@ generated: true
 E-mail copy model: kinds, content shape, languages, English source copy.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/catalog.py` (198 lines)
+**Source:** `backend/emails/catalog.py` (218 lines)
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
