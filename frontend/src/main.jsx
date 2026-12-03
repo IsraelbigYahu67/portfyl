@@ -4,9 +4,16 @@ import Root from "./Root";
 import { contentPageFor, isTrackerHost, landingLanguage } from "./lib/routes";
 import { initErrorMonitoring } from "./errorMonitoring";
 import { initReferralCapture } from "./lib/referral";
+import { reloadOnceForNewVersion } from "./lib/staleBuild";
 import "./index.css";
 
 initErrorMonitoring();
+// A deploy removes the old hashed chunks. When a preload of one fails, the open
+// tab is out of date: reload once to get the new build (Vite's recommended
+// handling). A second failure within 30 s is left to surface as an error.
+window.addEventListener("vite:preloadError", (event) => {
+  if (reloadOnceForNewVersion()) event.preventDefault();
+});
 // Remembers a ?ref=<code> (cloud only) until the account exists; see lib/referral.js.
 initReferralCapture();
 
