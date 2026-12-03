@@ -7,7 +7,8 @@ import { contrastRatio } from "../lib/contrast";
 // backend is down, so it must be fully self-contained. See "Outage page" in
 // deploy/cloudrun.md.
 const dir = resolve(__dirname, "../../public/errors");
-const read = (name) => readFileSync(resolve(dir, name), "utf8");
+// Line endings normalised: a Windows checkout has CRLF.
+const read = (name) => readFileSync(resolve(dir, name), "utf8").replace(/\r\n/g, "\n");
 
 const VARIANT_COMMENT = /^ {2}VARIANT:.*\n/m;
 const TOKEN_BLOCK = /^ {2}<details class="tech">.*<\/details>\n/m;
