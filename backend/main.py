@@ -506,7 +506,7 @@ def _spa_file_response(full_path: str, dist: str, *, host: str = "", query: str 
     if target.body is not None:
         return PlainTextResponse(target.body, media_type=target.media_type, headers=target.headers)
     if target.file:
-        return FileResponse(target.file, headers=target.headers)
+        return FileResponse(target.file, headers=target.headers, status_code=target.status_code)
     raise HTTPException(status_code=404)
 
 
