@@ -237,6 +237,8 @@ export default {
   "Cannot delete the last portfolio": "Das letzte Portfolio kann nicht gelöscht werden",
   "Delete {name}": "{name} löschen",
   "New portfolio": "Neues Portfolio",
+  "All portfolios": "Alle Portfolios",
+  "This page works with one portfolio.": "Diese Seite arbeitet mit einem einzelnen Portfolio.",
   "Create": "Erstellen",
   "Rename “{name}”": "„{name}“ umbenennen",
   "Save": "Speichern",

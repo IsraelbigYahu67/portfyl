@@ -237,6 +237,8 @@ export default {
   "Cannot delete the last portfolio": "De laatste portefeuille kan niet worden verwijderd",
   "Delete {name}": "{name} verwijderen",
   "New portfolio": "Nieuwe portefeuille",
+  "All portfolios": "Alle portefeuilles",
+  "This page works with one portfolio.": "Deze pagina werkt met één portefeuille.",
   "Create": "Aanmaken",
   "Rename “{name}”": "‘{name}’ hernoemen",
   "Save": "Opslaan",

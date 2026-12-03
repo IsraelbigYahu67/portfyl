@@ -237,6 +237,8 @@ export default {
   "Cannot delete the last portfolio": "Poslední portfolio nelze smazat",
   "Delete {name}": "Smazat {name}",
   "New portfolio": "Nové portfolio",
+  "All portfolios": "Všechna portfolia",
+  "This page works with one portfolio.": "Tato stránka pracuje s jedním portfoliem.",
   "Create": "Vytvořit",
   "Rename “{name}”": "Přejmenovat „{name}“",
   "Save": "Uložit",

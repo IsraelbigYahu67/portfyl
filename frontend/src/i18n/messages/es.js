@@ -237,6 +237,8 @@ export default {
   "Cannot delete the last portfolio": "No se puede eliminar la última cartera",
   "Delete {name}": "Eliminar {name}",
   "New portfolio": "Nueva cartera",
+  "All portfolios": "Todas las carteras",
+  "This page works with one portfolio.": "Esta página funciona con una sola cartera.",
   "Create": "Crear",
   "Rename “{name}”": "Renombrar «{name}»",
   "Save": "Guardar",

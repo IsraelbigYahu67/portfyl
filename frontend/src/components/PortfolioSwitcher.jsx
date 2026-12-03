@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Briefcase, Check, ChevronDown, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Briefcase, Check, ChevronDown, Layers, Pencil, Plus, Trash2, X } from "lucide-react";
 import { usePortfolio } from "../App";
-import { createPortfolio, deletePortfolio, updatePortfolio } from "../api";
+import { COMBINED_PORTFOLIO_ID, createPortfolio, deletePortfolio, updatePortfolio } from "../api";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useT } from "../i18n/I18nProvider";
 import BrokerIcon, { primaryBroker } from "./BrokerIcon";
@@ -82,8 +82,12 @@ function NameModal({ title, initial = "", confirmLabel, busy, onCancel, onSubmit
 // narrow slot the button sits in; the button is a 44px-tall pill.
 export default function PortfolioSwitcher({ compact = false }) {
   const t = useT();
-  const { activePortfolios, portfolios: allPortfolios, current, setCurrentId, refetchPortfolios } = usePortfolio();
+  const { activePortfolios, portfolios: allPortfolios, current, isCombined = false, setCurrentId, refetchPortfolios } = usePortfolio();
   const portfolios = activePortfolios || allPortfolios || [];
+  // The combined view needs something to combine: only with two or more active
+  // portfolios (the provider also falls back from a stale stored "all").
+  const canCombine = portfolios.length >= 2;
+  const currentLabel = isCombined ? t("All portfolios") : current?.name;
   const queryClient = useQueryClient();
   const confirm = useConfirm();
   const toast = useToast();
@@ -150,11 +154,20 @@ export default function PortfolioSwitcher({ compact = false }) {
   };
 
   const onSelect = (id) => {
-    if (id !== current?.id) {
+    if (id !== current?.id || isCombined) {
       setCurrentId(id);
     }
     setOpen(false);
   };
+
+  const onSelectAll = () => {
+    if (!isCombined) setCurrentId(COMBINED_PORTFOLIO_ID);
+    setOpen(false);
+  };
+
+  // With the "All portfolios" row on top, the portfolio rows start one step
+  // later in the stagger.
+  const rowOffset = canCombine ? 1 : 0;
 
   return (
     <div ref={containerRef} className={compact ? "static" : "relative"}>
@@ -163,8 +176,8 @@ export default function PortfolioSwitcher({ compact = false }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={current?.name
-          ? t("Switch portfolio (current: {name})", { name: current.name })
+        aria-label={currentLabel
+          ? t("Switch portfolio (current: {name})", { name: currentLabel })
           : t("Switch portfolio (none selected)")}
         className={`w-full flex items-center gap-2 bg-surface border border-surface-border rounded-lg px-3 py-2 text-left hover:border-brand transition-colors ${compact ? "min-h-11" : ""}`}
       >
@@ -172,7 +185,7 @@ export default function PortfolioSwitcher({ compact = false }) {
         <div className="flex-1 min-w-0">
           <div className="text-xs text-muted leading-none mb-0.5">{t("Portfolio")}</div>
           <div className="text-sm font-medium truncate">
-            {current?.name ?? "—"}
+            {currentLabel ?? "—"}
           </div>
         </div>
         <ChevronDown size={14} className={`text-muted transition-transform ${open ? "rotate-180" : ""}`} />
@@ -185,12 +198,37 @@ export default function PortfolioSwitcher({ compact = false }) {
           // page background so the sidebar nav does not show through the menu.
           style={{ background: "linear-gradient(var(--surface-card), var(--surface-card)), var(--bg)" }}
         >
+          {canCombine && (
+            <div
+              style={{ "--i": 0 }}
+              className={`pf-row relative flex items-center gap-2 px-2.5 py-1.5 text-sm hover:bg-surface-hover ${
+                isCombined ? "text-brand" : "text-ink"
+              }`}
+            >
+              <button
+                onClick={onSelectAll}
+                className="flex min-h-[44px] flex-1 items-center gap-2 min-w-0 text-left md:min-h-0"
+              >
+                <span className="w-3.5 shrink-0">
+                  {isCombined && <Check size={14} />}
+                </span>
+                <span
+                  aria-hidden="true"
+                  style={{ width: 32, height: 32, background: "var(--brand-light)", color: "var(--brand)", boxShadow: "var(--clay-raise-sm, none)" }}
+                  className="inline-grid shrink-0 place-items-center rounded-[10px]"
+                >
+                  <Layers size={16} />
+                </span>
+                <span className="min-w-0 flex-1 truncate font-medium">{t("All portfolios")}</span>
+              </button>
+            </div>
+          )}
           {portfolios.map((p, index) => {
-            const active = p.id === current?.id;
+            const active = !isCombined && p.id === current?.id;
             return (
               <div
                 key={p.id}
-                style={{ "--i": index }}
+                style={{ "--i": index + rowOffset }}
                 className={`pf-row relative flex items-center gap-2 px-2.5 py-1.5 text-sm group hover:bg-surface-hover ${
                   active ? "text-brand" : "text-ink"
                 }`}
