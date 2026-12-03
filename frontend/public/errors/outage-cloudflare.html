@@ -1,0 +1,127 @@
+<!doctype html>
+<!--
+  Portfyl outage page. Standalone on purpose: Cloudflare (or the proxy Worker)
+  serves it when the Cloud Run backend or its database is down, so it must not
+  load anything from portfyl.com. No external fonts, images or scripts.
+  Raw hex colors are allowed in this file only: it lives outside the app and
+  cannot read the theme tokens. They copy DESIGN.md section 3 (Premium palette).
+  Keep it under 10 KB so it also fits inline in a Cloudflare Custom Error Rule.
+  VARIANT: for the Cloudflare "500 class errors" Error Page (paid plans). Same page plus the required token block.
+  Runbook: deploy/cloudrun.md, section "Outage page". Guarded by
+  frontend/src/errors/outagePage.test.js.
+-->
+<html lang="en" class="both">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<title>Portfyl is temporarily unavailable | Portfyl je dočasně nedostupný</title>
+<style>
+  :root {
+    --bg: #F3E8DA;
+    --card: #FAF5ED;
+    --ink: #3A352C;
+    --muted: #6B6353;
+    --brand: #6D7048;
+    --brand-hover: #5C5F3C;
+    --brand-light: #E4E5D3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    width: 100%;
+    max-width: 460px;
+    padding: 40px 32px 32px;
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 12px 32px rgba(58, 53, 44, 0.14), 0 2px 6px rgba(58, 53, 44, 0.08);
+    text-align: center;
+  }
+  .mark { display: block; width: 56px; height: 56px; margin: 0 auto 20px; }
+  h1 { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+  p { margin: 0 0 12px; }
+  .lead { font-size: 1.0625rem; }
+  .muted { color: var(--muted); font-size: 0.9375rem; }
+  .lang + .lang { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(107, 99, 83, 0.25); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    margin: 16px 0 4px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--card);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 6px 14px rgba(109, 112, 72, 0.35), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+    transition: background-color 150ms ease;
+  }
+  .btn:hover { background: var(--brand-hover); }
+  .btn:focus-visible, a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  a { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
+  html.both #retry span[lang="en"]::before { content: " / "; }
+  .tech { margin-top: 16px; font-size: 0.8125rem; color: var(--muted); }
+  /* The tiny script below picks one language; without it both stay visible. */
+  html.cs [lang="en"].lang, html.cs span[lang="en"] { display: none; }
+  html.en [lang="cs"].lang, html.en span[lang="cs"] { display: none; }
+  @media (max-width: 400px) { main { padding: 32px 20px 24px; } }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <svg class="mark" viewBox="0 0 70 70" role="img" aria-label="Portfyl" xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id="c"><rect width="70" height="70" rx="20"/></clipPath></defs>
+    <g clip-path="url(#c)"><rect width="70" height="70" fill="#282119"/><path d="M0 0H70L0 70Z" fill="#6D7048"/></g>
+    <rect x="18" y="14" width="10" height="44" rx="5" fill="#F3E8DA"/>
+    <circle cx="36" cy="32" r="18" fill="#F3E8DA"/>
+    <path d="M38 30V12A18 18 0 0 1 56 30Z" fill="#B08623"/>
+  </svg>
+
+  <section class="lang" lang="cs">
+    <h1>Portfyl je dočasně nedostupný</h1>
+    <p class="lead">Pracujeme na tom. Vaše data jsou v bezpečí.</p>
+    <p class="muted">Zkuste to prosím znovu za několik minut. Potřebujete pomoc? Napište na <a href="mailto:support@portfyl.com">support@portfyl.com</a>.</p>
+  </section>
+
+  <section class="lang" lang="en">
+    <h1>Portfyl is temporarily unavailable</h1>
+    <p class="lead">We're working on it. Your data is safe.</p>
+    <p class="muted">Please try again in a few minutes. Need help? Write to <a href="mailto:support@portfyl.com">support@portfyl.com</a>.</p>
+  </section>
+
+  <a class="btn" id="retry" href=""><span lang="cs">Zkusit znovu</span><span lang="en">Try again</span></a>
+  <details class="tech"><summary>Technical details</summary>::CLOUDFLARE_ERROR_500S_BOX::</details>
+</main>
+<script>
+(function () {
+  var l = String(navigator.language || "").toLowerCase();
+  var cs = l.indexOf("cs") === 0 || l.indexOf("sk") === 0;
+  var root = document.documentElement;
+  root.className = cs ? "cs" : "en";
+  root.lang = cs ? "cs" : "en";
+  document.title = cs ? "Portfyl je dočasně nedostupný" : "Portfyl is temporarily unavailable";
+  var retry = document.getElementById("retry");
+  if (retry) retry.addEventListener("click", function (e) { e.preventDefault(); location.reload(); });
+})();
+</script>
+</body>
+</html>
