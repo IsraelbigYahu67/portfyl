@@ -14,6 +14,7 @@ import pytest
 
 from routers.analytics import sector_breakdown
 from routers.cash import create_cash, CashCreate
+from tenancy import PortfolioScope
 from tests.helpers import make_txn
 
 # Fake "ccy -> CZK" rates; a 10 x 100 USD holding is worth 1000 USD.
@@ -39,7 +40,7 @@ def _run(db_session, portfolio, currency):
          patch("routers.portfolio._live_fx_to_czk", side_effect=_fake_live_fx_to_czk), \
          patch("routers.portfolio._live_to_usd", side_effect=_fake_live_to_usd), \
          patch("routers.portfolio.bulk_fetch_fx", side_effect=_fake_bulk_fetch_fx):
-        return sector_breakdown(currency=currency, db=db_session, portfolio=portfolio)
+        return sector_breakdown(currency=currency, db=db_session, scope=PortfolioScope((portfolio,), portfolio.workspace_id, False))
 
 
 @pytest.mark.parametrize(
@@ -81,7 +82,7 @@ def test_sector_breakdown_converts_cash_to_requested_currency(db_session, defaul
         return CZK_RATES[ccy.upper()]
 
     with patch("fx.fetch_fx_to_czk", side_effect=fake_fetch):
-        result = sector_breakdown(currency="EUR", db=db_session, portfolio=default_portfolio)
+        result = sector_breakdown(currency="EUR", db=db_session, scope=PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False))
 
     assert result["currency"] == "EUR"
     assert result["sectors"][0]["name"] == "Cash"

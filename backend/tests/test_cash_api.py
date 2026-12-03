@@ -26,6 +26,7 @@ from routers.analytics import (
     _modified_dietz_daily_returns,
 )
 from cash_ledger import has_external_cashflows, TRADE_TYPES
+from tenancy import PortfolioScope
 from tests.helpers import TEST_WORKSPACE_ID, make_txn
 
 
@@ -519,7 +520,7 @@ def test_allocation_includes_cash_bucket(db_session, pid, default_portfolio):
     with patch("routers.cash.fetch_fx_to_czk", return_value=23.0):
         create_cash(CashCreate(type="deposit", amount=2000, currency="USD", date=date(2024, 1, 1)), db_session, default_portfolio)
 
-    result = sector_breakdown(currency="USD", db=db_session, portfolio=default_portfolio)
+    result = sector_breakdown(currency="USD", db=db_session, scope=PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False))
 
     for key in ("sectors", "asset_types"):
         bucket_list = result[key]
@@ -548,7 +549,7 @@ def test_allocation_uses_current_broker_cash_without_csv_cash_rows(
     ))
     db_session.commit()
 
-    result = sector_breakdown(currency="USD", db=db_session, portfolio=default_portfolio)
+    result = sector_breakdown(currency="USD", db=db_session, scope=PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False))
 
     for key in ("sectors", "asset_types", "currencies"):
         assert result[key] == [{"name": "Cash" if key != "currencies" else "USD",
@@ -573,7 +574,7 @@ def test_allocation_cash_pct_included_in_denominator_with_holdings(db_session, p
     with patch("market_data.get_infos", return_value={
         "AAPL": {"currentPrice": 100.0, "currency": "USD", "sector": "Technology", "quoteType": "EQUITY"},
     }):
-        result = sector_breakdown(currency="USD", db=db_session, portfolio=default_portfolio)
+        result = sector_breakdown(currency="USD", db=db_session, scope=PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False))
 
     for key in ("sectors", "asset_types"):
         bucket_list = result[key]
@@ -603,7 +604,7 @@ def test_allocation_no_cash_bucket_without_deposits(db_session, pid, default_por
     with patch("market_data.get_infos", return_value={
         "AAPL": {"currentPrice": 100.0, "currency": "USD", "sector": "Technology", "quoteType": "EQUITY"},
     }):
-        result = sector_breakdown(currency="USD", db=db_session, portfolio=default_portfolio)
+        result = sector_breakdown(currency="USD", db=db_session, scope=PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False))
 
     for key in ("sectors", "countries", "asset_types"):
         bucket_list = result[key]
