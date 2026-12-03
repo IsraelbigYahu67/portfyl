@@ -38,7 +38,7 @@ it("promises interactive examples in each language", () => {
   const byLanguage = Object.fromEntries(LANDING.map((page) => [page.language, page.description]));
   expect(byLanguage.cs).toContain("Vyzkoušejte interaktivní ukázky.");
   expect(byLanguage.en).toContain("Try the interactive examples.");
-  expect(byLanguage.de).toContain("Probiere die interaktiven Beispiele aus.");
+  expect(byLanguage.de).toContain("Probieren Sie die interaktiven Beispiele aus.");
 });
 
 it("links every language version reciprocally, with English as x-default", () => {

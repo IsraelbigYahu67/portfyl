@@ -174,7 +174,7 @@ describe("Onboarding", () => {
       fireEvent.click(document.querySelector('[role="option"][data-value="de"]'));
 
       expect(mocks.setCurrency).toHaveBeenLastCalledWith("EUR");
-      expect(await screen.findByRole("heading", { level: 1, name: "Welchen Broker nutzt du?" })).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { level: 1, name: "Welchen Broker nutzen Sie?" })).toBeInTheDocument();
       expect(localStorage.getItem("portfyl_language")).toBe("de");
     });
 
