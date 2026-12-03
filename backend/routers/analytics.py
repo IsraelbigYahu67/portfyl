@@ -877,6 +877,49 @@ def _build_value_cashflow_series(
         return V, C, closes.index
 
 
+def _build_scope_value_cashflow_series(
+    transactions: list,
+    start_date: date,
+    display_currency: str = "USD",
+):
+    """V, C and the date index for a set of portfolios added together.
+
+    Each portfolio's series is built on its own by `_build_value_cashflow_series`
+    from its own rows only, so it picks its own trades-only or cash-aware mode
+    (a trades-only portfolio never flips mode because another has deposits).
+    The results are summed by date over the union of the trading calendars:
+    V is carried forward over days only one exchange traded (no dip) and is 0
+    before a portfolio's first day (no NaN); C is a flow, so a missing day is 0.
+    Returns (None, None, None) when no portfolio has usable price data; a
+    portfolio without any is skipped. With one portfolio its result is returned
+    unchanged."""
+    by_portfolio: dict = {}
+    for txn in transactions:
+        by_portfolio.setdefault(txn.portfolio_id, []).append(txn)
+    if len(by_portfolio) <= 1:
+        return _build_value_cashflow_series(transactions, start_date, display_currency)
+
+    parts = []
+    for rows in by_portfolio.values():
+        v, c, index = _build_value_cashflow_series(rows, start_date, display_currency)
+        if v is None or c is None or index is None:
+            continue
+        parts.append((v, c, index))
+    if not parts:
+        return None, None, None
+
+    union = parts[0][2]
+    for _, _, index in parts[1:]:
+        union = union.union(index)
+    union = union.sort_values()
+    total_v = pd.Series(0.0, index=union)
+    total_c = pd.Series(0.0, index=union)
+    for v, c, _ in parts:
+        total_v = total_v + v.reindex(union).ffill().fillna(0.0)
+        total_c = total_c + c.reindex(union).fillna(0.0)
+    return total_v, total_c, union
+
+
 def _modified_dietz_daily_returns(V: pd.Series, C: pd.Series, window_start: date) -> pd.Series:
     """Trim V/C to the requested window and compute daily Modified-Dietz returns.
     r_t = (V_t - V_{t-1} - C_t) / (V_{t-1} + 0.5*C_t)

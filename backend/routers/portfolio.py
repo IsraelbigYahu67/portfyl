@@ -620,14 +620,58 @@ def _received_dividend_in_currency(
     return paid_amount * cash_rate / target_rate
 
 
+_HOLDING_SUM_FIELDS = ("shares", "cost", "cost_native", "dividends", "realized_pnl")
+
+
 def _build_holdings(transactions: list, include_closed: bool = False,
                     display_ccy: str | None = None,
                     display_fx: "_DisplayFx | None" = None) -> dict:
     """Aggregate per-ticker shares, cost, dividends and realized P&L.
 
+    Every portfolio in `transactions` is computed on its own
+    (`_build_holdings_single`: its own average cost, its own sells, an oversell
+    skipped inside it) and the results are then added up per ticker, so the
+    average cost of a merged row is the quantity-weighted one and a sell never
+    touches another portfolio's shares or cost. With rows from one portfolio
+    the result is exactly what `_build_holdings_single` gives.
+
     display_ccy=None leaves money values in each txn's native currency (fine for
     the many callers that only read `shares`). Passing a currency converts every
     value into it at the rate of the transaction's own date (`_DisplayFx`)."""
+    by_portfolio: dict = {}
+    for txn in transactions:
+        by_portfolio.setdefault(txn.portfolio_id, []).append(txn)
+    if len(by_portfolio) <= 1:
+        holdings = _build_holdings_single(
+            transactions, include_closed=True,
+            display_ccy=display_ccy, display_fx=display_fx,
+        )
+    else:
+        if display_ccy and display_fx is None:
+            # One converter over all rows, as before the split by portfolio.
+            display_fx = _DisplayFx(display_ccy, transactions, {})
+        holdings = {}
+        for rows in by_portfolio.values():
+            part = _build_holdings_single(
+                rows, include_closed=True,
+                display_ccy=display_ccy, display_fx=display_fx,
+            )
+            for ticker, h in part.items():
+                merged = holdings.get(ticker)
+                if merged is None:
+                    holdings[ticker] = dict(h)
+                    continue
+                for field in _HOLDING_SUM_FIELDS:
+                    merged[field] += h[field]
+    if include_closed:
+        return holdings
+    return {k: v for k, v in holdings.items() if v["shares"] > 0.0001}
+
+
+def _build_holdings_single(transactions: list, include_closed: bool = False,
+                           display_ccy: str | None = None,
+                           display_fx: "_DisplayFx | None" = None) -> dict:
+    """`_build_holdings` for the rows of ONE portfolio (the original body)."""
     fx_fallback: dict[str, float] = {}
     if display_ccy and display_fx is None:
         display_fx = _DisplayFx(display_ccy, transactions, fx_fallback)
