@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `backend/routers/portfolio.py` (2981 lines)
+**Source:** `backend/routers/portfolio.py` (3047 lines)
 **API prefix:** `/api/portfolio`
 
 ## Endpoints
@@ -70,7 +70,6 @@ generated: true
 ## Tables used
 - [[broker_connections (table)]]
 - [[broker_sync_runs (table)]]
-- [[cash_interest_rates (table)]]
 - [[portfolios (table)]]
 - [[trade_notes (table)]]
 - [[transactions (table)]]

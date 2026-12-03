@@ -4,12 +4,11 @@ Alice has two portfolios, Bob has one. "All" means all of *Alice's*: it is
 resolved from her workspace, so Bob's tickers must never appear in her
 combined response, with or without a forged `X-Workspace-ID`.
 
-The test drives `/api/portfolio/holdings`, which only understands `all` once
-Task 3 of `docs/superpowers/plans/2026-12-01-portfyl-combined-portfolio-view.md`
-moves it to `require_portfolio_scope`; until then it is `xfail(strict=True)`
-(the endpoint still answers 400 `combined_view_unsupported`). Task 3 removes
-the mark. The tests below it already pass: they pin the 400 for writes, the
-foreign-workspace status and the dependency itself, none of which depend on Task 3.
+The first test drives `/api/portfolio/holdings`, which understands `all`
+since Task 3 of
+`docs/superpowers/plans/2026-12-01-portfyl-combined-portfolio-view.md` moved it
+to `require_portfolio_scope`. The tests below it pin the 400 for writes, the
+foreign-workspace status and the dependency itself.
 """
 
 from __future__ import annotations
@@ -69,7 +68,6 @@ def _stub_market_data():
     )
 
 
-@pytest.mark.xfail(strict=True, reason="enabled by Task 3 (holdings moves to the scope)")
 def test_alice_all_never_includes_bob(
     matrix_client: TestClient, combined_tenants: MatrixTenants,
 ):
