@@ -11,6 +11,12 @@ import { normalizeReferralCode } from "./lib/referral";
 // that silently turns a UUID into NaN.
 let _activePortfolioId = null;
 
+// Active-portfolio sentinel for the combined "All portfolios" view. Stored in
+// the same sb_portfolio_id key and sent as portfolio_id=all; only the read
+// endpoints behind the combined pages accept it, every other route answers 400
+// combined_view_unsupported. Never a real portfolio id.
+export const COMBINED_PORTFOLIO_ID = "all";
+
 export function setActivePortfolioId(id) {
   _activePortfolioId = id == null ? null : String(id);
 }
@@ -56,7 +62,9 @@ const MUTATING_METHODS = new Set(["post", "put", "patch", "delete"]);
 export function applyRequestInterceptors(config) {
   const method = (config.method || "get").toLowerCase();
 
-  if (_activePortfolioId != null && !isPortfolioAgnostic(config.url)) {
+  // A caller-supplied portfolio_id wins: a write fired from the combined view
+  // names its target portfolio, and the sentinel must never overwrite it.
+  if (_activePortfolioId != null && !isPortfolioAgnostic(config.url) && config.params?.portfolio_id == null) {
     config.params = { ...(config.params || {}), portfolio_id: _activePortfolioId };
   }
 
@@ -418,9 +426,6 @@ export const fetchT212HistoryStatus = () =>
   api.get("/broker/trading212/history-status").then((r) => r.data);
 export const retryT212History = () =>
   api.post("/broker/trading212/history/retry").then((r) => r.data);
-
-export const fetchCombinedSummary = (currency = "USD") =>
-  api.get(`/portfolio/combined-summary`, { params: { currency } }).then((r) => r.data);
 
 // ----- IBKR (Flex Web Service) ---------------------------------------------
 export const fetchIBKRStatus = () => api.get("/broker/ibkr/status").then((r) => r.data);
