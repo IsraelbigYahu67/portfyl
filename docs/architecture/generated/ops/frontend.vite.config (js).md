@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Deploy and operations]] · [[Testing]]
-**Source:** `frontend/vite.config.js` (59 lines)
+**Source:** `frontend/vite.config.js` (72 lines)
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-11-09-portfyl-seo]]

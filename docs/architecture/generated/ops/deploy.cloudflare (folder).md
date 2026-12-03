@@ -14,13 +14,18 @@ generated: true
 Cloudflare Worker (beta proxy) and its wrangler config, deployed with wrangler.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/cloudflare/` (114 lines)
+**Source:** `deploy/cloudflare/` (329 lines)
 
 ## Files
 - `deploy/cloudflare/package.json`
 - `deploy/cloudflare/portfyl-beta-proxy.js`
+- `deploy/cloudflare/proxy.js`
+- `deploy/cloudflare/proxy.test.mjs`
 - `deploy/cloudflare/README.md`
 - `deploy/cloudflare/wrangler.jsonc`
+
+## Mentions code
+- [[deploy.cloudrun (md)]]
 
 ## Mentioned in docs
 - [[operations/private-beta-access]]
