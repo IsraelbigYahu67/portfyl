@@ -11,6 +11,7 @@ import {
 import { signOutFirebaseClient } from "./firebase";
 import { useAnalytics } from "../analytics/AnalyticsProvider";
 import BotCheckDialog from "./BotCheckDialog";
+import ServerUnavailable from "../components/errors/ServerUnavailable";
 import { clearConnectStep } from "../lib/onboardingConnect";
 import { clearIntendedBroker } from "../lib/signupIntent";
 import { clearReferralCode, readReferralCode } from "../lib/referral";
@@ -23,6 +24,17 @@ export function useAuth() {
     throw new Error("useAuth() must be used within an <AuthProvider>");
   }
   return ctx;
+}
+
+// Only a real "you are not signed in" answer may sign the person out. No
+// answer at all (network error, offline), a server error (5xx, which includes
+// Cloudflare's 502/503/504), a timeout (408) or rate limiting (429) means the
+// server could not tell us, so the session must be left alone. Everything else
+// (401 above all) is the server answering, and counts as signed out.
+export function isServerUnreachable(error) {
+  const status = error?.response?.status;
+  if (!error?.response || typeof status !== "number") return true;
+  return status >= 500 || status === 408 || status === 429;
 }
 
 function pickWorkspace(workspaces, preferredId) {
@@ -49,6 +61,10 @@ export function AuthProvider({ children }) {
   const [workspaces, setWorkspaces] = useState([]);
   const [currentWorkspaceId, setCurrentWorkspaceId] = useState(null);
   const [csrfToken, setCsrfToken] = useState(null);
+  // Set when the startup account check could not reach the server (see
+  // isServerUnreachable); the app is replaced by the "server unavailable" screen.
+  const [startupError, setStartupError] = useState(false);
+  const [retrying, setRetrying] = useState(false);
 
   const currentWorkspace = useMemo(
     () => pickWorkspace(workspaces, currentWorkspaceId),
@@ -101,24 +117,46 @@ export function AuthProvider({ children }) {
     return () => setCsrfRefreshHandler(null);
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
+  // The startup account check. Also the retry of the "server unavailable"
+  // screen: the in-flight guard keeps the button, the timer and the browser's
+  // `online` event from stacking requests.
+  const mounted = useRef(true);
+  const checking = useRef(false);
+  const runStartupCheck = useCallback(() => {
+    if (checking.current) return;
+    checking.current = true;
+    setRetrying(true);
     fetchMe()
       .then((payload) => {
-        if (!cancelled) applyAccount(payload, currentWorkspaceId);
+        if (!mounted.current) return;
+        applyAccount(payload, workspaceIdRef.current);
+        setStartupError(false);
+        setReady(true);
       })
-      .catch(() => {
-        if (!cancelled) clearAccount();
+      .catch((error) => {
+        if (!mounted.current) return;
+        if (isServerUnreachable(error)) {
+          setStartupError(true);
+          return;
+        }
+        clearAccount();
+        setStartupError(false);
+        setReady(true);
       })
       .finally(() => {
-        if (!cancelled) setReady(true);
+        checking.current = false;
+        if (mounted.current) setRetrying(false);
       });
+  }, [applyAccount, clearAccount]);
+
+  useEffect(() => {
+    mounted.current = true;
+    runStartupCheck();
     return () => {
-      cancelled = true;
+      mounted.current = false;
     };
-    // Intentionally run once on mount only — applyAccount/clearAccount are
-    // stable (useCallback), and re-running this on every render would refetch
-    // the account on each re-render.
+    // Intentionally run once on mount only — runStartupCheck is stable, and
+    // re-running this on every render would refetch the account each time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -290,7 +328,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={value}>
-      {children}
+      {startupError ? <ServerUnavailable onRetry={runStartupCheck} retrying={retrying} /> : children}
       <BotCheckDialog open={botCheckOpen} onToken={finishBotCheck} onCancel={cancelBotCheck} />
     </AuthContext.Provider>
   );

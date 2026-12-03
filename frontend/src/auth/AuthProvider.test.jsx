@@ -115,6 +115,142 @@ describe("AuthProvider", () => {
     expect(apiMocks.configureRequestContext).toHaveBeenCalledWith({ workspaceId: null, csrfToken: null });
   });
 
+  describe("server unavailable at startup", () => {
+    const account = {
+      user: { id: "u1", email: "alice@example.com" },
+      workspaces: [{ id: "w1", name: "Alice's workspace", role: "owner" }],
+      csrf_token: "csrf-1",
+    };
+    const setOnLine = (value) => vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(value);
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    });
+
+    it("shows the screen instead of the app on a network error, and leaves the account alone", async () => {
+      apiMocks.fetchMe.mockRejectedValueOnce(new Error("Network Error"));
+      mount();
+      expect(await screen.findByRole("alert")).toHaveTextContent("We can't reach Portfyl right now");
+      expect(screen.queryByTestId("ready")).not.toBeInTheDocument();
+      expect(apiMocks.configureRequestContext).not.toHaveBeenCalled();
+    });
+
+    it("resumes with the user when Try again succeeds", async () => {
+      apiMocks.fetchMe.mockRejectedValueOnce(new Error("Network Error"));
+      const { clearSpy } = mount();
+      await screen.findByRole("alert");
+      expect(clearSpy).not.toHaveBeenCalled();
+
+      apiMocks.fetchMe.mockResolvedValueOnce(account);
+      await act(async () => {
+        screen.getByRole("button", { name: "Try again" }).click();
+      });
+
+      await waitFor(() => expect(screen.getByTestId("email").textContent).toBe("alice@example.com"));
+      expect(screen.getByTestId("ready").textContent).toBe("true");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("shows progress while retrying and stays on the screen when it fails again", async () => {
+      apiMocks.fetchMe.mockRejectedValueOnce(new Error("Network Error"));
+      mount();
+      await screen.findByRole("alert");
+
+      let rejectRetry;
+      apiMocks.fetchMe.mockReturnValueOnce(new Promise((_, reject) => (rejectRetry = reject)));
+      await act(async () => {
+        screen.getByRole("button", { name: "Try again" }).click();
+      });
+      expect(screen.getByRole("button", { name: "Trying again…" })).toBeDisabled();
+
+      await act(async () => {
+        rejectRetry({ response: { status: 503 } });
+      });
+      expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+      expect(screen.queryByTestId("ready")).not.toBeInTheDocument();
+    });
+
+    it.each([500, 502, 503, 504, 429])("shows the screen for a %s answer", async (status) => {
+      apiMocks.fetchMe.mockRejectedValueOnce({ response: { status } });
+      mount();
+      expect(await screen.findByRole("alert")).toHaveTextContent("We can't reach Portfyl right now");
+      expect(screen.queryByTestId("ready")).not.toBeInTheDocument();
+    });
+
+    it.each([401, 403])("still treats a %s answer as signed out", async (status) => {
+      apiMocks.fetchMe.mockRejectedValueOnce({ response: { status } });
+      mount();
+      await waitFor(() => expect(screen.getByTestId("ready").textContent).toBe("true"));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(screen.getByTestId("email").textContent).toBe("");
+      expect(apiMocks.configureRequestContext).toHaveBeenCalledWith({ workspaceId: null, csrfToken: null });
+    });
+
+    it("says the person is offline when the browser reports no connection", async () => {
+      setOnLine(false);
+      apiMocks.fetchMe.mockRejectedValueOnce(new Error("Network Error"));
+      mount();
+      expect(await screen.findByRole("alert")).toHaveTextContent("You're offline");
+      expect(screen.getByText(/Check your internet connection/)).toBeInTheDocument();
+    });
+
+    it("retries when the browser comes back online", async () => {
+      setOnLine(false);
+      apiMocks.fetchMe.mockRejectedValueOnce(new Error("Network Error"));
+      mount();
+      await screen.findByRole("alert");
+      expect(apiMocks.fetchMe).toHaveBeenCalledTimes(1);
+
+      setOnLine(true);
+      apiMocks.fetchMe.mockResolvedValueOnce(account);
+      await act(async () => {
+        window.dispatchEvent(new Event("online"));
+      });
+
+      await waitFor(() => expect(screen.getByTestId("email").textContent).toBe("alice@example.com"));
+      expect(apiMocks.fetchMe).toHaveBeenCalledTimes(2);
+    });
+
+    it("retries on its own every 30 seconds and stops once the app is back", async () => {
+      vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+      apiMocks.fetchMe.mockRejectedValueOnce(new Error("Network Error"));
+      mount();
+      await screen.findByRole("alert");
+
+      apiMocks.fetchMe.mockRejectedValueOnce({ response: { status: 503 } });
+      await act(async () => {
+        vi.advanceTimersByTime(30_000);
+      });
+      expect(apiMocks.fetchMe).toHaveBeenCalledTimes(2);
+
+      apiMocks.fetchMe.mockResolvedValueOnce(account);
+      await act(async () => {
+        vi.advanceTimersByTime(30_000);
+      });
+      expect(screen.getByTestId("email").textContent).toBe("alice@example.com");
+
+      await act(async () => {
+        vi.advanceTimersByTime(120_000);
+      });
+      expect(apiMocks.fetchMe).toHaveBeenCalledTimes(3);
+    });
+
+    it("does not stack requests while one is still in flight", async () => {
+      apiMocks.fetchMe.mockRejectedValueOnce(new Error("Network Error"));
+      mount();
+      await screen.findByRole("alert");
+
+      apiMocks.fetchMe.mockReturnValueOnce(new Promise(() => {}));
+      await act(async () => {
+        window.dispatchEvent(new Event("online"));
+        window.dispatchEvent(new Event("online"));
+      });
+      expect(apiMocks.fetchMe).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it("hydrates user, workspace, and CSRF token from /api/auth/me", async () => {
     apiMocks.fetchMe.mockResolvedValueOnce({
       user: { id: "u1", email: "alice@example.com" },
