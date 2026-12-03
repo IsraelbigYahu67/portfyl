@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `backend/routers/cash.py` (310 lines)
+**Source:** `backend/routers/cash.py` (509 lines)
 **API prefix:** `/api/cash`
 
 ## Endpoints
@@ -35,6 +35,7 @@ generated: true
 - [[ledger_mutation]]
 - [[models]]
 - [[routers.portfolios]]
+- [[tenancy]]
 
 ## Tables used
 - [[cash_interest_rates (table)]]

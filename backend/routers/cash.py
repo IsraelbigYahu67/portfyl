@@ -1,9 +1,10 @@
+from collections import defaultdict
 from datetime import date as date_type
 from typing import Literal, Optional, List
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_serializer
 from sqlalchemy.orm import Session
 
 from database import get_db, release_connection
@@ -14,6 +15,7 @@ from fx import fetch_fx_to_czk, cash_amount_to_display, cash_total_from_transact
 from broker_cash import current_t212_cash
 from cash_ledger import CASH_TYPES, cash_balance_by_currency, accrued_interest, has_external_cashflows, signed_cash
 from ledger_mutation import acquire_workspace_ledger_lock, is_broker_managed
+from tenancy import PortfolioScope, require_portfolio_scope
 
 router = APIRouter(prefix="/cash", tags=["cash"])
 
@@ -57,12 +59,64 @@ def _portfolio_cash_rows(db: Session, portfolio: Portfolio):
     )
 
 
-@router.get("", response_model=List[CashRow])
-def list_cash(db: Session = Depends(get_db), portfolio: Portfolio = Depends(require_portfolio)):
-    rows = _portfolio_cash_rows(db, portfolio).order_by(
+def _scope_cash_rows(db: Session, scope: PortfolioScope):
+    return db.query(Transaction).filter(
+        Transaction.portfolio_id.in_(scope.ids),
+        Transaction.workspace_id == scope.workspace_id,
+        Transaction.type.in_(list(CASH_TYPES)),
+    )
+
+
+def _scope_txns(db: Session, scope: PortfolioScope) -> dict[int, list]:
+    """Every ledger row of the scope, grouped by portfolio id. A portfolio's
+    cash is always computed from its own rows, then added up."""
+    grouped: dict[int, list] = {p.id: [] for p in scope.portfolios}
+    for txn in db.query(Transaction).filter(
+        Transaction.portfolio_id.in_(scope.ids),
+        Transaction.workspace_id == scope.workspace_id,
+    ).all():
+        grouped[txn.portfolio_id].append(txn)
+    return grouped
+
+
+class PortfolioRef(BaseModel):
+    id: str  # the portfolio's public UUID
+    name: str
+    color: Optional[str] = None
+
+
+def _ref(portfolio: Portfolio) -> PortfolioRef:
+    return PortfolioRef(id=str(portfolio.public_id), name=portfolio.name, color=portfolio.color)
+
+
+def _ref_dict(portfolio: Portfolio) -> dict:
+    return _ref(portfolio).model_dump()
+
+
+class CashListRow(CashRow):
+    """A ledger row of GET /cash. `portfolio` is only present in the combined
+    view; for one portfolio the response keeps exactly the old fields."""
+
+    portfolio: Optional[PortfolioRef] = None
+
+    @model_serializer(mode="wrap")
+    def _omit_missing_portfolio(self, handler):
+        data = handler(self)
+        if data.get("portfolio") is None:
+            data.pop("portfolio", None)
+        return data
+
+
+@router.get("", response_model=List[CashListRow])
+def list_cash(db: Session = Depends(get_db), scope: PortfolioScope = Depends(require_portfolio_scope)):
+    rows = _scope_cash_rows(db, scope).order_by(
         Transaction.date.desc(), Transaction.id.desc()
     ).all()
-    return [_to_row(t) for t in rows]
+    refs = {p.id: _ref(p) for p in scope.portfolios} if scope.is_combined else {}
+    return [
+        CashListRow(**_to_row(t).model_dump(), portfolio=refs.get(t.portfolio_id))
+        for t in rows
+    ]
 
 
 # Cash rows are ledger transactions, so they count against the same quota as
@@ -168,19 +222,9 @@ def put_rates(body: RatesPayload, db: Session = Depends(get_db), portfolio: Port
     return response
 
 
-@router.get("/history")
-def get_history(currency: str = "USD", db: Session = Depends(get_db), portfolio: Portfolio = Depends(require_portfolio)):
-    """Dated running cash-balance series in the display currency, one point per
-    event date. Every cash/trade event moves the balance (buys pull cash out,
-    sells/dividends/deposits push in), so the final point equals /balance's
-    blended `total` minus lazy accrued interest (which has no dated event).
-    Cross-currency events are converted on the same live CZK-pivot basis as
-    /balance so the two endpoints reconcile."""
-    disp = currency.upper()
-    txns = db.query(Transaction).filter(
-        Transaction.portfolio_id == portfolio.id,
-        Transaction.workspace_id == portfolio.workspace_id,
-    ).all()
+def _daily_running_balance(txns, disp: str) -> list[tuple[date_type, float]]:
+    """One portfolio's running cash balance (display currency), one point per
+    event date, unrounded. Every cash/trade event moves it."""
     events = []
     for t in txns:
         ccy, amt = signed_cash(t)
@@ -189,41 +233,124 @@ def get_history(currency: str = "USD", db: Session = Depends(get_db), portfolio:
         events.append((t.date, cash_amount_to_display(amt, ccy, disp)))
     events.sort(key=lambda e: e[0])
 
-    series: List[dict] = []
+    series: list[tuple[date_type, float]] = []
     running = 0.0
     for d, amt in events:
         running += amt
-        iso = d.isoformat()
-        if series and series[-1]["date"] == iso:
-            series[-1]["balance"] = round(running, 2)
+        if series and series[-1][0] == d:
+            series[-1] = (d, running)
         else:
-            series.append({"date": iso, "balance": round(running, 2)})
+            series.append((d, running))
+    return series
+
+
+@router.get("/history")
+def get_history(currency: str = "USD", db: Session = Depends(get_db), scope: PortfolioScope = Depends(require_portfolio_scope)):
+    """Dated running cash-balance series in the display currency, one point per
+    event date. Every cash/trade event moves the balance (buys pull cash out,
+    sells/dividends/deposits push in), so the final point equals /balance's
+    blended `total` minus lazy accrued interest (which has no dated event).
+    Cross-currency events are converted on the same live CZK-pivot basis as
+    /balance so the two endpoints reconcile.
+
+    Combined view: each portfolio's own running balance is carried forward over
+    the other portfolios' dates (0 before its first event) and added up."""
+    disp = currency.upper()
+    per_portfolio = [
+        s for s in (_daily_running_balance(txns, disp) for txns in _scope_txns(db, scope).values()) if s
+    ]
+    dates = sorted({d for s in per_portfolio for d, _ in s})
+    positions = [0] * len(per_portfolio)
+    carried = [0.0] * len(per_portfolio)
+    series: List[dict] = []
+    for d in dates:
+        total = 0.0
+        for i, s in enumerate(per_portfolio):
+            if positions[i] < len(s) and s[positions[i]][0] == d:
+                carried[i] = s[positions[i]][1]
+                positions[i] += 1
+            total += carried[i]
+        series.append({"date": d.isoformat(), "balance": round(total, 2)})
     return {"currency": disp, "series": series}
 
 
+class _CashFigures:
+    """One portfolio's ledger cash in native currencies and in the display one."""
+
+    def __init__(self, txns, rates, disp: str):
+        self.balances = cash_balance_by_currency(txns)
+        self.accrued = accrued_interest(txns, rates)
+        self.total = sum(cash_amount_to_display(v, c, disp) for c, v in self.balances.items())
+        self.total_accrued = sum(cash_amount_to_display(v, c, disp) for c, v in self.accrued.items())
+
+    def by_currency(self) -> dict:
+        return {
+            ccy: {"balance": round(self.balances.get(ccy, 0.0), 2),
+                  "accrued": round(self.accrued.get(ccy, 0.0), 2)}
+            for ccy in set(self.balances) | set(self.accrued)
+        }
+
+
+def _interest_rates(db: Session, scope: PortfolioScope) -> dict[int, dict]:
+    out: dict[int, dict] = {p.id: {} for p in scope.portfolios}
+    for r in db.query(CashInterestRate).filter(
+        CashInterestRate.portfolio_id.in_(scope.ids),
+        CashInterestRate.workspace_id == scope.workspace_id,
+    ).all():
+        out[r.portfolio_id][r.currency] = {
+            "annual_rate": r.annual_rate, "enabled": r.enabled, "start_date": r.start_date,
+        }
+    return out
+
+
 @router.get("/balance")
-def get_balance(currency: str = "USD", db: Session = Depends(get_db), portfolio: Portfolio = Depends(require_portfolio)):
-    txns = db.query(Transaction).filter(
-        Transaction.portfolio_id == portfolio.id,
-        Transaction.workspace_id == portfolio.workspace_id,
-    ).all()
-    rates = {r.currency: {"annual_rate": r.annual_rate, "enabled": r.enabled, "start_date": r.start_date}
-             for r in db.query(CashInterestRate).filter(
-                 CashInterestRate.portfolio_id == portfolio.id,
-                 CashInterestRate.workspace_id == portfolio.workspace_id,
-             ).all()}
-    balances = cash_balance_by_currency(txns)
-    accrued = accrued_interest(txns, rates)
+def get_balance(currency: str = "USD", db: Session = Depends(get_db), scope: PortfolioScope = Depends(require_portfolio_scope)):
     disp = currency.upper()
-    by_currency, total, total_accrued = {}, 0.0, 0.0
-    for ccy in set(balances) | set(accrued):
-        bal, acc = balances.get(ccy, 0.0), accrued.get(ccy, 0.0)
-        by_currency[ccy] = {"balance": round(bal, 2), "accrued": round(acc, 2)}
+    txns = _scope_txns(db, scope)
+    rates = _interest_rates(db, scope)
+    figures = {p.id: _CashFigures(txns[p.id], rates[p.id], disp) for p in scope.portfolios}
+
+    if not scope.is_combined:
+        only = figures[scope.portfolios[0].id]
         # Blended totals convert into the display currency; by_currency stays native.
-        total += cash_amount_to_display(bal, ccy, disp)
-        total_accrued += cash_amount_to_display(acc, ccy, disp)
-    return {"by_currency": by_currency, "total": round(total, 2),
-            "total_accrued": round(total_accrued, 2), "currency": disp}
+        return {"by_currency": only.by_currency(), "total": round(only.total, 2),
+                "total_accrued": round(only.total_accrued, 2), "currency": disp}
+
+    # Combined: every portfolio on its own, then added up. A Trading 212
+    # portfolio's main figure is the broker snapshot ("broker"); any other
+    # shows its ledger balance ("ledger", calculated from movements).
+    balances: dict[str, float] = defaultdict(float)
+    accrued: dict[str, float] = defaultdict(float)
+    for f in figures.values():
+        for ccy, v in f.balances.items():
+            balances[ccy] += v
+        for ccy, v in f.accrued.items():
+            accrued[ccy] += v
+    portfolios, main_total = [], 0.0
+    for p in scope.portfolios:
+        f = figures[p.id]
+        broker = current_t212_cash(db, p, disp)
+        main_amount = broker.amount if broker is not None else f.total
+        main_total += main_amount
+        portfolios.append({
+            "portfolio": _ref_dict(p),
+            "source": "broker" if broker is not None else "ledger",
+            "main_amount": round(main_amount, 2),
+            "total": round(f.total, 2),
+            "total_accrued": round(f.total_accrued, 2),
+            "by_currency": f.by_currency(),
+        })
+    return {
+        "by_currency": {
+            ccy: {"balance": round(balances.get(ccy, 0.0), 2), "accrued": round(accrued.get(ccy, 0.0), 2)}
+            for ccy in set(balances) | set(accrued)
+        },
+        "total": round(sum(f.total for f in figures.values()), 2),
+        "total_accrued": round(sum(f.total_accrued for f in figures.values()), 2),
+        "currency": disp,
+        "main_total": round(main_total, 2),
+        "portfolios": portfolios,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -245,65 +372,137 @@ class CashReconciliation(BaseModel):
     status: Literal["matched", "different", "unavailable", "no_ledger_history"]
 
 
+class PortfolioReconciliation(BaseModel):
+    """One Trading 212 portfolio's broker-vs-ledger check (combined view)."""
+
+    portfolio: PortfolioRef
+    broker_amount: float
+    broker_as_of: Optional[date_type] = None
+    broker_updated_at: Optional[str] = None
+    ledger_amount: float
+    difference: Optional[float] = None
+    status: Literal["matched", "different", "no_ledger_history"]
+
+
+class CashReconciliationScoped(CashReconciliation):
+    """`portfolios` is only present in the combined view."""
+
+    portfolios: Optional[List[PortfolioReconciliation]] = None
+
+    @model_serializer(mode="wrap")
+    def _omit_missing_portfolios(self, handler):
+        data = handler(self)
+        if data.get("portfolios") is None:
+            data.pop("portfolios", None)
+        return data
+
+
 # FX pivots through CZK on different dates (the broker snapshot is priced
 # today; each ledger row keeps its own historical rate) so a few cents to a
 # few currency units of drift is expected even when both sources agree.
 CASH_RECONCILIATION_TOLERANCE = 1.0
 
 
-@router.get("/reconciliation", response_model=CashReconciliation)
+@router.get("/reconciliation", response_model=CashReconciliationScoped)
 def get_reconciliation(
     currency: str = "USD",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     disp = currency.upper()
-    txns = db.query(Transaction).filter(
-        Transaction.portfolio_id == portfolio.id,
-        Transaction.workspace_id == portfolio.workspace_id,
-    ).all()
-    # Balance only, matching /cash/balance's `total` (the figure the Cash
-    # page's "Recorded balance" MetricCard already shows) -- NOT folded with
-    # accrued interest, so this page never shows two disagreeing "recorded"
-    # numbers under near-identical labels.
-    ledger_amount = round(cash_total_from_transactions(txns, disp), 2)
+    txns = _scope_txns(db, scope)
 
-    broker = current_t212_cash(db, portfolio, disp)
-    if broker is None:
-        return CashReconciliation(
-            currency=disp,
-            ledger_amount=ledger_amount,
-            tolerance=CASH_RECONCILIATION_TOLERANCE,
-            status="unavailable",
-        )
+    if not scope.is_combined:
+        portfolio = scope.portfolios[0]
+        rows = txns[portfolio.id]
+        # Balance only, matching /cash/balance's `total` (the figure the Cash
+        # page's "Recorded balance" MetricCard already shows) -- NOT folded with
+        # accrued interest, so this page never shows two disagreeing "recorded"
+        # numbers under near-identical labels.
+        ledger_amount = round(cash_total_from_transactions(rows, disp), 2)
 
-    broker_amount = round(broker.amount, 2)
-    if not has_external_cashflows(txns):
-        # A broker-only sync (orders/dividends, no deposit/withdrawal rows)
-        # produces a large negative ledger_amount from trade cash-outflows
-        # alone -- not a real disagreement, just nothing recorded yet to
-        # compare against. Report it as its own state rather than "different".
-        return CashReconciliation(
+        broker = current_t212_cash(db, portfolio, disp)
+        if broker is None:
+            return CashReconciliationScoped(
+                currency=disp,
+                ledger_amount=ledger_amount,
+                tolerance=CASH_RECONCILIATION_TOLERANCE,
+                status="unavailable",
+            )
+
+        broker_amount = round(broker.amount, 2)
+        if not has_external_cashflows(rows):
+            # A broker-only sync (orders/dividends, no deposit/withdrawal rows)
+            # produces a large negative ledger_amount from trade cash-outflows
+            # alone -- not a real disagreement, just nothing recorded yet to
+            # compare against. Report it as its own state rather than "different".
+            return CashReconciliationScoped(
+                currency=disp,
+                broker_amount=broker_amount,
+                broker_currency=broker.currency,
+                broker_as_of=broker.as_of,
+                broker_updated_at=broker.updated_at.isoformat() if broker.updated_at else None,
+                ledger_amount=0.0,
+                tolerance=CASH_RECONCILIATION_TOLERANCE,
+                status="no_ledger_history",
+            )
+
+        difference = round(broker_amount - ledger_amount, 2)
+        status = "matched" if abs(difference) <= CASH_RECONCILIATION_TOLERANCE else "different"
+        return CashReconciliationScoped(
             currency=disp,
             broker_amount=broker_amount,
             broker_currency=broker.currency,
             broker_as_of=broker.as_of,
             broker_updated_at=broker.updated_at.isoformat() if broker.updated_at else None,
-            ledger_amount=0.0,
+            ledger_amount=ledger_amount,
+            difference=difference,
             tolerance=CASH_RECONCILIATION_TOLERANCE,
-            status="no_ledger_history",
+            status=status,
         )
 
-    difference = round(broker_amount - ledger_amount, 2)
-    status = "matched" if abs(difference) <= CASH_RECONCILIATION_TOLERANCE else "different"
-    return CashReconciliation(
+    # Combined: only portfolios with a Trading 212 snapshot can be reconciled.
+    # Each is checked on its own by the rule above; the top-level fields add
+    # those portfolios up, and the status is the worst one.
+    entries: list[PortfolioReconciliation] = []
+    for portfolio in scope.portfolios:
+        broker = current_t212_cash(db, portfolio, disp)
+        if broker is None:
+            continue
+        rows = txns[portfolio.id]
+        broker_amount = round(broker.amount, 2)
+        if has_external_cashflows(rows):
+            ledger_amount = round(cash_total_from_transactions(rows, disp), 2)
+            difference = round(broker_amount - ledger_amount, 2)
+            status = "matched" if abs(difference) <= CASH_RECONCILIATION_TOLERANCE else "different"
+        else:
+            ledger_amount, difference, status = 0.0, None, "no_ledger_history"
+        entries.append(PortfolioReconciliation(
+            portfolio=_ref(portfolio),
+            broker_amount=broker_amount,
+            broker_as_of=broker.as_of,
+            broker_updated_at=broker.updated_at.isoformat() if broker.updated_at else None,
+            ledger_amount=ledger_amount,
+            difference=difference,
+            status=status,
+        ))
+
+    if not entries:
+        return CashReconciliationScoped(
+            currency=disp, ledger_amount=0.0, tolerance=CASH_RECONCILIATION_TOLERANCE,
+            status="unavailable", portfolios=[],
+        )
+    statuses = {e.status for e in entries}
+    status = ("different" if "different" in statuses
+              else "matched" if "matched" in statuses else "no_ledger_history")
+    differences = [e.difference for e in entries if e.difference is not None]
+    return CashReconciliationScoped(
         currency=disp,
-        broker_amount=broker_amount,
-        broker_currency=broker.currency,
-        broker_as_of=broker.as_of,
-        broker_updated_at=broker.updated_at.isoformat() if broker.updated_at else None,
-        ledger_amount=ledger_amount,
-        difference=difference,
+        broker_amount=round(sum(e.broker_amount for e in entries), 2),
+        broker_currency=disp,
+        ledger_amount=round(sum(e.ledger_amount for e in entries), 2),
+        difference=round(sum(differences), 2) if differences else None,
         tolerance=CASH_RECONCILIATION_TOLERANCE,
         status=status,
+        portfolios=entries,
     )

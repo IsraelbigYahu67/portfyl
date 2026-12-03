@@ -30,6 +30,11 @@ from tenancy import PortfolioScope
 from tests.helpers import TEST_WORKSPACE_ID, make_txn
 
 
+def _scope(portfolio):
+    """The scope `require_portfolio_scope` gives for a single portfolio id."""
+    return PortfolioScope((portfolio,), portfolio.workspace_id, False)
+
+
 def test_cash_rows_do_not_affect_holdings():
     trades = [make_txn(type="buy", shares=10, price=100, currency="USD")]
     cash = [make_txn(ticker=None, type="deposit", shares=None, price=None,
@@ -75,7 +80,7 @@ def test_create_and_list_cash(db_session, pid, default_portfolio):
         create_cash(CashCreate(type="deposit", amount=1000, currency="usd", date=date(2024, 1, 1)), db_session, default_portfolio)
         create_cash(CashCreate(type="fee", amount=5, currency="USD", date=date(2024, 1, 2)), db_session, default_portfolio)
 
-    rows = list_cash(db_session, default_portfolio)
+    rows = list_cash(db_session, _scope(default_portfolio))
     assert {r.type for r in rows} == {"deposit", "fee"}
     assert len(rows) == 2
     # newest first
@@ -111,7 +116,7 @@ def test_delete_cash(db_session, pid, default_portfolio):
 
     result = delete_cash(created.id, db_session, default_portfolio)
     assert result == {"ok": True}
-    assert list_cash(db_session, default_portfolio) == []
+    assert list_cash(db_session, _scope(default_portfolio)) == []
 
 
 def test_cash_crud_rejects_broker_managed_rows(db_session, pid, default_portfolio):
@@ -165,11 +170,11 @@ def test_cash_is_scoped_to_portfolio(db_session, pid, default_portfolio):
         create_cash(CashCreate(type="deposit", amount=1000, currency="USD", date=date(2024, 1, 1)), db_session, default_portfolio)
         create_cash(CashCreate(type="deposit", amount=500, currency="USD", date=date(2024, 1, 1)), db_session, other)
 
-    assert len(list_cash(db_session, default_portfolio)) == 1
-    assert len(list_cash(db_session, other)) == 1
+    assert len(list_cash(db_session, _scope(default_portfolio))) == 1
+    assert len(list_cash(db_session, _scope(other))) == 1
 
     # Can't update/delete a row that belongs to a different portfolio.
-    other_row = list_cash(db_session, other)[0]
+    other_row = list_cash(db_session, _scope(other))[0]
     with pytest.raises(HTTPException) as exc_info:
         update_cash(other_row.id, CashCreate(type="fee", amount=1, currency="USD", date=date(2024, 1, 1)), db_session, default_portfolio)
     assert exc_info.value.status_code == 404
@@ -243,7 +248,7 @@ def test_balance_endpoint_sums_flows(db_session, pid, default_portfolio):
     with patch("routers.cash.fetch_fx_to_czk", return_value=22.5):
         create_cash(CashCreate(type="deposit", amount=1000, currency="USD", date=date(2024, 1, 1)), db_session, default_portfolio)
         create_cash(CashCreate(type="fee", amount=50, currency="USD", date=date(2024, 1, 2)), db_session, default_portfolio)
-    res = get_balance("USD", db_session, default_portfolio)
+    res = get_balance("USD", db_session, _scope(default_portfolio))
     assert res["by_currency"]["USD"]["balance"] == 950.0
     assert res["currency"] == "USD"
     assert res["total"] == 950.0
@@ -267,14 +272,14 @@ def test_balance_total_mirrors_get_summary_basis(db_session, pid, default_portfo
     with patch("routers.cash.fetch_fx_to_czk", return_value=23.0):
         create_cash(CashCreate(type="deposit", amount=1000, currency="USD", date=date(2024, 1, 1)), db_session, default_portfolio)
     # display=USD: total is native (no conversion), mirroring get_summary's live_fx=1.0
-    assert get_balance("USD", db_session, default_portfolio)["total"] == 1000.0
+    assert get_balance("USD", db_session, _scope(default_portfolio))["total"] == 1000.0
     # display=CZK: cash_amount_to_display -> convert_amount pivots USD->CZK->CZK.
     # convert_amount divides by the target's CZK rate, so keep CZK->CZK == 1.0
     # (real fetch_fx_to_czk behavior) and stub only the USD leg to 23.0.
     def _fx(ccy, on_date=None):
         return 1.0 if (ccy or "").upper() == "CZK" else 23.0
     with patch("fx.fetch_fx_to_czk", side_effect=_fx):
-        res_czk = get_balance("CZK", db_session, default_portfolio)
+        res_czk = get_balance("CZK", db_session, _scope(default_portfolio))
     assert res_czk["total"] == 23000.0
 
 
@@ -393,7 +398,7 @@ def test_reconciliation_unavailable_without_broker_balance(db_session, pid, defa
             default_portfolio,
         )
 
-    result = get_reconciliation(currency="USD", db=db_session, portfolio=default_portfolio)
+    result = get_reconciliation(currency="USD", db=db_session, scope=_scope(default_portfolio))
 
     assert result.broker_amount is None
     assert result.broker_currency is None
@@ -423,7 +428,7 @@ def test_reconciliation_matched_within_tolerance(db_session, pid, default_portfo
     ))
     db_session.commit()
 
-    result = get_reconciliation(currency="USD", db=db_session, portfolio=default_portfolio)
+    result = get_reconciliation(currency="USD", db=db_session, scope=_scope(default_portfolio))
 
     assert result.broker_amount == pytest.approx(1000.5)
     assert result.broker_currency == "USD"
@@ -452,7 +457,7 @@ def test_reconciliation_different_outside_tolerance(db_session, pid, default_por
     ))
     db_session.commit()
 
-    result = get_reconciliation(currency="USD", db=db_session, portfolio=default_portfolio)
+    result = get_reconciliation(currency="USD", db=db_session, scope=_scope(default_portfolio))
 
     assert result.difference == pytest.approx(500.0)
     assert result.status == "different"
@@ -473,7 +478,7 @@ def test_reconciliation_no_ledger_history_when_broker_present_but_no_cashflows(d
     ))
     db_session.commit()
 
-    result = get_reconciliation(currency="USD", db=db_session, portfolio=default_portfolio)
+    result = get_reconciliation(currency="USD", db=db_session, scope=_scope(default_portfolio))
 
     assert result.ledger_amount == 0.0
     assert result.broker_amount == pytest.approx(250.0)
@@ -499,7 +504,7 @@ def test_reconciliation_no_ledger_history_ignores_trade_only_cash_outflow(db_ses
     ))
     db_session.commit()
 
-    result = get_reconciliation(currency="USD", db=db_session, portfolio=default_portfolio)
+    result = get_reconciliation(currency="USD", db=db_session, scope=_scope(default_portfolio))
 
     assert result.status == "no_ledger_history"
     assert result.broker_amount == pytest.approx(250.0)
