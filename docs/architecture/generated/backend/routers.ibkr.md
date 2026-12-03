@@ -55,3 +55,4 @@ generated: true
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]
 - [[superpowers/specs/2026-11-14-onboarding-broker-connect-design]]
+- [[superpowers/specs/2026-12-01-portfyl-combined-portfolio-view-design]]

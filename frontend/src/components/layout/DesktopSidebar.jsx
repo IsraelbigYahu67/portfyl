@@ -75,11 +75,16 @@ export default function DesktopSidebar({ groups }) {
         <PortfolioSwitcher />
       </div>
 
-      <nav ref={navRef} aria-label={t("Primary")} className="relative flex-1 min-h-0 px-2.5 py-2 space-y-3 overflow-y-auto">
+      <nav
+        ref={navRef}
+        aria-label={t("Primary")}
+        data-thumb={thumb ? "" : undefined}
+        className="relative flex-1 min-h-0 px-2.5 py-2 space-y-3 overflow-y-auto"
+      >
         {thumb && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute rounded-lg bg-[var(--sidebar-active)] shadow-[inset_0_0_0_1px_var(--glass-border-alpha)]"
+            className="sidebar-thumb pointer-events-none absolute rounded-lg bg-[var(--sidebar-active)] shadow-[inset_0_0_0_1px_var(--glass-border-alpha)]"
             style={thumbStyle}
           />
         )}

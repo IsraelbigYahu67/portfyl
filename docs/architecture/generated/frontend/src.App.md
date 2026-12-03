@@ -46,6 +46,7 @@ generated: true
 - [[superpowers/plans/2026-11-15-branded-auth-emails-handoff]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
 - [[superpowers/plans/ux-08-assistant-performance-verification]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
@@ -55,3 +56,4 @@ generated: true
 - [[superpowers/specs/2026-08-30-portfyl-premium-redesign-design]]
 - [[superpowers/specs/2026-09-13-portfyl-ux-product-coherence-design]]
 - [[superpowers/specs/2026-11-14-onboarding-broker-connect-design]]
+- [[superpowers/specs/2026-12-01-portfyl-combined-portfolio-view-design]]

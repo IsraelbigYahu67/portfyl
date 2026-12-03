@@ -30,5 +30,7 @@ generated: true
 ## Mentioned in docs
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
 - [[superpowers/specs/2026-07-04-portfyl-cash-model-design]]
 - [[superpowers/specs/2026-09-20-portfyl-snowball-gap-roadmap-design]]
+- [[superpowers/specs/2026-12-01-portfyl-combined-portfolio-view-design]]

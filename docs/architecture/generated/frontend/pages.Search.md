@@ -27,3 +27,4 @@ generated: true
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]

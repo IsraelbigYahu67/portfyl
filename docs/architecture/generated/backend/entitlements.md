@@ -42,3 +42,4 @@ Server-side edition, plan, resource-limit, and usage enforcement.
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
 - [[superpowers/specs/2026-09-05-portfyl-plans-without-payments-design]]
+- [[superpowers/specs/2026-12-01-portfyl-combined-portfolio-view-design]]

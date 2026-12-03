@@ -40,3 +40,4 @@ generated: true
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-11-06-portfyl-app-languages]]
 - [[superpowers/plans/2026-11-22-free-trial-findings]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]

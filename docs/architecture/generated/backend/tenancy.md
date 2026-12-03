@@ -31,3 +31,5 @@ Trusted request, workspace, and portfolio authorization dependencies.
 ## Mentioned in docs
 - [[security/tenant-isolation-matrix]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/specs/2026-12-01-portfyl-combined-portfolio-view-design]]

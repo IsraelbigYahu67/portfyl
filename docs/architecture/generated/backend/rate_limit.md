@@ -24,6 +24,7 @@ Cloud-only fixed-window API rate limiting. See docs/superpowers/specs/2026-09-05
 ## Mentioned in docs
 - [[finished]]
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]
+- [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/specs/2026-09-05-portfyl-rate-limiting-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

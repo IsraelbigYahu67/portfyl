@@ -21,3 +21,6 @@ Add auth_sessions.country (two-letter code of the sign-in country).
 
 ## Tables touched
 - [[auth_sessions (table)]]
+
+## Mentioned in docs
+- [[superpowers/plans/2026-12-01-portfyl-session-security]]

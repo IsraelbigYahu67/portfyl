@@ -65,17 +65,32 @@ describe("PortfolioSwitcher dialogs", () => {
 });
 
 describe("PortfolioSwitcher rows", () => {
-  it("switcher shows the default badge on its own line", () => {
+  it("rows show only the portfolio name, no transaction count", () => {
     renderInSidebar();
-    const meta = screen.getByText("Default · 3 transactions");
-    expect(meta).toHaveClass("text-xs", "text-muted");
-    const name = meta.previousElementSibling;
-    expect(name).toHaveTextContent(/^Main$/);
-    expect(name).toHaveClass("truncate");
-    // The name and the meta line stack in a column; the name is not squeezed
-    // into the same flex row as the badge.
-    expect(meta.parentElement).toHaveClass("flex-col");
-    expect(screen.getByText("0 transactions")).toBeInTheDocument();
+    expect(screen.getAllByText("Main").length).toBeGreaterThan(0);
+    expect(screen.getByText("Side")).toBeInTheDocument();
+    expect(screen.queryByText(/transaction/i)).not.toBeInTheDocument();
+  });
+
+  it("compact (phone) variant lists only the portfolio names", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PortfolioSwitcher compact />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /switch portfolio/i }));
+    expect(screen.getByText("Side")).toBeInTheDocument();
+    expect(screen.queryByText(/transaction/i)).not.toBeInTheDocument();
+  });
+
+  it("shows a broker icon on every row and staggers the rows in", () => {
+    renderInSidebar();
+    const icons = document.querySelectorAll("[data-broker]");
+    expect(icons).toHaveLength(PORTFOLIOS.length);
+    const rows = document.querySelectorAll(".pf-row");
+    expect(rows).toHaveLength(PORTFOLIOS.length);
+    expect(rows[1].style.getPropertyValue("--i")).toBe("1");
+    expect(document.querySelector(".pf-menu")).not.toBeNull();
   });
 
   it("uses no legacy color classes", async () => {

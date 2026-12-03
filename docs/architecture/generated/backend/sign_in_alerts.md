@@ -28,3 +28,6 @@ Sign-in alert e-mail: tell the user about a sign-in from an unfamiliar place.
 ## Tables used
 - [[auth_sessions (table)]]
 - [[users (table)]]
+
+## Mentioned in docs
+- [[superpowers/plans/2026-12-01-portfyl-session-security]]

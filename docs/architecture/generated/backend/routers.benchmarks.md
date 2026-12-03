@@ -42,5 +42,6 @@ Benchmark management + portfolio-vs-benchmark comparison.
 - [[seo/content-drafts/porovnani-portfolia-s-indexem]]
 - [[seo/content-drafts/vykonnost-portfolia-vs-benchmark]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
+- [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

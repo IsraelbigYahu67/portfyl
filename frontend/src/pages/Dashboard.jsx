@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient, useIsFetching } from "@tanstack/react-query";
 import {
@@ -6,7 +6,6 @@ import {
   fetchCapabilities, fetchRiskMetrics, fetchSectorBreakdown, fetchDividendForecast,
 } from "../api";
 import { useCurrency, usePortfolio } from "../App";
-import { useAuth } from "../auth/AuthProvider";
 import { convertFromUsd, currencySymbol } from "../lib/displayCurrency";
 import { useRegisteredActivation } from "../analytics/useRegisteredActivation";
 import { fetchEditionDashboardSignals, fetchEditionPlanCapabilities } from "@edition-manifest";
@@ -21,12 +20,7 @@ import { TickerLink } from "../components/TickerLink";
 import DashboardGrid from "../components/DashboardGrid";
 import PortfolioHero from "../components/PortfolioHero";
 import InsightCards from "../components/dashboard/InsightCards";
-import WelcomePanel from "../components/dashboard/WelcomePanel";
 import DemoDataBanner from "../components/dashboard/DemoDataBanner";
-import {
-  dismissGettingStarted, gettingStartedItems, markGettingStartedVisited, readGettingStarted,
-} from "../lib/gettingStarted";
-import { preferencesConfirmed } from "../lib/preferencesConfirmation";
 import CompositionCard from "../components/dashboard/CompositionCard";
 import ShareYearCard from "../components/share/ShareYearCard";
 import { YEAR_CARD_ENABLED } from "../components/share/yearCard";
@@ -35,6 +29,7 @@ import InsiderBuysCard from "../components/dashboard/InsiderBuysCard";
 import { snapshotNetWorth, summarizePassiveIncome, splitDividendForecast } from "../lib/dashboardSummaries";
 import { useT212Sync } from "../hooks/useT212Sync";
 import { derivePortfolioAlerts } from "../lib/portfolioAlerts";
+import { useDismissedAlerts } from "../lib/dismissedAlerts";
 import { priceFreshnessLine } from "../lib/priceFreshness";
 import { CATEGORICAL } from "../lib/chartTheme";
 import { msg, useT } from "../i18n/I18nProvider";
@@ -74,8 +69,7 @@ function InvestorOnly({ icon }) {
 export default function Dashboard() {
   const t = useT();
   const { currency, rate } = useCurrency();
-  const { current: currentPortfolio, portfolios } = usePortfolio() ?? {};
-  const workspaceId = useAuth().currentWorkspace?.id;
+  const { current: currentPortfolio } = usePortfolio() ?? {};
   const t212 = useT212Sync({ portfolioId: currentPortfolio?.id, currency });
   const queryClient = useQueryClient();
   const { recordPopulatedDashboard } = useRegisteredActivation();
@@ -86,8 +80,6 @@ export default function Dashboard() {
   const [moverPeriod, setMoverPeriod] = useState("1d");
   const [moverSort, setMoverSort] = useState("pct");
   const [editingLayout, setEditingLayout] = useState(false);
-  // Bumped after a visit/dismissal so the stored checklist state is re-read.
-  const [gettingStartedVersion, setGettingStartedVersion] = useState(0);
 
   const toggleBenchmark = (key) =>
     setActiveBenchmarks((prev) =>
@@ -208,31 +200,6 @@ export default function Dashboard() {
   });
   const forecastYear = dividendForecast?.year ?? new Date().getFullYear();
 
-  const gettingStarted = useMemo(
-    () => readGettingStarted(workspaceId),
-    // gettingStartedVersion is not read inside: bumping it re-reads storage after a write.
-    [workspaceId, gettingStartedVersion],
-  );
-  const gettingStartedList = gettingStartedItems({
-    portfolios,
-    preferencesConfirmed: preferencesConfirmed(),
-    visited: gettingStarted.visited,
-  });
-  // One line of substance for the panel: the estimated yearly dividend income
-  // when there is some, otherwise how many positions the portfolio holds.
-  // Nothing while loading.
-  let welcomeInsight = null;
-  if (!hl && !dl && holdings.length > 0) {
-    if (passive.annualIncome > 0) {
-      // annualIncome is the forward estimate, so the wording claims no past figure.
-      welcomeInsight = t("Your dividends are on track to bring you about {amount} a year.", { amount: formatMoney(passive.annualIncome, currency) });
-    } else {
-      welcomeInsight = holdings.length === 1
-        ? t("You hold 1 position.")
-        : t("You hold {count} positions.", { count: holdings.length });
-    }
-  }
-
   const irr = riskMetrics?.lifetime?.xirr;
   let profitSub = summary ? t("{amount} invested", { amount: formatMoney(summary.total_invested, currency) }) : null;
   if (hasAnalytics && Number.isFinite(irr)) profitSub = `${t("IRR {value}", { value: formatPercent(irr) })} · ${profitSub}`;
@@ -258,6 +225,11 @@ export default function Dashboard() {
   });
   const alertsLoading = dl;
   const alertsError = dividendsError;
+  const { isDismissed, dismiss: dismissAlert } = useDismissedAlerts(currentPortfolio?.id);
+  const openAlerts = alerts.filter((alert) => !isDismissed(alert));
+  // No signals left (none, or all dismissed): the block is not shown at all.
+  // Loading and a failed load still show it, so the user sees the retry.
+  const showAttention = Boolean(alertsError) || (!alertsLoading && openAlerts.length > 0);
 
   // Keyed on a boolean, not the summary/holdings objects themselves, so a
   // same-shape refetch (e.g. currency change) doesn't re-fire this effect.
@@ -401,20 +373,6 @@ export default function Dashboard() {
       </div>
 
       <DemoDataBanner portfolio={currentPortfolio} />
-      {!gettingStarted.dismissed && (
-        <WelcomePanel
-          items={gettingStartedList}
-          insight={welcomeInsight}
-          onVisit={(id) => {
-            markGettingStartedVisited(workspaceId, id);
-            setGettingStartedVersion((v) => v + 1);
-          }}
-          onDismiss={() => {
-            dismissGettingStarted(workspaceId);
-            setGettingStartedVersion((v) => v + 1);
-          }}
-        />
-      )}
 
       {/* Variant A: the Net Worth hero stays the anchor, with profit and
           passive income beside it. */}
@@ -448,7 +406,7 @@ export default function Dashboard() {
 
       <DashboardGrid editing={editingLayout} onEditToggle={() => setEditingLayout(!editingLayout)}>
         {{
-          attention: (
+          attention: showAttention ? (
             <Card className="animate-fade-up">
               <SectionHeader icon={Activity}>{t("Attention signals")}</SectionHeader>
               <AsyncSection
@@ -457,10 +415,10 @@ export default function Dashboard() {
                 onRetry={() => refetchDividends()}
                 loading={<SkeletonRows rows={3} cols={1} />}
               >
-                <InsightCards alerts={alerts} />
+                <InsightCards alerts={openAlerts} onDismiss={dismissAlert} />
               </AsyncSection>
             </Card>
-          ),
+          ) : null,
 
           performance: (
             <Card className="h-full flex flex-col animate-fade-up" style={{ animationDelay: "100ms" }}>
@@ -501,7 +459,9 @@ export default function Dashboard() {
                 </div>}>
                 {t("Portfolio Performance")}
               </SectionHeader>
-              <div className="flex gap-1.5 mb-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap">
+              {/* p-3 with matching negative margins leaves room for the chips' clay
+                  shadow, which the sideways-scrolling row would otherwise cut off. */}
+              <div className="-mx-3 -mt-3 mb-1 flex gap-1.5 overflow-x-auto p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap">
                 {BENCHMARKS.map((b) => (
                   <button
                     key={b.key}

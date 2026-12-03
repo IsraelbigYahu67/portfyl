@@ -27,5 +27,6 @@ Opaque, revocable Portfyl sessions.
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
+- [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]
