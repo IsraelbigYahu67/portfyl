@@ -28,7 +28,7 @@ The backend is a FastAPI application in the `backend/` folder. It exposes a JSON
 - [[fx]]: FX rates into CZK.
 - [[cache]]: small TTL cache for expensive yfinance endpoints.
 - [[logging_setup]]: secret redaction and correlation ids.
-- [[spa_serving]]: serves the built SPA and decides what is `noindex`.
+- [[spa_serving]]: serves the built SPA and decides what is `noindex`; a path missing from `dist/app-routes.json` (built from `frontend/src/routes/appPaths.js`) gets the app shell with HTTP 404.
 
 ## Routers (all under /api)
 - Identity and account: [[routers.auth]], [[routers.auth_email]], [[routers.account]], [[routers.settings]]

@@ -308,6 +308,25 @@ describe("authenticated routing", () => {
     await waitFor(() => expect(screen.getByTestId("portfolio-ready")).toHaveTextContent(secondId));
   });
 
+  it("shows the 404 screen inside the shell for an address that is no page", async () => {
+    renderApp("/no-such-page");
+
+    expect(await screen.findByRole("heading", { name: /this page doesn't exist/i })).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/no-such-page");
+    // Inside the shell: the sidebar navigation is still there.
+    expect(screen.getAllByRole("link", { name: /dashboard/i }).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /go to dashboard/i }));
+    expect(await screen.findByRole("heading", { name: /portfolio overview/i })).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent(new RegExp(`^${TRACKER_HOME}$`));
+  });
+
+  it("still sends a signed-in visitor on a sign-in URL home instead of showing a 404", async () => {
+    renderApp("/login");
+
+    expect(await screen.findByRole("heading", { name: /portfolio overview/i })).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent(new RegExp(`^${TRACKER_HOME}$`));
+  });
+
   it("redirects the retired overview route to the tracker home", async () => {
     renderApp("/overview");
 
@@ -340,6 +359,15 @@ describe("signed-out routing", () => {
       await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent(/^\/login$/));
     },
   );
+
+  it.each(["/no-such-page", "/settings/extra"])("shows a full-screen 404 for %s instead of the login form", async (path) => {
+    renderApp(path);
+
+    expect(await screen.findByRole("heading", { name: /this page doesn't exist/i })).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent(path);
+    fireEvent.click(screen.getByRole("button", { name: /^sign in$/i }));
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent(/^\/login$/));
+  });
 
   it("keeps the query of the e-mail verified notice", async () => {
     renderApp("/login?verified=1");
