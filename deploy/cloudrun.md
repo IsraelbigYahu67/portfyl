@@ -1320,10 +1320,11 @@ on browser and operating system only. No env var or deploy change is needed.
 
 ## Outage page (our own page when the backend is down)
 
-> **NOT ENABLED.** The page and this runbook are prepared. Nothing in
-> Cloudflare or GCP has been changed, and the owner has not approved switching
-> it on. Until then visitors still see Cloud Run's plain `503` or the Worker's
-> JSON `502` when Cloud Run is completely down.
+> **CODE READY, NOT DEPLOYED.** Option A below is implemented in
+> `deploy/cloudflare/` and tested, but the live Worker still runs the old code.
+> Nothing in Cloudflare or GCP has been changed. Until the owner reviews it and
+> runs `npm run deploy`, visitors still see Cloud Run's plain `503` or the
+> Worker's JSON `502` when Cloud Run is completely down.
 
 **The page.** `frontend/public/errors/outage.html` (the app also serves it at
 `/errors/outage.html`, because Vite copies `public/` into `dist/`). One
@@ -1389,86 +1390,47 @@ That Custom Error Rules need a paid plan comes from the changelog ("generally
 available for all paid plans", 2025-04-24, quotas listed for Pro, Business and
 Enterprise only); the API was not probed for it, since that needs a write.
 
-### Option A: switch it on (needs owner approval first)
+### Option A: the Worker fallback (implemented, switch on with one deploy)
 
-Proposed change to `deploy/cloudflare/portfyl-beta-proxy.js`. **Not applied.**
-It bundles the page from the one source file, so the two cannot drift:
+Code in `deploy/cloudflare/`:
 
-```diff
-+import OUTAGE_HTML from "../../frontend/public/errors/outage.html";
-+
- const CLOUD_RUN_ORIGIN = "https://portfyl-812512242326.europe-west1.run.app";
-@@
- const TRACKER_HOST = "app.portfyl.com";
- 
-+// Only page loads get the HTML outage page. API calls, assets and webhooks
-+// keep their status code, so the SPA and Stripe still see a real 5xx.
-+function isPageLoad(request, pathname) {
-+  return (
-+    (request.method === "GET" || request.method === "HEAD") &&
-+    !pathname.startsWith("/api/") &&
-+    (request.headers.get("Accept") || "").includes("text/html")
-+  );
-+}
-+
-+function outagePage(request) {
-+  return new Response(request.method === "HEAD" ? null : OUTAGE_HTML, {
-+    status: 503,
-+    headers: {
-+      "Content-Type": "text/html; charset=utf-8",
-+      "Cache-Control": "no-store",
-+      "Retry-After": "120",
-+      "X-Robots-Tag": "noindex",
-+    },
-+  });
-+}
-+
- export default {
-@@
-     try {
--      return await fetch(upstream, { redirect: "manual" });
-+      const response = await fetch(upstream, { redirect: "manual" });
-+      if (response.status >= 500 && isPageLoad(request, incoming.pathname)) {
-+        console.error(
-+          JSON.stringify({ event: "origin_5xx_outage_page", status: response.status, path: incoming.pathname }),
-+        );
-+        return outagePage(request);
-+      }
-+      return response;
-     } catch (error) {
-       console.error(
-         JSON.stringify({
-@@
-         }),
-       );
-+      if (isPageLoad(request, incoming.pathname)) return outagePage(request);
-       return Response.json({ code: "origin_unavailable" }, { status: 502 });
-     }
-```
+- `portfyl-beta-proxy.js` is the Worker entry. It imports the page from its
+  single source, `../../frontend/public/errors/outage.html`, and hands it to
+  `createProxy`. There is no second copy of the page. wrangler bundles the
+  `.html` import as a text module with its default rule, from outside its own
+  folder too (`wrangler deploy --dry-run --outdir <dir>` writes the page as a
+  separate module next to the Worker), so no build step or `rules` entry was
+  needed.
+- `proxy.js` holds the proxy logic (the previous behaviour, unchanged, plus the
+  fallback) so it can be tested offline with a mocked `fetch`.
+- `proxy.test.mjs` (`npm test`, `node:test`, no dependencies) covers it.
+  `npm run check` now runs the tests and then `wrangler deploy --dry-run`.
 
-`503` with `Retry-After` and `noindex` keeps search engines from indexing the
-outage page or dropping real pages. wrangler bundles `.html` imports as text by
-default; `npm run check` confirms it.
+Behaviour: when the origin fetch throws, or Cloud Run answers `5xx`, and the
+request is a page load (GET or HEAD, `Accept` contains `text/html`, path not
+`/api`, `/health` or `/assets` or below them), the visitor gets the outage page
+as **503** with `Retry-After: 120`, `Cache-Control: no-store` and
+`X-Robots-Tag: noindex` (that keeps search engines from indexing it or dropping
+real pages). Everything else is unchanged: a healthy response is passed through
+untouched, `4xx` are passed through, API calls and other non-page requests keep
+the origin's status, and a failed fetch on them is still
+`{"code":"origin_unavailable"}` with `502`. Two log events mark it:
+`origin_5xx_outage_page` and `origin_fetch_failed`.
 
-1. **Test locally, nothing live is touched.** Apply the diff in a scratch copy
-   of `deploy/cloudflare/` whose `CLOUD_RUN_ORIGIN` is `http://127.0.0.1:9`
-   (nothing listens, so the fetch throws), run `npx wrangler dev --local`, and
-   check `curl -i -H "Accept: text/html" http://localhost:8787/`: status 503
-   and the page. Repeat with the origin pointed at a tiny local server that
-   answers 503. Check that `curl -i http://localhost:8787/api/x` still gives
-   the 502 JSON and `curl -i -H "Accept: application/json" http://localhost:8787/`
-   does not return HTML. Open the page in a browser set to Czech and to English.
-2. In the real `deploy/cloudflare/` run `npm ci && npm run check` (a dry run,
-   deploys nothing).
-3. **Owner approves**, then `npm run deploy` (the same step as any Worker
-   change, see `deploy/cloudflare/README.md`; the `PORTFYL_EDGE_TOKEN` secret
-   stays).
+To switch it on:
+
+1. Review the diff of `deploy/cloudflare/` and the page itself.
+2. `cd deploy/cloudflare && npm ci && npm run check` (tests plus a dry run,
+   deploys nothing; checked offline-safe on 2026-12-03: 13 tests pass, 8.10 KiB
+   upload).
+3. `npm run deploy`. That is all: same step as any Worker change (see
+   `deploy/cloudflare/README.md`), the `PORTFYL_EDGE_TOKEN` secret stays.
 4. Right after: `https://portfyl.com/` and `https://app.portfyl.com/` load as
-   before and `/api` behaves as before (a healthy origin is untouched, the
-   change only acts on a `5xx` or a failed fetch), and `Workers & Pages ->
-   portfyl-beta-proxy -> Logs` shows no new errors.
+   before and `/api` behaves as before (a healthy origin is untouched), and
+   `Workers & Pages -> portfyl-beta-proxy -> Logs` shows no new errors.
 5. Do not drill it in production by stopping the service. After go-live watch
-   the `origin_5xx_outage_page` and `origin_fetch_failed` log events.
+   the two log events above. To look at the Worker locally without touching
+   Cloudflare use only `npx wrangler dev --local`.
 
 **Roll back:** `git revert` the Worker change and `npm run deploy`, or in the
 dashboard `Workers & Pages -> portfyl-beta-proxy -> Deployments`, roll back to
@@ -1502,8 +1464,8 @@ itself. It does not need the Worker diff.
 
 ### Decision for the owner
 
-Approve **Option A**: free, one Worker deploy, the diff above. Option B costs a
-Pro plan and is only worth it as a second, independent layer.
+Approve **Option A**: free, review plus `npm run deploy`. Option B costs a Pro
+plan and is only worth it as a second, independent layer.
 
 ## Ongoing rules
 

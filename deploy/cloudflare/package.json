@@ -1,8 +1,10 @@
 {
   "name": "portfyl-cloudflare",
   "private": true,
+  "type": "module",
   "scripts": {
-    "check": "wrangler deploy --dry-run",
+    "test": "node --test proxy.test.mjs",
+    "check": "npm test && wrangler deploy --dry-run",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
