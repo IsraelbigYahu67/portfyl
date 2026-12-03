@@ -28,6 +28,7 @@ from portfolio_activation import clear_pending_portfolio, pending_portfolio, set
 from audit import record_audit_event
 from broker_sources import portfolio_brokers
 from tenancy import (
+    PortfolioScope,
     RequestContext,
     RequestContextError,
     get_request_context,
@@ -500,7 +501,9 @@ def portfolios_overview(
         total_nw += summary.get("net_worth") or 0.0
         total_dc += summary.get("day_change") or 0.0
 
-        raw = _allocation_totals(db, portfolio, display_ccy)
+        raw = _allocation_totals(
+            db, PortfolioScope((portfolio,), portfolio.workspace_id, False), display_ccy
+        )
         for name, value in raw["sectors"].items():
             sectors[name] += value
         for name, value in raw["countries"].items():

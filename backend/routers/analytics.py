@@ -15,6 +15,7 @@ from models import Portfolio, Transaction, Benchmark, BenchmarkComponent
 from cash_ledger import (TRADE_TYPES, POSITION_TYPES, EXTERNAL_FLOW_TYPES,
                          has_external_cashflows, cash_balance_by_currency, signed_cash)
 from routers.portfolios import require_portfolio
+from tenancy import PortfolioScope, require_portfolio_scope
 from ticker_map import yf_symbol
 from transaction_ordering import chronological_key
 from routers.portfolio import _xirr, _live_to_usd, _received_dividend_in_currency
@@ -228,6 +229,32 @@ def _get_transactions(db: Session, portfolio: Portfolio):
     # holdings/tax math, while corporate actions must remain present so share
     # counts and FIFO cost bases survive stock splits.
     return [t for t in rows if t.type in POSITION_TYPES and t.ticker]
+
+
+def _load_scope_rows(db: Session, scope: PortfolioScope) -> list:
+    """Every transaction of the scope's portfolios, oldest first. Always
+    filtered by the scope's workspace as well (RLS is the second layer)."""
+    return (
+        db.query(Transaction)
+        .filter(
+            Transaction.portfolio_id.in_(scope.ids),
+            Transaction.workspace_id == scope.workspace_id,
+        )
+        .order_by(Transaction.date)
+        .all()
+    )
+
+
+def _get_scope_transactions(db: Session, scope: PortfolioScope):
+    """`_get_transactions` for a scope: position rows of one or all portfolios."""
+    return [t for t in _load_scope_rows(db, scope) if t.type in POSITION_TYPES and t.ticker]
+
+
+def _benchmark_portfolio(scope: PortfolioScope) -> Portfolio:
+    """The portfolio whose benchmark catalog and default a scope uses: the
+    portfolio itself, or the workspace default when combined (the scope lists
+    the default portfolio first)."""
+    return scope.single or scope.portfolios[0]
 
 
 # Czech Income Tax Act §4: capital gain on a security is exempt if the period
@@ -1197,7 +1224,7 @@ def risk_metrics(
     benchmark_id: UUID | None = None,
     currency: str = "USD",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     """Time-weighted return based risk metrics, plus benchmark-relative metrics
     against the chosen (or portfolio-default) benchmark.
@@ -1209,15 +1236,7 @@ def risk_metrics(
     benchmark could not be converted (missing FX data). `lifetime` money values
     stay in USD (see `_lifetime_money_weighted`)."""
     display_ccy = _normalize_display_currency(currency) or "USD"
-    transactions = (
-        db.query(Transaction)
-        .filter(
-            Transaction.portfolio_id == portfolio.id,
-            Transaction.workspace_id == portfolio.workspace_id,
-        )
-        .order_by(Transaction.date)
-        .all()
-    )
+    transactions = _load_scope_rows(db, scope)
     if not transactions:
         return {}
 
@@ -1226,14 +1245,14 @@ def risk_metrics(
         return {}
     start_date, window_start = window
 
-    V_usd, C_usd, closes_index = _build_value_cashflow_series(transactions, start_date)
+    V_usd, C_usd, closes_index = _build_scope_value_cashflow_series(transactions, start_date)
     if V_usd is None:
         return {}
     # V_usd stays untouched for the (USD) lifetime block; the returns use V/C
     # in the requested currency.
     V, C = _usd_series_to_display(V_usd, C_usd, start_date, display_ccy)
 
-    bench = resolve_benchmark(db, portfolio, benchmark_id)
+    bench = resolve_benchmark(db, _benchmark_portfolio(scope), benchmark_id)
     bench_daily_full = _benchmark_daily_returns(db, bench, start_date, closes_index, display_ccy)
     currency_basis = bench_daily_full.attrs.get("currency_basis", display_ccy) if bench is not None else display_ccy
 
@@ -1282,7 +1301,7 @@ def risk_metrics(
 
     bench_metrics = _benchmark_compare_metrics(daily_returns, bench_daily_full) if not bench_daily_full.empty else {}
 
-    lifetime = _lifetime_money_weighted(transactions, V_usd)
+    lifetime = _lifetime_money_weighted_scope(transactions, V_usd, start_date)
 
     return {
         "period": period,
@@ -1318,7 +1337,7 @@ def risk_metrics(
     }
 
 
-def _lifetime_money_weighted(transactions, V_usd: pd.Series) -> dict:
+def _lifetime_money_weighted(transactions, V_usd: pd.Series, flows_out: list | None = None) -> dict:
     """Lifetime money-weighted metrics in USD: simple ROI (matches dashboard
     semantics) and annualized XIRR. Uses live FX for converting historical
     transactions to USD — acceptable for the per-position % since amounts
@@ -1438,6 +1457,8 @@ def _lifetime_money_weighted(transactions, V_usd: pd.Series) -> dict:
     if xirr_ending_value > 0:
         xirr_flows.append((date.today(), xirr_ending_value))
     xirr_rate = _xirr(xirr_flows)  # None when it cannot be computed
+    if flows_out is not None:
+        flows_out.extend(xirr_flows)  # the combined view pools every portfolio's flows
 
     return {
         "currency": "USD",
@@ -1449,6 +1470,41 @@ def _lifetime_money_weighted(transactions, V_usd: pd.Series) -> dict:
         "unrealized_pnl": round(unrealized_pnl_usd, 2),
         "net_profit": round(net_profit_usd, 2),
         "simple_roi": round(simple_roi * 100, 2),
+        "xirr": round(xirr_rate * 100, 2) if xirr_rate is not None else None,
+    }
+
+
+def _lifetime_money_weighted_scope(transactions, V_usd: pd.Series, start_date: date) -> dict:
+    """`_lifetime_money_weighted` for one or several portfolios.
+
+    One portfolio: exactly `_lifetime_money_weighted`. Several: each portfolio
+    is evaluated on its own (its own trades-only or cash-aware mode, sells
+    matched only against its own shares, its own net worth), then the money
+    amounts are added and the XIRR is solved over all portfolios' flows
+    together, so the result is money-weighted, not an average of rates."""
+    by_portfolio: dict = {}
+    for txn in transactions:
+        by_portfolio.setdefault(txn.portfolio_id, []).append(txn)
+    if len(by_portfolio) <= 1:
+        return _lifetime_money_weighted(transactions, V_usd)
+
+    money_keys = ("current_value", "total_invested", "cum_buys_cost", "realized_pnl",
+                  "dividends", "unrealized_pnl", "net_profit")
+    totals = {k: 0.0 for k in money_keys}
+    flows: list[tuple] = []
+    for rows in by_portfolio.values():
+        v_i, _c, _idx = _build_value_cashflow_series(rows, start_date)
+        if v_i is None:
+            continue  # no price data: it is left out of the combined series too
+        part = _lifetime_money_weighted(rows, v_i, flows_out=flows)
+        for key in money_keys:
+            totals[key] += part[key]
+    xirr_rate = _xirr(flows)
+    return {
+        "currency": "USD",
+        **{k: round(v, 2) for k, v in totals.items()},
+        "simple_roi": round(totals["net_profit"] / totals["cum_buys_cost"] * 100, 2)
+        if totals["cum_buys_cost"] > 0 else 0.0,
         "xirr": round(xirr_rate * 100, 2) if xirr_rate is not None else None,
     }
 
@@ -1508,23 +1564,59 @@ def _weighted(totals: dict, profit: dict | None = None) -> list:
     ]
 
 
-def _allocation_totals(db: Session, portfolio: Portfolio, display_ccy: str) -> dict:
-    """Raw (un-weighted) per-dimension market-value totals for one portfolio,
-    in `display_ccy` (any display currency; EUR/GBP/PLN cross through CZK).
-    Cash is folded into sectors/asset_types/
-    currencies (never countries), matching get_summary's Cash figure. This is the
-    shared core behind both /sector-breakdown and the cross-portfolio Overview."""
-    from currency_codes import normalize_currency
-    from fx import folded_cash_display
+def _cash_currency_breakdown(
+    db: Session, portfolio: Portfolio, txns: list, cash, display_ccy: str
+) -> dict[str, float]:
+    """One portfolio's cash split by native currency (value in `display_ccy`),
+    for the FX-exposure ("currencies") dimension. `cash` is that portfolio's
+    `networth_cash` result, so the split follows the same rule (T212 snapshot,
+    else ledger, else none) and its parts add up to `cash.amount`."""
+    from broker_cash import current_t212_cash
+    from cash_ledger import cash_balance_by_currency, accrued_interest
+    from fx import cash_amount_to_display
     from models import CashInterestRate
 
-    pid = portfolio.id
-    workspace_id = portfolio.workspace_id
+    if cash.source == "broker":
+        snapshot = current_t212_cash(db, portfolio, display_ccy)
+        if snapshot is not None and abs(cash.amount) > 0.005:
+            return {snapshot.currency: cash.amount}
+        return {}
+    if cash.source != "ledger":
+        return {}
+    rates = {r.currency: {"annual_rate": r.annual_rate, "enabled": r.enabled, "start_date": r.start_date}
+             for r in db.query(CashInterestRate).filter(
+                 CashInterestRate.portfolio_id == portfolio.id,
+                 CashInterestRate.workspace_id == portfolio.workspace_id,
+             ).all()}
+    balances = cash_balance_by_currency(txns)
+    accrued = accrued_interest(txns, rates)
+    out: dict[str, float] = {}
+    for ccy in set(balances) | set(accrued):
+        v = cash_amount_to_display(balances.get(ccy, 0.0) + accrued.get(ccy, 0.0), ccy, display_ccy)
+        if abs(v) > 0.005:
+            out[ccy] = v
+    return out
+
+
+def _allocation_totals(db: Session, scope: PortfolioScope, display_ccy: str) -> dict:
+    """Raw (un-weighted) per-dimension market-value totals for a scope (one
+    portfolio, or every active portfolio combined), in `display_ccy` (any
+    display currency; EUR/GBP/PLN cross through CZK).
+    Cash is folded into sectors/asset_types/
+    currencies (never countries), matching get_summary's Cash figure; in a
+    combined scope each portfolio's cash follows its own rule and is then added.
+    This is the shared core behind both /sector-breakdown and the
+    cross-portfolio Overview."""
+    from broker_cash import networth_cash
+    from currency_codes import normalize_currency
+
+    if isinstance(scope, Portfolio):  # a bare portfolio is a one-portfolio scope
+        scope = PortfolioScope((scope,), scope.workspace_id, False)
 
     display_ccy = normalize_currency(display_ccy)
     in_czk = display_ccy == "CZK"
 
-    transactions = _get_transactions(db, portfolio)
+    transactions = _get_scope_transactions(db, scope)
 
     # Cash bucket: guarded on external cashflows (deposit/withdrawal rows), same
     # semantic as get_summary -- a portfolio with none does not get a Cash bucket
@@ -1532,42 +1624,26 @@ def _allocation_totals(db: Session, portfolio: Portfolio, display_ccy: str) -> d
     # model). When gated on, the value is FOLDED (balance + accrued interest),
     # matching get_summary's "Cash" figure so the allocation bucket and the
     # dashboard headline agree. Sourced from the FULL transaction list (all
-    # types) -- _get_transactions above is trade-guarded (TRADE_TYPES + ticker)
+    # types) -- _get_scope_transactions above is trade-guarded (TRADE_TYPES + ticker)
     # and excludes cash rows entirely, so it cannot be reused for this.
     txns = db.query(Transaction).filter(
-        Transaction.portfolio_id == pid, Transaction.workspace_id == workspace_id,
+        Transaction.portfolio_id.in_(scope.ids), Transaction.workspace_id == scope.workspace_id,
     ).all()
+    txns_by_portfolio: dict = defaultdict(list)
+    for t in txns:
+        txns_by_portfolio[t.portfolio_id].append(t)
     # Per-currency cash (native ccy -> display value) feeds the FX-exposure
-    # ("currencies") dimension. Same external-cashflow gate as the folded Cash
+    # ("currencies") dimension. Same per-portfolio rule as the folded Cash
     # bucket; the sum of these equals cash_total so the dimensions reconcile.
     cash_by_ccy_display: dict[str, float] = {}
-    from broker_cash import current_t212_cash
-    broker_cash = current_t212_cash(db, portfolio, display_ccy)
-    if broker_cash is not None:
-        cash_total = broker_cash.amount
-        has_cash = abs(cash_total) > 0.005
-        if has_cash:
-            cash_by_ccy_display[broker_cash.currency] = cash_total
-    elif has_external_cashflows(txns):
-        from cash_ledger import cash_balance_by_currency, accrued_interest
-        from fx import cash_amount_to_display
-
-        rates = {r.currency: {"annual_rate": r.annual_rate, "enabled": r.enabled, "start_date": r.start_date}
-                  for r in db.query(CashInterestRate).filter(
-                      CashInterestRate.portfolio_id == pid,
-                      CashInterestRate.workspace_id == workspace_id,
-                  ).all()}
-        cash_total = folded_cash_display(txns, rates, display_ccy)
-        has_cash = abs(cash_total) > 0.005
-        balances = cash_balance_by_currency(txns)
-        accrued = accrued_interest(txns, rates)
-        for ccy in set(balances) | set(accrued):
-            v = cash_amount_to_display(balances.get(ccy, 0.0) + accrued.get(ccy, 0.0), ccy, display_ccy)
-            if abs(v) > 0.005:
-                cash_by_ccy_display[ccy] = v
-    else:
-        cash_total = 0.0
-        has_cash = False
+    cash_total = 0.0
+    for portfolio in scope.portfolios:
+        own_txns = txns_by_portfolio.get(portfolio.id, [])
+        cash = networth_cash(db, portfolio, own_txns, display_ccy)
+        cash_total += cash.amount
+        for ccy, v in _cash_currency_breakdown(db, portfolio, own_txns, cash, display_ccy).items():
+            cash_by_ccy_display[ccy] = cash_by_ccy_display.get(ccy, 0.0) + v
+    has_cash = abs(cash_total) > 0.005
 
     if not transactions:
         # Cash-only portfolio (no trades yet): still surface the Cash slice —
@@ -1689,13 +1765,13 @@ def _allocation_totals(db: Session, portfolio: Portfolio, display_ccy: str) -> d
 def sector_breakdown(
     currency: str = "USD",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     from currency_codes import normalize_currency
     display_ccy = normalize_currency(currency)
     if len(display_ccy) != 3 or not display_ccy.isalpha() or display_ccy == "GBX":
         display_ccy = "USD"  # not a currency code: keep the historic default
-    raw = _allocation_totals(db, portfolio, display_ccy)
+    raw = _allocation_totals(db, scope, display_ccy)
     return {
         "currency": display_ccy,
         "sectors": _weighted(raw["sectors"], raw["profit"].get("sectors")),

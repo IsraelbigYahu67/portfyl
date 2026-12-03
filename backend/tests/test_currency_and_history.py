@@ -8,6 +8,7 @@ import pytest
 
 from routers.cash import create_cash, get_history, get_balance, CashCreate
 from routers.analytics import sector_breakdown
+from tenancy import PortfolioScope
 from tests.helpers import make_txn
 
 
@@ -20,7 +21,7 @@ def test_currency_breakdown_cash_only_single_ccy(db_session, default_portfolio):
     with patch("routers.cash.fetch_fx_to_czk", return_value=23.0):
         create_cash(CashCreate(type="deposit", amount=2000, currency="USD", date=date(2024, 1, 1)), db_session, default_portfolio)
 
-    result = sector_breakdown(currency="USD", db=db_session, portfolio=default_portfolio)
+    result = sector_breakdown(currency="USD", db=db_session, scope=PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False))
     cur = result["currencies"]
     assert [c["name"] for c in cur] == ["USD"]
     assert cur[0]["value"] == 2000.0
@@ -36,7 +37,7 @@ def test_currency_breakdown_separates_currencies(db_session, default_portfolio):
         create_cash(CashCreate(type="deposit", amount=30000, currency="CZK", date=date(2024, 1, 2)), db_session, default_portfolio)
 
     with patch("fx.cash_amount_to_display", side_effect=lambda amt, src, dst: amt):
-        result = sector_breakdown(currency="USD", db=db_session, portfolio=default_portfolio)
+        result = sector_breakdown(currency="USD", db=db_session, scope=PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False))
 
     cur = {c["name"]: c for c in result["currencies"]}
     assert set(cur) == {"USD", "CZK"}
@@ -60,7 +61,7 @@ def test_currency_breakdown_folds_holdings_and_cash(db_session, default_portfoli
     with patch("market_data.get_infos", return_value={
         "AAPL": {"currentPrice": 100.0, "currency": "USD", "sector": "Technology", "quoteType": "EQUITY"},
     }):
-        result = sector_breakdown(currency="USD", db=db_session, portfolio=default_portfolio)
+        result = sector_breakdown(currency="USD", db=db_session, scope=PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False))
 
     cur = result["currencies"]
     assert [c["name"] for c in cur] == ["USD"]

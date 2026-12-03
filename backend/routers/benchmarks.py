@@ -22,10 +22,13 @@ from database import get_db
 from entitlements import require_capability
 from models import Benchmark, BenchmarkComponent, Portfolio, Transaction
 from routers.portfolios import require_portfolio
+from tenancy import PortfolioScope, require_portfolio_scope
 from routers.analytics import (
     _benchmark_compare_metrics,
     _benchmark_daily_returns,
-    _build_value_cashflow_series,
+    _benchmark_portfolio,
+    _build_scope_value_cashflow_series,
+    _load_scope_rows,
     _modified_dietz_daily_returns,
     _normalize_display_currency,
     _resolve_window,
@@ -139,9 +142,11 @@ def _clear_other_defaults(db: Session, portfolio: Portfolio) -> None:
 @router.get("")
 def list_benchmarks(
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
-    """Presets + this portfolio's own benchmarks."""
+    """Presets + this portfolio's own benchmarks. In the combined view (read
+    only) the catalog is the workspace default portfolio's."""
+    portfolio = _benchmark_portfolio(scope)
     rows = (
         db.query(Benchmark)
         .filter(
@@ -303,7 +308,7 @@ def benchmark_comparison(
     benchmark_id: Optional[UUID] = None,
     currency: str = "USD",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     """Time series of cumulative TWR for portfolio vs chosen benchmark plus the
     daily active-return curve, with the same comparison metrics surfaced on
@@ -315,15 +320,7 @@ def benchmark_comparison(
     "benchmark_native_currency" if the benchmark's FX history was unavailable
     and it is shown in its own quote currency."""
     display_ccy = _normalize_display_currency(currency) or "USD"
-    transactions = (
-        db.query(Transaction)
-        .filter(
-            Transaction.portfolio_id == portfolio.id,
-            Transaction.workspace_id == portfolio.workspace_id,
-        )
-        .order_by(Transaction.date)
-        .all()
-    )
+    transactions = _load_scope_rows(db, scope)
     if not transactions:
         return {"series": [], "metrics": {}, "benchmark": None}
 
@@ -332,7 +329,7 @@ def benchmark_comparison(
         return {"series": [], "metrics": {}, "benchmark": None}
     start_date, window_start = window
 
-    V, C, closes_index = _build_value_cashflow_series(
+    V, C, closes_index = _build_scope_value_cashflow_series(
         transactions, start_date, display_currency=display_ccy
     )
     if V is None:
@@ -342,8 +339,8 @@ def benchmark_comparison(
     if len(port_daily) < 2:
         return {"series": [], "metrics": {}, "benchmark": None}
 
-    bench = resolve_benchmark(db, portfolio, benchmark_id)
-    bench_daily = _benchmark_daily_returns(db, bench, start_date, closes_index, display_ccy)
+    bench = resolve_benchmark(db, _benchmark_portfolio(scope), benchmark_id)
+    bench_daily =_benchmark_daily_returns(db, bench, start_date, closes_index, display_ccy)
     currency_basis = bench_daily.attrs.get("currency_basis", display_ccy) if bench is not None else display_ccy
 
     aligned = pd.DataFrame({"p": port_daily, "b": bench_daily}).dropna()
