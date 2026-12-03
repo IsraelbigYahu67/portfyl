@@ -3,6 +3,7 @@ import DesktopSidebar from "./DesktopSidebar";
 import MobileNavDrawer from "./MobileNavDrawer";
 import MobileBottomNav from "./MobileBottomNav";
 import MobileTopBar from "./MobileTopBar";
+import OfflineBanner from "../errors/OfflineBanner";
 import { useRouteFocusAnnouncer } from "../../hooks/useRouteFocusAnnouncer";
 import { NavGroupsContext } from "./NavGroupsContext";
 import { useT } from "../../i18n/I18nProvider";
@@ -29,6 +30,7 @@ export default function AppShell({ groups, children }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar />
         <MobileNavDrawer groups={groups} open={drawerOpen} onClose={closeDrawer} />
+        <OfflineBanner />
         <main
           id="main-content"
           ref={mainRef}

@@ -43,6 +43,13 @@ describe("AppShell", () => {
       .toHaveAttribute("href", "#main-content");
   });
 
+  it("mounts the offline banner region above the page content, outside main", () => {
+    renderShell();
+    const region = screen.getByTestId("offline-banner-region");
+    expect(screen.getByRole("main")).not.toContainElement(region);
+    expect(region.compareDocumentPosition(screen.getByRole("main")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("renders exactly one main landmark with the shared id", () => {
     renderShell();
     expect(screen.getAllByRole("main")).toHaveLength(1);
