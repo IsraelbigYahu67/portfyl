@@ -14,14 +14,16 @@ generated: true
 Current broker cash snapshots shared by dashboard and allocation views.
 
 **Hub:** [[Broker importers and sync]] · [[Portfolio analytics]]
-**Source:** `backend/broker_cash.py` (49 lines)
+**Source:** `backend/broker_cash.py` (115 lines)
 
 ## Imports
+- [[cash_ledger]]
 - [[fx]]
 - [[models]]
 
 ## Tables used
 - [[broker_balances (table)]]
+- [[cash_interest_rates (table)]]
 - [[portfolios (table)]]
 
 ## Mentioned in docs
