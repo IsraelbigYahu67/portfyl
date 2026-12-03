@@ -14,12 +14,13 @@ generated: true
 Trusted request, workspace, and portfolio authorization dependencies.
 
 **Hub:** [[Tenancy and RLS]]
-**Source:** `backend/tenancy.py` (200 lines)
+**Source:** `backend/tenancy.py` (295 lines)
 
 ## Imports
 - [[auth]]
 - [[database]]
 - [[models]]
+- [[portfolio_activation]]
 
 ## Tables used
 - [[auth_sessions (table)]]
