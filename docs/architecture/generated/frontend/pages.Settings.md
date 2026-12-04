@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/Settings.jsx` (448 lines)
+**Source:** `frontend/src/pages/Settings.jsx` (449 lines)
 **Exports:** `HistoryBackfillStatus`, `DataSettings`
 
 ## Imports
@@ -29,6 +29,7 @@ generated: true
 - [[i18n (folder)]]
 - [[lib.apiError]]
 - [[lib.brokerPortfolio]]
+- [[lib.format]]
 - [[src.App]]
 - [[src.api]]
 

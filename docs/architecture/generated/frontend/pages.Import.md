@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Onboarding and CSV import]]
-**Source:** `frontend/src/pages/Import.jsx` (664 lines)
+**Source:** `frontend/src/pages/Import.jsx` (665 lines)
 
 ## Imports
 - [[analytics (folder)]]
@@ -24,6 +24,7 @@ generated: true
 - [[hooks.useBrokerPortfolio]]
 - [[i18n (folder)]]
 - [[lib.brokerPortfolio]]
+- [[lib.format]]
 - [[lib.onboardingBrokers]]
 - [[lib.preferencesConfirmation]]
 - [[lib.routes]]

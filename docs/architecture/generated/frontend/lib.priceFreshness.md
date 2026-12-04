@@ -14,8 +14,11 @@ generated: true
 Human-readable quote freshness for the price fields the backend attaches to /portfolio/summary (prices_as_of, price_delay_minutes, price_source) and to each /portfolio/holdings row (price_status, price_as_of, price_source). `locale`/`timeZone` exist for deterministic tests; the app uses the browser…
 
 **Hub:** [[Market data]]
-**Source:** `frontend/src/lib/priceFreshness.js` (63 lines)
+**Source:** `frontend/src/lib/priceFreshness.js` (65 lines)
 **Exports:** `priceFreshnessLine`, `priceFreshnessTitle`, `hasPriceProblem`
+
+## Imports
+- [[lib.format]]
 
 ## Mentioned in docs
 - [[seo/content-drafts/metodika-vypoctu]]

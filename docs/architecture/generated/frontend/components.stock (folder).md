@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Market data]]
-**Source:** `frontend/src/components/stock/` (608 lines)
+**Source:** `frontend/src/components/stock/` (609 lines)
 
 ## Files
 - `frontend/src/components/stock/StockDataTab.jsx`

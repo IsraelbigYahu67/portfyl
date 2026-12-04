@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/components/CashBalanceChart.jsx` (69 lines)
+**Source:** `frontend/src/components/CashBalanceChart.jsx` (70 lines)
 
 ## Imports
 - [[lib.chartTheme]]

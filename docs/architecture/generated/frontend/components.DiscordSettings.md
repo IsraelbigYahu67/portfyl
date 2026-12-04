@@ -12,11 +12,12 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Alerts and integrations]]
-**Source:** `frontend/src/components/DiscordSettings.jsx` (202 lines)
+**Source:** `frontend/src/components/DiscordSettings.jsx` (203 lines)
 
 ## Imports
 - [[components.ui (folder)]]
 - [[i18n (folder)]]
+- [[lib.format]]
 - [[src.api]]
 
 ## Calls backend

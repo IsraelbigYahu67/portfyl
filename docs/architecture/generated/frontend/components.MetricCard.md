@@ -12,12 +12,13 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/components/MetricCard.jsx` (149 lines)
+**Source:** `frontend/src/components/MetricCard.jsx` (150 lines)
 
 ## Imports
 - [[components.reactbits (folder)]]
 - [[hooks.useCountUp]]
 - [[i18n (folder)]]
+- [[lib.format]]
 
 ## Mentioned in docs
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]

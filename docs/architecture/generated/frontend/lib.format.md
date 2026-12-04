@@ -12,8 +12,8 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/lib/format.js` (167 lines)
-**Exports:** `currencyParts`, `formatMoney`, `displayLocale`, `formatQuantity`, `formatPercent`, `formatCompact`, `formatNumber`, `formatShortDate`, `formatTableDate`, `humanizeCode`, `pluralize`, `formatLongDate` …
+**Source:** `frontend/src/lib/format.js` (219 lines)
+**Exports:** `LOCALE_BY_LANGUAGE`, `setFormatLanguage`, `languageLocale`, `dateLocale`, `currencyParts`, `formatMoney`, `displayLocale`, `formatQuantity`, `formatPercent`, `formatCompact`, `formatNumber`, `formatShortDate` …
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-09-13-portfyl-ux-overhaul-roadmap]]

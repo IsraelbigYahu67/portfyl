@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/i18n/` (13383 lines)
+**Source:** `frontend/src/i18n/` (13392 lines)
 
 ## Files
 - `frontend/src/i18n/I18nProvider.jsx`
@@ -25,6 +25,9 @@ generated: true
 - `frontend/src/i18n/messages/nl.js`: Dutch. Keys are the English source text (see ../languages.js for the glossary of anglicisms that stay in English: Dashboard, Insider, broker...).
 - `frontend/src/i18n/messages/pl.js`: Polish. Keys are the English source text (see ../languages.js for the glossary of anglicisms that stay in English: Dashboard, Insider, broker...).
 - `frontend/src/i18n/messages/pt.js`: Portuguese (European). Keys are the English source text (see ../languages.js for the glossary of anglicisms that stay in English).
+
+## Imports
+- [[lib.format]]
 
 ## Mentioned in docs
 - [[operations/press-fact-sheet]]
