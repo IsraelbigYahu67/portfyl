@@ -50,7 +50,15 @@ from tenancy import (
 
 PORTFYL_EDITION = edition_from_env(os.environ)
 configure_sentry(environment=PORTFYL_EDITION.value)
-app = FastAPI(title="Portfyl API", version="1.0.0")
+# The cloud edition publishes no interactive API docs or schema: /docs,
+# /redoc and /openapi.json then fall through to the SPA fallback like any other
+# unknown path. The local edition keeps them for the owner.
+_api_docs_kwargs = (
+    {"docs_url": None, "redoc_url": None, "openapi_url": None}
+    if PORTFYL_EDITION is Edition.CLOUD
+    else {}
+)
+app = FastAPI(title="Portfyl API", version="1.0.0", **_api_docs_kwargs)
 app.state.portfyl_edition = PORTFYL_EDITION
 # Payments exist only in the cloud edition; the local edition never reads the
 # Stripe variables. from_env fails closed on an incomplete cloud config.
@@ -124,10 +132,18 @@ app.add_exception_handler(RequestValidationError, request_validation_error_handl
 
 # The desktop SPA is same-origin (baked into the image), but the native app calls
 # cross-origin from Capacitor's local origins, so those are allowed here;
-# FRONTEND_ORIGIN adds any extras.
-_cors_origins = [
-    "http://localhost:5173",   # Vite dev server
-    "http://localhost:3000",
+# FRONTEND_ORIGIN adds any extras. The Vite dev-server origins are local-only:
+# the cloud edition has no dev server, so allowing them there would only let a
+# page on a developer's localhost call the production API.
+_dev_server_origins = (
+    []
+    if PORTFYL_EDITION is Edition.CLOUD
+    else [
+        "http://localhost:5173",   # Vite dev server
+        "http://localhost:3000",
+    ]
+)
+_cors_origins = _dev_server_origins + [
     "https://localhost",       # Capacitor Android (androidScheme: "https")
     "capacitor://localhost",   # Capacitor default / iOS scheme
 ]
