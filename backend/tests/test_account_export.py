@@ -10,6 +10,7 @@ from fastapi import FastAPI
 
 from models import (
     AllocationTarget,
+    AuditLog,
     Benchmark,
     BenchmarkComponent,
     BrokerBalance,
@@ -37,7 +38,7 @@ from models import (
 from routers.account import export_workspace_data
 from routers.settings import router as settings_router
 from tests.helpers import make_txn
-from workspace_export import build_workspace_export
+from workspace_export import EXPORT_SCHEMA_VERSION, build_workspace_export
 
 
 EXPORTED_AT = datetime(2026, 9, 7, 12, 30, tzinfo=timezone.utc)
@@ -550,3 +551,28 @@ def test_export_has_no_trial_for_a_workspace_that_never_had_one(db_session, requ
     payload = build_workspace_export(db_session, request_context, exported_at=EXPORTED_AT)
 
     assert payload["trial"] is None
+
+
+def _export_audit_rows(db_session):
+    return db_session.query(AuditLog).filter(AuditLog.action == "account.data.exported").all()
+
+
+def test_export_is_audited_once_per_download(db_session, request_context):
+    export_workspace_data(db_session, request_context)
+    (row,) = _export_audit_rows(db_session)
+    assert row.actor_user_id == request_context.user.id
+    assert row.workspace_id == request_context.workspace.id
+    assert row.target_type == "workspace"
+    assert row.target_id == str(request_context.workspace.public_id)
+
+
+def test_export_audit_metadata_holds_no_portfolio_data(db_session, request_context):
+    _seed_export_rows(db_session, request_context)
+    export_workspace_data(db_session, request_context)
+    (row,) = _export_audit_rows(db_session)
+    assert row.event_metadata == {"schema_version": EXPORT_SCHEMA_VERSION}
+
+
+def test_exported_file_does_not_contain_its_own_audit_row(db_session, request_context):
+    payload = json.loads(export_workspace_data(db_session, request_context).body)
+    assert "account.data.exported" not in json.dumps(payload)

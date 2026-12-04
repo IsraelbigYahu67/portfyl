@@ -20,6 +20,7 @@ from account_deletion import (
     get_workspace_deletion,
     send_account_deleted_notice,
 )
+from audit import record_audit_event
 from auth import clear_session_cookie
 from billing_sync import make_stripe_client
 from database import get_db, release_connection
@@ -32,7 +33,7 @@ from tenancy import (
     get_request_context,
     require_csrf,
 )
-from workspace_export import build_workspace_export
+from workspace_export import EXPORT_SCHEMA_VERSION, build_workspace_export
 
 
 logger = logging.getLogger("portfyl.account")
@@ -77,6 +78,17 @@ def export_workspace_data(
 ) -> Response:
     exported_at = datetime.now(timezone.utc)
     payload = build_workspace_export(db, context, exported_at=exported_at)
+    # Recorded after the payload is built so the file never holds its own row.
+    record_audit_event(
+        db,
+        actor_user_id=context.user.id,
+        workspace_id=context.workspace.id,
+        action="account.data.exported",
+        target_type="workspace",
+        target_id=str(context.workspace.public_id),
+        metadata={"schema_version": EXPORT_SCHEMA_VERSION},
+    )
+    db.commit()
     filename = (
         f"portfyl-workspace-{context.workspace.public_id}-"
         f"{exported_at:%Y%m%d}.json"
