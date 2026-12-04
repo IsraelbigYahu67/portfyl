@@ -43,10 +43,19 @@ def firebase_auth_domain(env: Mapping[str, str] | None = None) -> str | None:
     return value if _HOSTNAME_RE.fullmatch(value) else None
 
 
-def _frame_ancestors(env: Mapping[str, str] | None) -> str:
+HSTS_VALUE = "max-age=31536000; includeSubDomains"
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), usb=()"
+
+
+def _is_local_edition(env: Mapping[str, str] | None) -> bool:
+    """Only an explicit "local" edition counts as local; anything else
+    (unset, "cloud", a typo) fails closed to the stricter cloud behaviour."""
     source = os.environ if env is None else env
-    edition = (source.get("PORTFYL_EDITION") or "").strip().lower()
-    return "'self'" if edition == "local" else "'none'"
+    return (source.get("PORTFYL_EDITION") or "").strip().lower() == "local"
+
+
+def _frame_ancestors(env: Mapping[str, str] | None) -> str:
+    return "'self'" if _is_local_edition(env) else "'none'"
 
 
 def build_content_security_policy(env: Mapping[str, str] | None = None) -> str:
@@ -90,7 +99,10 @@ def build_content_security_policy(env: Mapping[str, str] | None = None) -> str:
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
-    """Stamps the approved CSP plus X-Content-Type-Options/Referrer-Policy on
+    """Stamps the approved CSP plus X-Content-Type-Options/Referrer-Policy,
+    X-Frame-Options (SAMEORIGIN local, DENY otherwise), Permissions-Policy and,
+    outside the local edition only, Strict-Transport-Security (never on
+    http://localhost, where it would pin the developer's browser to HTTPS) on
     HTML responses only -- JSON API responses and static assets (images,
     fonts, etc.) are left untouched. Any pre-existing Content-Security-Policy
     header is replaced, not appended to. The policy is built once, when the
@@ -99,6 +111,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     def __init__(self, app, *, env: Mapping[str, str] | None = None) -> None:
         super().__init__(app)
         self._policy = build_content_security_policy(env)
+        self._local = _is_local_edition(env)
 
     async def dispatch(self, request: Request, call_next) -> Response:
         response = await call_next(request)
@@ -107,4 +120,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             response.headers["Content-Security-Policy"] = self._policy
             response.headers["X-Content-Type-Options"] = "nosniff"
             response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+            response.headers["X-Frame-Options"] = "SAMEORIGIN" if self._local else "DENY"
+            response.headers["Permissions-Policy"] = PERMISSIONS_POLICY
+            if not self._local:
+                response.headers["Strict-Transport-Security"] = HSTS_VALUE
         return response

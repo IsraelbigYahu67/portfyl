@@ -214,3 +214,33 @@ def test_spa_shell_has_no_inline_scripts_the_policy_would_block():
     assert collector.scripts, "expected index.html to load scripts"
     assert all(attrs.get("src") for attrs in collector.scripts), collector.scripts
     assert {"src": "/theme-init.js"} in collector.scripts
+
+
+CLOUD_ENV = {"PORTFYL_EDITION": "cloud"}
+LOCAL_ENV = {"PORTFYL_EDITION": "local"}
+
+
+def test_cloud_html_gets_hsts_frame_and_permissions_headers():
+    response = TestClient(_make_app(env=CLOUD_ENV)).get("/html")
+    assert response.headers["strict-transport-security"] == "max-age=31536000; includeSubDomains"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["permissions-policy"] == "camera=(), microphone=(), geolocation=(), usb=()"
+
+
+def test_unknown_edition_fails_closed_to_cloud_headers():
+    response = TestClient(_make_app(env=NO_ENV)).get("/html")
+    assert response.headers["x-frame-options"] == "DENY"
+    assert "strict-transport-security" in response.headers
+
+
+def test_local_edition_never_sends_hsts():
+    response = TestClient(_make_app(env=LOCAL_ENV)).get("/html")
+    assert "strict-transport-security" not in response.headers
+    assert response.headers["x-frame-options"] == "SAMEORIGIN"
+    assert response.headers["permissions-policy"] == "camera=(), microphone=(), geolocation=(), usb=()"
+
+
+def test_json_response_gets_no_new_headers():
+    response = TestClient(_make_app(env=CLOUD_ENV)).get("/api/data")
+    for header in ("strict-transport-security", "x-frame-options", "permissions-policy"):
+        assert header not in response.headers
