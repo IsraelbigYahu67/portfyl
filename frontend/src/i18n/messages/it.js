@@ -1643,4 +1643,6 @@ export default {
   "Choose a portfolio": "Scegli un portafoglio",
   "From broker": "dal broker",
   "Calculated from movements": "calcolato dai movimenti",
+  // combined portfolio view: pages that work with one portfolio
+  "alerts belong to one portfolio": "gli avvisi appartengono a un solo portafoglio",
 };

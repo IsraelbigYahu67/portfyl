@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchHistory, fetchHoldings, fetchStockView } from "../../api";
-import { useCurrency } from "../../App";
+import { useCurrency, usePortfolio } from "../../App";
 import { formatMoney, formatPercent, formatQuantity } from "../../lib/format";
+import CombinedViewNotice from "../CombinedViewNotice";
 import { StockOverview } from "../StockDetail";
 import { AsyncSection } from "../ui";
 import { msg, useT } from "../../i18n/I18nProvider";
@@ -98,6 +99,7 @@ function AboutSection({ description }) {
 
 export function StockOverviewTab({ ticker, overviewData }) {
   const currency = useCurrency()?.currency || "USD";
+  const { isCombined = false } = usePortfolio() ?? {};
   const history = useQuery({
     queryKey: ["history", ticker, "1y"],
     queryFn: () => fetchHistory(ticker, "1y"),
@@ -109,6 +111,8 @@ export function StockOverviewTab({ ticker, overviewData }) {
     queryFn: () => fetchHoldings(currency),
     staleTime: 30_000,
     retry: false,
+    // "Your position" belongs to one portfolio: not fetched in the combined view.
+    enabled: !isCombined,
   });
   // TTM revenue and FCF come from the financials view (the same query, and
   // cache entry, as the Financials tab), so the headline figures match the
@@ -135,9 +139,13 @@ export function StockOverviewTab({ ticker, overviewData }) {
         <AsyncSection isLoading={history.isLoading} error={history.error} onRetry={() => history.refetch()}>
           <HistorySummary history={history.data} ticker={ticker} />
         </AsyncSection>
-        <AsyncSection isLoading={holdings.isLoading} error={holdings.error} onRetry={() => holdings.refetch()}>
-          <PositionSummary ticker={ticker} holding={holding} currency={currency} />
-        </AsyncSection>
+        {isCombined ? (
+          <CombinedViewNotice />
+        ) : (
+          <AsyncSection isLoading={holdings.isLoading} error={holdings.error} onRetry={() => holdings.refetch()}>
+            <PositionSummary ticker={ticker} holding={holding} currency={currency} />
+          </AsyncSection>
+        )}
       </div>
       {overviewData.description ? <AboutSection description={overviewData.description} /> : null}
     </div>

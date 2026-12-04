@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   discordMount: vi.fn(),
   dataMount: vi.fn(),
   apiGet: vi.fn(),
+  isCombined: false,
 }));
 
 vi.mock("../api", () => ({
@@ -33,7 +34,12 @@ vi.mock("../api", () => ({
 vi.mock("../auth/AuthProvider", () => ({ useAuth: () => ({ logout: vi.fn() }) }));
 
 vi.mock("../App", () => ({
-  usePortfolio: () => ({ current: { id: "portfolio-1", name: "Imported portfolio" } }),
+  usePortfolio: () => ({
+    current: mocks.isCombined ? null : { id: "portfolio-1", name: "Imported portfolio" },
+    isCombined: mocks.isCombined,
+    activePortfolios: [{ id: "portfolio-1", name: "Imported portfolio" }, { id: "portfolio-2", name: "Second" }],
+    setCurrentId: vi.fn(),
+  }),
   useCurrency: () => ({ currency: "USD", setCurrency: vi.fn(), rate: 22, rateLoading: false }),
   usePalette: () => ({ palette: "blue", setPalette: vi.fn(), theme: "light", setTheme: vi.fn(), themeStyle: "glass", setThemeStyle: vi.fn() }),
 }));
@@ -62,6 +68,7 @@ function mount(path) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.isCombined = false;
   mocks.fetchT212Status.mockResolvedValue({ connected: false });
   mocks.fetchT212HistoryStatus.mockResolvedValue({ connected: false, run: null });
   mocks.fetchT212Positions.mockResolvedValue({ connected: false, status: "unavailable", as_of: null, currency: "USD", positions: [] });
@@ -444,5 +451,24 @@ describe("Trading 212 fast position snapshot", () => {
     expect(await screen.findByRole("button", { name: "Show positions" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Current positions" })).not.toBeInTheDocument();
     expect(screen.queryByText("AAPL")).not.toBeInTheDocument();
+  });
+});
+
+describe("combined view", () => {
+  it("connections shows the one-portfolio notice and loads no broker status", async () => {
+    mocks.isCombined = true;
+    mount("/settings?section=connections");
+    expect(await screen.findByText("This page works with one portfolio.")).toBeInTheDocument();
+    expect(screen.getByText("Sync schedule")).toBeInTheDocument();
+    expect(screen.queryByText(/IBKR card for/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/eToro card for/)).not.toBeInTheDocument();
+    expect(mocks.fetchT212Status).not.toHaveBeenCalled();
+  });
+
+  it("notifications shows the notice instead of the portfolio's Discord destination", async () => {
+    mocks.isCombined = true;
+    mount("/settings?section=notifications");
+    expect(await screen.findByText("This page works with one portfolio.")).toBeInTheDocument();
+    expect(mocks.discordMount).not.toHaveBeenCalled();
   });
 });

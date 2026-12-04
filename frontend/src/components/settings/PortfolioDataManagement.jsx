@@ -4,6 +4,7 @@ import { Loader2, Trash2 } from "lucide-react";
 
 import { clearAllTransactions } from "../../api";
 import { usePortfolio } from "../../App";
+import CombinedViewNotice from "../CombinedViewNotice";
 import { rich, useT } from "../../i18n/I18nProvider";
 import { getApiErrorMessage } from "../../lib/apiError";
 import { useConfirm } from "../ui/ConfirmDialog";
@@ -31,7 +32,7 @@ export default function PortfolioDataManagement() {
   const queryClient = useQueryClient();
   const confirm = useConfirm();
   const toast = useToast();
-  const { current } = usePortfolio();
+  const { current, isCombined = false } = usePortfolio();
   const [notice, setNotice] = useState(null);
 
   const clearMutation = useMutation({
@@ -59,6 +60,8 @@ export default function PortfolioDataManagement() {
     if (accepted) clearMutation.mutate();
   };
 
+  // Clearing acts on one portfolio, never on "all".
+  if (isCombined) return <CombinedViewNotice />;
   if (!current) return null;
 
   return (

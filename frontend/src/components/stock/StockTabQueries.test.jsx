@@ -43,7 +43,7 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("../../api", () => api);
-vi.mock("../../App", () => ({ useCurrency: () => ({ currency: "USD" }) }));
+vi.mock("../../App", () => ({ useCurrency: () => ({ currency: "USD" }), usePortfolio: () => ({ isCombined: false }) }));
 vi.mock("../StockDetail", () => ({
   StockOverview: ({ data }) => <div>Rendered {data.ticker} view</div>,
 }));

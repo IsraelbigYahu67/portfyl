@@ -69,7 +69,7 @@ function InvestorOnly({ icon }) {
 export default function Dashboard() {
   const t = useT();
   const { currency, rate } = useCurrency();
-  const { current: currentPortfolio } = usePortfolio() ?? {};
+  const { current: currentPortfolio, isCombined = false } = usePortfolio() ?? {};
   const t212 = useT212Sync({ portfolioId: currentPortfolio?.id, currency });
   const queryClient = useQueryClient();
   const { recordPopulatedDashboard } = useRegisteredActivation();
@@ -109,9 +109,12 @@ export default function Dashboard() {
     queryFn: fetchDividends,
   });
 
+  // The local edition's tax signal reads one portfolio (Tax Report stays per
+  // portfolio), so the combined view neither fetches nor shows it.
   const { data: editionSignals } = useQuery({
     queryKey: ["edition-dashboard-signals"],
     queryFn: fetchEditionDashboardSignals,
+    enabled: !isCombined,
   });
 
   // Paid-tier widgets (variant A): only query what this workspace can use, and
@@ -218,14 +221,14 @@ export default function Dashboard() {
   const alerts = derivePortfolioAlerts({
     holdings,
     dividends,
-    taxReport: editionSignals?.taxReport ?? null,
+    taxReport: isCombined ? null : editionSignals?.taxReport ?? null,
     earnings,
     today,
     t,
   });
   const alertsLoading = dl;
   const alertsError = dividendsError;
-  const { isDismissed, dismiss: dismissAlert } = useDismissedAlerts(currentPortfolio?.id);
+  const { isDismissed, dismiss: dismissAlert } = useDismissedAlerts(isCombined ? "all" : currentPortfolio?.id);
   const openAlerts = alerts.filter((alert) => !isDismissed(alert));
   // No signals left (none, or all dismissed): the block is not shown at all.
   // Loading and a failed load still show it, so the user sees the retry.

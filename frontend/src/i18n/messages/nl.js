@@ -1643,4 +1643,6 @@ export default {
   "Choose a portfolio": "Kies een portefeuille",
   "From broker": "van de broker",
   "Calculated from movements": "berekend uit de mutaties",
+  // combined portfolio view: pages that work with one portfolio
+  "alerts belong to one portfolio": "meldingen horen bij één portefeuille",
 };

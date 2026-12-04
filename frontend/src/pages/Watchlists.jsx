@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, BellRing, Plus, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { usePortfolio } from "../App";
+import CombinedViewNotice from "../components/CombinedViewNotice";
 import Select from "../components/ui/Select";
 import {
   checkAlerts,
@@ -110,13 +112,16 @@ function PriceAlertsPanel({ alerts, isLoading, disabledReason, prefillTicker, on
 export default function Watchlists() {
   const t = useT();
   const [prefillTicker, setPrefillTicker] = useState("");
+  const { isCombined = false } = usePortfolio() ?? {};
   const watchlists = useQuery({ queryKey: ["watchlists"], queryFn: fetchWatchlists, staleTime: 30_000 });
-  const alerts = useQuery({ queryKey: ["alerts"], queryFn: fetchAlerts, staleTime: 15_000 });
+  // Alerts and the Discord link belong to one portfolio: skipped in the combined view.
+  const alerts = useQuery({ queryKey: ["alerts"], queryFn: fetchAlerts, staleTime: 15_000, enabled: !isCombined });
   const capabilities = useQuery({ queryKey: ["capabilities"], queryFn: fetchCapabilities, staleTime: 5 * 60_000, retry: false });
-  const webhook = useQuery({ queryKey: ["discord-webhook"], queryFn: fetchDiscordWebhook, staleTime: 30_000, retry: false });
+  const webhook = useQuery({ queryKey: ["discord-webhook"], queryFn: fetchDiscordWebhook, staleTime: 30_000, retry: false, enabled: !isCombined });
   const capabilitySet = new Set(capabilities.data?.capabilities || []);
   let alertDisabledReason = "";
-  if (capabilities.isError || (capabilities.data && !capabilitySet.has("notification_integrations"))) alertDisabledReason = t("notification integrations are not available");
+  if (isCombined) alertDisabledReason = t("alerts belong to one portfolio");
+  else if (capabilities.isError || (capabilities.data && !capabilitySet.has("notification_integrations"))) alertDisabledReason = t("notification integrations are not available");
   else if (!capabilities.data) alertDisabledReason = t("notification capabilities are still loading");
   else if (webhook.isError) alertDisabledReason = t("Discord connection status could not be loaded");
   else if (!webhook.data) alertDisabledReason = t("Discord connection status is still loading");
@@ -129,7 +134,11 @@ export default function Watchlists() {
       <AsyncSection isLoading={watchlists.isLoading} error={watchlists.error} onRetry={() => watchlists.refetch()} loading={<div className="py-16 text-center text-sm text-muted">{t("Loading watchlists…")}</div>} isEmpty={lists.length === 0} empty={<WatchlistEmptyState />}>
         <div className="space-y-6">{lists.map((list) => <WatchlistCard key={list.id} wl={list} onAlert={setPrefillTicker} alertsByTicker={alertsByTicker} alertDisabledReason={alertDisabledReason} />)}</div>
       </AsyncSection>
-      <PriceAlertsPanel alerts={alerts.data || []} isLoading={alerts.isLoading} disabledReason={alertDisabledReason} prefillTicker={prefillTicker} onConsumePrefill={() => setPrefillTicker("")} />
+      {isCombined ? (
+        <div className="mt-6"><CombinedViewNotice /></div>
+      ) : (
+        <PriceAlertsPanel alerts={alerts.data || []} isLoading={alerts.isLoading} disabledReason={alertDisabledReason} prefillTicker={prefillTicker} onConsumePrefill={() => setPrefillTicker("")} />
+      )}
     </div>
   );
 }

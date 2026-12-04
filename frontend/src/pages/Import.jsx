@@ -19,6 +19,7 @@ import {
   undoLastImport,
 } from "../api";
 import BrokerGuides from "../components/import/BrokerGuides";
+import CombinedViewNotice from "../components/CombinedViewNotice";
 import HelpLink from "../components/HelpLink";
 import PreferencesChip from "../components/onboarding/PreferencesChip";
 import { Badge } from "../components/ui/Badge";
@@ -100,7 +101,27 @@ function apiError(error, t) {
 
 const IMPORT_STEPS = [msg("Select source"), msg("Preview changes"), msg("Confirm import"), msg("Result / Undo")];
 
-export default function Import({ focused = false }) {
+// An import always lands in one portfolio. While "All portfolios" is active the
+// page shows only the notice (and fetches nothing) until the user picks one.
+export default function Import(props) {
+  const { isCombined = false } = usePortfolio() ?? {};
+  if (isCombined) {
+    return <ImportCombinedNotice />;
+  }
+  return <ImportContent {...props} />;
+}
+
+function ImportCombinedNotice() {
+  const t = useT();
+  return (
+    <div className="space-y-6 max-w-5xl">
+      <h1 className="text-xl font-bold">{t("Import transactions")}</h1>
+      <CombinedViewNotice />
+    </div>
+  );
+}
+
+function ImportContent({ focused = false }) {
   const t = useT();
   const queryClient = useQueryClient();
   const confirm = useConfirm();

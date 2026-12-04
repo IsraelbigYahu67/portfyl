@@ -12,8 +12,10 @@ const api = vi.hoisted(() => ({
 
 vi.mock("../../api", () => api);
 const state = vi.hoisted(() => ({ currency: "USD" }));
-vi.mock("../../App", () => ({ useCurrency: () => state }));
+const portfolioState = vi.hoisted(() => ({ isCombined: false }));
+vi.mock("../../App", () => ({ useCurrency: () => state, usePortfolio: () => portfolioState }));
 vi.mock("../StockDetail", () => ({ StockOverview: () => <div>Overview KPIs</div> }));
+vi.mock("../CombinedViewNotice", () => ({ default: () => <div>One-portfolio notice</div> }));
 
 const LONG_DESCRIPTION = "Apple designs consumer electronics, software and services. ".repeat(6).trim();
 
@@ -34,6 +36,7 @@ function renderTab(description = "Apple description") {
 beforeEach(() => {
   vi.clearAllMocks();
   state.currency = "USD";
+  portfolioState.isCombined = false;
   api.fetchStockView.mockResolvedValue({ ttm: { revenue: 400e9, fcf: 100e9 } });
   api.fetchHistory.mockResolvedValue({ data: [{ date: "2024-01-01", close: 100 }, { date: "2024-12-31", close: 120 }] });
   api.fetchTransactionsPage.mockResolvedValue({
@@ -98,4 +101,15 @@ it("states truthfully when the researched symbol is not owned", async () => {
   renderTab();
   expect(await screen.findByText("You do not currently own AAPL")).toBeInTheDocument();
   expect(screen.getByText("Overview KPIs")).toBeInTheDocument();
+});
+
+it("stock position section shows notice when combined", async () => {
+  portfolioState.isCombined = true;
+  api.fetchHoldings.mockResolvedValue([{ ticker: "AAPL", shares: 10 }]);
+  renderTab();
+  expect(await screen.findByText("One-portfolio notice")).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Your position" })).not.toBeInTheDocument();
+  expect(screen.getByText("Overview KPIs")).toBeInTheDocument();
+  // The holdings (position) request is skipped in the combined view.
+  expect(api.fetchHoldings).not.toHaveBeenCalled();
 });
