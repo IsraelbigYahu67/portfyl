@@ -98,7 +98,7 @@ def test_full_app_gate_wraps_routing_and_cors_survives_a_429(monkeypatch, db_ses
         headers = {
             "X-Portfyl-Edge-Token": "test-edge-token",
             "CF-Connecting-IP": "203.0.113.9",
-            "Origin": "http://localhost:5173",
+            "Origin": "https://localhost",
         }
         with TestClient(main.app) as client:
             first = client.get("/api/portfolios", headers=headers)
@@ -107,7 +107,7 @@ def test_full_app_gate_wraps_routing_and_cors_survives_a_429(monkeypatch, db_ses
         assert first.status_code == 401  # past the gate, into real (unauthenticated) routing
         assert second.status_code == 429
         assert second.json() == {"code": "rate_limit_exceeded", "rule": "global"}
-        assert second.headers["access-control-allow-origin"] == "http://localhost:5173"
+        assert second.headers["access-control-allow-origin"] == "https://localhost"
         assert second.headers["cache-control"] == "no-store"
     finally:
         main.app.dependency_overrides.clear()

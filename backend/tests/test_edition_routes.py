@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import importlib
 
+import pytest
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.testclient import TestClient
 
 import edge_trust
@@ -115,4 +117,58 @@ def test_cloud_edition_with_billing_enabled_drops_the_test_plan_switch(monkeypat
             "PORTFYL_STRIPE_PRICE_INVESTOR", "PORTFYL_STRIPE_PRICE_PRO", "PORTFYL_APP_URL",
         ):
             monkeypatch.delenv(name, raising=False)
+        _reload_main(monkeypatch, "local")
+
+
+NATIVE_APP_ORIGINS = ["https://localhost", "capacitor://localhost"]
+DEV_SERVER_ORIGINS = ["http://localhost:5173", "http://localhost:3000"]
+
+
+def _cors_origins(app):
+    (middleware,) = [m for m in app.user_middleware if m.cls is CORSMiddleware]
+    return list(middleware.kwargs["allow_origins"])
+
+
+def test_cloud_edition_hides_interactive_api_docs(monkeypatch):
+    try:
+        main = _reload_main(monkeypatch, "cloud")
+        assert main.app.docs_url is None
+        assert main.app.redoc_url is None
+        assert main.app.openapi_url is None
+        paths = {getattr(route, "path", None) for route in main.app.routes}
+        assert {"/docs", "/redoc", "/openapi.json", "/docs/oauth2-redirect"}.isdisjoint(paths)
+        assert main.app.openapi()["paths"]  # schema still builds for the other tests
+    finally:
+        _reload_main(monkeypatch, "local")
+
+
+def test_local_edition_keeps_api_docs(monkeypatch):
+    main = _reload_main(monkeypatch, "local")
+    assert main.app.docs_url == "/docs"
+    assert main.app.openapi_url == "/openapi.json"
+
+
+def test_cloud_cors_allows_only_native_app_origins(monkeypatch):
+    try:
+        monkeypatch.delenv("FRONTEND_ORIGIN", raising=False)
+        main = _reload_main(monkeypatch, "cloud")
+        assert _cors_origins(main.app) == NATIVE_APP_ORIGINS
+    finally:
+        _reload_main(monkeypatch, "local")
+
+
+def test_local_cors_keeps_dev_server_origins(monkeypatch):
+    monkeypatch.delenv("FRONTEND_ORIGIN", raising=False)
+    main = _reload_main(monkeypatch, "local")
+    assert _cors_origins(main.app) == DEV_SERVER_ORIGINS + NATIVE_APP_ORIGINS
+
+
+@pytest.mark.parametrize("edition", ["local", "cloud"])
+def test_frontend_origin_is_appended(monkeypatch, edition):
+    try:
+        monkeypatch.setenv("FRONTEND_ORIGIN", "https://a.example.test, https://b.example.test")
+        main = _reload_main(monkeypatch, edition)
+        assert _cors_origins(main.app)[-2:] == ["https://a.example.test", "https://b.example.test"]
+    finally:
+        monkeypatch.delenv("FRONTEND_ORIGIN", raising=False)
         _reload_main(monkeypatch, "local")
