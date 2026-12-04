@@ -1,3 +1,36 @@
+---
+plan_format: 1
+title: "Portfyl: plán oprav mezer z auditu (roadmapa)"
+status: in-progress
+created: 2026-12-03
+approved: 2026-12-04
+updated: 2026-12-04
+phases:
+  - name: "W1 Bezpečnostní rychlé opravy (K)"
+    status: done
+  - name: "W2 CI a dodavatelský řetězec (K)"
+    status: in-progress
+  - name: "W3 Provoz a odolnost (C + K)"
+    status: todo
+  - name: "W4 Správnost dat a výkon (K)"
+    status: todo
+  - name: "W5 Právo a compliance (P + Z)"
+    status: todo
+  - name: "W6 Připravenost plateb (K)"
+    status: todo
+  - name: "W7 Účet a přihlášení v UI (K)"
+    status: todo
+  - name: "W8 Frontend: vzhled, přístupnost, rychlost (K)"
+    status: todo
+  - name: "W9 SEO a okraj sítě (C + K)"
+    status: todo
+  - name: "W10 Růst a interní nástroje (K + Z)"
+    status: todo
+needs_user:
+  - "W3 (cloud konzole): zkontrolovat deletion protection na Neon projektu, nastavit zálohy mimo Neon a PITR okno (položky 38-40); rozhodnout, zda zdroj PITR nahradí záloha."
+  - "W5: oslovit právníka a rozhodnout Z-body (např. „jen EU“, co s USA)."
+  - "Z-rozhodnutí z opravených faktů auditu: má být přepínač tarifů /api/test-plans dostupný všem uživatelům bety, dokud jsou platby vypnuté?"
+---
 # Portfyl: plán oprav mezer z auditu (roadmapa)
 
 **Vstup:** [[2026-12-03-portfyl-audit-vibe-gaps]] (113 položek ❌/🟡; čísla níže

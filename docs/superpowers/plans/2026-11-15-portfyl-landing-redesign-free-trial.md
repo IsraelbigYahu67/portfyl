@@ -1,3 +1,29 @@
+---
+plan_format: 1
+title: "Landing Redesign + 10-Day Free Trial Implementation Plan"
+status: in-progress
+created: 2026-11-15
+approved: 2026-11-15
+updated: 2026-12-04
+phases:
+  - name: "Task 1/1b/1c: trial backend, broker check, Turnstile"
+    status: done
+  - name: "Task 2: landing structure, copy and styles"
+    status: done
+  - name: "Task 3: trial in the app"
+    status: done
+  - name: "Task 4: legal pages and legal text"
+    status: done
+  - name: "Task 5: screenshots, social images, docs"
+    status: todo
+  - name: "Task 6: integration and verification"
+    status: in-progress
+needs_user:
+  - "Task 5: dodat nové screenshoty produktu (seznam v plánu, sekce „Screenshot list“), z nichž se vygenerují WebP a og obrázky. Do té doby landing používá starší *-live-20260911.png."
+  - "Task 6 Step 4: projít landing v prohlížeči (1440x900 a 390x844, tři jazyky) a změřit Lighthouse Performance (a11y opravy jsou sloučené, b6a386f)."
+  - "Task 6 Step 6: nasadit trial do produkce (migrace → PORTFYL_TRIAL_FINGERPRINT_KEY a PORTFYL_TURNSTILE_SECRET → build s VITE_TURNSTILE_SITE_KEY → deploy)? Trial je v produkci podle poznámky z 2026-11-22 vypnutý (PORTFYL_TRIAL_DAYS=0)."
+  - "Nechat právníka zkontrolovat texty o trialu a hashování e-mailu před otevřením veřejné registrace (docs/legal/poznamky-pro-pravnika.md, bod 10)."
+---
 # Landing Redesign + 10-Day Free Trial Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

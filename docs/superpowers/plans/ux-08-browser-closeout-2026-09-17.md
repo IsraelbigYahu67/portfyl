@@ -1,3 +1,16 @@
+---
+plan_format: 1
+title: "UX 7–8 browser QA follow-up — 2026-09-17"
+status: done
+created: 2026-09-17
+approved: 2026-09-16
+updated: 2026-12-04
+spec: ../specs/2026-09-13-portfyl-ux-product-coherence-design.md
+branch: codex/ux-08-assistant-performance
+phases: []
+needs_user:
+  - "Zbývající důkazy z browser QA (hostovaná cloud Assistant session, reauth přes Firebase při smazání účtu, plný onboarding s novou identitou) nejsou ověřené. Mají se doplnit, nebo je považovat za vědomé omezení?"
+---
 # UX 7–8 browser QA follow-up — 2026-09-17
 
 Branch: `codex/ux-08-assistant-performance`  

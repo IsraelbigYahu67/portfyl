@@ -1,3 +1,25 @@
+---
+plan_format: 1
+title: "Combined Portfolio View (\"Všechna portfolia\") Implementation Plan"
+status: in-progress
+created: 2026-12-01
+approved: 2026-12-03
+updated: 2026-12-04
+spec: ../specs/2026-12-01-portfyl-combined-portfolio-view-design.md
+branch: integrate/combined-view
+phases:
+  - name: "Wave 1: Task 1 (scope dependency), Task 2 (calc core), Task 6 (frontend plumbing)"
+    status: done
+  - name: "Wave 2: Tasks 3-5 (portfolio, analytics, cash routers)"
+    status: done
+  - name: "Wave 3: Task 7 (Transactions, Cash), Task 8 (Dashboard, Allocation, Dividends, Analytics)"
+    status: in-progress
+  - name: "Wave 4: Task 9 (docs, help article, final verification)"
+    status: in-progress
+needs_user:
+  - "Task 8: jsou v kombinovaném režimu hotové i stránky Dividends a Analytics? V gitu je commit jen pro Dashboard a Allocation (48de93f) a pro Transactions a Cash (a9c1ca5)."
+  - "Task 9 Step 4: proběhlo finální ověření po re-integraci main (backend rychlá sada na 3.12, tests/postgres/, npm test, test:cloud, oba buildy)? Není zaznamenáno. Checkboxy v plánu jsou neodškrtnuté."
+---
 # Combined Portfolio View ("Všechna portfolia") Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

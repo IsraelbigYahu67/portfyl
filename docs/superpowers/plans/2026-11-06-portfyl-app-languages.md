@@ -1,3 +1,32 @@
+---
+plan_format: 1
+title: "Portfyl app languages"
+status: done
+created: 2026-11-06
+approved: 2026-11-06
+updated: 2026-12-04
+phases:
+  - name: "Wave 1: i18n core, onboarding language step, Settings picker"
+    status: done
+  - name: "Wave 2: app shell"
+    status: done
+  - name: "Wave 3: auth pages, Pricing"
+    status: done
+  - name: "Wave 4: Dashboard"
+    status: done
+  - name: "Wave 5: Allocation, Analytics, Dividends, Cash"
+    status: done
+  - name: "Wave 6: Transactions, Import"
+    status: done
+  - name: "Wave 7: Stock, Search, Watchlists"
+    status: done
+  - name: "Wave 8: Settings cards, lib messages"
+    status: done
+  - name: "Wave 9: Tax Report (local)"
+    status: done
+needs_user:
+  - "Plán opakovaně uvádí „No browser check yet“ (vlny 1, 8, 9: kontrola stránek v češtině a polštině v prohlížeči). Proběhla tato kontrola?"
+---
 # Portfyl app languages
 
 Date: 2026-11-06. Wave 1 merged to `main` on 2026-11-06 (not deployed).

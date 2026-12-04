@@ -1,3 +1,26 @@
+---
+plan_format: 1
+title: "Portfyl SEO — research and plan"
+status: in-progress
+created: 2026-11-09
+approved: 2026-11-09
+updated: 2026-12-04
+phases:
+  - name: "Wave 0: verify and register (S0-S1)"
+    status: in-progress
+  - name: "Wave 1: crawlable foundation (S2-S5)"
+    status: done
+  - name: "Wave 2: Czech content (S6-S10)"
+    status: in-progress
+  - name: "Wave 3: English, German, comparisons, links (S11-S14)"
+    status: in-progress
+  - name: "Wave 4: instrument/dividend pages, /demo (S15-S16)"
+    status: todo
+needs_user:
+  - "Wave 0 / S1: je doména registrovaná v Google Search Console, Bing Webmaster a Seznam Webmaster a odeslána sitemap.xml? V gitu je jen verifikace Seznamu (6a604f3) a baseline 2026-11-22."
+  - "S12 srovnávací stránky (Portfyl vs Snowball, Sharesight, Parqet, getquin): drafty z 2026-11-30 (0a22e68) čekají na review vlastníka."
+  - "Byl Wave 1 nasazen do produkce (portfyl.com) a ověřen podle deploy poznámek (curl -I, odeslání sitemap)? Plán to uvádí jako nenasazené k 2026-11-09."
+---
 # Portfyl SEO — research and plan
 
 Date: 2026-11-09. Status: **Wave 1 implemented on branch

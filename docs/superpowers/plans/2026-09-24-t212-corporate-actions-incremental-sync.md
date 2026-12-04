@@ -1,3 +1,21 @@
+---
+plan_format: 1
+title: "T212 Corporate Actions, Review Loop, and Incremental Sync Implementation Plan"
+status: done
+created: 2026-09-24
+approved: 2026-09-24
+updated: 2026-12-04
+spec: 2026-09-20-t212-snapshot-first-sync.md
+phases:
+  - name: "Track A: capture, review details, break re-download loop"
+    status: done
+  - name: "Track B: split mapper (gate G1)"
+    status: done
+  - name: "Track C: incremental sync and audits"
+    status: done
+  - name: "Final verification (V1 gates)"
+    status: done
+---
 # T212 Corporate Actions, Review Loop, and Incremental Sync Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

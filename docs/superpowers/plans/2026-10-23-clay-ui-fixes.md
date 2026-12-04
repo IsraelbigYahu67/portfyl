@@ -1,4 +1,20 @@
-﻿# Clay UI/UX Fixes Implementation Plan
+﻿---
+plan_format: 1
+title: "Clay UI/UX Fixes Implementation Plan"
+status: done
+created: 2026-10-23
+approved: 2026-10-23
+updated: 2026-12-04
+spec: ../specs/2026-10-23-clay-ui-audit.md
+phases:
+  - name: "Wave 1: shared building blocks (Tasks 1-2)"
+    status: done
+  - name: "Wave 2: pages (Tasks 3-14)"
+    status: done
+  - name: "Wave 3: re-integrate and re-audit (Task 15)"
+    status: done
+---
+# Clay UI/UX Fixes Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

@@ -1,3 +1,24 @@
+---
+plan_format: 1
+title: "Trading 212 Snapshot-First Synchronization Plan"
+status: done
+created: 2026-09-20
+approved: 2026-09-20
+updated: 2026-12-04
+phases:
+  - name: "Task 1: lock contracts and provider mappings"
+    status: done
+  - name: "Task 2: fast snapshot"
+    status: done
+  - name: "Task 3: resumable history runs"
+    status: done
+  - name: "Task 4: exact split-aware finalization"
+    status: done
+  - name: "Task 5: incremental syncs"
+    status: done
+  - name: "Task 6: workflow UX and operations"
+    status: done
+---
 # Trading 212 Snapshot-First Synchronization Plan
 
 **Status:** In progress. §10 Task 1 (contract-locking fixtures/tests), Task 2

@@ -1,3 +1,20 @@
+---
+plan_format: 1
+title: "Portfyl's Own E-mails, Wave 2 (Account Notices) Implementation Plan"
+status: done
+created: 2026-11-16
+approved: 2026-11-16
+updated: 2026-12-04
+spec: ../specs/2026-11-15-portfyl-own-emails-design.md
+branch: feat/own-emails-w2
+phases:
+  - name: "Wave A: Task 1 (copy, send helper), Task 2 (migration 0028, password change detection)"
+    status: done
+  - name: "Wave B: Task 3 (deletion notices), Task 4 (password_changed hook)"
+    status: done
+  - name: "Wave C: Task 5 (runbook, docs, status)"
+    status: done
+---
 # Portfyl's Own E-mails, Wave 2 (Account Notices) Implementation Plan
 
 **Status:** DONE (2026-11-16). Tasks 1–5 are implemented and merged to `main`. Verified on the merged state: backend fast suite 2247 passed (Python 3.12), PostgreSQL suite 486 passed (local PostgreSQL 16 on port 55441, not the Docker container), `alembic heads` = `EXPECTED_ALEMBIC_HEAD` = `0028_password_changed_seen`, `npm test` and `npm run test:cloud` 1541 passed, `npm run build` and `npm run build:cloud` OK. Changed during execution: `account_deleted` is sent after the purge commit, not before the delete (see Task 3); `main.py` shares `app.state.portfyl_mailer` with the notices (`emails.notify.set_default_mailer`). **Not done:** not deployed (run the migration Job for `0028` first), no real e-mail sent through Brevo; the first-real-send check in `deploy/cloudrun.md` is open. Python 3.14 was not run.

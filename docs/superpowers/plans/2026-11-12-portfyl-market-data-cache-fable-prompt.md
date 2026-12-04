@@ -1,3 +1,14 @@
+---
+plan_format: 1
+title: "Kickoff prompt — market-data cache: adversarial design review + implementation plan"
+status: done
+created: 2026-11-12
+approved: 2026-11-12
+updated: 2026-12-04
+spec: ../specs/2026-11-08-portfyl-market-data-cache-design.md
+branch: docs/market-cache-review
+phases: []
+---
 # Kickoff prompt — market-data cache: adversarial design review + implementation plan
 
 Date: 2026-11-12 · For: Claude Fable 5.2 · Paste everything below the line into a fresh session

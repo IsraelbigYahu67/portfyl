@@ -1,3 +1,15 @@
+---
+plan_format: 1
+title: "UX-07 Product Flows — Verification Record"
+status: superseded
+created: 2026-09-16
+approved: 2026-09-16
+updated: 2026-12-04
+spec: ../specs/2026-09-13-portfyl-ux-product-coherence-design.md
+branch: codex/ux-07-product-flows
+superseded_by: ux-08-browser-closeout-2026-09-17.md
+phases: []
+---
 # UX-07 Product Flows — Verification Record
 
 Date: 2026-09-16

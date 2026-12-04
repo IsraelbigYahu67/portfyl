@@ -1,3 +1,36 @@
+---
+plan_format: 1
+title: "Security Quick Wins (wave 1) Implementation Plan"
+status: in-progress
+created: 2026-12-03
+approved: 2026-12-04
+updated: 2026-12-04
+spec: 2026-12-03-portfyl-vibe-gaps-roadmap.md
+phases:
+  - name: "Task 1: cloud hides API docs and dev CORS"
+    status: done
+  - name: "Task 2: HSTS, X-Frame-Options, Permissions-Policy"
+    status: done
+  - name: "Task 3: safe XML parser"
+    status: done
+  - name: "Task 4: XLSX zip-bomb guard"
+    status: done
+  - name: "Task 5: audit event for data export"
+    status: done
+  - name: "Task 6: every /api route requires a session"
+    status: done
+  - name: "Task 7: supply-chain checks workflow"
+    status: done
+  - name: "Task 8: alerts for Stripe webhook failures"
+    status: done
+  - name: "Task 9: integrate, document, verify"
+    status: in-progress
+needs_user:
+  - "V cloudu aplikovat dvě nové alert policies (Stripe webhook, billing quarantine; ops(billing) 765ca9b)."
+  - "Nastavit v branch protection jako povinné kontroly pip-audit, npm-audit a gitleaks."
+  - "Po nasazení ověřit hlavičky (curl -I https://portfyl.com/: HSTS, X-Frame-Options, Permissions-Policy) a že v cloudu nejsou /docs a /openapi.json."
+  - "Task 9 Step 2: potvrdit výsledek kompletní testovací sady po integraci (backend rychlá sada, tests/postgres/, frontend, oba buildy)."
+---
 # Security Quick Wins (wave 1) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

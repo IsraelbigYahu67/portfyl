@@ -1,3 +1,14 @@
+---
+plan_format: 1
+title: "Free trial: výsledek živého průchodu a nálezy"
+status: done
+created: 2026-11-22
+approved: 2026-11-22
+updated: 2026-12-04
+phases: []
+needs_user:
+  - "Bod 5 (onboarding po smazání účtu a nové registraci): chybí ruční průchod v prohlížeči, kryje ho jen test v AuthProvider.test.jsx. Provést?"
+---
 # Free trial: výsledek živého průchodu a nálezy
 
 Průchod (a až i) proběhl 2026-11-22 ručně v prohlížeči proti lokální cloud edici

@@ -1,4 +1,27 @@
-﻿# Portfyl Activation Analytics Implementation Plan
+﻿---
+plan_format: 1
+title: "Portfyl Activation Analytics Implementation Plan"
+status: in-progress
+created: 2026-09-19
+approved: 2026-09-19
+updated: 2026-12-04
+spec: ../specs/2026-09-19-portfyl-public-demo-activation-readability-design.md
+phases:
+  - name: "Tasks 1-3: event contract, consent, provider and UI"
+    status: done
+  - name: "Tasks 4-6: instrumentation of landing/signup/activation"
+    status: done
+  - name: "Task 7: HTML Content Security Policy"
+    status: done
+  - name: "Task 8: docs, privacy gate, funnels, release verification"
+    status: done
+  - name: "Plan completion gate"
+    status: in-progress
+needs_user:
+  - "Potvrdit v PostHog live debuggeru, že přicházejí jen schválené události bez extra vlastností (poslední neodškrtnutá položka completion gate)."
+  - "Jsou už nastavené produkční proměnné PostHogu (plán je drží nenastavené do uzavření právní brány) a byla právní brána uzavřena?"
+---
+# Portfyl Activation Analytics Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

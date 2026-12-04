@@ -1,3 +1,25 @@
+---
+plan_format: 1
+title: "Portfyl — Sign in with Google"
+status: done
+created: 2026-10-12
+approved: 2026-10-12
+updated: 2026-12-04
+branch: feat/google-sign-in
+phases:
+  - name: "T0: Firebase and Google Cloud console setup"
+    status: done
+  - name: "T1-T3: backend exchange, CSP, browser adapter"
+    status: done
+  - name: "T4-T5: Login/Register UI and deletion reauth"
+    status: done
+  - name: "T6: build, deploy, docs"
+    status: done
+  - name: "T7: end-to-end verification and flag on"
+    status: done
+needs_user:
+  - "Follow-upy z §5 (branded auth doména auth.portfyl.com před veřejným launchem, Link/Unlink Google v Settings, čištění osiřelých Firebase identit) nejsou nikde provedené. Mají se řešit jako samostatný plán?"
+---
 # Portfyl — Sign in with Google
 
 **Date:** 2026-10-12

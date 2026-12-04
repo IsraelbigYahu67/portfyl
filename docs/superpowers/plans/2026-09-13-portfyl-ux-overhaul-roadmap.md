@@ -1,3 +1,30 @@
+---
+plan_format: 1
+title: "Portfyl UX Reliability and Product Coherence — Delivery Roadmap"
+status: done
+created: 2026-09-13
+approved: 2026-09-13
+updated: 2026-12-04
+spec: ../specs/2026-09-13-portfyl-ux-product-coherence-design.md
+branch: codex/ux-08-assistant-performance
+phases:
+  - name: "1 Data trust"
+    status: done
+  - name: "2 Platform state"
+    status: done
+  - name: "3 Responsive shell and a11y"
+    status: done
+  - name: "4 Scalable collections"
+    status: done
+  - name: "5 Non-blocking screener"
+    status: done
+  - name: "6 Portfolio insights"
+    status: done
+  - name: "7 Product flows"
+    status: done
+  - name: "8 Assistant privacy and performance"
+    status: done
+---
 # Portfyl UX Reliability and Product Coherence — Delivery Roadmap
 
 **Spec:** `docs/superpowers/specs/2026-09-13-portfyl-ux-product-coherence-design.md`

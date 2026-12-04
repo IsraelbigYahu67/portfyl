@@ -1,3 +1,29 @@
+---
+plan_format: 1
+title: "Portfyl SaaS & Monetization Master Plan"
+status: in-progress
+created: 2026-09-01
+approved: 2026-09-01
+updated: 2026-12-04
+spec: ../specs/2026-09-01-portfyl-multiuser-foundation-design.md
+phases:
+  - name: "Phase 0: validation, edition boundary, licensing"
+    status: in-progress
+  - name: "Phase 1: secure SaaS foundation"
+    status: done
+  - name: "Phase 2: monetization and onboarding"
+    status: in-progress
+  - name: "Phase 3: paid value and trust"
+    status: todo
+  - name: "Phase 4: private beta"
+    status: in-progress
+  - name: "Phase 5: public founder launch"
+    status: todo
+needs_user:
+  - "Master plán z 2026-09-01 popisuje stav před zavedením Stripe Managed Payments (commity z 2026-10-28; platební části jsou v textu označené jako „superseded“). Má zůstat jako aktuální plán, nebo jen jako historický kontext?"
+  - "Phase 0: proběhly rozhovory s 10-15 uživateli a byly odeslány a zodpovězeny dotazy na komerční licenci tržních dat? Položky jsou v plánu stále neodškrtnuté."
+  - "Phase 4: proběhla soukromá beta s 20-50 uživateli a security review? V plánu je odškrtnutý jen restore drill."
+---
 # Portfyl SaaS & Monetization Master Plan
 
 > **Operational remediation (2026-09-09, after the audit):** Five recurring

@@ -1,3 +1,16 @@
+---
+plan_format: 1
+title: "Branded auth e-mails — handoff of open work (2026-11-15)"
+status: done
+created: 2026-11-15
+approved: 2026-11-15
+updated: 2026-12-04
+spec: ../specs/2026-11-15-portfyl-own-emails-design.md
+branch: feat/branded-auth-domain
+phases: []
+needs_user:
+  - "Bylo v konzoli Firebase (Authentication → Templates → Customize action URL) přepnuto akční URL na https://app.portfyl.com/auth/action? Položka A.4 v textu je neodškrtnutá (API ji 2026-11-15 odmítlo), ale vlastní e-maily přes Brevo na stránku /auth/action už vedou."
+---
 # Branded auth e-mails — handoff of open work (2026-11-15)
 
 **Status:** input for a plan, not a plan. Everything below is unfinished or

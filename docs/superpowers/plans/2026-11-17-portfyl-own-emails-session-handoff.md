@@ -1,3 +1,26 @@
+---
+plan_format: 1
+title: "Portfyl's own e-mails: handoff for the next session (2026-11-17)"
+status: in-progress
+created: 2026-11-17
+approved: 2026-11-17
+updated: 2026-12-04
+spec: ../specs/2026-11-15-portfyl-own-emails-design.md
+phases:
+  - name: "1. Hotovo v main a v produkci (wave 1, review fixes, wave 2)"
+    status: done
+  - name: "2. Opravy a nasazení (tlačítka /auth/action, password-reset-done)"
+    status: in-progress
+  - name: "3. Ověřovací checklist, Brevo tracking, úklid fallbacku"
+    status: todo
+needs_user:
+  - "Nasadit endpoint password-reset-done (commity po 59f401a) a opakovat krok 2 wave 2 checklistu; byl už nasazen?"
+  - "Brevo přepisuje odkazy (sledovací doména sendibt2.com): kontaktovat podporu Brevo o vypnutí sledování kliků u transakčních e-mailů? Uložení nastavení Transactional → Tracking a Retention rules nebylo potvrzeno."
+  - "Dokončit zbylé body ověřovacího checklistu: reset pro neexistující adresu, Outlook/Seznam/Gmail v telefonu, odkaz po 61 minutách, odpověď na support@ z jiné schránky, hlavička List-Unsubscribe."
+  - "account_deleted e-mail nebyl nikdy odeslán (testovací účet naplánován ke smazání 2026-12-17): počkat, nebo zkrátit lhůtu jen na tomto účtu s výslovným souhlasem?"
+  - "Firebase fallback (authEmail.js) odstranit podle logů až po záložním plánu pro Brevo (Free tarif limit 300 e-mailů denně); před veřejnou registrací přejít na placený tarif Brevo."
+  - "Ověřit shodu seznamů beta pozvánek a Cloudflare Access politiky (manage-beta-tester.ps1 -Action list -CheckCloudflare) a opravit poznámky v runbooku (Brevo přepisuje odkazy; PORTFYL_APP_URL pro Stripe má být app.portfyl.com)."
+---
 # Portfyl's own e-mails: handoff for the next session (2026-11-17)
 
 Kontext pro novou session. Stav k 2026-11-17, `origin/main` = `44cb810`. Nic z toho

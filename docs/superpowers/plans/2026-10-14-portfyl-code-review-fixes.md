@@ -1,3 +1,28 @@
+---
+plan_format: 1
+title: "Opravy z hloubkové code review (2026-10-14)"
+status: in-progress
+created: 2026-10-14
+approved: 2026-10-14
+updated: 2026-12-04
+phases:
+  - name: "Vlna 1: A1-A8"
+    status: done
+  - name: "Vlna 2: B1, B2"
+    status: done
+  - name: "Nasazení 1 (bez migrace)"
+    status: todo
+  - name: "Vlna 3: C1 DB CHECK na konečná čísla"
+    status: todo
+  - name: "Nasazení 2 (s migrací)"
+    status: todo
+  - name: "Navazující úklid (legacy CSRF větev, přepnutí dev na Python 3.14)"
+    status: todo
+needs_user:
+  - "Bylo provedeno Nasazení 1 (opravy vln 1 a 2) do produkce a ověřeno podle kontrolního seznamu v plánu? V gitu jsou merge z 2026-10-14, ale ne zmínka o deployi."
+  - "Spustit dotaz z Přílohy A (NaN/Inf v produkci); až vrátí 0 řádků, může začít vlna 3 (C1, migrace). Migrace 0024 už je obsazená (remove_ai_assistant), takže C1 musí dostat nové číslo."
+  - "Úklid R1 (odstranit legacy CSRF větev 30 dní po nasazení) a R2 (po dvou týdnech zelené matrix přepnout dev na Python 3.14): provedeno?"
+---
 # Opravy z hloubkové code review (2026-10-14)
 
 Hloubková review celého repa (stav `main` @ `061a681`) našla 15 problémů.

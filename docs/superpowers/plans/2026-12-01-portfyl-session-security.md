@@ -1,3 +1,23 @@
+---
+plan_format: 1
+title: "Portfyl session security: devices, sign-in alerts, idle timeout"
+status: in-progress
+created: 2026-12-01
+approved: 2026-12-01
+updated: 2026-12-04
+branch: integrate/session-security
+phases:
+  - name: "Wave 1: schema a idle timeout (Task 1)"
+    status: done
+  - name: "Wave 2: API, sign-in alert, Settings UI (Tasks 2-4)"
+    status: done
+  - name: "Wave 3: integrace a dokumentace (Task 5)"
+    status: in-progress
+needs_user:
+  - "Plán je v textu stále „DRAFT, awaiting owner approval“ a navržená rozhodnutí D1-D3 (idle timeout 14 dní, ukládat jen kód země bez IP, pravidlo pro e-mail o novém přihlášení) jsou implementována. Potvrdit, že je schvalujete."
+  - "Zapnout v Cloudflare zónové nastavení IP Geolocation (aby chodil CF-IPCountry); je to nezbytné pro zemi u sessions."
+  - "Task 5: provést ruční kontrolu přes dva profily prohlížeče (dvě sessions, odhlášení jedné) a nasadit: nejdřív migrační Job (0031), pak služba. Bylo nasazeno?"
+---
 # Portfyl session security: devices, sign-in alerts, idle timeout
 
 Status: **DRAFT, awaiting owner approval** (2026-12-01).

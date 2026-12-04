@@ -1,3 +1,35 @@
+---
+plan_format: 1
+title: "Broker integrace, fáze 1: implementační plán"
+status: in-progress
+created: 2026-10-16
+approved: 2026-10-16
+updated: 2026-12-04
+spec: ../../research/2026-10-16-broker-integrations.md
+phases:
+  - name: "Task 0: vzorky exportů a otevřené otázky (founder)"
+    status: todo
+  - name: "Tasks 1-2: import foundation, instrument resolver"
+    status: done
+  - name: "Tasks 3-4: IBKR Flex XML a Flex sync"
+    status: done
+  - name: "Task 5: Degiro CSV"
+    status: done
+  - name: "Tasks 6-7: Schwab a Fidelity CSV"
+    status: skipped
+  - name: "Tasks 8, 10: eToro klient, router a auto-sync"
+    status: done
+  - name: "Task 9: XTB XLSX"
+    status: done
+  - name: "Task 11: frontend (návody, formáty, eToro)"
+    status: done
+  - name: "Task 12: integrace, PostgreSQL gate, dokumentace"
+    status: todo
+needs_user:
+  - "Task 0: byly staženy a anonymizovány reálné exporty (IBKR, Degiro, XTB, eToro) a zapsány odpovědi do backend/tests/fixtures/brokers/README.md? Položky v plánu jsou neodškrtnuté, ale Degiro/XTB opravy podle reálných layoutů přišly 2026-10-29 (10bb108)."
+  - "Task 12: proběhl integrační gate (rebase, PostgreSQL suite, ruční test v prohlížeči pro každý broker, aktualizace dokumentace)? Mám plán uzavřít jako done?"
+  - "Schwab a Fidelity byly 2026-11-15 vědomě odstraněny (a0c33ea); potvrdit, že Tasks 6 a 7 se již nemají provádět."
+---
 # Broker integrace, fáze 1: implementační plán
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

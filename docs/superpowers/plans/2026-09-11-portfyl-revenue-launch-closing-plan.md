@@ -1,3 +1,25 @@
+---
+plan_format: 1
+title: "Portfyl → Revenue-Generating SaaS: Consolidated Closing Plan"
+status: in-progress
+created: 2026-09-11
+approved: 2026-09-11
+updated: 2026-12-04
+phases:
+  - name: "2.1 Controller identity"
+    status: todo
+  - name: "2.2 Commercial market-data licence"
+    status: todo
+  - name: "2.3 Payment provider integration"
+    status: in-progress
+  - name: "2.4 Publish legal pages"
+    status: in-progress
+  - name: "2.5 Flip pricing page live and widen access"
+    status: todo
+needs_user:
+  - "Je plán ještě aktuální? Volba platebního poskytovatele padla na Stripe Managed Payments (01bc872 2026-10-19, 86f82f5 2026-10-28), ale položky v 2.1, 2.2 a 2.5 nejsou odškrtnuté. Které z nich jsou hotové (identita správce, licence tržních dat, otevření přístupu)?"
+  - "Byly odeslány dotazy na licenci tržních dat (EODHD, Twelve Data) a odpověděli poskytovatelé?"
+---
 # Portfyl → Revenue-Generating SaaS: Consolidated Closing Plan
 
 **Status date:** 2026-09-11

@@ -1,3 +1,13 @@
+---
+plan_format: 1
+title: "UX-04 Scalable Collections Verification"
+status: done
+created: 2026-09-13
+approved: 2026-09-13
+updated: 2026-12-04
+spec: ../specs/2026-09-13-portfyl-ux-product-coherence-design.md
+phases: []
+---
 # UX-04 Scalable Collections Verification
 
 Date: 2026-09-13

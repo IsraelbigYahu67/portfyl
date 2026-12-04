@@ -1,3 +1,26 @@
+---
+plan_format: 1
+title: "Pět mini ukázek na úvodní stránce, potom smazání plného dema: implementační plán"
+status: done
+created: 2026-11-18
+approved: 2026-11-18
+updated: 2026-12-04
+branch: feature/landing-mini-dema-5-smazat-demo
+phases:
+  - name: "S1: sdílené panely ukázek, data a refaktor /demo (vlna 1)"
+    status: done
+  - name: "S2: rámeček mini ukázek, texty, analytika (vlna 1)"
+    status: done
+  - name: "S3: pět živých mini ukázek (vlna 2)"
+    status: done
+  - name: "S4: smazání veřejného /demo ve frontendu (vlna 3)"
+    status: done
+  - name: "S5: 301 přesměrování /demo na serveru (vlna 3)"
+    status: done
+needs_user:
+  - "Po spuštění sledovat v PostHog události landing_minidemo_used a signup_cta_clicked/signup_started oproti období před smazáním /demo (otázka O3 v plánu)."
+  - "V sekcích S1-S5 zůstaly neodškrtnuté závěrečné kroky „Ověření a commit“ (6 x [ ]); implementace je v main. Odškrtnout, nebo ověření zopakovat?"
+---
 # Pět mini ukázek na úvodní stránce, potom smazání plného dema: implementační plán
 
 > **Pro agenty, kteří plán provádějí:** povinný doplňkový skill je superpowers:subagent-driven-development (doporučeno) nebo superpowers:executing-plans. Kroky jsou zaškrtávací (`- [ ]`). Každá sekce běží ve vlastním git worktree a na vlastní větvi (viz „Větve a izolace“).

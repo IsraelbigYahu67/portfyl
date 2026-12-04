@@ -1,3 +1,32 @@
+---
+plan_format: 1
+title: "Portfyl → new Google Cloud account (free-trial credits) Plan"
+status: in-progress
+created: 2026-10-11
+approved: 2026-10-11
+updated: 2026-12-04
+branch: chore/gcp-new-account
+phases:
+  - name: "Wave 0: manual sign-in and billing"
+    status: done
+  - name: "Wave 1: empty infrastructure in new project"
+    status: done
+  - name: "Wave 2: deploy dark and test"
+    status: done
+  - name: "Wave 3: cutover"
+    status: done
+  - name: "Wave 4: decommission old compute"
+    status: done
+  - name: "Wave 5: fully leave old project (optional)"
+    status: todo
+  - name: "Day-75 checklist"
+    status: todo
+  - name: "Track S: one-off credit spending"
+    status: todo
+needs_user:
+  - "Do 2026-12-26 povýšit nový účet Google Cloud na placený (nevyužitý kredit zůstane) a vrátit `gcloud run services update portfyl --min-instances=0`, pokud byl zvýšen."
+  - "Rozhodnout, zda se provede nepovinná Wave 5 (přesun šifrovacího klíče a případně Firebase Auth ze starého projektu) a zda se využije Track S (jednorázové čerpání kreditu); starý projekt portfyl-cloud-fstxby musí do rozhodnutí zůstat naživu."
+---
 # Portfyl → new Google Cloud account (free-trial credits) Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

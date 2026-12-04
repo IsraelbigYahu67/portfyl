@@ -1,3 +1,26 @@
+---
+plan_format: 1
+title: "Portfyl growth channels: traffic and SEO beyond the SEO plan"
+status: in-progress
+created: 2026-11-28
+approved: 2026-11-29
+updated: 2026-12-04
+phases:
+  - name: "Wave 0: akce majitele bez kódu (G6, G7, G8)"
+    status: todo
+  - name: "Wave 1: kalkulačky 1-3, nápověda 1-7, share karta, video fasáda"
+    status: done
+  - name: "Wave 2: registrace nápovědy, in-app odkazy, kalkulačky 4-6 a EN"
+    status: done
+  - name: "Wave 3: referral program (W3-a) a sdílené odkazy (W3-b)"
+    status: in-progress
+needs_user:
+  - "Wave 0 (bez kódu): rozjet komunity (G6), building in public a BetaList (G7) a fact sheet s adresáři (G8; fact sheet v docs/ops existuje, 510f8e8). Co z toho je hotové?"
+  - "D1: co dostane referrer, který už platí (Stripe credit)? Je nutný test v Stripe sandboxu, zda Managed Payments zákaznický kredit umožňují; do té doby se odměna jen eviduje."
+  - "D2: kde bude tlačítko roční karty (Dashboard nebo Analytics) a potvrdit výchozí procenta a váhy bez částek."
+  - "W3-b (read-only sdílené odkazy) čeká na tři podmínky: práva k tržním datům pro veřejné zobrazení, security review a řádky izolační matice; navíc po sloučení W3-a. Zapnout PORTFYL_REFERRALS_ENABLED až po zapnutí plateb."
+  - "D3-D6: potvrdit doporučení (syntetické ceny ve videích, stavba veřejně pod vlastním jménem, cesty nápovědy /napoveda/ /en/help/ /de/hilfe/, kalkulačky nejdřív česky)."
+---
 # Portfyl growth channels: traffic and SEO beyond the SEO plan
 
 Date: 2026-11-28. Status: **plan, nothing built.** The owner picked these

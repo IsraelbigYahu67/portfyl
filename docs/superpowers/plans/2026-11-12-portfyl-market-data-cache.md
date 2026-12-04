@@ -1,3 +1,23 @@
+---
+plan_format: 1
+title: "Market-Data Store v1 Implementation Plan"
+status: draft
+created: 2026-11-12
+updated: 2026-12-04
+spec: ../specs/2026-11-08-portfyl-market-data-cache-design.md
+phases:
+  - name: "Wave 0: schema, role, grants, package skeleton"
+    status: todo
+  - name: "Wave 1: store modules and frontend hook"
+    status: todo
+  - name: "Wave 2: wiring the call sites"
+    status: todo
+  - name: "Wave 3: purge, documentation, final proof"
+    status: todo
+needs_user:
+  - "Plán je podle bannerové poznámky (2026-11-25) zastaralý a nic z něj nebylo implementováno. Chcete ho obnovit (je nutné přečíslovat migraci a znovu ověřit předpoklady vůči aktuálnímu kódu), nebo zrušit (abandoned)?"
+  - "Rozhodnutí zakladatele z §16 specu (market-data cache) jsou stále otevřená."
+---
 # Market-Data Store v1 Implementation Plan
 
 > **ZASTARALÉ (2026-11-25): nic z tohoto plánu není implementováno.** Složka

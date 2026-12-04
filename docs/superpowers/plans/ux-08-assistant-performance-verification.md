@@ -1,3 +1,14 @@
+---
+plan_format: 1
+title: "UX-08 Assistant Privacy and Performance — Verification Record"
+status: done
+created: 2026-09-16
+approved: 2026-09-16
+updated: 2026-12-04
+spec: ../specs/2026-09-13-portfyl-ux-product-coherence-design.md
+branch: codex/ux-08-assistant-performance
+phases: []
+---
 # UX-08 Assistant Privacy and Performance — Verification Record
 
 ## Latest continuation — 2026-09-16 (OPEN)
