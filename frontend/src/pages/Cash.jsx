@@ -382,7 +382,7 @@ export default function Cash() {
           ) : balance.isLoading ? (
             <Card><SkeletonRows rows={2} cols={2} /></Card>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               {(balance.data?.portfolios ?? []).map((entry) => (
                 <PortfolioCashCard
                   key={entry.portfolio.id}
@@ -476,13 +476,13 @@ export default function Cash() {
             required
           />
           <input
-            className="input flex-1"
+            className="input min-w-[10rem] flex-1 max-sm:basis-full"
             placeholder={t("Note")}
             aria-label={t("Note")}
             value={form.note}
             onChange={(e) => setForm({ ...form, note: e.target.value })}
           />
-          <button className="btn-primary" type="submit" disabled={add.isPending || (isCombined && !targetId)}>
+          <button className="btn-primary max-sm:w-full" type="submit" disabled={add.isPending || (isCombined && !targetId)}>
             {add.isPending ? t("Adding…") : t("Add")}
           </button>
         </form>

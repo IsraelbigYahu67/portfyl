@@ -97,6 +97,21 @@ describe("Cash in the combined view", () => {
     expect(screen.getByText(/Differs from your recorded history/i)).toBeInTheDocument();
   });
 
+  it("keeps at least 24px between the per-portfolio raised cards", async () => {
+    renderCash();
+    const label = await screen.findByText("From broker");
+    const grid = label.closest(".grid");
+    expect(grid).toHaveClass("gap-6");
+    expect(grid).not.toHaveClass("gap-4");
+  });
+
+  it("gives the note field a full row on phones", async () => {
+    renderCash();
+    await screen.findByText("From broker");
+    expect(screen.getByLabelText("Note")).toHaveClass("min-w-[10rem]", "flex-1", "max-sm:basis-full");
+    expect(screen.getByRole("button", { name: /^add$/i })).toHaveClass("max-sm:w-full");
+  });
+
   it("syncs the Trading 212 portfolio explicitly from its card", async () => {
     renderCash();
     const sync = await screen.findByRole("button", { name: /sync now/i });

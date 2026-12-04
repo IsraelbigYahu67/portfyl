@@ -49,6 +49,8 @@ beforeEach(() => {
 it("price alerts show the notice and are not fetched when combined", async () => {
   renderPage();
   expect(await screen.findByText("This page works with one portfolio.")).toBeInTheDocument();
+  // The notice names the section it replaces.
+  expect(screen.getByRole("status", { name: "Price Alerts" })).toBeInTheDocument();
   expect(screen.queryByRole("region", { name: "Price Alerts" })).not.toBeInTheDocument();
   expect(api.fetchAlerts).not.toHaveBeenCalled();
   expect(api.fetchDiscordWebhook).not.toHaveBeenCalled();

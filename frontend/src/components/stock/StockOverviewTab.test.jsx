@@ -15,7 +15,7 @@ const state = vi.hoisted(() => ({ currency: "USD" }));
 const portfolioState = vi.hoisted(() => ({ isCombined: false }));
 vi.mock("../../App", () => ({ useCurrency: () => state, usePortfolio: () => portfolioState }));
 vi.mock("../StockDetail", () => ({ StockOverview: () => <div>Overview KPIs</div> }));
-vi.mock("../CombinedViewNotice", () => ({ default: () => <div>One-portfolio notice</div> }));
+vi.mock("../CombinedViewNotice", () => ({ default: ({ title }) => <div>One-portfolio notice{title ? ` (${title})` : ""}</div> }));
 
 const LONG_DESCRIPTION = "Apple designs consumer electronics, software and services. ".repeat(6).trim();
 
@@ -107,7 +107,7 @@ it("stock position section shows notice when combined", async () => {
   portfolioState.isCombined = true;
   api.fetchHoldings.mockResolvedValue([{ ticker: "AAPL", shares: 10 }]);
   renderTab();
-  expect(await screen.findByText("One-portfolio notice")).toBeInTheDocument();
+  expect(await screen.findByText("One-portfolio notice (Your position)")).toBeInTheDocument();
   expect(screen.queryByRole("region", { name: "Your position" })).not.toBeInTheDocument();
   expect(screen.getByText("Overview KPIs")).toBeInTheDocument();
   // The holdings (position) request is skipped in the combined view.

@@ -98,6 +98,7 @@ function AboutSection({ description }) {
 }
 
 export function StockOverviewTab({ ticker, overviewData }) {
+  const t = useT();
   const currency = useCurrency()?.currency || "USD";
   const { isCombined = false } = usePortfolio() ?? {};
   const history = useQuery({
@@ -140,7 +141,7 @@ export function StockOverviewTab({ ticker, overviewData }) {
           <HistorySummary history={history.data} ticker={ticker} />
         </AsyncSection>
         {isCombined ? (
-          <CombinedViewNotice />
+          <CombinedViewNotice flat title={t("Your position")} />
         ) : (
           <AsyncSection isLoading={holdings.isLoading} error={holdings.error} onRetry={() => holdings.refetch()}>
             <PositionSummary ticker={ticker} holding={holding} currency={currency} />
