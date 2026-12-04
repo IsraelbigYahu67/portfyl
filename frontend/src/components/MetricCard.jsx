@@ -4,6 +4,7 @@ import { Info } from "lucide-react";
 import SpotlightCard from "./reactbits/SpotlightCard";
 import { useT } from "../i18n/I18nProvider";
 import { useCountUp } from "../hooks/useCountUp";
+import { dateLocale } from "../lib/format";
 
 const TOOLTIP_GAP = 8;
 const VIEWPORT_PADDING = 12;
@@ -116,7 +117,7 @@ function InfoIcon({ info }) {
 function MetricValue({ value, countUp }) {
   const isNumber = countUp && typeof value === "number" && Number.isFinite(value);
   const animated = useCountUp(isNumber ? value : 0, { enabled: isNumber });
-  return isNumber ? animated.toLocaleString("en-US", { maximumFractionDigits: 0 }) : value;
+  return isNumber ? animated.toLocaleString(dateLocale(), { maximumFractionDigits: 0 }) : value;
 }
 
 export default function MetricCard({ icon: Icon, label, value, sub, positive, negative, loading, info, countUp = false }) {

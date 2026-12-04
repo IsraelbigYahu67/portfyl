@@ -21,7 +21,7 @@ import {
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { rich, useI18n, useT } from "../i18n/I18nProvider";
 import { BILLING_STATUS_KEY, billingStatusQuery } from "../lib/billingStatusQuery";
-import { formatMoney } from "../lib/format";
+import { formatMoney, formatLocalDateTime } from "../lib/format";
 import AnalyticsPreferences from "../analytics/AnalyticsPreferences";
 import AuthMethodDivider from "./auth/AuthMethodDivider";
 
@@ -322,7 +322,7 @@ export default function DataPrivacySettings() {
           <div className="text-sm font-medium text-loss">{t("Delete workspace")}</div>
           {deletion?.scheduled ? (
             <p className="text-xs text-muted mt-1">
-              {t("Deletion is scheduled for {date}.", { date: new Date(deletion.execute_after).toLocaleString() })}{" "}
+              {t("Deletion is scheduled for {date}.", { date: formatLocalDateTime(deletion.execute_after) })}{" "}
               {t("Your data and export remain available until then.")}
             </p>
           ) : (

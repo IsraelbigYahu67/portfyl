@@ -1,5 +1,5 @@
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
-import { formatMoney, formatShortDate } from "../lib/format";
+import { formatLongDate, formatMoney, formatShortDate } from "../lib/format";
 import { AXIS_TICK_STYLE, GRID_STROKE } from "../lib/chartTheme";
 
 // Cash holds flat between events and jumps on each deposit/withdrawal/trade, so
@@ -17,7 +17,7 @@ function CashTooltip({ active, payload, currency }) {
   const p = payload[0].payload;
   return (
     <div className="bg-surface-card-elevated border border-hairline rounded-xl shadow-pop px-3 py-2 text-xs">
-      <div className="text-muted">{p.date}</div>
+      <div className="text-muted">{formatLongDate(p.date)}</div>
       <div className="font-sans tabular-nums font-semibold text-ink">{formatMoney(p.balance, currency)}</div>
     </div>
   );
@@ -28,7 +28,7 @@ export default function CashBalanceChart({ data = [], currency = "USD" }) {
   return (
     <div className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <AreaChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="cashFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--brand)" stopOpacity={0.2} />
@@ -43,6 +43,7 @@ export default function CashBalanceChart({ data = [], currency = "USD" }) {
             tickLine={false}
             interval="preserveStartEnd"
             minTickGap={24}
+            padding={{ right: 8 }}
             tick={{ ...AXIS_TICK_STYLE, fontFamily: "JetBrains Mono Variable" }}
           />
           <YAxis

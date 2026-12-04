@@ -14,6 +14,7 @@ import { IBKRFlexGuide } from "./BrokerKeyGuides";
 import { rich, translate, useT } from "../../i18n/I18nProvider";
 
 import { IBKR_FLEX_SECTIONS } from "../../lib/ibkrFlex";
+import { formatLocalDate, formatLocalDateTime } from "../../lib/format";
 
 export { IBKR_FLEX_SECTIONS };
 export { IBKRFlexGuide } from "./BrokerKeyGuides";
@@ -216,8 +217,8 @@ export default function IBKRConnectionCard({ portfolioId, portfolioName }) {
             )}
             <div className="space-y-2 rounded-lg bg-surface-hover p-4 text-sm">
               <div className="flex justify-between"><span className="text-muted">{t("Token")}</span><span className="font-mono text-ink">{status.token_preview}</span></div>
-              {status.last_synced_at && <div className="flex justify-between"><span className="text-muted">{t("Last synced")}</span><span>{new Date(status.last_synced_at).toLocaleString()}</span></div>}
-              <div className="flex justify-between"><span className="text-muted">{t("Connected since")}</span><span>{status.connected_at ? new Date(status.connected_at).toLocaleDateString() : "—"}</span></div>
+              {status.last_synced_at && <div className="flex justify-between"><span className="text-muted">{t("Last synced")}</span><span>{formatLocalDateTime(status.last_synced_at)}</span></div>}
+              <div className="flex justify-between"><span className="text-muted">{t("Connected since")}</span><span>{status.connected_at ? formatLocalDate(status.connected_at) : "—"}</span></div>
               <div className="flex items-center justify-between pt-1"><span className="text-muted">{t("Auto-sync")} <span className="ml-2 text-xs">{t("checks on the schedule below")}</span></span><Toggle checked={status.auto_sync} onChange={(value) => autoSyncMutation.mutate(value)} disabled={autoSyncMutation.isPending} aria-label={t("IBKR auto-sync")} /></div>
             </div>
             <IBKRSyncOutcome result={syncResult} />

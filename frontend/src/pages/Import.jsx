@@ -37,6 +37,7 @@ import { msg, rich, useT } from "../i18n/I18nProvider";
 // A copy of the repo-root sample_portfolio.csv (samplePortfolio.test.js keeps
 // the two identical); Vite will not serve the root file in dev or Vitest.
 import SAMPLE_NATIVE from "../assets/sample_portfolio.csv?raw";
+import { formatLocalDateTime } from "../lib/format";
 
 
 function downloadSample() {
@@ -368,7 +369,7 @@ function ImportContent({ focused = false }) {
             <div>
               <p className="font-semibold text-sm">{t("Your last import can be undone")}</p>
               <p className="text-xs text-muted mt-1">
-                {t("Available until {time} unless the portfolio changes.", { time: new Date(undo.expires_at).toLocaleString() })}
+                {t("Available until {time} unless the portfolio changes.", { time: formatLocalDateTime(undo.expires_at) })}
               </p>
             </div>
           </div>
@@ -651,7 +652,7 @@ function ImportContent({ focused = false }) {
                   : t("{count} previous transactions removed.", { count: result.removed })}
               </p>
             )}
-            {result.undo?.available && <p className="mt-1 text-xs text-muted">{t("Undo available until {time}.", { time: new Date(result.undo.expires_at).toLocaleString() })}</p>}
+            {result.undo?.available && <p className="mt-1 text-xs text-muted">{t("Undo available until {time}.", { time: formatLocalDateTime(result.undo.expires_at) })}</p>}
             <button type="button" onClick={viewPortfolio} className="btn-primary mt-3 text-sm">{t("View portfolio")}</button>
             <button onClick={() => { setFile(null); setResult(null); setStage("select"); }} className="mt-3 text-xs text-muted hover:text-ink">{t("Import another file →")}</button>
             <Link to="/settings?section=data" className="ml-4 mt-3 inline-block text-xs text-muted hover:text-ink">{t("Manage portfolio data")}</Link>
