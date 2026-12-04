@@ -17,6 +17,7 @@ Tiny thread-safe, size-bounded TTL cache for the expensive yfinance-backed endpo
 **Source:** `backend/cache.py` (219 lines)
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]

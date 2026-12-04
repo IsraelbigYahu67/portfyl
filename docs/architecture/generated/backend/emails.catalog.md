@@ -17,6 +17,7 @@ E-mail copy model: kinds, content shape, languages, English source copy.
 **Source:** `backend/emails/catalog.py` (218 lines)
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

@@ -39,6 +39,7 @@ Verified, immediate workspace (and, with its last workspace, account) deletion.
 - [[compliance/data-processing-inventory]]
 - [[compliance/private-test-retention-policy]]
 - [[operations/withdrawal-refund]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]

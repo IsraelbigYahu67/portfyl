@@ -15,6 +15,9 @@ generated: true
 **Source:** `.github/workflows/ci.yml` (133 lines)
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]

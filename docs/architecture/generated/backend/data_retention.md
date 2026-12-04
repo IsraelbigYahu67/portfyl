@@ -29,6 +29,8 @@ Bounded cleanup for operational records with an approved private-test TTL.
 - [[usage_reservations (table)]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]
 - [[superpowers/plans/2026-09-24-t212-corporate-actions-incremental-sync]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]

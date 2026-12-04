@@ -17,4 +17,5 @@ Structured logging: secret redaction + request/job correlation ids.
 **Source:** `backend/logging_setup.py` (107 lines)
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]

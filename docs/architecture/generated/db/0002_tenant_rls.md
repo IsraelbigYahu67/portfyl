@@ -44,6 +44,7 @@ Enable and force tenant row-level security.
 - [[workspaces (table)]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[security/tenant-isolation-matrix]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]

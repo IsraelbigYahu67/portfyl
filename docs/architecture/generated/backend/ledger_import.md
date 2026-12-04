@@ -28,6 +28,7 @@ Append a broker API's ledger rows to a portfolio, once.
 - [[transactions (table)]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]

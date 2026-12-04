@@ -14,3 +14,6 @@ generated: true
 **Hub:** [[Frontend structure]]
 **Source:** `frontend/src/components/BrokerIcon.jsx` (51 lines)
 **Exports:** `primaryBroker`
+
+## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]

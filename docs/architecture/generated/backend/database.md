@@ -19,6 +19,7 @@ generated: true
 - [[0031_session_country]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
 - [[superpowers/plans/2026-09-24-t212-corporate-actions-incremental-sync]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
@@ -31,6 +32,8 @@ generated: true
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-09-07-portfyl-onboarding-import-safety-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]

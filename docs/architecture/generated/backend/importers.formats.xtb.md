@@ -14,13 +14,16 @@ generated: true
 XTB xStation 5 Account History export (XLSX), cash-operations sheet.
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `backend/importers/formats/xtb.py` (168 lines)
+**Source:** `backend/importers/formats/xtb.py` (183 lines)
 
 ## Imports
+- [[importers.archive_limits]]
 - [[importers.base]]
 - [[importers.dividends]]
 - [[importers.instruments]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/o-nas]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]

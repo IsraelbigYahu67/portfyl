@@ -25,3 +25,4 @@ Server-side record that a person accepted the Terms at sign-up.
 ## Mentioned in docs
 - [[compliance/data-processing-inventory]]
 - [[legal/poznamky-pro-pravnika]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]

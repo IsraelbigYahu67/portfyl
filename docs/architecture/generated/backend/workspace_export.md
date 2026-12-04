@@ -47,7 +47,9 @@ Versioned, allow-listed workspace data portability export.
 
 ## Mentioned in docs
 - [[compliance/data-processing-inventory]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-09-07-portfyl-public-trust-compliance]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]
 - [[superpowers/plans/2026-09-24-t212-corporate-actions-incremental-sync]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]

@@ -29,6 +29,7 @@ Workspace-scoped, single-use recovery point for the latest CSV import.
 - [[workspace_settings (table)]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]

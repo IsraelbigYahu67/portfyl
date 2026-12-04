@@ -20,6 +20,7 @@ syntax=docker/dockerfile:1
 - [[compliance/2026-11-06-privacy-notice-review]]
 - [[operations/activation-analytics-browser-check]]
 - [[operations/posthog-activation-analytics]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]

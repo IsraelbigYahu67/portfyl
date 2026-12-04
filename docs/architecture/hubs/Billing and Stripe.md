@@ -24,6 +24,7 @@ Billing is switched off until `PORTFYL_BILLING_ENABLED=1` is set. While it is of
 - **Referrer who already pays**: a live subscription wins, so a Pro grant adds nothing for them. The owner wants a Stripe credit for that case, but Stripe's Managed Payments documentation neither confirms nor rules out a customer credit balance or a discount on a subscription (checked 2026-11-29), so it must first be tested in the sandbox. For now such a reward is only recorded as earned (`stripe_credit` / `earned`) and not applied on Stripe. The switch `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` (default `0`) has no implementation.
 - **Test switch**: [[routers.test_plans]] (`/api/test-plans`) stores a plan choice in the workspace settings. It is mounted only when billing is off (see the bottom of [[main]]).
 - **Frontend**: [[pages.Pricing]] shows plans and prices ([[lib.planPrices]]) and calls billing or test-plans. [[lib.billingStatusQuery]] reads `/api/billing/status`, and [[components.UpgradePrompt]] is shown when a feature needs a higher plan.
+- **Billing alerts.** `deploy/monitoring-policies.json` has two policies for this area: "Portfyl billing sync quarantined" (the billing error log keys) and "Stripe webhook rejected" (`/api/billing/webhook` with status 400 or more). They must be applied to Cloud Monitoring before `PORTFYL_BILLING_ENABLED=1`; see the Stripe Managed Payments section of `deploy/cloudrun.md`.
 
 ## Key code
 - [[routers.billing]]: checkout, confirm, change-plan, portal, status and the signed webhook.

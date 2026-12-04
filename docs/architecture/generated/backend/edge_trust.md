@@ -21,3 +21,4 @@ Cloud-only origin-authentication contract: Cloudflare overwrites any client-supp
 
 ## Mentioned in docs
 - [[finished]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]

@@ -24,6 +24,7 @@ Own project name: without it both this file and docker-compose.postgres-dev.yml
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/ux-07-product-flows-verification]]
 - [[superpowers/plans/ux-08-assistant-performance-verification]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]

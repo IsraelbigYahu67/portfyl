@@ -31,6 +31,7 @@ generated: true
 - [[compliance/data-processing-inventory]]
 - [[ideas]]
 - [[operations/posthog-activation-analytics]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-11-15-branded-auth-emails-handoff]]

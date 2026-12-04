@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Backend]]
-**Source:** `backend/main.py` (526 lines)
+**Source:** `backend/main.py` (542 lines)
 
 ## Mounts routers
 - [[routers.account]]
@@ -92,6 +92,7 @@ generated: true
 
 ## Mentioned in docs
 - [[operations/scheduler-monitoring]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
@@ -105,6 +106,7 @@ generated: true
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-11-17-portfyl-own-emails-session-handoff]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-04-portfyl-cash-model-design]]

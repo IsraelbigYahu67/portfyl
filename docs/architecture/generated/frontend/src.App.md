@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/App.jsx` (474 lines)
+**Source:** `frontend/src/App.jsx` (492 lines)
 **Exports:** `usePalette`, `resolveDark`, `useCurrency`, `usePortfolio`
 
 ## Imports
@@ -42,6 +42,7 @@ generated: true
 - [[routers.portfolios]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-11-06-portfyl-app-languages]]
 - [[superpowers/plans/2026-11-09-portfyl-seo]]

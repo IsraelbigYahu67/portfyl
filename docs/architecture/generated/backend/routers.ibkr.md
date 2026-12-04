@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `backend/routers/ibkr.py` (798 lines)
+**Source:** `backend/routers/ibkr.py` (799 lines)
 **API prefix:** `/api/broker/ibkr`
 
 ## Endpoints
@@ -35,6 +35,7 @@ generated: true
 - [[models]]
 - [[private_loop]]
 - [[rate_limit]]
+- [[safe_xml]]
 - [[tenancy]]
 - [[trials]]
 
@@ -52,6 +53,8 @@ generated: true
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]
 - [[superpowers/specs/2026-11-14-onboarding-broker-connect-design]]

@@ -78,7 +78,9 @@ Markdown outside the vault; its top headings are listed below.
 ## Mentioned in docs
 - [[compliance/2026-11-06-privacy-notice-review]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
+- [[operations/dependency-policy]]
 - [[operations/press-fact-sheet]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/comparison-notes]]
 - [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/porovnani-portfyl-vs-snowball-analytics]]
@@ -100,6 +102,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-13-broker-sync-schedule-design]]
 - [[superpowers/specs/2026-07-18-portfyl-mobile-design]]

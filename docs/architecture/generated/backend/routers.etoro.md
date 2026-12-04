@@ -48,4 +48,5 @@ eToro connection via the Public API with the user's personal (Read) key.
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/specs/2026-11-14-onboarding-broker-connect-design]]

@@ -28,5 +28,6 @@ generated: true
 
 ## Mentioned in docs
 - [[legal/poznamky-pro-pravnika]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]

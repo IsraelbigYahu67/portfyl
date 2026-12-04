@@ -21,4 +21,5 @@ Sentry error monitoring -- opt-in via SENTRY_DSN, a no-op without it.
 
 ## Mentioned in docs
 - [[compliance/data-processing-inventory]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]

@@ -12,11 +12,12 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/pages/Cash.jsx` (449 lines)
+**Source:** `frontend/src/pages/Cash.jsx` (577 lines)
 
 ## Imports
 - [[components.CashBalanceChart]]
 - [[components.MetricCard]]
+- [[components.PortfolioTag]]
 - [[components.ui (folder)]]
 - [[hooks.useT212Sync]]
 - [[i18n (folder)]]

@@ -76,6 +76,7 @@ generated: true
 
 ## Mentioned in docs
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[research/t212-corporate-action-encoding]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/metodika-vypoctu]]
@@ -97,6 +98,7 @@ generated: true
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]
 - [[superpowers/plans/2026-11-22-free-trial-findings]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-04-portfyl-cash-model-design]]

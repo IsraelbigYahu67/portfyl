@@ -30,6 +30,7 @@ Trusted request, workspace, and portfolio authorization dependencies.
 - [[workspaces (table)]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[security/tenant-isolation-matrix]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]

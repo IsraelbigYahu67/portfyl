@@ -12,13 +12,15 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Market data]]
-**Source:** `frontend/src/pages/Watchlists.jsx` (136 lines)
+**Source:** `frontend/src/pages/Watchlists.jsx` (145 lines)
 
 ## Imports
+- [[components.CombinedViewNotice]]
 - [[components.ui (folder)]]
 - [[components.watchlists (folder)]]
 - [[i18n (folder)]]
 - [[lib.apiError]]
+- [[src.App]]
 - [[src.api]]
 
 ## Calls backend

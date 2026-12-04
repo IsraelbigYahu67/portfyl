@@ -27,5 +27,6 @@ Operator CLI for private-beta invitations.
 - [[users (table)]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]

@@ -17,4 +17,5 @@ Validation of user-supplied Discord webhook URLs.
 **Source:** `backend/discord_webhooks.py` (76 lines)
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]

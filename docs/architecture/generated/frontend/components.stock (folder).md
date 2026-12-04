@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Market data]]
-**Source:** `frontend/src/components/stock/` (600 lines)
+**Source:** `frontend/src/components/stock/` (608 lines)
 
 ## Files
 - `frontend/src/components/stock/StockDataTab.jsx`
@@ -24,6 +24,7 @@ generated: true
 - `frontend/src/components/stock/ValuationHistoryCharts.jsx`
 
 ## Imports
+- [[components.CombinedViewNotice]]
 - [[components.StockDetail]]
 - [[components.ui (folder)]]
 - [[i18n (folder)]]

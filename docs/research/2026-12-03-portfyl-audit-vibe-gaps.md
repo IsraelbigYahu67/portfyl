@@ -320,6 +320,17 @@ Slabá místa jsou tři:
 - **Stripe:** SCA při obnově předplatného, stavy paused a refunded, potvrzovací e-maily o zrušení.
 - **Smlouvy:** DPA s Brevo, Neonem a Cloudflare; DPF certifikace US dodavatelů.
 
+## Opraveno ve vlně 1 (2026-12-04, v kódu, zatím nenasazeno)
+
+- **12 Interní nástroje:** cloud už nemá `/docs`, `/redoc` ani `/openapi.json` a CORS nepovoluje vývojové adresy. `/health` zůstává veřejný.
+- **26 Bezpečnostní hlavičky:** HTML dostává `Permissions-Policy`, `X-Frame-Options` a mimo lokální edici HSTS. Po nasazení musí `curl -sI https://portfyl.com/` ukázat právě jednu hlavičku `strict-transport-security` (Cloudflare může přidat vlastní).
+- **29 Nahrané soubory:** sdílený parser odmítá `DOCTYPE`/`ENTITY` a XLSX se před otevřením kontroluje na zip-bombu.
+- **3 / 31 / 80 Klíče v gitu a audit závislostí:** workflow `security.yml` (pip-audit, npm audit, gitleaks) a Dependabot jsou přidané. První běh bude červený: pip-audit hlásí 8 nálezů ve 4 balíčcích (certifi, opentelemetry-api, pyasn1, soupsieve), npm audit 10 nálezů v dodávaných závislostech (firebase, dompurify, follow-redirects, re2js, react-router, websocket-driver). Oprava změní lockfiles a `package.json`, takže je to samostatný úkol. Gitleaks může označit jednorázový `oobCode` v `.playwright-mcp`.
+- **36 Audit trail:** export dat zapisuje událost `account.data.exported`. Vytvoření broker připojení je podle plánu už auditované, původní poznámka byla chybná.
+- **Tři opravy plánování z roadmapy:** broker připojení už byla auditovaná, Flex importér už měl ochranu proti DOCTYPE (nově jen sdílená), a Capacitor origins (`https://localhost`, `capacitor://localhost`) musí zůstat povolené.
+- **Mezera:** test `test_auth_coverage.py` kontroluje jen `/api`; interní cesty `/internal/jobs/*` chrání bearer token a test je nehlídá.
+- **Zbývá z vlny 1:** nasadit a ověřit hlavičky a `/docs`, aplikovat dvě alertovací politiky v GCP, rozhodnout o povinných kontrolách v branch protection (až po opravě nálezů).
+
 ## Related
 
 - [[Portfyl]]

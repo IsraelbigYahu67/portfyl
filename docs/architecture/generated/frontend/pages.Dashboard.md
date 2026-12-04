@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/pages/Dashboard.jsx` (657 lines)
+**Source:** `frontend/src/pages/Dashboard.jsx` (660 lines)
 
 ## Imports
 - [[analytics (folder)]]

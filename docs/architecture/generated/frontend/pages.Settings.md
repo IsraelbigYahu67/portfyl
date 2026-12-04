@@ -12,11 +12,12 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/Settings.jsx` (430 lines)
+**Source:** `frontend/src/pages/Settings.jsx` (448 lines)
 **Exports:** `HistoryBackfillStatus`, `DataSettings`
 
 ## Imports
 - [[components.BrokerPositionSnapshot]]
+- [[components.CombinedViewNotice]]
 - [[components.DataPrivacySettings]]
 - [[components.DiscordSettings]]
 - [[components.HelpLink]]
@@ -36,6 +37,7 @@ generated: true
 
 ## Mentioned in docs
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]

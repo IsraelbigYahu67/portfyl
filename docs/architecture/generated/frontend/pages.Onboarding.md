@@ -32,6 +32,7 @@ generated: true
 - [[routers.portfolios]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/specs/2026-11-14-onboarding-broker-connect-design]]

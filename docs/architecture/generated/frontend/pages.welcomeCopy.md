@@ -18,6 +18,7 @@ generated: true
 ## Mentioned in docs
 - [[ideas]]
 - [[operations/press-fact-sheet]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/rozlozeni-portfolia]]
 - [[seo/content-drafts/sledovani-dividend]]
@@ -27,3 +28,4 @@ generated: true
 - [[superpowers/plans/2026-11-09-portfyl-seo]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]

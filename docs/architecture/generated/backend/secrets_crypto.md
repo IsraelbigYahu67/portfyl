@@ -21,4 +21,5 @@ Envelope-encryption cipher for secrets stored at rest.
 
 ## Mentioned in docs
 - [[operations/press-fact-sheet]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]

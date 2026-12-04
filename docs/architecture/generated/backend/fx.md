@@ -23,6 +23,7 @@ Per-transaction FX snapshots: rate from txn currency to CZK on txn date.
 - [[market_data]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]

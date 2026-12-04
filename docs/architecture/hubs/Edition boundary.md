@@ -17,6 +17,7 @@ One codebase ships two products. `PORTFYL_EDITION=local` is the owner's private 
 - Frontend: Vite resolves the alias `@edition-manifest` to [[editions.local]] or [[editions.cloud]] at build time ([[frontend.vite.config (js)]]). [[src.App]] takes `EDITION_ROUTES`, `EDITION_NAVIGATION` and `EditionShell` from that manifest and filters the route entries with [[editions.filter]] using the runtime capabilities. Local-only API calls live in [[editions.localApi]] and a mobile-preview toggle in [[editions.viewMode]].
 - Plan limits (Free / Investor / Pro) build on these classes in [[entitlements]] and [[plans]]; see [[Billing and Stripe]].
 - Build and test commands: `npm run build` / `npm test` (local) and `npm run build:cloud` / `npm run test:cloud` (cloud). Run all four for edition-sensitive changes. See [[Testing]].
+- The cloud edition serves no API documentation: `FastAPI(...)` in [[main]] gets `docs_url`, `redoc_url` and `openapi_url` set to `None`, and its CORS list holds only `https://localhost`, `capacitor://localhost` and `FRONTEND_ORIGIN`. The Vite dev origins (`localhost:5173`, `:3000`) and `/docs` exist in local only.
 
 ## Why it is built this way
 - A UI-only hide would be unsafe: a cloud user could still call a hidden endpoint. So the routes themselves are absent in cloud.

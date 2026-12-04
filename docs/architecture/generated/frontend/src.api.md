@@ -14,7 +14,7 @@ generated: true
 Axios client: injects `portfolio_id`, `X-Workspace-ID` and `X-CSRF-Token` (see PORTFOLIO_AGNOSTIC_PREFIXES); almost every backend call goes through here.
 
 **Hub:** [[Frontend structure]] · [[Backend]]
-**Source:** `frontend/src/api.js` (502 lines)
+**Source:** `frontend/src/api.js` (515 lines)
 **API helpers:** 129 exported, 112 mapped to a router
 
 ## Imports
@@ -47,6 +47,7 @@ Axios client: injects `portfolio_id`, `X-Workspace-ID` and `X-CSRF-Token` (see P
 
 ## Mentioned in docs
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/porovnani-portfolia-s-indexem]]
 - [[seo/content-drafts/twr-vs-xirr]]

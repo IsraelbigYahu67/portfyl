@@ -15,4 +15,5 @@ generated: true
 **Source:** `backend/schemas.py` (52 lines)
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]

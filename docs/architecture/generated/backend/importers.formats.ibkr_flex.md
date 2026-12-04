@@ -14,16 +14,20 @@ generated: true
 IBKR Activity Flex Query XML -> ledger rows (stocks/ETFs, cash, splits).
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `backend/importers/formats/ibkr_flex.py` (378 lines)
+**Source:** `backend/importers/formats/ibkr_flex.py` (375 lines)
 
 ## Imports
 - [[currency_codes]]
 - [[importers.base]]
 - [[importers.dividends]]
 - [[importers.instruments]]
+- [[safe_xml]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/o-nas]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]

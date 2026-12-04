@@ -18,6 +18,7 @@ Provider-neutral cloud plan capabilities and resource limits.
 
 ## Mentioned in docs
 - [[operations/press-fact-sheet]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/comparison-notes]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/metodika-vypoctu]]

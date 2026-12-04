@@ -12,10 +12,11 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Edition boundary]]
-**Source:** `frontend/src/pages/TaxReport.jsx` (685 lines)
+**Source:** `frontend/src/pages/TaxReport.jsx` (702 lines)
 **Exports:** `czRowStatus`
 
 ## Imports
+- [[components.CombinedViewNotice]]
 - [[components.MetricCard]]
 - [[components.StockDetail]]
 - [[components.ui (folder)]]

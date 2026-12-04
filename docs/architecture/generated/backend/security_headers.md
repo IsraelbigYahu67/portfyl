@@ -14,15 +14,17 @@ generated: true
 Content-Security-Policy and related headers for rendered SPA HTML. See docs/superpowers/plans/2026-09-19-portfyl-activation-analytics.md Task 7 for the approved policy text -- only PostHog's EU ingestion/asset hosts, plus the Firebase/Google and Sentry hosts the app already depends on, are allowed in connect-src.
 
 **Hub:** [[Secrets and security]]
-**Source:** `backend/security_headers.py` (111 lines)
+**Source:** `backend/security_headers.py` (128 lines)
 
 ## Imports
 - [[turnstile]]
 
 ## Mentioned in docs
 - [[ideas]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-11-09-portfyl-seo]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]

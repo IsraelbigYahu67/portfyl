@@ -14,7 +14,7 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/cloudrun.md` (1501 lines)
+**Source:** `deploy/cloudrun.md` (1510 lines)
 
 ## Headings
 - Cloud Run deploy — Neon PostgreSQL + Firebase identity, multi-instance
@@ -83,6 +83,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[operations/posthog-activation-analytics]]
 - [[operations/press-fact-sheet]]
 - [[operations/private-beta-access]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
@@ -100,6 +101,8 @@ Markdown outside the vault; its top headings are listed below.
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-11-17-portfyl-own-emails-session-handoff]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]
 - [[superpowers/specs/2026-09-05-portfyl-rate-limiting-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

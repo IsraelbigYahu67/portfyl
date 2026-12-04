@@ -20,6 +20,7 @@ generated: true
 
 ## Mentioned in docs
 - [[operations/billing-verification-2026-09-05]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]

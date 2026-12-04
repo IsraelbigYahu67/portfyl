@@ -12,10 +12,11 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Onboarding and CSV import]]
-**Source:** `frontend/src/pages/Import.jsx` (643 lines)
+**Source:** `frontend/src/pages/Import.jsx` (664 lines)
 
 ## Imports
 - [[analytics (folder)]]
+- [[components.CombinedViewNotice]]
 - [[components.HelpLink]]
 - [[components.import (folder)]]
 - [[components.onboarding (folder)]]
@@ -33,6 +34,7 @@ generated: true
 - [[routers.portfolio]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]

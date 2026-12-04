@@ -12,9 +12,10 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/pages/Transactions.jsx` (362 lines)
+**Source:** `frontend/src/pages/Transactions.jsx` (406 lines)
 
 ## Imports
+- [[components.PortfolioTag]]
 - [[components.StockDetail]]
 - [[components.TradeNoteModal]]
 - [[components.ui (folder)]]

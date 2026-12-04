@@ -43,3 +43,6 @@ Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and th
 ## Mentioned in docs
 - [[compliance/data-processing-inventory]]
 - [[operations/billing-verification-2026-09-05]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]

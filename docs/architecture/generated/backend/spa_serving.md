@@ -18,5 +18,7 @@ How the built SPA (frontend/dist) is served, and what search engines may index. 
 
 ## Mentioned in docs
 - [[operations/posthog-activation-analytics]]
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-11-09-portfyl-seo]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]

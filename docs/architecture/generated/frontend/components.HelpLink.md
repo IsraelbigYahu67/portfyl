@@ -20,3 +20,6 @@ Link from the app to a public help-centre article. Cloud only: the local edition
 - [[editions.cloud]]
 - [[i18n (folder)]]
 - [[lib.helpArticles]]
+
+## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]

@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Broker importers and sync]] · [[Frontend structure]]
-**Source:** `frontend/src/hooks/useT212Sync.js` (123 lines)
+**Source:** `frontend/src/hooks/useT212Sync.js` (128 lines)
 **Exports:** `T212_HISTORY_ACTIVE_STATES`, `useT212Sync`
 
 ## Imports

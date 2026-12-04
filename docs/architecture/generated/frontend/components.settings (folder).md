@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/settings/` (1433 lines)
+**Source:** `frontend/src/components/settings/` (1436 lines)
 
 ## Files
 - `frontend/src/components/settings/BottomNavSetting.jsx`
@@ -30,6 +30,7 @@ generated: true
 ## Imports
 - [[analytics (folder)]]
 - [[auth.AuthProvider]]
+- [[components.CombinedViewNotice]]
 - [[components.HelpLink]]
 - [[components.layout (folder)]]
 - [[components.ui (folder)]]

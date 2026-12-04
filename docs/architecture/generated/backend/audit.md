@@ -22,3 +22,7 @@ Security audit trail helpers.
 
 ## Tables used
 - [[audit_logs (table)]]
+
+## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]

@@ -14,7 +14,7 @@ generated: true
 Workspace data portability and verified deletion endpoints.
 
 **Hub:** [[Account deletion and data lifecycle]]
-**Source:** `backend/routers/account.py` (172 lines)
+**Source:** `backend/routers/account.py` (184 lines)
 **API prefix:** `/api/account`
 **Mounted inside:** `routers.settings` (served under `/api/settings`)
 
@@ -26,6 +26,7 @@ Workspace data portability and verified deletion endpoints.
 
 ## Imports
 - [[account_deletion]]
+- [[audit]]
 - [[auth]]
 - [[billing_sync]]
 - [[database]]
@@ -36,5 +37,7 @@ Workspace data portability and verified deletion endpoints.
 - [[workspace_export]]
 
 ## Mentioned in docs
+- [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/comparison-notes]]
+- [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/specs/2026-09-07-portfyl-data-export-account-deletion-design]]

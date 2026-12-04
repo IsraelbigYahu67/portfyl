@@ -14,7 +14,7 @@ generated: true
 Help article 6 (growth plan G2): several portfolios in one workspace. Written from backend/routers/portfolios.py (create, rename, delete), backend/plans.py (portfolio and broker-connection limits), backend/broker_sources.py, the frontend components/PortfolioSwitcher.jsx, hooks/useBrokerPortfolio.js…
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/content/bodies/napoveda-vice-portfolii.jsx` (92 lines)
+**Source:** `frontend/src/pages/content/bodies/napoveda-vice-portfolii.jsx` (132 lines)
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
