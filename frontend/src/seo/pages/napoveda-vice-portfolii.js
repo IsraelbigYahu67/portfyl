@@ -6,10 +6,10 @@
 export default {
   path: "/napoveda/vice-portfolii/",
   language: "cs",
-  title: "Více portfolií v Portfylu: vytvoření, přepnutí, smazání",
-  description: "Jak v Portfylu vytvořit, přepnout, přejmenovat a smazat portfolio. Proč se data brokerů neukládají dohromady a kolik portfolií dovolují jednotlivé plány.",
+  title: "Více portfolií v Portfylu: vytvoření, přepnutí, společný přehled",
+  description: "Jak v Portfylu vytvořit, přepnout, přejmenovat a smazat portfolio, jak funguje společný přehled Všechna portfolia a kolik portfolií dovolují jednotlivé plány.",
   targetQuery: "více portfolií v jedné aplikaci více brokerů",
-  lastmod: "2026-11-29",
+  lastmod: "2026-12-04",
   body: "napoveda-vice-portfolii",
   adviceNote: false,
 };
