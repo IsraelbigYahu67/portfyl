@@ -135,7 +135,7 @@ export default function Watchlists() {
         <div className="space-y-6">{lists.map((list) => <WatchlistCard key={list.id} wl={list} onAlert={setPrefillTicker} alertsByTicker={alertsByTicker} alertDisabledReason={alertDisabledReason} />)}</div>
       </AsyncSection>
       {isCombined ? (
-        <div className="mt-6"><CombinedViewNotice /></div>
+        <div className="mt-6"><CombinedViewNotice title={t("Price Alerts")} /></div>
       ) : (
         <PriceAlertsPanel alerts={alerts.data || []} isLoading={alerts.isLoading} disabledReason={alertDisabledReason} prefillTicker={prefillTicker} onConsumePrefill={() => setPrefillTicker("")} />
       )}

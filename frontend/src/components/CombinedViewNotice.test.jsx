@@ -34,6 +34,30 @@ describe("CombinedViewNotice", () => {
     expect(setCurrentId).toHaveBeenCalledWith("p-2");
   });
 
+  it("renders an optional title as the status label", () => {
+    state.value = { isCombined: true, activePortfolios: PORTFOLIOS, setCurrentId };
+    render(<CombinedViewNotice title="Your position" />);
+    expect(screen.getByRole("heading", { name: "Your position" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Your position" })).toBeInTheDocument();
+  });
+
+  it("has no heading without a title", () => {
+    state.value = { isCombined: true, activePortfolios: PORTFOLIOS, setCurrentId };
+    render(<CombinedViewNotice />);
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+  });
+
+  it("sizes to its content with one shared max width, raised or flat", () => {
+    state.value = { isCombined: true, activePortfolios: PORTFOLIOS, setCurrentId };
+    const { rerender } = render(<CombinedViewNotice />);
+    let notice = screen.getByRole("status");
+    expect(notice).toHaveClass("card", "max-w-3xl", "self-start");
+    rerender(<CombinedViewNotice flat />);
+    notice = screen.getByRole("status");
+    expect(notice).toHaveClass("bg-surface", "rounded-xl", "max-w-3xl", "self-start");
+    expect(notice).not.toHaveClass("card");
+  });
+
   it("uses no legacy color classes", async () => {
     expect(await legacyColorClassesIn(new URL("./CombinedViewNotice.jsx", import.meta.url))).toEqual([]);
   });
