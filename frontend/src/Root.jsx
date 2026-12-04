@@ -76,7 +76,7 @@ export default function Root({ location, contentPages }) {
   // Tracker/App.jsx tree), so consent survives route switches and never
   // depends on an authenticated session.
   return <AnalyticsProvider>
-    <RouteBoundary key={routeKey}><Suspense fallback={LOADING}>
+    <RouteBoundary key={routeKey} fullScreen><Suspense fallback={LOADING}>
       {legal ? <Legal page={legal} /> : retiredDemo ? <RetiredDemo /> : showWelcome ? <Welcome language={welcomeLanguage} /> : contentPage && ContentRoute ? <ContentRoute page={contentPage} pages={contentPages ?? CONTENT_PAGES} /> : <Tracker />}
     </Suspense></RouteBoundary>
     {/* On a landing or content page the consent text follows the page language. */}

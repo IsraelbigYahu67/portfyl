@@ -4,6 +4,8 @@ docs/superpowers/plans/2026-11-09-portfyl-seo.md (Wave 1, S3)."""
 
 from __future__ import annotations
 
+import json
+import os
 import pathlib
 
 import pytest
@@ -342,3 +344,80 @@ def test_the_spa_fallback_route_serves_content_pages_end_to_end(content_dist):
     assert redirect.status_code == 301 and redirect.headers["location"] == "/sledovani-portfolia-trading-212/?x=1"
     assert tracker.headers["x-robots-tag"] == spa_serving.NOINDEX and "Sledování" not in tracker.text
     assert unknown.headers["x-robots-tag"] == spa_serving.NOINDEX and "Sledování" not in unknown.text
+
+
+# --- Real 404 for paths the app does not serve (dist/app-routes.json) ---
+
+APP_ROUTES = ["/", "/dashboard", "/en", "/settings", "/stock/:ticker", "/onboarding/preview"]
+
+
+@pytest.fixture
+def routed_dist(dist):
+    (pathlib.Path(dist) / "app-routes.json").write_text(json.dumps(APP_ROUTES), encoding="utf-8")
+    return dist
+
+
+@pytest.mark.parametrize("path", ["dashboard", "settings", "settings/", "Settings", "stock/AAPL", "stock/BRK.B", "onboarding/preview/"])
+def test_a_path_the_app_serves_keeps_status_200(routed_dist, path):
+    response = _spa_file_response(path, routed_dist, host=spa_serving.TRACKER_HOST)
+
+    assert response.status_code == 200
+    assert response.path.endswith("index.html")
+
+
+@pytest.mark.parametrize("path", ["nonsense", "settings/extra", "stock", "stock/A/B", "dashboard//", "fr/"])
+def test_an_unknown_path_gets_the_app_shell_with_status_404(routed_dist, path):
+    response = _spa_file_response(path, routed_dist, host=PUBLIC)
+
+    assert response.status_code == 404
+    assert response.path.endswith("index.html")
+    assert "prerendered" not in response.path
+    assert response.headers["x-robots-tag"] == spa_serving.NOINDEX
+
+
+def test_the_404_body_is_the_app_shell_so_react_can_draw_the_page(routed_dist):
+    app = FastAPI()
+
+    @app.get("/{full_path:path}")
+    def fallback(full_path: str, request: Request):
+        return _spa_file_response(full_path, routed_dist, host=spa_serving.TRACKER_HOST)
+
+    client = TestClient(app)
+    missing = client.get("/no-such-page")
+    known = client.get("/stock/AAPL")
+
+    assert missing.status_code == 404
+    assert missing.text == "<!doctype html><div id=root></div>"
+    assert known.status_code == 200
+
+
+def test_without_the_route_list_every_path_keeps_status_200(dist):
+    response = _spa_file_response("nonsense", dist, host=PUBLIC)
+
+    assert response.status_code == 200
+
+
+def test_an_unreadable_route_list_is_ignored(dist):
+    (pathlib.Path(dist) / "app-routes.json").write_text("not json", encoding="utf-8")
+
+    assert _spa_file_response("nonsense", dist, host=PUBLIC).status_code == 200
+
+
+def test_prerendered_pages_real_files_and_redirects_are_unaffected_by_the_route_list(routed_dist):
+    assert _spa_file_response("en/", routed_dist, host=PUBLIC).status_code == 200
+    assert _spa_file_response("de/", routed_dist, host=PUBLIC).status_code == 200
+    assert _spa_file_response("robots.txt", routed_dist, host=PUBLIC).status_code == 200
+    assert _spa_file_response("logo.png", routed_dist, host=PUBLIC).status_code == 200
+    assert _spa_file_response("en", routed_dist, host=PUBLIC).status_code == 301
+    assert _spa_file_response("demo/x", routed_dist, host=PUBLIC).status_code == 301
+    assert _spa_file_response("robots.txt", routed_dist, host="localhost").status_code == 200
+
+
+def test_a_rebuilt_route_list_is_read_again(dist):
+    routes = pathlib.Path(dist) / "app-routes.json"
+    routes.write_text(json.dumps(["/"]), encoding="utf-8")
+    assert _spa_file_response("settings", dist, host=PUBLIC).status_code == 404
+
+    routes.write_text(json.dumps(["/", "/settings"]), encoding="utf-8")
+    os.utime(routes, ns=(1, 2_000_000_000))
+    assert _spa_file_response("settings", dist, host=PUBLIC).status_code == 200

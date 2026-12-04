@@ -15,7 +15,9 @@ request to one of:
   query string kept, on every host except the private tracker;
 * the empty app shell ``dist/index.html`` -- always ``noindex``: it is the
   tracker, auth screens, legal drafts or an unknown path, none of which
-  should appear in search results.
+  should appear in search results. A path the app does not serve (not in
+  ``dist/app-routes.json``, written by the build) still gets the shell, so the
+  SPA draws its "page not found" screen, but with HTTP status 404.
 
 Every response on a host other than the public one (the private tracker
 ``app.portfyl.com``, the raw ``*.run.app`` URL, localhost) is ``noindex``, and
@@ -25,7 +27,9 @@ Pure functions only: no I/O beyond ``os.path`` checks, no database.
 
 from __future__ import annotations
 
+import json
 import os
+from functools import lru_cache
 from dataclasses import dataclass, field
 
 PUBLIC_HOST = "portfyl.com"
@@ -38,6 +42,8 @@ DISALLOW_ALL_ROBOTS = "User-agent: *\nDisallow: /\n"
 _NO_CACHE = "no-cache"
 # The public demo is gone; its old URLs are redirected, never served.
 RETIRED_DEMO_PREFIX = "demo"
+# The paths the built SPA serves (frontend/src/routes/appPaths.js).
+APP_ROUTES_FILE = "app-routes.json"
 
 
 @dataclass(frozen=True)
@@ -50,6 +56,7 @@ class SpaTarget:
     body: str | None = None
     media_type: str | None = None
     headers: dict[str, str] = field(default_factory=dict)
+    status_code: int = 200
 
 
 def request_host(headers) -> str:
@@ -93,6 +100,42 @@ def _is_retired_demo(full_path: str) -> bool:
     return full_path == RETIRED_DEMO_PREFIX or full_path.startswith(f"{RETIRED_DEMO_PREFIX}/")
 
 
+@lru_cache(maxsize=8)
+def _parse_app_routes(file: str, mtime_ns: int) -> tuple[tuple[str, ...], ...] | None:
+    # mtime_ns is only the cache key: a rebuilt dist is read again.
+    try:
+        with open(file, encoding="utf-8") as handle:
+            patterns = json.load(handle)
+        return tuple(tuple(pattern.strip("/").lower().split("/")) if pattern.strip("/") else () for pattern in patterns)
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def _app_routes(dist: str) -> tuple[tuple[str, ...], ...] | None:
+    """The build's path patterns as segment tuples, or None when the file is
+    missing or unreadable (dev, an older build): then no path is judged."""
+    file = _inside(dist, APP_ROUTES_FILE)
+    if not file:
+        return None
+    return _parse_app_routes(file, os.stat(file).st_mtime_ns)
+
+
+def is_unknown_app_path(full_path: str, dist: str) -> bool:
+    """True when ``dist/app-routes.json`` exists and no pattern matches. The
+    rules follow React Router: one trailing slash is fine, matching ignores
+    case, ``:param`` is exactly one non-empty segment."""
+    routes = _app_routes(dist)
+    if routes is None:
+        return False
+    stripped = full_path[:-1] if full_path.endswith("/") else full_path
+    segments = stripped.lower().split("/") if stripped else []
+    return not any(
+        len(pattern) == len(segments)
+        and all(want.startswith(":") and have != "" or want == have for want, have in zip(pattern, segments))
+        for pattern in routes
+    )
+
+
 def resolve(full_path: str, dist: str, *, host: str, query: str = "") -> SpaTarget:
     public = host == PUBLIC_HOST
     host_headers = {} if public else {"X-Robots-Tag": NOINDEX}
@@ -121,5 +164,8 @@ def resolve(full_path: str, dist: str, *, host: str, query: str = "") -> SpaTarg
 
     shell = _inside(dist, "index.html")
     if shell:
-        return SpaTarget(file=shell, headers={"Cache-Control": _NO_CACHE, "X-Robots-Tag": NOINDEX})
+        # An unknown path still gets the shell (the SPA shows its 404 screen)
+        # but the honest status, so crawlers and link checkers see a 404.
+        status = 404 if is_unknown_app_path(full_path, dist) else 200
+        return SpaTarget(file=shell, headers={"Cache-Control": _NO_CACHE, "X-Robots-Tag": NOINDEX}, status_code=status)
     return SpaTarget()

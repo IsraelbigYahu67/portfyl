@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/layout/` (855 lines)
+**Source:** `frontend/src/components/layout/` (906 lines)
 
 ## Files
 - `frontend/src/components/layout/AppShell.jsx`
@@ -29,11 +29,13 @@ generated: true
 ## Imports
 - [[components.AccountMenu]]
 - [[components.PortfolioSwitcher]]
+- [[components.errors (folder)]]
 - [[hooks.useFocusTrap]]
 - [[hooks.useRouteFocusAnnouncer]]
 - [[i18n (folder)]]
 - [[lib.bottomNavPrefs]]
 - [[lib.routes]]
+- [[lib.staleBuild]]
 - [[src.errorMonitoring]]
 
 ## Mentioned in docs

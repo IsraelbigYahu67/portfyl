@@ -313,6 +313,19 @@ cards and tiles still (Allocation does this: its data/text blocks do not move).
   benchmark chips and the chart legend. Buttons in them are 40px tall.
 - Form controls are 16px on phones (iOS zooms the page for anything smaller);
   info icons and other tiny glyphs get a 44px hit area via `before:-inset-4`.
+- **Error screens** all use `components/errors/ErrorScreen.jsx`: one centred
+  `.card` (max 448px) with the icon in a round raised `card-title-chip`
+  (brand glyph, `--loss` for a real failure), an optional `.eyebrow` code
+  ("404"), a Plus Jakarta Sans title, a muted sentence that says the data is
+  safe, and brand/ghost pill actions (`href` actions are plain links, so they
+  work when routing is broken). `fullScreen` centres it on `--bg` without the
+  shell; otherwise it sits in the page content. Screens built on it: page not
+  found (`pages/NotFound.jsx`), page crashed and "Portfyl has been updated"
+  (`RouteBoundary`), server unreachable (`ServerUnavailable`), portfolios not
+  loaded (`App.jsx`). The offline banner (`OfflineBanner`) is a slim
+  `--chart-3` 16% tint above the content, "Back online" in `--gain` for 3 s.
+  The Cloudflare outage page (`public/errors/outage.html`) is standalone, so it
+  repeats the warm palette as hex.
 - Numbers follow the display currency everywhere (`formatMoney`,
   `formatQuantity`): CZK reads `5 224,05 Kč`, never `5,224.05 Kč`.
 

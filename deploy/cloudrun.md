@@ -1318,6 +1318,155 @@ Network -> IP Geolocation; a free setting). Without it the country is null: the
 Settings -> Security list shows no country and the new sign-in alert compares
 on browser and operating system only. No env var or deploy change is needed.
 
+## Outage page (our own page when the backend is down)
+
+> **CODE READY, NOT DEPLOYED.** Option A below is implemented in
+> `deploy/cloudflare/` and tested, but the live Worker still runs the old code.
+> Nothing in Cloudflare or GCP has been changed. Until the owner reviews it and
+> runs `npm run deploy`, visitors still see Cloud Run's plain `503` or the
+> Worker's JSON `502` when Cloud Run is completely down.
+
+**The page.** `frontend/public/errors/outage.html` (the app also serves it at
+`/errors/outage.html`, because Vite copies `public/` into `dist/`). One
+self-contained file of about 5 KB: Czech and English, `noindex`, no request to
+anything else, a "Try again" pill that reloads, `support@portfyl.com` as
+contact. A tiny inline script picks the language from the browser. Where
+scripts are blocked (our own CSP is `script-src 'self'`, so a copy served by the
+backend runs without it) both languages are shown. Raw hex colors are allowed in
+this file only. `frontend/public/errors/outage-cloudflare.html` is the same page
+plus the `::CLOUDFLARE_ERROR_500S_BOX::` token, for option C only.
+`frontend/src/errors/outagePage.test.js` guards both files: `noindex`, no
+external loads, under 10 KB, the token exactly once, AA contrast, and the two
+files differ only by the token block.
+
+### What was found (read-only checks, 2026-12-03)
+
+- **The portfyl.com zone is on the Free plan.**
+- **Both hostnames are proxied** (orange cloud). The apex has four Google A and
+  four AAAA records and `app` is a CNAME to `ghs.googlehosted.com`, but they are
+  only placeholders: the **Worker routes** `portfyl.com/*` and
+  `app.portfyl.com/*` (script `portfyl-beta-proxy`) answer every request and
+  fetch `https://portfyl-812512242326.europe-west1.run.app` themselves. So
+  Cloudflare never connects to an origin of its own, the Cloudflare `52x`
+  errors cannot come from this zone, and what visitors get in an outage is
+  whatever the **Worker** returns: Cloud Run's own `5xx` passed through (Cloud
+  Run answers `503` or `504` when it has no healthy instance), or
+  `{"code":"origin_unavailable"}` with status 502 when the fetch itself throws.
+- No custom error page, Custom Error Rule or custom error asset exists yet
+  (`custom_pages/*` all `default`, no `http_custom_errors` ruleset). Always
+  Online is off, and would not help anyway: it only acts on Cloudflare `52x`.
+- `app.portfyl.com` is behind Cloudflare Access, which runs before the Worker,
+  so signed-out visitors there see the Access login, not the outage page.
+- **What an outage page cannot catch.** The SPA shell is a static file. When
+  only **Neon** is down the Worker still gets `200` and the app loads, and the
+  in-app error screens handle that case. The outage page covers Cloud Run being
+  down, out of quota, crashing or suspended (for example for billing).
+
+### Options compared
+
+| | Mechanism | Plan | Catches | Verdict |
+| --- | --- | --- | --- | --- |
+| **A (recommended)** | Our Worker returns the page when the origin fetch throws or answers `5xx` | Free (Workers free tier, already in use) | Everything from Cloud Run: a failed fetch, `500`, `502`, `503`, `504` | Simplest and most reliable here. No new Cloudflare feature, no plan change, the page is bundled in the Worker so it needs nothing from Cloud Run, and it covers both hostnames. |
+| B | Custom Error Rule (`serve_error`, inline HTML or an asset) | **Pro or higher** | Any response code from 400 up, including a `5xx` the Worker passes through | Works, and also covers a bug in our Worker. Costs a plan upgrade (roughly USD 20 to 25 a month, check Cloudflare's pricing page). |
+| C | Legacy Error Pages, "500 class errors" (`custom_pages/500_errors`) | Paid plans | `502`, `504`, `52x` only | Not suitable. The docs say Error Pages "do not apply to responses with an HTTP status code of 500, 501, 503, or 505", and Cloud Run's usual outage answer is `503`. Needs the token `::CLOUDFLARE_ERROR_500S_BOX::` (file `outage-cloudflare.html`), a `<head>`, at most 1.5 MB. |
+
+Where this comes from (Cloudflare docs): Custom Errors replace error content
+"whether the error comes from your origin server, a Cloudflare product
+(including Cloudflare Workers), or a security challenge" and need proxied DNS
+([Custom Errors](https://developers.cloudflare.com/rules/custom-errors/));
+rules live in the `http_custom_errors` phase with action `serve_error`
+([Create rules](https://developers.cloudflare.com/rules/custom-errors/create-rules/));
+an asset is fetched once from a URL you give, stored at the edge (the URL "no
+longer needs to be available" afterwards) and may be 1.5 MB, while an inline
+response may be 10 KB
+([Parameters](https://developers.cloudflare.com/rules/custom-errors/reference/parameters/));
+the token each error page type requires is in
+[Error tokens](https://developers.cloudflare.com/rules/custom-errors/reference/error-tokens/),
+the page rules in
+[Edit Error Pages](https://developers.cloudflare.com/rules/custom-errors/edit-error-pages/),
+and Always Online's limits in
+[Always Online](https://developers.cloudflare.com/cache/troubleshooting/always-online/).
+That Custom Error Rules need a paid plan comes from the changelog ("generally
+available for all paid plans", 2025-04-24, quotas listed for Pro, Business and
+Enterprise only); the API was not probed for it, since that needs a write.
+
+### Option A: the Worker fallback (implemented, switch on with one deploy)
+
+Code in `deploy/cloudflare/`:
+
+- `portfyl-beta-proxy.js` is the Worker entry. It imports the page from its
+  single source, `../../frontend/public/errors/outage.html`, and hands it to
+  `createProxy`. There is no second copy of the page. wrangler bundles the
+  `.html` import as a text module with its default rule, from outside its own
+  folder too (`wrangler deploy --dry-run --outdir <dir>` writes the page as a
+  separate module next to the Worker), so no build step or `rules` entry was
+  needed.
+- `proxy.js` holds the proxy logic (the previous behaviour, unchanged, plus the
+  fallback) so it can be tested offline with a mocked `fetch`.
+- `proxy.test.mjs` (`npm test`, `node:test`, no dependencies) covers it.
+  `npm run check` now runs the tests and then `wrangler deploy --dry-run`.
+
+Behaviour: when the origin fetch throws, or Cloud Run answers `5xx`, and the
+request is a page load (GET or HEAD, `Accept` contains `text/html`, path not
+`/api`, `/health` or `/assets` or below them), the visitor gets the outage page
+as **503** with `Retry-After: 120`, `Cache-Control: no-store` and
+`X-Robots-Tag: noindex` (that keeps search engines from indexing it or dropping
+real pages). Everything else is unchanged: a healthy response is passed through
+untouched, `4xx` are passed through, API calls and other non-page requests keep
+the origin's status, and a failed fetch on them is still
+`{"code":"origin_unavailable"}` with `502`. Two log events mark it:
+`origin_5xx_outage_page` and `origin_fetch_failed`.
+
+To switch it on:
+
+1. Review the diff of `deploy/cloudflare/` and the page itself.
+2. `cd deploy/cloudflare && npm ci && npm run check` (tests plus a dry run,
+   deploys nothing; checked offline-safe on 2026-12-03: 13 tests pass, 8.10 KiB
+   upload).
+3. `npm run deploy`. That is all: same step as any Worker change (see
+   `deploy/cloudflare/README.md`), the `PORTFYL_EDGE_TOKEN` secret stays.
+4. Right after: `https://portfyl.com/` and `https://app.portfyl.com/` load as
+   before and `/api` behaves as before (a healthy origin is untouched), and
+   `Workers & Pages -> portfyl-beta-proxy -> Logs` shows no new errors.
+5. Do not drill it in production by stopping the service. After go-live watch
+   the two log events above. To look at the Worker locally without touching
+   Cloudflare use only `npx wrangler dev --local`.
+
+**Roll back:** `git revert` the Worker change and `npm run deploy`, or in the
+dashboard `Workers & Pages -> portfyl-beta-proxy -> Deployments`, roll back to
+the previous version. It takes seconds, needs no DNS change and leaves nothing
+else to undo.
+
+### Option B: Custom Error Rule (only after upgrading the zone to Pro)
+
+Use it if you want a second layer that also covers a failure of the Worker
+itself. It does not need the Worker diff.
+
+1. Dashboard, `portfyl.com -> Billing`, upgrade to **Pro** (owner action, it
+   costs money).
+2. `Rules -> Overview -> Create rule -> Custom Error Rule`, name `Outage page`,
+   Edit expression:
+   `(http.response.code ge 500 and http.response.code le 599 and not starts_with(http.request.uri.path, "/api/") and any(http.request.headers["accept"][*] contains "text/html"))`.
+   Response type **HTML response** (inline: the file is under the 10 KB limit),
+   paste the whole of `frontend/public/errors/outage.html`, response code `503`,
+   then Deploy. The API equivalent (token with *Custom Error Rules > Edit*) is
+   `PUT /zones/229f36f4679011c026f59c805aea1c12/rulesets/phases/http_custom_errors/entrypoint`
+   with one rule: `action: "serve_error"`, `action_parameters: {content_type:
+   "text/html", status_code: 503, content: "<the page>"}`, the same expression.
+   Do not use the Error Page `500_errors` for this: it ignores `500` and `503`.
+3. Test: there is no safe way to make production answer `5xx`, so do not try.
+   Save the rule as a **Draft** first and check the page in a browser, deploy it
+   only after the owner approves, then confirm
+   `curl -i -H "Accept: text/html" https://portfyl.com/` is still `200` and
+   `/api` is untouched. The real behaviour shows at the first outage.
+4. **Roll back:** disable or delete the rule in `Rules -> Overview`, or `PUT`
+   the entrypoint with an empty `rules` list. Nothing else changed.
+
+### Decision for the owner
+
+Approve **Option A**: free, review plus `npm run deploy`. Option B costs a Pro
+plan and is only worth it as a second, independent layer.
+
 ## Ongoing rules
 
 - Scheduler schedules, retry limits, and JSON health matching are versioned

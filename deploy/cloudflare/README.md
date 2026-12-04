@@ -25,3 +25,12 @@ npm run deploy
 Run `npm run check` before deploying. The configuration keeps `workers.dev`
 and preview URLs disabled so the Worker cannot become a second public entry
 point. The production route is fail closed in Cloudflare.
+
+## Outage page
+
+When the origin fetch throws or Cloud Run answers `5xx`, page loads (GET/HEAD
+that accept HTML, outside `/api`, `/health`, `/assets`) get the bundled
+`frontend/public/errors/outage.html` as a `503`; everything else keeps its
+status. The logic is in `proxy.js`, the entry imports the page from its single
+source file. `npm test` runs `proxy.test.mjs` offline, and `npm run check`
+runs it before the dry run. See "Outage page" in `deploy/cloudrun.md`.

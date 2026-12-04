@@ -12,10 +12,12 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/routes/` (29 lines)
+**Source:** `frontend/src/routes/` (80 lines)
 
 ## Files
+- `frontend/src/routes/appPaths.js`: Every path the SPA really serves, as plain data (no React, no lazy imports) so three readers share one list: the signed-in and signed-out routers (routes/knownPaths.js), the build, which writes it to dist/app-routes.json (vite.config.js), and the server, which answers any other path with a real HTT…
 - `frontend/src/routes/authenticatedRoutes.jsx`
+- `frontend/src/routes/knownPaths.js`
 
 ## Imports
 - [[lib.routes]]

@@ -3,6 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { TRACKER_HOME, isOnboardingPreviewPath } from "./lib/routes";
 import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
+import ErrorScreen from "./components/errors/ErrorScreen";
+import NotFound from "./pages/NotFound";
+import { isKnownAppPath } from "./routes/knownPaths";
 import AppShell from "./components/layout/AppShell";
 import { buildNavGroups } from "./components/layout/navigation";
 import { SHARED_AUTHENTICATED_ROUTES, LazyOnboarding, LazyOnboardingPreview, LazyImport } from "./routes/authenticatedRoutes";
@@ -355,19 +358,14 @@ function AuthSplash() {
 function PortfoliosLoadError({ onRetry }) {
   const t = useT();
   return (
-    <main className="min-h-screen flex items-center justify-center bg-bg px-4 py-8">
-      <div role="alert" className="card w-full max-w-md space-y-3 text-center">
-        <AlertCircle className="mx-auto text-loss" size={24} aria-hidden="true" />
-        <h1 className="text-lg font-semibold">{t("We couldn't load your portfolios")}</h1>
-        <p className="text-sm text-muted">
-          {t("Portfyl could not load your portfolio list just now. Nothing in your account has changed. Check your connection and try again.")}
-        </p>
-        <button type="button" className="btn-primary min-h-11 inline-flex items-center gap-2" onClick={() => onRetry()}>
-          <RefreshCw size={16} aria-hidden="true" />
-          {t("Retry")}
-        </button>
-      </div>
-    </main>
+    <ErrorScreen
+      fullScreen
+      tone="loss"
+      icon={AlertCircle}
+      title={t("We couldn't load your portfolios")}
+      description={t("Portfyl could not load your portfolio list just now. Nothing in your account has changed. Check your connection and try again.")}
+      actions={[{ label: t("Retry"), icon: RefreshCw, primary: true, onClick: () => onRetry() }]}
+    />
   );
 }
 
@@ -396,10 +394,13 @@ function AuthGate() {
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/login" element={<Login />} />
-        {/* Any other address (the page someone just logged out of) moves to
+        {/* A real app address (the page someone just logged out of) moves to
             /login instead of showing the login form under the old URL. The
-            query stays: Login reads ?verified=1. */}
-        <Route path="*" element={<Navigate to={{ pathname: "/login", search: new URLSearchParams(search).get("verified") === "1" ? "?verified=1" : "" }} replace />} />
+            query stays: Login reads ?verified=1. An address that is no page at
+            all gets the 404 screen, so a wrong link is not hidden by a login. */}
+        <Route path="*" element={isKnownAppPath(pathname)
+          ? <Navigate to={{ pathname: "/login", search: new URLSearchParams(search).get("verified") === "1" ? "?verified=1" : "" }} replace />
+          : <NotFound />} />
       </Routes>
     );
   }
@@ -480,8 +481,8 @@ function AppLayout() {
         ))}
         {/* An authenticated visitor landing on a public auth URL (stale tab,
             browser back button after login, etc.) gets sent home instead of
-            a blank route. */}
-        <Route path="*" element={<Navigate to={TRACKER_HOME} replace />} />
+            a blank route; an address that is no page at all gets the 404. */}
+        <Route path="*" element={isKnownAppPath(pathname) ? <Navigate to={TRACKER_HOME} replace /> : <NotFound signedIn />} />
       </Routes>
       </Suspense>
       </RouteBoundary>

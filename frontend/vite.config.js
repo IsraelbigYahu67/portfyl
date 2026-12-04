@@ -3,12 +3,25 @@ import { searchForWorkspaceRoot } from "vite";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { editionManifestPath, resolveFrontendEdition } from "./edition.config.js";
+import { appPathsFor } from "./src/routes/appPaths.js";
+
+// Writes dist/app-routes.json: the paths this build serves (routes/appPaths.js).
+// backend/spa_serving.py answers every other path with HTTP 404; without the
+// file (dev, an older build) it keeps answering 200.
+export function appRoutesPlugin(edition) {
+  return {
+    name: "portfyl-app-routes",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "app-routes.json", source: JSON.stringify(appPathsFor(edition)) });
+    },
+  };
+}
 
 export function createConfig({ mode, env = process.env }) {
   const edition = resolveFrontendEdition(env, mode);
   return {
     define: { "import.meta.env.VITE_PORTFYL_EDITION": JSON.stringify(edition) },
-    plugins: [react()],
+    plugins: [react(), appRoutesPlugin(edition)],
     // The cloud prerender (scripts/prerender.mjs) reads the manifest to link
     // a prerendered page's chunk CSS; measure:bundle reads it too.
     build: {

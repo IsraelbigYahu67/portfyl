@@ -12,12 +12,13 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/App.jsx` (491 lines)
+**Source:** `frontend/src/App.jsx` (474 lines)
 **Exports:** `usePalette`, `resolveDark`, `useCurrency`, `usePortfolio`
 
 ## Imports
 - [[auth.AuthProvider]]
 - [[components.StartupPrefetch]]
+- [[components.errors (folder)]]
 - [[components.layout (folder)]]
 - [[components.ui (folder)]]
 - [[editions.cloud]]
@@ -29,6 +30,7 @@ generated: true
 - [[pages.AuthAction]]
 - [[pages.ForgotPassword]]
 - [[pages.Login]]
+- [[pages.NotFound]]
 - [[pages.Register]]
 - [[pages.VerifyEmail]]
 - [[routes (folder)]]
