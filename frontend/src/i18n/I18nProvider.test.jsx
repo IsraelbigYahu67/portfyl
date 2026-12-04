@@ -116,15 +116,16 @@ describe("I18nProvider", () => {
 describe("I18nProvider formatting", () => {
   function Amounts() {
     useI18n();
-    return <p>{formatLongDate("2026-12-04")} | {formatMoney(9.2, "USD")}</p>;
+    return <p data-testid="amounts">{`${formatLongDate("2026-12-04")} | ${formatMoney(9.2, "USD")}`}</p>;
   }
 
   it("formats dates and amounts in the UI language and follows a switch", async () => {
     const { unmount } = render(<I18nProvider initial="cs"><Amounts /></I18nProvider>);
-    expect(await screen.findByText("4. prosince 2026 | 9,20 US$")).toBeInTheDocument();
+    await screen.findByTestId("amounts");
+    expect(screen.getByTestId("amounts").textContent).toBe("4. prosince 2026 | 9,20 US$");
     unmount();
 
     render(<I18nProvider initial="en"><Amounts /></I18nProvider>);
-    expect(screen.getByText("December 4, 2026 | $9.20")).toBeInTheDocument();
+    expect(screen.getByTestId("amounts").textContent).toBe("December 4, 2026 | $9.20");
   });
 });
