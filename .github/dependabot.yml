@@ -1,0 +1,27 @@
+# There is deliberately no `pip` entry: Dependabot cannot regenerate our
+# `uv pip compile --universal --generate-hashes` lock files, so its Python
+# pull requests would break the `backend-lock` CI job. Python dependencies are
+# covered by the weekly `pip-audit` job in .github/workflows/security.yml;
+# bump them by hand with the commands in CLAUDE.md.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        update-types:
+          - minor
+          - patch
