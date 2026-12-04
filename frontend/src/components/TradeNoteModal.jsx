@@ -10,7 +10,9 @@ const SENTIMENTS = [
   { value: "bearish", label: msg("Bearish"), icon: TrendingDown, color: "text-loss bg-loss/10 border-loss/30" },
 ];
 
-export default function TradeNoteModal({ transaction, onClose }) {
+// `portfolioId` is set from the combined view, where the note must name the
+// portfolio of its transaction explicitly.
+export default function TradeNoteModal({ transaction, onClose, portfolioId }) {
   const t = useT();
   const queryClient = useQueryClient();
   const [content, setContent] = useState("");
@@ -19,7 +21,7 @@ export default function TradeNoteModal({ transaction, onClose }) {
 
   const { data: note, isLoading } = useQuery({
     queryKey: ["trade-note", transaction.id],
-    queryFn: () => fetchTradeNote(transaction.id),
+    queryFn: () => fetchTradeNote(transaction.id, portfolioId),
   });
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export default function TradeNoteModal({ transaction, onClose }) {
   }, [note]);
 
   const saveMut = useMutation({
-    mutationFn: () => upsertTradeNote(transaction.id, { content, tags: tags || null, sentiment }),
+    mutationFn: () => upsertTradeNote(transaction.id, { content, tags: tags || null, sentiment }, portfolioId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["trade-note", transaction.id] });
       queryClient.invalidateQueries({ queryKey: ["trade-notes-all"] });
@@ -40,7 +42,7 @@ export default function TradeNoteModal({ transaction, onClose }) {
   });
 
   const deleteMut = useMutation({
-    mutationFn: () => deleteTradeNote(transaction.id),
+    mutationFn: () => deleteTradeNote(transaction.id, portfolioId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["trade-note", transaction.id] });
       queryClient.invalidateQueries({ queryKey: ["trade-notes-all"] });

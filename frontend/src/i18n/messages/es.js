@@ -1639,4 +1639,8 @@ export default {
   "Portfyl home page": "Página de inicio de Portfyl",
   "This page doesn't exist": "Esta página no existe",
   "The link may be old or mistyped. Nothing in your account has changed.": "Puede que el enlace sea antiguo o tenga un error. No ha cambiado nada en tu cuenta.",
+  // combined portfolio view: Transactions and Cash
+  "Choose a portfolio": "Elige una cartera",
+  "From broker": "del bróker",
+  "Calculated from movements": "calculado a partir de los movimientos",
 };

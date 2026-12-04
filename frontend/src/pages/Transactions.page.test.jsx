@@ -15,7 +15,10 @@ const api = vi.hoisted(() => ({
 const currencyState = vi.hoisted(() => ({ currency: "USD" }));
 
 vi.mock("../api", () => api);
-vi.mock("../App", () => ({ useCurrency: () => ({ currency: currencyState.currency, rate: 22 }) }));
+vi.mock("../App", () => ({
+  useCurrency: () => ({ currency: currencyState.currency, rate: 22 }),
+  usePortfolio: () => ({ isCombined: false, activePortfolios: [] }),
+}));
 vi.mock("../components/StockDetail", () => ({
   TickerLink: ({ ticker, children }) => <span>{children || ticker}</span>,
 }));

@@ -312,8 +312,15 @@ export const fetchBenchmarks = (benchmarks = [], period = "all") =>
     : Promise.resolve({});
 export const fetchFxRate = (pair = "USDCZK") =>
   api.get(`/market/fx/${pair}`).then((r) => r.data);
-export const createTransaction = (data) => api.post("/portfolio/transactions", data).then((r) => r.data);
-export const deleteTransaction = (id) => api.delete(`/portfolio/transactions/${id}`).then((r) => r.data);
+// A write fired from the combined view names its target portfolio explicitly
+// (the interceptor leaves a caller-supplied portfolio_id alone). With no id the
+// active portfolio is injected as before.
+const forPortfolio = (portfolioId, config = {}) =>
+  portfolioId ? { ...config, params: { ...(config.params || {}), portfolio_id: portfolioId } } : config;
+export const createTransaction = (data, portfolioId) =>
+  api.post("/portfolio/transactions", data, forPortfolio(portfolioId)).then((r) => r.data);
+export const deleteTransaction = (id, portfolioId) =>
+  api.delete(`/portfolio/transactions/${id}`, forPortfolio(portfolioId)).then((r) => r.data);
 const importForm = (file) => {
   const form = new FormData();
   form.append("file", file);
@@ -407,7 +414,10 @@ export const fetchHeatmap = (period = "1d", requestConfig = {}) =>
 export const fetchInsiderBuys = () =>
   api.get("/portfolio/insider-buys").then((r) => r.data);
 
-export const fetchT212Status = () => api.get("/broker/trading212/status").then((r) => r.data);
+// `portfolioId` (optional) names one portfolio explicitly: the combined Cash
+// page talks to each Trading 212 portfolio's broker link on its own.
+export const fetchT212Status = (portfolioId) =>
+  api.get("/broker/trading212/status", forPortfolio(portfolioId)).then((r) => r.data);
 // The connect/sync functions below take an options object read by name only, so
 // an event or mutation variable passed by mistake is ignored. Onboarding sets
 // `suppressEntitlementPrompt` to handle a plan 403 itself (no global toast).
@@ -416,16 +426,16 @@ export const connectT212 = (apiKey, apiSecret, { suppressEntitlementPrompt = fal
     .post("/broker/trading212/connect", { api_key: apiKey, api_secret: apiSecret }, { suppressEntitlementPrompt })
     .then((r) => r.data);
 export const disconnectT212 = () => api.delete("/broker/trading212/connect").then((r) => r.data);
-export const syncT212 = ({ suppressEntitlementPrompt = false } = {}) =>
-  api.post("/broker/trading212/sync", undefined, { suppressEntitlementPrompt }).then((r) => r.data);
+export const syncT212 = ({ suppressEntitlementPrompt = false, portfolioId } = {}) =>
+  api.post("/broker/trading212/sync", undefined, forPortfolio(portfolioId, { suppressEntitlementPrompt })).then((r) => r.data);
 export const setT212AutoSync = (enabled) =>
   api.post("/broker/trading212/auto-sync", { enabled }).then((r) => r.data);
-export const fetchT212Positions = (currency = "USD") =>
-  api.get("/broker/trading212/positions", { params: { currency } }).then((r) => r.data);
-export const fetchT212HistoryStatus = () =>
-  api.get("/broker/trading212/history-status").then((r) => r.data);
-export const retryT212History = () =>
-  api.post("/broker/trading212/history/retry").then((r) => r.data);
+export const fetchT212Positions = (currency = "USD", portfolioId) =>
+  api.get("/broker/trading212/positions", forPortfolio(portfolioId, { params: { currency } })).then((r) => r.data);
+export const fetchT212HistoryStatus = (portfolioId) =>
+  api.get("/broker/trading212/history-status", forPortfolio(portfolioId)).then((r) => r.data);
+export const retryT212History = (portfolioId) =>
+  api.post("/broker/trading212/history/retry", undefined, forPortfolio(portfolioId)).then((r) => r.data);
 
 // ----- IBKR (Flex Web Service) ---------------------------------------------
 export const fetchIBKRStatus = () => api.get("/broker/ibkr/status").then((r) => r.data);
@@ -470,19 +480,22 @@ export const testDiscordWebhook = (message = null) =>
   api.post("/discord/webhook/test", { message }).then((r) => r.data);
 
 // ----- Trade Notes -----------------------------------------------------------
-export const fetchTradeNote = (transactionId) =>
-  api.get(`/notes/transaction/${transactionId}`).then((r) => r.data);
-export const upsertTradeNote = (transactionId, data) =>
-  api.put(`/notes/transaction/${transactionId}`, data).then((r) => r.data);
-export const deleteTradeNote = (transactionId) =>
-  api.delete(`/notes/transaction/${transactionId}`).then((r) => r.data);
+export const fetchTradeNote = (transactionId, portfolioId) =>
+  api.get(`/notes/transaction/${transactionId}`, forPortfolio(portfolioId)).then((r) => r.data);
+export const upsertTradeNote = (transactionId, data, portfolioId) =>
+  api.put(`/notes/transaction/${transactionId}`, data, forPortfolio(portfolioId)).then((r) => r.data);
+export const deleteTradeNote = (transactionId, portfolioId) =>
+  api.delete(`/notes/transaction/${transactionId}`, forPortfolio(portfolioId)).then((r) => r.data);
 export const fetchAllTradeNotes = () => api.get("/notes/all").then((r) => r.data);
 
 // ----- Cash (portfolio-scoped) ------------------------------------------------
 export const fetchCash = () => api.get("/cash").then((r) => r.data);
-export const createCash = (data) => api.post("/cash", data).then((r) => r.data);
-export const updateCash = (id, data) => api.put(`/cash/${id}`, data).then((r) => r.data);
-export const deleteCash = (id) => api.delete(`/cash/${id}`).then((r) => r.data);
+export const createCash = (data, portfolioId) =>
+  api.post("/cash", data, forPortfolio(portfolioId)).then((r) => r.data);
+export const updateCash = (id, data, portfolioId) =>
+  api.put(`/cash/${id}`, data, forPortfolio(portfolioId)).then((r) => r.data);
+export const deleteCash = (id, portfolioId) =>
+  api.delete(`/cash/${id}`, forPortfolio(portfolioId)).then((r) => r.data);
 export const fetchCashBalance = (currency = "USD") =>
   api.get("/cash/balance", { params: { currency } }).then((r) => r.data);
 export const fetchCashHistory = (currency = "USD") =>

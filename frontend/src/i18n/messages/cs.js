@@ -1639,4 +1639,8 @@ export default {
   "Portfyl home page": "Domovská stránka Portfylu",
   "This page doesn't exist": "Tato stránka neexistuje",
   "The link may be old or mistyped. Nothing in your account has changed.": "Odkaz je možná zastaralý nebo obsahuje překlep. Ve vašem účtu se nic nezměnilo.",
+  // combined portfolio view: Transactions and Cash
+  "Choose a portfolio": "Vyberte portfolio",
+  "From broker": "od brokera",
+  "Calculated from movements": "dopočítané z pohybů",
 };
