@@ -124,6 +124,35 @@ describe("Transactions in the combined view", () => {
     expect(portfolioId).toBe("p-2");
   });
 
+  it("add in combined view focuses the portfolio picker and its placeholder cannot be chosen", async () => {
+    renderPage();
+    await screen.findAllByText("AAPL");
+    fireEvent.click(screen.getByRole("button", { name: /^add$/i }));
+
+    const picker = screen.getByRole("combobox", { name: "Portfolio" });
+    await waitFor(() => expect(picker).toHaveFocus());
+    expect(picker).toHaveTextContent("Choose a portfolio");
+
+    // The placeholder is not a listed choice, so nothing shows a checkmark.
+    fireEvent.click(picker);
+    const values = [...document.querySelectorAll('[role="option"]')].map((o) => o.dataset.value);
+    expect(values).toEqual(["p-1", "p-2"]);
+    expect(document.querySelector('[role="option"][aria-selected="true"]')).toBeNull();
+
+    fireEvent.click(document.querySelector('[role="option"][data-value="p-1"]'));
+    expect(picker).toHaveTextContent("Trading 212");
+    fireEvent.click(picker);
+    expect([...document.querySelectorAll('[role="option"]')].map((o) => o.dataset.value)).toEqual(["p-1", "p-2"]);
+  });
+
+  it("add in a single portfolio focuses the ticker, not a picker", async () => {
+    portfolioState.value = { isCombined: false, activePortfolios: [P1] };
+    renderPage();
+    await screen.findAllByText("AAPL");
+    fireEvent.click(screen.getByRole("button", { name: /^add$/i }));
+    await waitFor(() => expect(screen.getByPlaceholderText("e.g. AAPL")).toHaveFocus());
+  });
+
   it("add in a single portfolio has no portfolio picker", async () => {
     portfolioState.value = { isCombined: false, activePortfolios: [P1] };
     renderPage();
