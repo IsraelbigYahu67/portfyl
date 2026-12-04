@@ -43,6 +43,7 @@ function AddModal({ onClose, portfolios = null }) {
   const qc = useQueryClient();
   const toast = useToast();
   const tickerRef = useRef(null);
+  const portfolioRef = useRef(null);
   const [form, setForm] = useState({
     ticker: "", type: "buy", shares: "", price: "", currency: "USD", date: new Date().toISOString().slice(0, 10), notes: "",
   });
@@ -69,7 +70,7 @@ function AddModal({ onClose, portfolios = null }) {
   };
 
   return (
-    <Modal open onClose={onClose} titleId="add-transaction-title" initialFocusRef={tickerRef} className="space-y-4">
+    <Modal open onClose={onClose} titleId="add-transaction-title" initialFocusRef={needsTarget ? portfolioRef : tickerRef} className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 id="add-transaction-title" className="font-bold text-lg">{t("Add Transaction")}</h2>
           <button
@@ -89,8 +90,10 @@ function AddModal({ onClose, portfolios = null }) {
                 value={targetId}
                 onChange={setTargetId}
                 aria-label={t("Portfolio")}
+                buttonRef={portfolioRef}
                 options={[
-                  { value: "", label: t("Choose a portfolio") },
+                  // Placeholder only: shown while nothing is chosen, never listed.
+                  { value: "", label: t("Choose a portfolio"), disabled: true, hidden: true },
                   ...portfolios.map((p) => ({ value: p.id, label: p.name })),
                 ]}
               />

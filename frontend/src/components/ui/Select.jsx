@@ -8,14 +8,19 @@ const MAX_H = 280;
 
 /**
  * Portfyl dropdown (replaces the native <select>).
- * options: [{ value, label, lang? }]; onChange receives the chosen value.
+ * options: [{ value, label, lang?, hidden?, disabled? }]; onChange receives the chosen value.
+ * A `hidden` option is never listed but still labels the trigger while it is the
+ * value (the native `<option disabled hidden>` placeholder pattern); a `disabled`
+ * option is listed but cannot be chosen.
+ * `buttonRef` exposes the trigger (e.g. for a dialog's initial focus).
  * The list opens with a soft pop and each option fades in one after another.
  * Focus stays on the trigger (aria-activedescendant); no ring on mouse/touch.
  */
 export default function Select({
   value,
   onChange,
-  options,
+  options: allOptions,
+  buttonRef,
   id,
   className = "",
   menuClassName = "",
@@ -23,6 +28,7 @@ export default function Select({
   "aria-label": ariaLabel,
   title,
 }) {
+  const options = allOptions.filter((o) => !o.hidden);
   const reactId = useId();
   const listId = `${reactId}-list`;
   const triggerRef = useRef(null);
@@ -34,7 +40,7 @@ export default function Select({
   const [pos, setPos] = useState(null);
 
   const selectedIndex = Math.max(0, options.findIndex((o) => String(o.value) === String(value)));
-  const selected = options.find((o) => String(o.value) === String(value));
+  const selected = allOptions.find((o) => String(o.value) === String(value));
 
   const place = useCallback(() => {
     const el = triggerRef.current;
@@ -68,6 +74,7 @@ export default function Select({
   }, []);
   const choose = (index) => {
     const opt = options[index];
+    if (opt?.disabled) return;
     if (opt) onChange?.(opt.value);
     closeMenu();
     triggerRef.current?.focus({ preventScroll: true });
@@ -146,7 +153,11 @@ export default function Select({
   return (
     <>
       <button
-        ref={triggerRef}
+        ref={(node) => {
+          triggerRef.current = node;
+          if (typeof buttonRef === "function") buttonRef(node);
+          else if (buttonRef) buttonRef.current = node;
+        }}
         id={id}
         type="button"
         role="combobox"
@@ -184,11 +195,12 @@ export default function Select({
                 id={`${listId}-${i}`}
                 role="option"
                 aria-selected={isSel}
+                aria-disabled={o.disabled ? "true" : undefined}
                 data-index={i}
                 data-value={String(o.value)}
                 data-active={i === active ? "true" : undefined}
                 lang={o.lang}
-                className="select-option"
+                className={`select-option${o.disabled ? " opacity-50 cursor-not-allowed" : ""}`}
                 style={{ "--i": Math.min(i, 12) }}
                 onPointerEnter={() => setActive(i)}
                 onPointerDown={(e) => e.preventDefault()}
