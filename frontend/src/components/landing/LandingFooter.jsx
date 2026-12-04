@@ -16,13 +16,20 @@ function AnalyticsPreferencesLink({ language }) {
   return <button type="button" className="welcome-preview-link" onClick={reopenAnalyticsPreferences}>{ANALYTICS_COPY[language].manage}</button>;
 }
 
-// Four columns: about, product, legal, contact. `anchorBase` works as in
-// LandingHeader.
+// Columns: about, product, guides (cloud, languages with articles), legal,
+// contact. `anchorBase` works as in LandingHeader.
+//
+// The guides column is the crawl path to the public articles: the footer is on
+// the landing, every content page and the legal pages, so each guide gets a
+// plain link from pages Google already indexes, not only a sitemap entry.
+// `copy.footer.guideLinks` lists [path, label] pairs; every path must be a
+// registered content page in the same language (LandingFooter.test.jsx).
 export default function LandingFooter({ copy, language, anchorBase = "", languagePaths = LANDING_PATHS }) {
   const others = LANGUAGES.filter(({ code }) => code !== language);
+  const guideLinks = HAS_PUBLIC_HOME ? copy.footer.guideLinks ?? [] : [];
   return (
     <footer className="welcome-footer">
-      <div className="welcome-container welcome-footer-grid">
+      <div className={`welcome-container welcome-footer-grid${guideLinks.length ? " welcome-footer-grid--guides" : ""}`}>
         <div className="welcome-footer-about">
           <a className="welcome-logo" href={`${anchorBase}#nahoru`}><Brand /></a>
           <p>{copy.footer.tagline}</p>
@@ -36,6 +43,14 @@ export default function LandingFooter({ copy, language, anchorBase = "", languag
             {HAS_PUBLIC_HOME && copy.footer.help && <li><a href={HELP_CENTRE_PATH}>{copy.footer.help}</a></li>}
           </ul>
         </div>
+        {guideLinks.length > 0 && (
+          <div>
+            <h3>{copy.footer.guides}</h3>
+            <nav aria-label={copy.footer.guides}>
+              <ul>{guideLinks.map(([path, label]) => <li key={path}><a href={path}>{label}</a></li>)}</ul>
+            </nav>
+          </div>
+        )}
         <div>
           <h3>{copy.footer.legal}</h3>
           <nav aria-label={copy.legalNavigation}>

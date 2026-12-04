@@ -205,9 +205,11 @@ it("keeps in-page navigation on the page and every other link a normal one", () 
   renderWelcome({ language: "cs", signupOpen: true });
   const origin = APP_ORIGIN.replace(/[.]/g, "\\.");
   const allowed = [/^#/, /^\/terms\?lang=cs$/, /^\/privacy\?lang=cs$/, /^\/security\?lang=cs$/, /^\/(en\/|de\/)?$/, /^\/napoveda\/$/, /^mailto:support@portfyl\.com$/, new RegExp(`^${origin}/(login|register)`)];
+  // The footer's guides column links the Czech articles (cloud only).
+  const guidePaths = new Set((COPY.cs.footer.guideLinks ?? []).map(([path]) => path));
   for (const link of screen.getAllByRole("link")) {
     const href = link.getAttribute("href");
-    expect(allowed.some((pattern) => pattern.test(href)), href).toBe(true);
+    expect(guidePaths.has(href) || allowed.some((pattern) => pattern.test(href)), href).toBe(true);
   }
 });
 

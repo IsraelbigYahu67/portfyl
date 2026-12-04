@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/welcomeCopy.js` (393 lines)
+**Source:** `frontend/src/pages/welcomeCopy.js` (419 lines)
 **Exports:** `LANGUAGE_KEY`, `LANGUAGES`, `COPY`
 
 ## Mentioned in docs

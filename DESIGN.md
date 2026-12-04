@@ -374,8 +374,10 @@ colors (a test enforces it); hairlines and shadows are `color-mix()` of `--muted
   (`href` per language, `aria-current`), Log in (to the app) and one primary
   pill. Below 860px only logo, primary pill and a `<details>` menu stay. Menu
   and FAQ are native `<details>`, so the prerendered page works without
-  JavaScript. The footer (`LandingFooter`) is four plain columns; both take an
-  `anchorBase` so another public page can link back to the sections.
+  JavaScript. The footer (`LandingFooter`) is four plain columns, five in the
+  cloud Czech and English footers, which add a "Guides" column of plain links
+  to the articles (`copy.footer.guideLinks`; the crawl path to them); both take
+  an `anchorBase` so another public page can link back to the sections.
 - **The only raised objects are a screenshot or a mini demo frame.** A screenshot
   (`Shot`) has a 16px radius (12px on phones), a hairline border and one soft
   shadow. Pictures come from `landingImages.js` (English UI, one set for all
