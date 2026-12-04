@@ -1043,6 +1043,15 @@ derives the plan. Billing is **off by default** (`PORTFYL_BILLING_ENABLED`
 unset): then the no-payment `/api/test-plans` switch is mounted instead. Once
 billing is on, that switch is unmounted and ignored.
 
+Billing alerts: two Cloud Monitoring policies, "Portfyl billing sync
+quarantined" (the `*_quarantined` and `stripe_webhook_unmapped` log lines from
+`routers/billing.py` and `billing_sync.py`) and "Stripe webhook rejected" (a
+4xx/5xx on `/api/billing/webhook`), live in `deploy/monitoring-policies.json`.
+They are applied like the other policies (see
+`docs/operations/scheduler-monitoring.md`: substitute the notification channel,
+submit each policy to the Monitoring API). Apply them before setting
+`PORTFYL_BILLING_ENABLED=1`.
+
 Live catalog (account `acct_1USLIhDx44VQOSF8`, EUR, VAT included, tax code
 `txcd_10103000`):
 

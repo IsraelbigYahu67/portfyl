@@ -141,5 +141,60 @@
       },
       "autoClose": "1800s"
     }
+  },
+  {
+    "displayName": "Portfyl billing sync quarantined",
+    "combiner": "OR",
+    "enabled": true,
+    "notificationChannels": [
+      "__NOTIFICATION_CHANNEL__"
+    ],
+    "documentation": {
+      "mimeType": "text/markdown",
+      "content": "Billing refused to apply a Stripe subscription change and parked it (quarantine), so a user's entitlement may now differ from what Stripe says. Log keys: stripe_webhook_quarantined (webhook event could not be projected), stripe_webhook_unmapped (the Stripe customer or subscription maps to no workspace), checkout_confirm_quarantined (checkout return could not be confirmed), change_plan_quarantined (plan change could not be projected), billing_reconcile_quarantined (the daily reconcile found a subscription it cannot apply). The `subscription` label holds the Stripe subscription id. Look that subscription up in the Stripe dashboard, fix the mapping or the underlying cause, then re-run the billing_reconcile job. Never paste card or personal data into the incident."
+    },
+    "conditions": [
+      {
+        "displayName": "Billing quarantine log line",
+        "conditionMatchedLog": {
+          "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"portfyl\" AND textPayload=~\"(stripe_webhook_quarantined|stripe_webhook_unmapped|checkout_confirm_quarantined|change_plan_quarantined|billing_reconcile_quarantined)\"",
+          "labelExtractors": {
+            "subscription": "REGEXP_EXTRACT(textPayload, \"subscription=(\\S+)\")"
+          }
+        }
+      }
+    ],
+    "alertStrategy": {
+      "notificationRateLimit": {
+        "period": "300s"
+      },
+      "autoClose": "1800s"
+    }
+  },
+  {
+    "displayName": "Stripe webhook rejected",
+    "combiner": "OR",
+    "enabled": true,
+    "notificationChannels": [
+      "__NOTIFICATION_CHANNEL__"
+    ],
+    "documentation": {
+      "mimeType": "text/markdown",
+      "content": "Portfyl answered the Stripe webhook endpoint (/api/billing/webhook) with a 4xx or 5xx. A 400 usually means a wrong STRIPE_WEBHOOK_SECRET, for example after a secret rotation. A 5xx means our handler failed. Stripe retries failed deliveries for about 3 days, so fix the cause before then, and check the webhook attempts in the Stripe dashboard (Developers, Webhooks) to resend what was missed."
+    },
+    "conditions": [
+      {
+        "displayName": "Webhook request with status 400 or higher",
+        "conditionMatchedLog": {
+          "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"portfyl\" AND log_id(\"run.googleapis.com/requests\") AND httpRequest.requestUrl:\"/api/billing/webhook\" AND httpRequest.status>=400"
+        }
+      }
+    ],
+    "alertStrategy": {
+      "notificationRateLimit": {
+        "period": "300s"
+      },
+      "autoClose": "1800s"
+    }
   }
 ]
