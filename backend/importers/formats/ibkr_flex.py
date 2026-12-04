@@ -16,6 +16,7 @@ from currency_codes import normalize_currency
 from importers.base import ImportFile, ImportFormat, ParseResult
 from importers.dividends import DividendLeg, net_dividend_rows
 from importers.instruments import InstrumentRef, InstrumentResolver, unresolved_errors
+from safe_xml import UnsafeXmlError, parse_untrusted_xml
 
 SOURCE = "ibkr"
 FORMAT_NAME = "Interactive Brokers (Flex XML)"
@@ -112,23 +113,19 @@ def _account_ids(root: ET.Element) -> list[str]:
 def flex_account_ids(xml_text: str) -> list[str]:
     """The account numbers in a Flex statement, or [] when it cannot be parsed
     (same DOCTYPE/entity guard as `parse_flex_statement`)."""
-    upper = xml_text.upper()
-    if "<!DOCTYPE" in upper or "<!ENTITY" in upper:
-        return []
     try:
-        return _account_ids(ET.fromstring(xml_text))
-    except ET.ParseError:
+        return _account_ids(parse_untrusted_xml(xml_text))
+    except ET.ParseError:  # includes UnsafeXmlError
         return []
 
 
 def parse_flex_statement(xml_text: str, resolver: InstrumentResolver) -> ParseResult:
     result = ParseResult(FORMAT_NAME, rows=[], source_events=0)
-    upper = xml_text.upper()
-    if "<!DOCTYPE" in upper or "<!ENTITY" in upper:
+    try:
+        root = parse_untrusted_xml(xml_text)
+    except UnsafeXmlError:
         result.errors.append("Flex XML must not contain a DOCTYPE or entity declarations")
         return result
-    try:
-        root = ET.fromstring(xml_text)
     except ET.ParseError as exc:
         result.errors.append(f"Could not parse IBKR XML: {exc}")
         return result
