@@ -237,6 +237,8 @@ export default {
   "Cannot delete the last portfolio": "Poslední portfolio nelze smazat",
   "Delete {name}": "Smazat {name}",
   "New portfolio": "Nové portfolio",
+  "All portfolios": "Všechna portfolia",
+  "This page works with one portfolio.": "Tato stránka pracuje s jedním portfoliem.",
   "Create": "Vytvořit",
   "Rename “{name}”": "Přejmenovat „{name}“",
   "Save": "Uložit",
@@ -1637,4 +1639,10 @@ export default {
   "Portfyl home page": "Domovská stránka Portfylu",
   "This page doesn't exist": "Tato stránka neexistuje",
   "The link may be old or mistyped. Nothing in your account has changed.": "Odkaz je možná zastaralý nebo obsahuje překlep. Ve vašem účtu se nic nezměnilo.",
+  // combined portfolio view: Transactions and Cash
+  "Choose a portfolio": "Vyberte portfolio",
+  "From broker": "od brokera",
+  "Calculated from movements": "dopočítané z pohybů",
+  // combined portfolio view: pages that work with one portfolio
+  "alerts belong to one portfolio": "upozornění patří vždy jednomu portfoliu",
 };

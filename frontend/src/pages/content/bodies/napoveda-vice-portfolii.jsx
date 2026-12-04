@@ -2,7 +2,10 @@
 // from backend/routers/portfolios.py (create, rename, delete), backend/plans.py
 // (portfolio and broker-connection limits), backend/broker_sources.py, the frontend
 // components/PortfolioSwitcher.jsx, hooks/useBrokerPortfolio.js, lib/brokerPortfolio.js,
-// pages/Import.jsx, pages/Pricing.jsx and the Czech strings in i18n/messages/cs.js.
+// pages/Import.jsx, pages/Pricing.jsx, pages/Cash.jsx, pages/Transactions.jsx, the
+// combined view (backend/tenancy.py require_portfolio_scope, spec
+// docs/superpowers/specs/2026-12-01-portfyl-combined-portfolio-view-design.md) and the
+// Czech strings in i18n/messages/cs.js.
 // When one of those changes (notably the plan limits), change this text and the
 // lastmod in seo/pages/napoveda-vice-portfolii.js.
 export default function Body() {
@@ -18,7 +21,8 @@ export default function Body() {
       <p>
         V levém menu (v telefonu v horní liště) je pole Portfolio s názvem právě otevřeného portfolia. Klikněte na něj a
         uvidíte seznam všech portfolií s počtem transakcí. Výchozí portfolio je označené. Kliknutím na jiné se do něj
-        přepnete. Dashboard, Alokace, Dividendy, Analýza i Import pak ukazují vždy to vybrané.
+        přepnete. Dashboard, Alokace, Dividendy, Analýza i Import pak ukazují vždy to vybrané. Máte-li alespoň dvě portfolia,
+        nahoře v seznamu najdete i volbu Všechna portfolia, viz níže.
       </p>
 
       <h2>Nové portfolio</h2>
@@ -75,10 +79,46 @@ export default function Body() {
         <a href="/napoveda/import-csv-nahled-a-vraceni/">Import CSV: náhled změn a vrácení do 24 hodin</a>.
       </p>
 
-      <h2>Co Portfyl zatím nedělá</h2>
+      <h2>Všechna portfolia: společný přehled</h2>
       <p>
-        V aplikaci teď nenajdete společný přehled, který by sečetl všechna portfolia do jednoho čísla. Každé portfolio se
-        prohlíží zvlášť.
+        Volba Všechna portfolia v přepínači (nabídne se, když máte alespoň dvě portfolia) ukáže Dashboard, Alokaci,
+        Transakce, Cash, Dividendy a Analýzu všech portfolií dohromady, jako jedno velké portfolio. Žádný plán na to není
+        potřeba a Portfyl při tom nic nekopíruje: jen čte data, která už máte.
+      </p>
+      <ul>
+        <li>
+          <strong>Každé portfolio se nejdřív spočítá samo, potom se výsledky sečtou.</strong> Stejná akcie ve dvou
+          portfoliích se na Dashboardu a v Alokaci ukáže jako jeden řádek: počet kusů se sečte a průměrná cena je vážená
+          počtem kusů. Zisk je součet zisků obou portfolií.
+        </li>
+        <li>
+          <strong>Prodej zůstává ve svém portfoliu.</strong> Prodej v jednom portfoliu nikdy nesníží počet kusů ani
+          nákupní cenu v jiném, takže realizovaný zisk vychází z průměrné ceny právě toho portfolia, ne ze společného
+          průměru.
+        </li>
+        <li>
+          <strong>Výkonnost v procentech se váží penězi,</strong> ne průměrem procent. Portfolio o 100 000 s výnosem +10 %
+          a portfolio o 10 000 s výnosem −20 % dají dohromady zhruba +7,3 %, ne −5 %.
+        </li>
+        <li>
+          <strong>Dividendy</strong> se sčítají a každá se přepočte kurzem ke dni výplaty, stejně jako dosud.
+        </li>
+        <li>
+          <strong>Transakce</strong> jsou jeden společný seznam se sloupcem Portfolio. Smazání řádku nebo poznámka k němu
+          se vždy týká portfolia, do kterého řádek patří. Při přidání nové transakce se Portfyl nejdřív zeptá, do kterého
+          portfolia patří.
+        </li>
+        <li>
+          <strong>Cash</strong> ukazuje hotovost každého portfolia zvlášť a u každé částky říká, odkud je: „od brokera“
+          (stav z Trading 212 přes API) nebo „dopočítané z pohybů“ (z importovaných a zadaných pohybů). Pod kartami je
+          součet. Nový cash pohyb se vždy přidává do vybraného portfolia.
+        </li>
+      </ul>
+      <p>
+        Stránky, které vždy patří jednomu portfoliu (Import, připojení brokerů v Nastavení, upozornění a pozice na detailu
+        akcie), ve společném přehledu ukážou jen krátké upozornění a tlačítka s názvy
+        portfolií. Kliknutím na jedno z nich se do něj přepnete a stránka funguje jako obvykle. Nic se tak nikdy nezapíše
+        do „výchozího“ portfolia bez vašeho vědomí.
       </p>
 
       <h2>Související články</h2>

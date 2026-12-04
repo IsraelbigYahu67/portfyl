@@ -24,6 +24,7 @@ import database
 import market_data
 from database import Base
 from models import Portfolio, Workspace
+from tenancy import PortfolioScope
 from tests.helpers import TEST_WORKSPACE_ID, make_txn
 
 
@@ -126,8 +127,8 @@ ENDPOINTS = {
     "heatmap": lambda db, p: _portfolio_router().get_heatmap(period="1d", db=db, portfolio=p),
     "benchmarks": lambda db, p: _portfolio_router().get_benchmarks(benchmarks="sp500", period="1y", db=db, portfolio=p),
     "insider_buys": lambda db, p: _portfolio_router().get_insider_buys(db=db, portfolio=p),
-    "risk_metrics": lambda db, p: _analytics_router().risk_metrics(period="1y", benchmark_id=None, db=db, portfolio=p),
-    "sector_breakdown": lambda db, p: _analytics_router().sector_breakdown(currency="USD", db=db, portfolio=p),
+    "risk_metrics": lambda db, p: _analytics_router().risk_metrics(period="1y", benchmark_id=None, db=db, scope=PortfolioScope((p,), p.workspace_id, False)),
+    "sector_breakdown": lambda db, p: _analytics_router().sector_breakdown(currency="USD", db=db, scope=PortfolioScope((p,), p.workspace_id, False)),
     "target_drift": lambda db, p: _targets_router().target_drift(currency="USD", db=db, portfolio=p),
 }
 

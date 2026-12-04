@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { fetchTaxReport } from "../editions/localApi";
-import { useCurrency } from "../App";
+import { useCurrency, usePortfolio } from "../App";
+import CombinedViewNotice from "../components/CombinedViewNotice";
 import { convertFromUsd } from "../lib/displayCurrency";
 import MetricCard from "../components/MetricCard";
 import Select from "../components/ui/Select";
@@ -223,7 +224,23 @@ const UNREALIZED_HEADINGS = [
   msg("Unrealized G/L"), msg("Gain %"), msg("Days Held"), msg("Term"), msg("Tax-free In"),
 ];
 
+// Tax Report is computed for one portfolio at a time, so the combined view
+// shows the notice instead of the report (and fetches nothing).
 export default function TaxReport() {
+  const { isCombined = false } = usePortfolio() ?? {};
+  const t = useT();
+  if (isCombined) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-xl font-bold">{t("Tax Report")}</h1>
+        <CombinedViewNotice />
+      </div>
+    );
+  }
+  return <TaxReportContent />;
+}
+
+function TaxReportContent() {
   const t = useT();
   const { currency, rate } = useCurrency();
   const [params, setParams] = useSearchParams();

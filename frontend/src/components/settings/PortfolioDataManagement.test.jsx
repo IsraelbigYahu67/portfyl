@@ -11,7 +11,11 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../../api", () => ({ clearAllTransactions: mocks.clearAllTransactions }));
-vi.mock("../../App", () => ({ usePortfolio: () => ({ current: { id: "portfolio-1", name: "Long-term" } }) }));
+const portfolioState = vi.hoisted(() => ({ isCombined: false }));
+vi.mock("../../App", () => ({
+  usePortfolio: () => ({ current: portfolioState.isCombined ? null : { id: "portfolio-1", name: "Long-term" }, isCombined: portfolioState.isCombined }),
+}));
+vi.mock("../CombinedViewNotice", () => ({ default: () => <div>One-portfolio notice</div> }));
 vi.mock("../ui/ConfirmDialog", () => ({ useConfirm: () => mocks.confirm }));
 vi.mock("../ui/Toast", () => ({ useToast: () => ({ success: mocks.success, error: mocks.error }) }));
 
@@ -24,6 +28,7 @@ function mount() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  portfolioState.isCombined = false;
   mocks.confirm.mockResolvedValue(true);
   mocks.clearAllTransactions.mockResolvedValue({ deleted: 4 });
 });
@@ -54,4 +59,11 @@ it("keeps a clear failure visible and actionable", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Clear portfolio" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Portfolio is locked");
   expect(screen.getByRole("button", { name: "Clear portfolio" })).toBeEnabled();
+});
+
+it("offers no clear action in the combined view", () => {
+  portfolioState.isCombined = true;
+  mount();
+  expect(screen.getByText("One-portfolio notice")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Clear portfolio" })).not.toBeInTheDocument();
 });

@@ -237,6 +237,8 @@ export default {
   "Cannot delete the last portfolio": "De laatste portefeuille kan niet worden verwijderd",
   "Delete {name}": "{name} verwijderen",
   "New portfolio": "Nieuwe portefeuille",
+  "All portfolios": "Alle portefeuilles",
+  "This page works with one portfolio.": "Deze pagina werkt met één portefeuille.",
   "Create": "Aanmaken",
   "Rename “{name}”": "‘{name}’ hernoemen",
   "Save": "Opslaan",
@@ -1637,4 +1639,10 @@ export default {
   "Portfyl home page": "Startpagina van Portfyl",
   "This page doesn't exist": "Deze pagina bestaat niet",
   "The link may be old or mistyped. Nothing in your account has changed.": "De link is misschien oud of verkeerd getypt. Er is niets veranderd in je account.",
+  // combined portfolio view: Transactions and Cash
+  "Choose a portfolio": "Kies een portefeuille",
+  "From broker": "van de broker",
+  "Calculated from movements": "berekend uit de mutaties",
+  // combined portfolio view: pages that work with one portfolio
+  "alerts belong to one portfolio": "meldingen horen bij één portefeuille",
 };

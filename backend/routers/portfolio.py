@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 import yfinance as yf
 import pandas as pd
 import pytz
+import functools
 import io
 import logging
 import math
@@ -37,7 +38,13 @@ from ticker_map import yf_symbol
 from transaction_ordering import chronological_key
 from ledger_mutation import acquire_workspace_ledger_lock, is_broker_managed
 from cache import tenant_cache_key
-from tenancy import RequestContext, get_request_context, require_csrf
+from tenancy import (
+    PortfolioScope,
+    RequestContext,
+    get_request_context,
+    require_csrf,
+    require_portfolio_scope,
+)
 import market_data
 from import_workflow import build_preview, canonical_transaction, deduplicate_rows
 from import_undo import (
@@ -595,6 +602,32 @@ def _portfolio_txns(db: Session, portfolio: Portfolio):
     )
 
 
+def _scope_txns(db: Session, scope: PortfolioScope):
+    """Transactions of every portfolio in the read scope (one, or all active
+    ones), always pinned to the scope's workspace."""
+    return db.query(Transaction).filter(
+        Transaction.portfolio_id.in_(scope.ids),
+        Transaction.workspace_id == scope.workspace_id,
+    )
+
+
+def _accepts_direct_portfolio(fn):
+    """Let a read endpoint also be called with the old `portfolio=` keyword.
+
+    The endpoints below take a `PortfolioScope`; other routers and the unit
+    tests call them directly with one `Portfolio`, which is just a scope of
+    one. FastAPI still sees the original signature (`functools.wraps`)."""
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        portfolio = kwargs.pop("portfolio", None)
+        if portfolio is not None:
+            kwargs["scope"] = PortfolioScope(
+                (portfolio,), portfolio.workspace_id, False,
+            )
+        return fn(*args, **kwargs)
+    return wrapper
+
+
 def _received_dividend_in_currency(
     txn: Transaction, display_ccy: str | None, fx_cache: dict[str, float],
     display_fx: "_DisplayFx | None" = None,
@@ -620,14 +653,58 @@ def _received_dividend_in_currency(
     return paid_amount * cash_rate / target_rate
 
 
+_HOLDING_SUM_FIELDS = ("shares", "cost", "cost_native", "dividends", "realized_pnl")
+
+
 def _build_holdings(transactions: list, include_closed: bool = False,
                     display_ccy: str | None = None,
                     display_fx: "_DisplayFx | None" = None) -> dict:
     """Aggregate per-ticker shares, cost, dividends and realized P&L.
 
+    Every portfolio in `transactions` is computed on its own
+    (`_build_holdings_single`: its own average cost, its own sells, an oversell
+    skipped inside it) and the results are then added up per ticker, so the
+    average cost of a merged row is the quantity-weighted one and a sell never
+    touches another portfolio's shares or cost. With rows from one portfolio
+    the result is exactly what `_build_holdings_single` gives.
+
     display_ccy=None leaves money values in each txn's native currency (fine for
     the many callers that only read `shares`). Passing a currency converts every
     value into it at the rate of the transaction's own date (`_DisplayFx`)."""
+    by_portfolio: dict = {}
+    for txn in transactions:
+        by_portfolio.setdefault(txn.portfolio_id, []).append(txn)
+    if len(by_portfolio) <= 1:
+        holdings = _build_holdings_single(
+            transactions, include_closed=True,
+            display_ccy=display_ccy, display_fx=display_fx,
+        )
+    else:
+        if display_ccy and display_fx is None:
+            # One converter over all rows, as before the split by portfolio.
+            display_fx = _DisplayFx(display_ccy, transactions, {})
+        holdings = {}
+        for rows in by_portfolio.values():
+            part = _build_holdings_single(
+                rows, include_closed=True,
+                display_ccy=display_ccy, display_fx=display_fx,
+            )
+            for ticker, h in part.items():
+                merged = holdings.get(ticker)
+                if merged is None:
+                    holdings[ticker] = dict(h)
+                    continue
+                for field in _HOLDING_SUM_FIELDS:
+                    merged[field] += h[field]
+    if include_closed:
+        return holdings
+    return {k: v for k, v in holdings.items() if v["shares"] > 0.0001}
+
+
+def _build_holdings_single(transactions: list, include_closed: bool = False,
+                           display_ccy: str | None = None,
+                           display_fx: "_DisplayFx | None" = None) -> dict:
+    """`_build_holdings` for the rows of ONE portfolio (the original body)."""
     fx_fallback: dict[str, float] = {}
     if display_ccy and display_fx is None:
         display_fx = _DisplayFx(display_ccy, transactions, fx_fallback)
@@ -792,7 +869,14 @@ _TXN_SORT_COLUMNS = {
 }
 
 
+class _TransactionPageItem(TransactionResponse):
+    """A transactions-page row: the usual fields plus its portfolio."""
+
+    portfolio: dict | None = None
+
+
 @router.get("/transactions/page")
+@_accepts_direct_portfolio
 def get_transactions_page(
     offset: int = 0,
     limit: int = 50,
@@ -801,7 +885,7 @@ def get_transactions_page(
     ticker: str | None = None,
     sort: str = "-date",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     if offset < 0:
         raise HTTPException(422, "offset must be >= 0")
@@ -814,7 +898,7 @@ def get_transactions_page(
     if type and type not in TRADE_TYPES:
         raise HTTPException(422, f"invalid transaction type: {type!r}")
 
-    query = _portfolio_txns(db, portfolio).filter(Transaction.type.in_(TRADE_TYPES))
+    query = _scope_txns(db, scope).filter(Transaction.type.in_(TRADE_TYPES))
     if q:
         like = f"%{q.lower()}%"
         query = query.filter(
@@ -842,8 +926,20 @@ def get_transactions_page(
         .all()
     )
 
+    # Each row names its portfolio, so the combined view can show a column and
+    # target a later edit at the row's own portfolio.
+    by_id = {p.id: p for p in scope.portfolios}
+
+    def _row(item: Transaction) -> "_TransactionPageItem":
+        row = _TransactionPageItem.model_validate(item)
+        owner = by_id[item.portfolio_id]
+        row.portfolio = {
+            "id": str(owner.public_id), "name": owner.name, "color": owner.color,
+        }
+        return row
+
     return {
-        "items": [TransactionResponse.model_validate(item) for item in items],
+        "items": [_row(item) for item in items],
         "total": total,
         "offset": offset,
         "limit": limit,
@@ -1442,13 +1538,14 @@ def import_csv(
 
 
 @router.get("/holdings")
+@_accepts_direct_portfolio
 def get_holdings(
     include_closed: bool = False,
     currency: str = "USD",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
-    transactions = _portfolio_txns(db, portfolio).all()
+    transactions = _scope_txns(db, scope).all()
     if not transactions:
         return []
 
@@ -1578,18 +1675,19 @@ def get_holdings(
 
 
 @router.get("/summary")
+@_accepts_direct_portfolio
 def get_summary(
     currency: str = "USD",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
-    holdings = get_holdings(currency=currency, db=db, portfolio=portfolio)
+    holdings = get_holdings(currency=currency, db=db, scope=scope)
     display_ccy = currency.upper()
     total_value = sum(h["market_value"] for h in holdings)
     total_invested = sum(h["cost_basis"] for h in holdings)
     unrealized_pnl = total_value - total_invested
 
-    transactions = _portfolio_txns(db, portfolio).all()
+    transactions = _scope_txns(db, scope).all()
     fx_fallback: dict[str, float] = {}
     display_fx = _DisplayFx(display_ccy, transactions, fx_fallback)
 
@@ -1611,30 +1709,33 @@ def get_summary(
 
     # Realized P&L from FIFO-style avg-cost matching, mirroring the per-date
     # logic in /performance so the metric card matches the chart's latest point.
-    shares_open: dict[str, float] = {}
-    cost_open: dict[str, float] = {}
+    # Keyed by (portfolio, ticker): a sell is matched against its own
+    # portfolio's average cost only, never a blended one (combined view).
+    shares_open: dict[tuple, float] = {}
+    cost_open: dict[tuple, float] = {}
     realized_pnl = 0.0
     cum_buys_cost = 0.0
     for txn in sorted(transactions, key=chronological_key):
         fx = _txn_fx(txn)
+        key = (txn.portfolio_id, txn.ticker)
         if txn.type == "buy":
-            shares_open[txn.ticker] = shares_open.get(txn.ticker, 0.0) + txn.shares
-            cost_open[txn.ticker] = cost_open.get(txn.ticker, 0.0) + txn.shares * txn.price * fx
+            shares_open[key] = shares_open.get(key, 0.0) + txn.shares
+            cost_open[key] = cost_open.get(key, 0.0) + txn.shares * txn.price * fx
             cum_buys_cost += txn.shares * txn.price * fx
         elif txn.type == "sell":
-            prev = shares_open.get(txn.ticker, 0.0)
+            prev = shares_open.get(key, 0.0)
             if prev > 0:
-                avg = cost_open.get(txn.ticker, 0.0) / prev
+                avg = cost_open.get(key, 0.0) / prev
                 sold = min(txn.shares, prev)
                 realized_pnl += sold * (txn.price * fx - avg)
-                shares_open[txn.ticker] = prev - sold
-                cost_open[txn.ticker] = max(0.0, cost_open.get(txn.ticker, 0.0) - sold * avg)
+                shares_open[key] = prev - sold
+                cost_open[key] = max(0.0, cost_open.get(key, 0.0) - sold * avg)
         elif txn.type == "split_close":
-            shares_open[txn.ticker] = max(
-                0.0, shares_open.get(txn.ticker, 0.0) - txn.shares
+            shares_open[key] = max(
+                0.0, shares_open.get(key, 0.0) - txn.shares
             )
         elif txn.type == "split_open":
-            shares_open[txn.ticker] = shares_open.get(txn.ticker, 0.0) + txn.shares
+            shares_open[key] = shares_open.get(key, 0.0) + txn.shares
 
     total_pnl = unrealized_pnl + realized_pnl + total_dividends + total_interest - total_fees
     total_pnl_pct = (total_pnl / cum_buys_cost * 100) if cum_buys_cost > 0 else 0
@@ -1667,37 +1768,29 @@ def get_summary(
     # app's real trades-but-no-deposits user. When gated on, the displayed
     # "Cash" figure is FOLDED (balance + accrued interest) into one number so it
     # reconciles with net_worth; accrued is NOT added again below (no double-count).
-    from cash_ledger import accrued_interest, has_external_cashflows
-    from models import CashInterestRate
-    from fx import cash_amount_to_display, folded_cash_display
-    _rates = {r.currency: {"annual_rate": r.annual_rate, "enabled": r.enabled, "start_date": r.start_date}
-              for r in db.query(CashInterestRate).filter(
-                  CashInterestRate.portfolio_id == portfolio.id,
-                  CashInterestRate.workspace_id == portfolio.workspace_id,
-              ).all()}
-    from broker_cash import current_t212_cash
-    broker_cash = current_t212_cash(db, portfolio, display_ccy)
-    if broker_cash is not None:
-        cash_total = broker_cash.amount
-        accrued_total = 0.0
-        cash_source = "broker"
-        cash_as_of = broker_cash.as_of.isoformat() if broker_cash.as_of else None
-        cash_updated_at = (
-            broker_cash.updated_at.isoformat() if broker_cash.updated_at else None
-        )
-    elif has_external_cashflows(transactions):
-        cash_total = folded_cash_display(transactions, _rates, currency)  # balance + accrued, folded
-        _accrued = accrued_interest(transactions, _rates)
-        accrued_total = sum(cash_amount_to_display(v, ccy, currency) for ccy, v in _accrued.items())
-        cash_source = "ledger"
+    # The rule is applied per portfolio (`broker_cash.networth_cash`) and the
+    # results are added up, so a combined figure is the sum of its parts. With
+    # one portfolio this is exactly that portfolio's own figure.
+    from broker_cash import networth_cash
+    by_portfolio: dict = {}
+    for t in transactions:
+        by_portfolio.setdefault(t.portfolio_id, []).append(t)
+    parts = [
+        networth_cash(db, p, by_portfolio.get(p.id, []), currency)
+        for p in scope.portfolios
+    ]
+    cash_total = sum(c.amount for c in parts)
+    accrued_total = sum(c.accrued for c in parts)
+    sources = {c.source for c in parts}
+    cash_source = sources.pop() if len(sources) == 1 else "mixed"
+    if scope.is_combined:
         cash_as_of = None
         cash_updated_at = None
     else:
-        cash_total = 0.0
-        accrued_total = 0.0
-        cash_source = "none"
-        cash_as_of = None
-        cash_updated_at = None
+        cash_as_of = parts[0].as_of.isoformat() if parts[0].as_of else None
+        cash_updated_at = (
+            parts[0].updated_at.isoformat() if parts[0].updated_at else None
+        )
     # cash_total already includes accrued interest -- do NOT add accrued_total again.
     net_worth = total_value + cash_total
 
@@ -1926,11 +2019,12 @@ def _usd_rate_via_czk(c: str) -> float | None:
 
 
 @router.get("/dividends")
+@_accepts_direct_portfolio
 def get_dividends(
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
-    transactions = _portfolio_txns(db, portfolio).all()
+    transactions = _scope_txns(db, scope).all()
     if not transactions:
         return []
 
@@ -2139,9 +2233,10 @@ def _build_outlook(window: list[tuple[int, int]], entries: dict[tuple[int, int],
 
 
 @router.get("/dividends/forecast", dependencies=[Depends(require_capability("dividend_analysis"))])
+@_accepts_direct_portfolio
 def get_dividend_forecast(
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     """Monthly paid (actual) and estimated (projected) dividends for the current
     calendar year, summed across the active portfolio and converted to USD.
@@ -2155,7 +2250,7 @@ def get_dividend_forecast(
     provider has already dated are "confirmed", the rest "forecasted". The
     calendar-year `months` show the same upcoming payments as "estimated".
     """
-    transactions = _portfolio_txns(db, portfolio).all()
+    transactions = _scope_txns(db, scope).all()
     year = datetime.now().year
     today = datetime.now().date()
     month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -2319,15 +2414,16 @@ def _is_current_payer(growth: dict, today: date | None = None) -> bool:
 
 
 @router.get("/dividends/growth", dependencies=[Depends(require_capability("dividend_analysis"))])
+@_accepts_direct_portfolio
 def get_dividend_growth(
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     """Per-holding dividend-growth stats (streak / CAGR / YoY / payout) for the
     active portfolio. Only dividend-paying holdings are returned."""
     from dividend_growth import compute_dividend_growth
 
-    transactions = _portfolio_txns(db, portfolio).order_by(Transaction.date).all()
+    transactions = _scope_txns(db, scope).order_by(Transaction.date).all()
     if not transactions:
         return []
 
@@ -2437,27 +2533,30 @@ def _resolve_start_date(period: str, first_txn_date) -> datetime:
 
 
 @router.get("/performance")
+@_accepts_direct_portfolio
 def get_performance(
     currency: str = "USD",
     period: str = "all",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
-    transactions = _portfolio_txns(db, portfolio).order_by(Transaction.date).all()
+    transactions = _scope_txns(db, scope).order_by(Transaction.date).all()
     if not transactions:
         return []
     # Imported full-history portfolios contain their actual cash ledger. Reuse
     # the analytics engine so this chart and risk metrics share one definition:
     # V = positions + cash in every currency; C = external flows only.
+    # Every portfolio's V and C are built on its own and summed by date
+    # (`_build_scope_value_cashflow_series`); one portfolio gives its own series.
     from routers.analytics import (
-        _build_value_cashflow_series,
+        _build_scope_value_cashflow_series,
         _modified_dietz_daily_returns,
         _resolve_window,
     )
 
     _, window_start = _resolve_window(transactions, period)
     lifetime_start = transactions[0].date - timedelta(days=5)
-    V, C, _ = _build_value_cashflow_series(
+    V, C, _ = _build_scope_value_cashflow_series(
         transactions, lifetime_start, display_currency=currency
     )
     if V is None or V.empty:
@@ -2502,11 +2601,12 @@ def get_performance(
 
 
 @router.get("/earnings", dependencies=[Depends(require_capability("standard_research"))])
+@_accepts_direct_portfolio
 def get_earnings(
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
-    transactions = _portfolio_txns(db, portfolio).all()
+    transactions = _scope_txns(db, scope).all()
     if not transactions:
         return []
 
@@ -2617,16 +2717,17 @@ _EMPTY_MOVERS = {"gainers": [], "losers": [], "value_gainers": [], "value_losers
 
 
 @router.get("/movers", dependencies=[Depends(require_capability("standard_research"))])
+@_accepts_direct_portfolio
 def get_movers(
     period: str = "1d",
     currency: str = "USD",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     # `currency` is the display currency: each row also carries its money move
     # converted into it (period_pnl_display). Ranking stays on CZK.
     display_ccy = (currency or "USD").upper()
-    transactions = _portfolio_txns(db, portfolio).all()
+    transactions = _scope_txns(db, scope).all()
     if not transactions:
         return dict(_EMPTY_MOVERS)
 
@@ -2697,12 +2798,13 @@ def get_movers(
 
 
 @router.get("/heatmap", dependencies=[Depends(require_capability("standard_research"))])
+@_accepts_direct_portfolio
 def get_heatmap(
     period: str = "1d",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
-    transactions = _portfolio_txns(db, portfolio).all()
+    transactions = _scope_txns(db, scope).all()
     if not transactions:
         return []
 
@@ -2789,11 +2891,12 @@ BENCHMARK_TICKERS = {
 
 
 @router.get("/benchmarks")
+@_accepts_direct_portfolio
 def get_benchmarks(
     benchmarks: str = "",
     period: str = "all",
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     if not benchmarks:
         return {}
@@ -2802,7 +2905,7 @@ def get_benchmarks(
     if not keys:
         return {}
 
-    transactions = _portfolio_txns(db, portfolio).order_by(Transaction.date).all()
+    transactions = _scope_txns(db, scope).order_by(Transaction.date).all()
     first_txn_date = transactions[0].date if transactions else datetime.now().date()
     start_date = _resolve_start_date(period, first_txn_date)
     first_date = start_date.strftime("%Y-%m-%d")
@@ -2843,9 +2946,10 @@ _INSIDER_BUYS_TTL = 1800  # 30 minutes
 
 
 @router.get("/insider-buys", dependencies=[Depends(require_capability("advanced_research"))])
+@_accepts_direct_portfolio
 def get_insider_buys(
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     """Insider buys in the last 12 months across all current holdings.
     Cached for 30 min to avoid hammering yfinance."""
@@ -2857,12 +2961,18 @@ def get_insider_buys(
     # Leads with (workspace_id, portfolio.public_id) rather than the internal
     # integer id: the SQLite owner importer preserves legacy row ids verbatim,
     # so two different workspaces' portfolios can share the same integer id.
-    cache_key = tenant_cache_key(portfolio.workspace_id, portfolio.public_id)
+    # A combined request keys on every portfolio it covers, so adding one
+    # cannot serve the old answer.
+    cache_key = tenant_cache_key(
+        scope.workspace_id,
+        scope.portfolios[0].public_id,
+        *(p.public_id for p in scope.portfolios[1:]),
+    )
     cached = _insider_buys_cache.get(cache_key)
     if cached and now - cached[0] < _INSIDER_BUYS_TTL:
         return cached[1]
 
-    transactions = _portfolio_txns(db, portfolio).all()
+    transactions = _scope_txns(db, scope).all()
     if not transactions:
         return []
 

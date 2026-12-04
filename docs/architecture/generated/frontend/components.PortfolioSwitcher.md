@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Tenancy and RLS]]
-**Source:** `frontend/src/components/PortfolioSwitcher.jsx` (289 lines)
+**Source:** `frontend/src/components/PortfolioSwitcher.jsx` (327 lines)
 
 ## Imports
 - [[components.BrokerIcon]]

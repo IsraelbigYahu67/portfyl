@@ -11,6 +11,7 @@ const localApi = vi.hoisted(() => ({ fetchTaxReport: vi.fn() }));
 vi.mock("../editions/localApi", () => localApi);
 vi.mock("../App", () => ({
   useCurrency: () => ({ currency: "USD", rate: 22 }),
+  usePortfolio: () => ({ isCombined: false }),
 }));
 vi.mock("../components/StockDetail", () => ({
   TickerLink: ({ children }) => <span>{children}</span>,

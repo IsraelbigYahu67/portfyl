@@ -3,8 +3,9 @@ import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchTransactionsPage, createTransaction, deleteTransaction, fetchAllTradeNotes } from "../api";
 import { Plus, Trash2, X, StickyNote } from "lucide-react";
-import { useCurrency } from "../App";
+import { useCurrency, usePortfolio } from "../App";
 import { TickerLink } from "../components/StockDetail";
+import PortfolioTag from "../components/PortfolioTag";
 import TradeNoteModal from "../components/TradeNoteModal";
 import { useConfirm } from "../components/ui/ConfirmDialog";
 import { useToast } from "../components/ui/Toast";
@@ -35,7 +36,9 @@ function TypeBadge({ type }) {
   );
 }
 
-function AddModal({ onClose }) {
+// In the combined view `portfolios` is the list to pick from: the new
+// transaction must name its portfolio, it never lands in a default one.
+function AddModal({ onClose, portfolios = null }) {
   const t = useT();
   const qc = useQueryClient();
   const toast = useToast();
@@ -43,9 +46,11 @@ function AddModal({ onClose }) {
   const [form, setForm] = useState({
     ticker: "", type: "buy", shares: "", price: "", currency: "USD", date: new Date().toISOString().slice(0, 10), notes: "",
   });
+  const [targetId, setTargetId] = useState("");
+  const needsTarget = portfolios != null;
 
   const mut = useMutation({
-    mutationFn: createTransaction,
+    mutationFn: (payload) => createTransaction(payload, needsTarget ? targetId : undefined),
     onSuccess: () => {
       ["transactions", "holdings", "summary", "heatmap", "performance"].forEach((k) =>
         qc.invalidateQueries({ queryKey: [k] })
@@ -59,6 +64,7 @@ function AddModal({ onClose }) {
 
   const submit = (e) => {
     e.preventDefault();
+    if (needsTarget && !targetId) return;
     mut.mutate({ ...form, shares: parseFloat(form.shares), price: parseFloat(form.price) });
   };
 
@@ -76,6 +82,20 @@ function AddModal({ onClose }) {
           </button>
         </div>
         <form onSubmit={submit} className="space-y-3">
+          {needsTarget && (
+            <div>
+              <label className="text-xs text-muted mb-1 block">{t("Portfolio")} *</label>
+              <Select
+                value={targetId}
+                onChange={setTargetId}
+                aria-label={t("Portfolio")}
+                options={[
+                  { value: "", label: t("Choose a portfolio") },
+                  ...portfolios.map((p) => ({ value: p.id, label: p.name })),
+                ]}
+              />
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-xs text-muted mb-1 block">{t("Ticker")} *</label>
@@ -125,7 +145,7 @@ function AddModal({ onClose }) {
           )}
           <div className="flex gap-2 pt-1">
             <button type="button" onClick={onClose} className="btn-ghost flex-1">{t("Cancel")}</button>
-            <button type="submit" className="btn-primary flex-1" disabled={mut.isPending}>
+            <button type="submit" className="btn-primary flex-1" disabled={mut.isPending || (needsTarget && !targetId)}>
               {mut.isPending ? t("Saving…") : t("Add")}
             </button>
           </div>
@@ -143,6 +163,7 @@ export default function Transactions() {
   const [noteTarget, setNoteTarget] = useState(null);
   const [typeFilter, setTypeFilter] = useState("all");
   const currency = useCurrency()?.currency || "USD";
+  const { isCombined = false, activePortfolios = [] } = usePortfolio() ?? {};
   const [params, setParams] = useSearchParams();
 
   const offset = Number(params.get("offset") || 0);
@@ -173,7 +194,7 @@ export default function Transactions() {
   const notesMap = Object.fromEntries(allNotes.map((n) => [n.transaction_id, n]));
 
   const delMut = useMutation({
-    mutationFn: deleteTransaction,
+    mutationFn: ({ id, portfolioId }) => deleteTransaction(id, portfolioId),
     onSuccess: () => {
       ["holdings", "summary", "heatmap", "performance"].forEach((k) =>
         qc.invalidateQueries({ queryKey: [k] })
@@ -203,7 +224,7 @@ export default function Transactions() {
       confirmLabel: t("Delete"),
       danger: true,
     });
-    if (ok) delMut.mutate(txn.id);
+    if (ok) delMut.mutate({ id: txn.id, portfolioId: isCombined ? txn.portfolio?.id : undefined });
   };
 
   const hasFilter = filter.trim().length > 0;
@@ -284,6 +305,7 @@ export default function Transactions() {
                     </span>
                     <TypeBadge type={txn.type} />
                   </div>
+                  {isCombined && <PortfolioTag portfolio={txn.portfolio} className="text-xs text-muted" />}
                   <p className="text-sm text-muted tabular-nums">
                     {formatTableDate(txn.date)} · {formatQuantity(txn.shares, currency)} × {formatMoney(txn.price, txn.currency)}
                   </p>
@@ -304,8 +326,19 @@ export default function Transactions() {
             <table className="w-full">
               <thead className="border-b border-surface-border">
                 <tr>
-                  {[t("Date"), t("Ticker"), t("Type"), t("Shares"), t("Price"), t("Total"), t("Currency"), t("Notes"), ""].map((h, i) => (
-                    <th key={h || i} scope="col" className={`${[3, 4, 5, 8].includes(i) ? "text-right" : "text-left"} px-4 py-3 whitespace-nowrap text-xs font-medium text-muted uppercase tracking-wider`}>
+                  {[
+                    [t("Date"), "text-left"],
+                    ...(isCombined ? [[t("Portfolio"), "text-left"]] : []),
+                    [t("Ticker"), "text-left"],
+                    [t("Type"), "text-left"],
+                    [t("Shares"), "text-right"],
+                    [t("Price"), "text-right"],
+                    [t("Total"), "text-right"],
+                    [t("Currency"), "text-left"],
+                    [t("Notes"), "text-left"],
+                    ["", "text-right"],
+                  ].map(([h, align], i) => (
+                    <th key={h || i} scope="col" className={`${align} px-4 py-3 whitespace-nowrap text-xs font-medium text-muted uppercase tracking-wider`}>
                       {h}
                     </th>
                   ))}
@@ -315,6 +348,11 @@ export default function Transactions() {
                 {txns.map((txn) => (
                   <tr key={txn.id} className="hover:bg-surface-hover transition-colors">
                     <td className="px-4 py-3 text-sm text-ink whitespace-nowrap tabular-nums">{formatTableDate(txn.date)}</td>
+                    {isCombined && (
+                      <td className="px-4 py-3 text-sm whitespace-nowrap">
+                        <PortfolioTag portfolio={txn.portfolio} />
+                      </td>
+                    )}
                     <td className="px-4 py-3 font-mono font-bold text-sm">
                       <TickerLink ticker={txn.ticker}>{txn.ticker}</TickerLink>
                     </td>
@@ -354,8 +392,14 @@ export default function Transactions() {
         </div>
       </AsyncSection>
 
-      {open && <AddModal onClose={() => setOpen(false)} />}
-      {noteTarget && <TradeNoteModal transaction={noteTarget} onClose={() => setNoteTarget(null)} />}
+      {open && <AddModal onClose={() => setOpen(false)} portfolios={isCombined ? activePortfolios : null} />}
+      {noteTarget && (
+        <TradeNoteModal
+          transaction={noteTarget}
+          onClose={() => setNoteTarget(null)}
+          portfolioId={isCombined ? noteTarget.portfolio?.id : undefined}
+        />
+      )}
     </div>
   );
 }

@@ -37,27 +37,32 @@ function historyPollInterval(query) {
   return state && T212_HISTORY_ACTIVE_STATES.has(state) ? 5000 : false;
 }
 
-export function useT212Sync({ portfolioId, currency = "USD", enabled = true, includePositions = true }) {
+// `explicitPortfolio` makes every call carry `portfolioId` as its own
+// `portfolio_id` instead of relying on the active portfolio. The combined Cash
+// page needs it: no single portfolio is active there, and each Trading 212
+// portfolio has its own broker link.
+export function useT212Sync({ portfolioId, currency = "USD", enabled = true, includePositions = true, explicitPortfolio = false }) {
   const queryClient = useQueryClient();
   const invalidatedCompletedRuns = useRef(new Set());
   const canLoad = enabled && portfolioId != null;
+  const scopedId = explicitPortfolio ? portfolioId : undefined;
   const statusQuery = useQuery({
     queryKey: ["t212-status", portfolioId],
-    queryFn: fetchT212Status,
+    queryFn: explicitPortfolio ? () => fetchT212Status(scopedId) : fetchT212Status,
     enabled: canLoad,
   });
   const connected = statusQuery.data?.connected === true;
 
   const historyQuery = useQuery({
     queryKey: ["t212-history-status", portfolioId],
-    queryFn: fetchT212HistoryStatus,
+    queryFn: explicitPortfolio ? () => fetchT212HistoryStatus(scopedId) : fetchT212HistoryStatus,
     enabled: canLoad && connected,
     refetchInterval: historyPollInterval,
   });
 
   const positionsQuery = useQuery({
     queryKey: ["t212-positions", portfolioId, currency],
-    queryFn: () => fetchT212Positions(currency),
+    queryFn: () => (explicitPortfolio ? fetchT212Positions(currency, scopedId) : fetchT212Positions(currency)),
     enabled: canLoad && connected && includePositions,
   });
 
@@ -69,7 +74,7 @@ export function useT212Sync({ portfolioId, currency = "USD", enabled = true, inc
   );
 
   const syncMutation = useMutation({
-    mutationFn: syncT212,
+    mutationFn: explicitPortfolio ? (variables) => syncT212({ ...(variables || {}), portfolioId: scopedId }) : syncT212,
     onSuccess: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: ["t212-status", portfolioId] }),
       queryClient.invalidateQueries({ queryKey: ["t212-history-status", portfolioId] }),
@@ -79,7 +84,7 @@ export function useT212Sync({ portfolioId, currency = "USD", enabled = true, inc
   });
 
   const retryMutation = useMutation({
-    mutationFn: retryT212History,
+    mutationFn: explicitPortfolio ? () => retryT212History(scopedId) : retryT212History,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["t212-history-status", portfolioId] }),
   });
 

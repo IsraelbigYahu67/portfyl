@@ -237,6 +237,8 @@ export default {
   "Cannot delete the last portfolio": "Nie można usunąć ostatniego portfela",
   "Delete {name}": "Usuń {name}",
   "New portfolio": "Nowy portfel",
+  "All portfolios": "Wszystkie portfele",
+  "This page works with one portfolio.": "Ta strona działa z jednym portfelem.",
   "Create": "Utwórz",
   "Rename “{name}”": "Zmień nazwę „{name}”",
   "Save": "Zapisz",
@@ -1637,4 +1639,10 @@ export default {
   "Portfyl home page": "Strona główna Portfyl",
   "This page doesn't exist": "Ta strona nie istnieje",
   "The link may be old or mistyped. Nothing in your account has changed.": "Link może być stary lub zawierać literówkę. Na Twoim koncie nic się nie zmieniło.",
+  // combined portfolio view: Transactions and Cash
+  "Choose a portfolio": "Wybierz portfel",
+  "From broker": "od brokera",
+  "Calculated from movements": "wyliczone z operacji",
+  // combined portfolio view: pages that work with one portfolio
+  "alerts belong to one portfolio": "alerty należą do jednego portfela",
 };

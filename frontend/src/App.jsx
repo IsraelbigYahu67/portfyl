@@ -16,7 +16,7 @@ import Register from "./pages/Register";
 import VerifyEmail from "./pages/VerifyEmail";
 import ForgotPassword from "./pages/ForgotPassword";
 import AuthAction, { AUTH_ACTION_PATH } from "./pages/AuthAction";
-import { fetchCapabilities, fetchFxRate, fetchPortfolios, setActivePortfolioId, getActivePortfolioId } from "./api";
+import { COMBINED_PORTFOLIO_ID, fetchCapabilities, fetchFxRate, fetchPortfolios, setActivePortfolioId, getActivePortfolioId } from "./api";
 import { ToastProvider } from "./components/ui/Toast";
 import { ConfirmProvider } from "./components/ui/ConfirmDialog";
 import StartupPrefetch from "./components/StartupPrefetch";
@@ -162,6 +162,9 @@ function CurrencyProvider({ children }) {
 // install may still have a plain numeric id cached under this key; it can never
 // match a server portfolio under the new scheme, so it's dropped on sight below
 // rather than sent as a doomed portfolio_id on the very first request.
+// The one other valid stored value is the combined-view sentinel "all"
+// (COMBINED_PORTFOLIO_ID); it survives only while the workspace still has at
+// least two active portfolios.
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function PortfolioProvider({ children }) {
@@ -172,7 +175,7 @@ function PortfolioProvider({ children }) {
   // We may overwrite this once the server confirms the portfolio exists.
   const [currentId, setCurrentIdState] = useState(() => {
     const stored = localStorage.getItem("sb_portfolio_id");
-    if (stored && UUID_RE.test(stored)) {
+    if (stored && (stored === COMBINED_PORTFOLIO_ID || UUID_RE.test(stored))) {
       setActivePortfolioId(stored);
       return stored;
     }
@@ -211,19 +214,30 @@ function PortfolioProvider({ children }) {
       setActivePortfolioId(null);
       return;
     }
+    // "All portfolios" stays valid while two or more portfolios are active.
+    // With fewer (one was deleted, the other is still pending import) it falls
+    // back like a missing id: never send `all` when no combined view exists.
+    if (currentId === COMBINED_PORTFOLIO_ID && activePortfolios.length >= 2) {
+      setActivePortfolioId(currentId);
+      return;
+    }
     const selectable = activePortfolios.length ? activePortfolios : pendingImportPortfolio ? [pendingImportPortfolio] : [];
-    const exists = currentId != null && selectable.some((p) => p.id === currentId);
+    const exists = currentId != null && currentId !== COMBINED_PORTFOLIO_ID && selectable.some((p) => p.id === currentId);
     if (exists) {
       setActivePortfolioId(currentId);
       return;
     }
     const fallback = selectable.find((p) => p.is_default) || selectable[0];
     if (fallback) {
+      if (currentId === COMBINED_PORTFOLIO_ID) {
+        // Combined data cached under "all" must not flash in the single view.
+        queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "portfolios" });
+      }
       setActivePortfolioId(fallback.id);
       setCurrentIdState(fallback.id);
       localStorage.setItem("sb_portfolio_id", String(fallback.id));
     }
-  }, [portfolios, activePortfolios, pendingImportPortfolio, currentId, isLoading, loadFailed]);
+  }, [portfolios, activePortfolios, pendingImportPortfolio, currentId, isLoading, loadFailed, queryClient]);
 
   const setCurrentId = useCallback(
     (id) => {
@@ -247,7 +261,11 @@ function PortfolioProvider({ children }) {
     activePortfolios,
     pendingImportPortfolio,
     currentId,
+    // `current` stays null while combined: no single portfolio is selected.
     current: portfolios.find((p) => p.id === currentId) || null,
+    // True while the "All portfolios" sentinel is active. Pages that cannot
+    // show several portfolios render <CombinedViewNotice /> instead.
+    isCombined: currentId === COMBINED_PORTFOLIO_ID,
     setCurrentId,
     refetchPortfolios: refetch,
     isLoading,

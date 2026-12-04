@@ -7,6 +7,7 @@ import { connectT212, disconnectT212, setT212AutoSync } from "../api";
 import { useCurrency, usePortfolio } from "../App";
 import { T212CredentialsForm } from "../components/settings/brokerCredentialForms";
 import BrokerPositionSnapshot from "../components/BrokerPositionSnapshot";
+import CombinedViewNotice from "../components/CombinedViewNotice";
 import HelpLink from "../components/HelpLink";
 import DataPrivacySettings from "../components/DataPrivacySettings";
 import DiscordSettings from "../components/DiscordSettings";
@@ -143,7 +144,23 @@ export function HistoryBackfillStatus({ run, onRetry, retryPending = false }) {
 // (?broker=, see pages/Onboarding.jsx) moves to the top.
 const CONNECTION_ORDER = ["trading212", "ibkr", "etoro"];
 
+// Broker connections belong to one portfolio. While "All portfolios" is active
+// only the notice (and the account-wide sync schedule) is shown, and no
+// connection status is fetched.
 function ConnectionsSettings({ headingRef }) {
+  const t = useT();
+  const { isCombined = false } = usePortfolio() ?? {};
+  if (!isCombined) return <ConnectionsContent headingRef={headingRef} />;
+  return (
+    <section aria-labelledby="settings-connections-heading" className="space-y-6">
+      <SectionHeading id="settings-connections-heading" headingRef={headingRef} description={t("Connect providers and control how portfolio data is synchronized.")}>{t("Connections")}</SectionHeading>
+      <CombinedViewNotice />
+      <SyncScheduleSettings />
+    </section>
+  );
+}
+
+function ConnectionsContent({ headingRef }) {
   const t = useT();
   const [searchParams] = useSearchParams();
   const requestedBroker = searchParams.get("broker");
@@ -322,10 +339,11 @@ function ConnectionsSettings({ headingRef }) {
 
 function NotificationsSettings({ headingRef }) {
   const t = useT();
+  const { isCombined = false } = usePortfolio() ?? {};
   return (
     <section aria-labelledby="settings-notifications-heading" className="space-y-6">
       <SectionHeading id="settings-notifications-heading" headingRef={headingRef} description={t("Choose where price alerts and other enabled notifications are delivered.")}>{t("Notifications")}</SectionHeading>
-      <DiscordSettings />
+      {isCombined ? <CombinedViewNotice /> : <DiscordSettings />}
     </section>
   );
 }

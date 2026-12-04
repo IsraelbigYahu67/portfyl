@@ -7,7 +7,9 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends, Header, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -19,6 +21,7 @@ from auth import (
 )
 from database import get_db, release_connection, set_rls_context
 from models import AuthSession, Membership, Portfolio, User, Workspace
+from portfolio_activation import pending_portfolio
 
 
 class RequestContextError(Exception):
@@ -175,10 +178,51 @@ def csrf_guard(request: Request, db: Session = Depends(get_db)) -> None:
     raise RequestContextError(403, "csrf_failed")
 
 
+COMBINED_PORTFOLIO_ID = "all"
+"""`portfolio_id=all`: every active portfolio of the workspace, read-only."""
+
+_UUID_ADAPTER = TypeAdapter(UUID)
+
+
+def _parse_portfolio_id(raw: str | UUID | None) -> UUID | None:
+    """Turn the `portfolio_id` query value into a UUID.
+
+    The parameter is a plain string (so the sentinel `all` can reach the
+    dependency), which means FastAPI no longer validates it as a UUID. Garbage
+    is therefore answered here with the very same 422 that FastAPI's own
+    `UUID` query validation gave before.
+    """
+    if raw is None or isinstance(raw, UUID):
+        return raw
+    try:
+        return _UUID_ADAPTER.validate_python(raw)
+    except ValidationError as exc:
+        raise RequestValidationError([
+            {**error, "loc": ("query", "portfolio_id")}
+            for error in exc.errors(include_url=False)
+        ]) from exc
+
+
 def require_portfolio(
-    portfolio_id: UUID | None = Query(None),
+    portfolio_id: str | None = Query(None),
     context: RequestContext = Depends(get_request_context),
     db: Session = Depends(get_db),
+) -> Portfolio:
+    """The one portfolio a request acts on. Refuses the combined sentinel.
+
+    Every write, and every read that has not been taught the combined view,
+    depends on this, so a request saying `portfolio_id=all` is answered with
+    400 and never silently lands in the default portfolio.
+    """
+    if portfolio_id == COMBINED_PORTFOLIO_ID:
+        raise RequestContextError(400, "combined_view_unsupported")
+    return _resolve_portfolio(db, context, _parse_portfolio_id(portfolio_id))
+
+
+def _resolve_portfolio(
+    db: Session,
+    context: RequestContext,
+    portfolio_id: UUID | None,
 ) -> Portfolio:
     query = select(Portfolio).where(
         Portfolio.workspace_id == context.workspace.id,
@@ -197,3 +241,54 @@ def require_portfolio(
     if portfolio is None:
         raise RequestContextError(404, "resource_not_found")
     return portfolio
+
+
+@dataclass(frozen=True)
+class PortfolioScope:
+    """The portfolios a read request covers: one, or all active ones."""
+
+    portfolios: tuple[Portfolio, ...]
+    workspace_id: UUID
+    is_combined: bool
+
+    @property
+    def ids(self) -> tuple[int, ...]:
+        return tuple(portfolio.id for portfolio in self.portfolios)
+
+    @property
+    def single(self) -> Portfolio | None:
+        """The portfolio when the scope is one portfolio, else None."""
+        if self.is_combined:
+            return None
+        return self.portfolios[0]
+
+
+def require_portfolio_scope(
+    portfolio_id: str | None = Query(None),
+    context: RequestContext = Depends(get_request_context),
+    db: Session = Depends(get_db),
+) -> PortfolioScope:
+    """Like `require_portfolio`, but `portfolio_id=all` is accepted.
+
+    `all` means every portfolio of the caller's workspace except one still
+    waiting for its first import (`portfolio_activation.pending_portfolio`).
+    Only read endpoints may use this; anything that writes keeps
+    `require_portfolio`. The workspace predicate is mandatory even though RLS
+    is forced: it is the application layer of the two-layer isolation rule.
+    """
+    if portfolio_id != COMBINED_PORTFOLIO_ID:
+        portfolio = _resolve_portfolio(db, context, _parse_portfolio_id(portfolio_id))
+        return PortfolioScope((portfolio,), context.workspace.id, False)
+
+    workspace_id = context.workspace.id
+    portfolios = list(db.scalars(
+        select(Portfolio)
+        .where(Portfolio.workspace_id == workspace_id)
+        .order_by(Portfolio.is_default.desc(), Portfolio.created_at, Portfolio.id)
+    ))
+    pending = pending_portfolio(db, workspace_id)
+    if pending is not None:
+        portfolios = [p for p in portfolios if p.id != pending.id]
+    if not portfolios:
+        raise RequestContextError(404, "resource_not_found")
+    return PortfolioScope(tuple(portfolios), workspace_id, True)

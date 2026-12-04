@@ -8,6 +8,7 @@ import Select from "../components/ui/Select";
 import MetricCard from "../components/MetricCard";
 import { formatDateTime, formatLongDate, formatMoney, formatTableDate, humanizeCode } from "../lib/format";
 import CashBalanceChart from "../components/CashBalanceChart";
+import PortfolioTag from "../components/PortfolioTag";
 import {
   fetchCash,
   createCash,
@@ -208,12 +209,86 @@ function CashReconciliationCard({ data, isLoading, isError, onRetry, connected, 
   );
 }
 
+// One portfolio's cash in the combined view. The main figure says where it
+// comes from: the Trading 212 snapshot ("From broker") or the ledger
+// ("Calculated from movements"). A broker card keeps its own broker-vs-ledger
+// check inside, and carries the sync button for that portfolio.
+function PortfolioCashCard({ entry, reconciliation, currency }) {
+  const t = useT();
+  const toast = useToast();
+  const sync = useT212Sync({
+    portfolioId: entry.portfolio.id,
+    currency,
+    includePositions: false,
+    explicitPortfolio: true,
+  });
+  const fromBroker = entry.source === "broker";
+  const status = reconciliation && STATUS_COPY[reconciliation.status];
+  const StatusIcon = status?.icon;
+  const handleSync = () => sync.sync(undefined, {
+    onSuccess: () => toast.success(t("Synced with {broker}", { broker: "Trading 212" })),
+    onError: (err) => toast.error(err?.response?.data?.detail || t("Sync failed")),
+  });
+
+  return (
+    <Card>
+      <div className="flex items-center justify-between gap-2">
+        <PortfolioTag portfolio={entry.portfolio} className="font-bold text-ink" />
+        <Badge tone={fromBroker ? "info" : "neutral"}>
+          {fromBroker ? t("From broker") : t("Calculated from movements")}
+        </Badge>
+      </div>
+      <p className="mt-3 text-2xl font-display font-bold tabular-nums text-ink">
+        {formatMoney(entry.main_amount, currency)}
+      </p>
+      {!fromBroker && entry.total_accrued > 0 && (
+        <p className="mt-1 text-xs text-gain">{t("+{amount} interest", { amount: formatMoney(entry.total_accrued, currency) })}</p>
+      )}
+      {fromBroker && reconciliation && (
+        <div className="mt-3 space-y-2">
+          {reconciliation.status === "no_ledger_history" ? (
+            <p className="text-xs text-muted">
+              {t("No recorded cash history yet. Add deposits and withdrawals, or import your transaction history, so Portfyl can compare them against this broker balance.")}
+            </p>
+          ) : (
+            <>
+              <p className="text-xs text-muted">
+                {t("Recorded ledger history")}: <span className="tabular-nums">{formatMoney(reconciliation.ledger_amount, currency)}</span>
+              </p>
+              {status && (
+                <div className={`flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-sm ${status.badge}`}>
+                  <StatusIcon size={16} className={status.tone} />
+                  <span className="font-medium">{t(status.label)}</span>
+                  {reconciliation.status === "different" && (
+                    <span className="text-xs opacity-90">({t("{amount} difference", { amount: formatMoney(reconciliation.difference, currency) })})</span>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+      {sync.connected && (
+        <button
+          type="button"
+          className="btn-ghost mt-3 flex items-center gap-1.5"
+          onClick={handleSync}
+          disabled={sync.syncMutation.isPending}
+        >
+          <RefreshCw size={14} className={sync.syncMutation.isPending ? "animate-spin" : ""} />
+          {sync.syncMutation.isPending ? t("Syncing…") : t("Sync now")}
+        </button>
+      )}
+    </Card>
+  );
+}
+
 export default function Cash() {
   const t = useT();
   // useCurrency() reads CurrencyContext (provided by App's CurrencyProvider);
   // outside that provider (e.g. in tests) the context is null, so fall back to USD.
   const currency = useCurrency()?.currency || "USD";
-  const currentPortfolio = usePortfolio()?.current;
+  const { current: currentPortfolio, isCombined = false, activePortfolios = [] } = usePortfolio() ?? {};
   const qc = useQueryClient();
   const confirm = useConfirm();
   const toast = useToast();
@@ -245,9 +320,14 @@ export default function Cash() {
     qc.invalidateQueries({ queryKey: ["summary"] });
   };
 
-  const add = useMutation({ mutationFn: createCash, onSuccess: invalidate });
+  // From the combined view every write names its portfolio explicitly; with one
+  // portfolio the argument stays undefined and the active one is used.
+  const add = useMutation({
+    mutationFn: ({ payload, portfolioId }) => createCash(payload, portfolioId),
+    onSuccess: invalidate,
+  });
   const del = useMutation({
-    mutationFn: deleteCash,
+    mutationFn: ({ id, portfolioId }) => deleteCash(id, portfolioId),
     onSuccess: () => {
       invalidate();
       toast.success(t("Cash entry deleted"));
@@ -272,10 +352,11 @@ export default function Cash() {
       confirmLabel: t("Delete"),
       danger: true,
     });
-    if (ok) del.mutate(r.id);
+    if (ok) del.mutate({ id: r.id, portfolioId: isCombined ? r.portfolio?.id : undefined });
   };
 
   const [form, setForm] = useState({ type: "deposit", amount: "", currency: "CZK", date: "", note: "" });
+  const [targetId, setTargetId] = useState("");
 
   const [ledgerOffset, setLedgerOffset] = useState(0);
   const ledgerRows = rows.data ?? [];
@@ -285,7 +366,8 @@ export default function Cash() {
 
   const submit = (e) => {
     e.preventDefault();
-    add.mutate({ ...form, amount: Number(form.amount) });
+    if (isCombined && !targetId) return;
+    add.mutate({ payload: { ...form, amount: Number(form.amount) }, portfolioId: isCombined ? targetId : undefined });
     setForm((f) => ({ ...f, amount: "", note: "" }));
   };
 
@@ -293,25 +375,54 @@ export default function Cash() {
     <div className="space-y-6">
       <h1 className="text-xl font-bold">{t("Cash")}</h1>
 
-      <CashReconciliationCard
-        data={reconciliation.data}
-        isLoading={reconciliation.isLoading}
-        isError={reconciliation.isError}
-        onRetry={reconciliation.refetch}
-        connected={t212.connected}
-        currency={currency}
-        onSync={handleSync}
-        syncing={sync.isPending}
-      />
+      {isCombined ? (
+        <>
+          {balance.isError ? (
+            <Card><ErrorState message={t("Couldn't load your broker balance.")} onRetry={balance.refetch} /></Card>
+          ) : balance.isLoading ? (
+            <Card><SkeletonRows rows={2} cols={2} /></Card>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {(balance.data?.portfolios ?? []).map((entry) => (
+                <PortfolioCashCard
+                  key={entry.portfolio.id}
+                  entry={entry}
+                  currency={currency}
+                  reconciliation={(reconciliation.data?.portfolios ?? []).find((p) => p.portfolio.id === entry.portfolio.id)}
+                />
+              ))}
+            </div>
+          )}
+          <MetricCard
+            icon={Wallet}
+            label={t("Total")}
+            value={formatMoney(balance.data?.main_total, currency)}
+            loading={balance.isLoading}
+          />
+        </>
+      ) : (
+        <>
+          <CashReconciliationCard
+            data={reconciliation.data}
+            isLoading={reconciliation.isLoading}
+            isError={reconciliation.isError}
+            onRetry={reconciliation.refetch}
+            connected={t212.connected}
+            currency={currency}
+            onSync={handleSync}
+            syncing={sync.isPending}
+          />
 
-      <MetricCard
-        icon={Wallet}
-        label={t("Recorded balance")}
-        value={formatMoney(balance.data?.total, currency)}
-        sub={balance.data?.total_accrued > 0 ? t("+{amount} interest", { amount: formatMoney(balance.data.total_accrued, currency) }) : null}
-        positive={balance.data?.total_accrued > 0}
-        loading={balance.isLoading}
-      />
+          <MetricCard
+            icon={Wallet}
+            label={t("Recorded balance")}
+            value={formatMoney(balance.data?.total, currency)}
+            sub={balance.data?.total_accrued > 0 ? t("+{amount} interest", { amount: formatMoney(balance.data.total_accrued, currency) }) : null}
+            positive={balance.data?.total_accrued > 0}
+            loading={balance.isLoading}
+          />
+        </>
+      )}
 
       {(history.data?.series?.length ?? 0) >= 2 && (
         <Card>
@@ -323,6 +434,18 @@ export default function Cash() {
       <Card>
         <SectionHeader icon={Plus}>{t("Add cash flow")}</SectionHeader>
         <form onSubmit={submit} className="flex flex-wrap gap-2 items-end">
+          {isCombined && (
+            <Select
+              className="!w-auto"
+              aria-label={t("Portfolio")}
+              value={targetId}
+              onChange={setTargetId}
+              options={[
+                { value: "", label: t("Choose a portfolio") },
+                ...activePortfolios.map((p) => ({ value: p.id, label: p.name })),
+              ]}
+            />
+          )}
           <Select
             className="!w-auto"
             aria-label={t("Type")}
@@ -359,7 +482,7 @@ export default function Cash() {
             value={form.note}
             onChange={(e) => setForm({ ...form, note: e.target.value })}
           />
-          <button className="btn-primary" type="submit" disabled={add.isPending}>
+          <button className="btn-primary" type="submit" disabled={add.isPending || (isCombined && !targetId)}>
             {add.isPending ? t("Adding…") : t("Add")}
           </button>
         </form>
@@ -386,6 +509,7 @@ export default function Cash() {
                       <span className="text-sm text-muted tabular-nums">{formatTableDate(r.date)}</span>
                       <TypeBadge type={r.type} />
                     </div>
+                    {isCombined && <PortfolioTag portfolio={r.portfolio} className="text-xs text-muted" />}
                     {r.note && <p className="text-xs text-muted break-words">{formatNote(r.note)}</p>}
                   </div>
                   <div className="shrink-0 flex items-center gap-1">
@@ -403,6 +527,7 @@ export default function Cash() {
                   <tr>
                     {[
                       [t("Date"), "text-left"],
+                      ...(isCombined ? [[t("Portfolio"), "text-left"]] : []),
                       [t("Type"), "text-left"],
                       [t("Amount"), "text-right"],
                       [t("Note"), "text-left pl-6"],
@@ -418,6 +543,9 @@ export default function Cash() {
                   {pageRows.map((r) => (
                     <tr key={r.id} className="border-b border-hairline">
                       <td className="py-2 text-muted whitespace-nowrap tabular-nums">{formatTableDate(r.date)}</td>
+                      {isCombined && (
+                        <td className="py-2 pr-4 whitespace-nowrap"><PortfolioTag portfolio={r.portfolio} /></td>
+                      )}
                       <td className="py-2"><TypeBadge type={r.type} /></td>
                       <td className={`py-2 font-sans tabular-nums text-right whitespace-nowrap ${CASH_IN.has(r.type) ? "text-gain" : "text-loss"}`}>
                         {signedAmount(r)}

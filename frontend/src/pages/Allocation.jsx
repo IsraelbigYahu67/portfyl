@@ -43,7 +43,7 @@ function useScrollCue(el, dependency) {
 export default function Allocation() {
   const t = useT();
   const { currency } = useCurrency();
-  const currentPortfolio = usePortfolio()?.current;
+  const { current: currentPortfolio, isCombined = false } = usePortfolio() ?? {};
   const { openStock } = useStockDetail();
   // Phones get a card per position instead of the 10-column tables.
   const isPhone = useIsPhone();
@@ -428,7 +428,9 @@ export default function Allocation() {
 
       {/* Keyed on the portfolio so an open target draft never survives a
           portfolio switch and gets saved into the newly active portfolio. */}
-      <AllocationTargets key={currentPortfolio?.id ?? "none"} currency={currency} />
+      {/* Targets belong to one portfolio: hidden (and never fetched) in the
+          combined view. */}
+      {!isCombined && <AllocationTargets key={currentPortfolio?.id ?? "none"} currency={currency} />}
         </>
       </AsyncSection>
     </div>

@@ -8,6 +8,7 @@ from typing import Optional
 from database import get_db
 from models import Portfolio, TradeNote, Transaction
 from routers.portfolios import require_portfolio
+from tenancy import PortfolioScope, require_portfolio_scope
 
 router = APIRouter(prefix="/notes", tags=["notes"])
 
@@ -111,18 +112,18 @@ def delete_note(
 @router.get("/all")
 def get_all_notes(
     db: Session = Depends(get_db),
-    portfolio: Portfolio = Depends(require_portfolio),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
 ):
     txns = db.query(Transaction).filter(
-        Transaction.portfolio_id == portfolio.id,
-        Transaction.workspace_id == portfolio.workspace_id,
+        Transaction.portfolio_id.in_(scope.ids),
+        Transaction.workspace_id == scope.workspace_id,
     ).all()
     if not txns:
         return []
     public_id_by_internal_id = {t.id: t.public_id for t in txns}
     notes = db.query(TradeNote).filter(
         TradeNote.transaction_id.in_(list(public_id_by_internal_id.keys())),
-        TradeNote.workspace_id == portfolio.workspace_id,
+        TradeNote.workspace_id == scope.workspace_id,
     ).all()
     return [
         {

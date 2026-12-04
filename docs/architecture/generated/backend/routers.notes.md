@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Alerts and integrations]]
-**Source:** `backend/routers/notes.py` (137 lines)
+**Source:** `backend/routers/notes.py` (138 lines)
 **API prefix:** `/api/notes`
 
 ## Endpoints
@@ -25,6 +25,7 @@ generated: true
 - [[database]]
 - [[models]]
 - [[routers.portfolios]]
+- [[tenancy]]
 
 ## Tables used
 - [[portfolios (table)]]

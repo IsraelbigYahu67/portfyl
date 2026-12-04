@@ -237,6 +237,8 @@ export default {
   "Cannot delete the last portfolio": "Impossible de supprimer le dernier portefeuille",
   "Delete {name}": "Supprimer {name}",
   "New portfolio": "Nouveau portefeuille",
+  "All portfolios": "Tous les portefeuilles",
+  "This page works with one portfolio.": "Cette page fonctionne avec un seul portefeuille.",
   "Create": "Créer",
   "Rename “{name}”": "Renommer « {name} »",
   "Save": "Enregistrer",
@@ -1637,4 +1639,10 @@ export default {
   "Portfyl home page": "Page d'accueil de Portfyl",
   "This page doesn't exist": "Cette page n'existe pas",
   "The link may be old or mistyped. Nothing in your account has changed.": "Le lien est peut-être ancien ou mal saisi. Rien n'a changé dans votre compte.",
+  // combined portfolio view: Transactions and Cash
+  "Choose a portfolio": "Choisissez un portefeuille",
+  "From broker": "du courtier",
+  "Calculated from movements": "calculé à partir des mouvements",
+  // combined portfolio view: pages that work with one portfolio
+  "alerts belong to one portfolio": "les alertes appartiennent à un seul portefeuille",
 };

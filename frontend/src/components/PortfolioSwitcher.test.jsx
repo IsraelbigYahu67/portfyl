@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { legacyColorClassesIn } from "../test/legacyClasses";
 import PortfolioSwitcher from "./PortfolioSwitcher";
 
@@ -9,22 +9,31 @@ const PORTFOLIOS = [
   { id: "p-2", name: "Side", is_default: false, transaction_count: 0 },
 ];
 
+const ctx = vi.hoisted(() => ({ setCurrentId: vi.fn(), activePortfolios: null, isCombined: false }));
 vi.mock("../App", () => ({
   usePortfolio: () => ({
-    activePortfolios: PORTFOLIOS,
-    portfolios: PORTFOLIOS,
-    current: PORTFOLIOS[0],
-    setCurrentId: vi.fn(),
+    activePortfolios: ctx.activePortfolios,
+    portfolios: ctx.activePortfolios,
+    current: ctx.isCombined ? null : ctx.activePortfolios[0],
+    isCombined: ctx.isCombined,
+    setCurrentId: ctx.setCurrentId,
     refetchPortfolios: vi.fn().mockResolvedValue({}),
   }),
 }));
 vi.mock("../api", () => ({
+  COMBINED_PORTFOLIO_ID: "all",
   createPortfolio: vi.fn(),
   deletePortfolio: vi.fn(),
   updatePortfolio: vi.fn(),
 }));
 vi.mock("./ui/ConfirmDialog", () => ({ useConfirm: () => vi.fn() }));
 vi.mock("./ui/Toast", () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
+
+beforeEach(() => {
+  ctx.activePortfolios = PORTFOLIOS;
+  ctx.isCombined = false;
+  ctx.setCurrentId.mockReset();
+});
 
 function renderInSidebar() {
   render(
@@ -64,6 +73,44 @@ describe("PortfolioSwitcher dialogs", () => {
   });
 });
 
+describe("PortfolioSwitcher All portfolios entry", () => {
+  it("shows All portfolios only with two or more active", () => {
+    renderInSidebar();
+    expect(screen.getByRole("button", { name: "All portfolios" })).toBeInTheDocument();
+  });
+
+  it("hides All portfolios with a single active portfolio", () => {
+    ctx.activePortfolios = [PORTFOLIOS[0]];
+    renderInSidebar();
+    expect(screen.queryByRole("button", { name: "All portfolios" })).not.toBeInTheDocument();
+  });
+
+  it("selecting All portfolios sets all", () => {
+    renderInSidebar();
+    fireEvent.click(screen.getByRole("button", { name: "All portfolios" }));
+    expect(ctx.setCurrentId).toHaveBeenCalledWith("all");
+    expect(screen.queryByRole("button", { name: "New portfolio" })).not.toBeInTheDocument();
+  });
+
+  it("shows All portfolios as the current label while combined", () => {
+    ctx.isCombined = true;
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PortfolioSwitcher />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Switch portfolio (current: All portfolios)" })).toBeInTheDocument();
+    expect(screen.getByText("All portfolios")).toBeInTheDocument();
+  });
+
+  it("picking a portfolio while combined switches to it", () => {
+    ctx.isCombined = true;
+    renderInSidebar();
+    fireEvent.click(screen.getAllByText("Main").at(-1).closest("button"));
+    expect(ctx.setCurrentId).toHaveBeenCalledWith("p-1");
+  });
+});
+
 describe("PortfolioSwitcher rows", () => {
   it("rows show only the portfolio name, no transaction count", () => {
     renderInSidebar();
@@ -87,9 +134,10 @@ describe("PortfolioSwitcher rows", () => {
     renderInSidebar();
     const icons = document.querySelectorAll("[data-broker]");
     expect(icons).toHaveLength(PORTFOLIOS.length);
+    // The "All portfolios" entry is the first row, so the portfolios follow it.
     const rows = document.querySelectorAll(".pf-row");
-    expect(rows).toHaveLength(PORTFOLIOS.length);
-    expect(rows[1].style.getPropertyValue("--i")).toBe("1");
+    expect(rows).toHaveLength(PORTFOLIOS.length + 1);
+    expect(rows[2].style.getPropertyValue("--i")).toBe("2");
     expect(document.querySelector(".pf-menu")).not.toBeNull();
   });
 
