@@ -4,6 +4,7 @@ import { Loader2, Clock, CheckCircle2, AlertCircle } from "lucide-react";
 import { fetchSyncSchedule, updateSyncSchedule } from "../api";
 import SegmentedControl from "./ui/SegmentedControl";
 import { msg, useT } from "../i18n/I18nProvider";
+import { formatLocalDateTime } from "../lib/format";
 
 const MODE_OPTIONS = [
   { value: "daily", label: msg("Daily at") },
@@ -129,12 +130,12 @@ export default function SyncScheduleSettings() {
             <div className="text-xs text-muted space-y-0.5">
               <div>
                 {schedule?.last_run
-                  ? t("Last sync: {time}", { time: new Date(schedule.last_run).toLocaleString() })
+                  ? t("Last sync: {time}", { time: formatLocalDateTime(schedule.last_run) })
                   : t("Last sync: never")}
               </div>
               <div>
                 {schedule?.next_run
-                  ? t("Next sync: {time}", { time: new Date(schedule.next_run).toLocaleString() })
+                  ? t("Next sync: {time}", { time: formatLocalDateTime(schedule.next_run) })
                   : t("Next sync: at the next check (within a minute)")}
               </div>
             </div>

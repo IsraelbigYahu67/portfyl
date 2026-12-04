@@ -5,6 +5,7 @@ import { Loader2, Unlink, CheckCircle2, AlertCircle, Send, Bell, BellOff } from 
 import { Badge } from "./ui/Badge";
 import Toggle from "./ui/Toggle";
 import { useT } from "../i18n/I18nProvider";
+import { formatLocalDate } from "../lib/format";
 
 export default function DiscordSettings() {
   const t = useT();
@@ -150,7 +151,7 @@ export default function DiscordSettings() {
             {webhook.created_at && (
               <div className="flex justify-between">
                 <span className="text-muted">{t("Connected since")}</span>
-                <span className="text-ink">{new Date(webhook.created_at).toLocaleDateString()}</span>
+                <span className="text-ink">{formatLocalDate(webhook.created_at)}</span>
               </div>
             )}
           </div>

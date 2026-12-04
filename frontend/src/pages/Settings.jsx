@@ -27,6 +27,7 @@ import { msg, rich, useT } from "../i18n/I18nProvider";
 import { useBrokerPortfolio } from "../hooks/useBrokerPortfolio";
 import { splitNote } from "../lib/brokerPortfolio";
 import { T212_HISTORY_ACTIVE_STATES, useT212Sync } from "../hooks/useT212Sync";
+import { formatLocalDate, formatLocalDateTime } from "../lib/format";
 
 const VALID_SECTIONS = new Set(SETTINGS_SECTIONS.map(({ value }) => value));
 
@@ -93,7 +94,7 @@ export function HistoryBackfillStatus({ run, onRetry, retryPending = false }) {
       )}
       {run.state === "waiting_rate_limit" && run.resume_at && (
         <p className="text-xs text-muted">
-          {rich(t("Continuing automatically after <time>{when}</time>.", { when: new Date(run.resume_at).toLocaleString() }), {
+          {rich(t("Continuing automatically after <time>{when}</time>.", { when: formatLocalDateTime(run.resume_at) }), {
             time: (when) => <time dateTime={run.resume_at}>{when}</time>,
           })}
         </p>
@@ -295,8 +296,8 @@ function ConnectionsContent({ headingRef }) {
               {status.needs_attention && <div className="flex items-start gap-2 rounded-lg border border-loss/30 bg-loss/10 px-4 py-3 text-sm text-loss"><AlertCircle size={16} className="mt-0.5 shrink-0" /><div><div className="font-medium">{t("Connection needs attention")}</div>{status.last_error && <div className="mt-0.5 text-xs">{status.last_error}</div>}<HelpLink article="t212Api" className="mt-1" /></div></div>}
               <div className="space-y-2 rounded-lg bg-surface-hover p-4 text-sm">
                 <div className="flex justify-between"><span className="text-muted">{t("API Key")}</span><span className="font-mono text-ink">{status.api_key_preview}</span></div>
-                {status.last_synced_at && <div className="flex justify-between"><span className="text-muted">{t("Last synced")}</span><span>{new Date(status.last_synced_at).toLocaleString()}</span></div>}
-                <div className="flex justify-between"><span className="text-muted">{t("Connected since")}</span><span>{status.connected_at ? new Date(status.connected_at).toLocaleDateString() : "—"}</span></div>
+                {status.last_synced_at && <div className="flex justify-between"><span className="text-muted">{t("Last synced")}</span><span>{formatLocalDateTime(status.last_synced_at)}</span></div>}
+                <div className="flex justify-between"><span className="text-muted">{t("Connected since")}</span><span>{status.connected_at ? formatLocalDate(status.connected_at) : "—"}</span></div>
                 <div className="flex items-center justify-between pt-1"><span className="text-muted">{t("Auto-sync")} <span className="ml-2 text-xs">{t("checks on the schedule below")}</span></span><Toggle checked={status.auto_sync} onChange={(value) => autoSyncMutation.mutate(value)} disabled={autoSyncMutation.isPending} aria-label={t("T212 auto-sync")} /></div>
               </div>
               <BrokerPositionSnapshot query={t212.positionsQuery} variant="summary" />

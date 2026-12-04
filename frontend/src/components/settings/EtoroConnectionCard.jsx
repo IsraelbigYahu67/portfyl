@@ -12,6 +12,7 @@ import { splitNote } from "../../lib/brokerPortfolio";
 import { EtoroCredentialsForm } from "./brokerCredentialForms";
 import { EtoroKeyGuide } from "./BrokerKeyGuides";
 import { rich, translate, useT } from "../../i18n/I18nProvider";
+import { formatLocalDate, formatLocalDateTime } from "../../lib/format";
 
 // Without `t` the messages read in English (tests, non-component callers).
 const english = (text, vars) => translate(null, text, vars);
@@ -197,8 +198,8 @@ export default function EtoroConnectionCard({ portfolioId, portfolioName }) {
               </div>
             )}
             <div className="space-y-2 rounded-lg bg-surface-hover p-4 text-sm">
-              {status.last_synced_at && <div className="flex justify-between"><span className="text-muted">{t("Last synced")}</span><span>{new Date(status.last_synced_at).toLocaleString()}</span></div>}
-              <div className="flex justify-between"><span className="text-muted">{t("Connected since")}</span><span>{status.connected_at ? new Date(status.connected_at).toLocaleDateString() : "—"}</span></div>
+              {status.last_synced_at && <div className="flex justify-between"><span className="text-muted">{t("Last synced")}</span><span>{formatLocalDateTime(status.last_synced_at)}</span></div>}
+              <div className="flex justify-between"><span className="text-muted">{t("Connected since")}</span><span>{status.connected_at ? formatLocalDate(status.connected_at) : "—"}</span></div>
               <div className="flex items-center justify-between pt-1"><span className="text-muted">{t("Auto-sync")} <span className="ml-2 text-xs">{t("checks on the schedule below")}</span></span><Toggle checked={status.auto_sync} onChange={(value) => autoSyncMutation.mutate(value)} disabled={autoSyncMutation.isPending} aria-label={t("eToro auto-sync")} /></div>
             </div>
             <SyncOutcome result={syncResult} />

@@ -1,5 +1,6 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
+import { setFormatLanguage } from "../lib/format";
 import { SOURCE_LANGUAGE, initialLanguage, isAppLanguage, saveLanguage } from "./languages";
 
 // Each dictionary is its own chunk, so a visitor downloads only the language
@@ -95,6 +96,14 @@ export function I18nProvider({ children, initial = initialLanguage }) {
 
   useEffect(() => {
     document.documentElement.lang = state.language;
+  }, [state.language]);
+
+  // Dates, numbers and amounts follow the UI language (lib/format.js). Set
+  // while rendering, before the children format anything; reset on unmount.
+  setFormatLanguage(state.language);
+  useEffect(() => {
+    setFormatLanguage(state.language); // re-applied after a StrictMode remount
+    return () => setFormatLanguage(SOURCE_LANGUAGE);
   }, [state.language]);
 
   const value = useMemo(() => ({
