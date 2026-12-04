@@ -5,6 +5,8 @@
 // `t` is the i18n translate function (English when omitted); the strings are
 // marked with msg() so i18n/messages.test.js finds them.
 
+import { languageLocale } from "./format";
+
 const msg = (text) => text;
 const english = (text, vars) => text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m));
 
@@ -16,7 +18,7 @@ const STATUS_TEXT = {
   unknown: msg("quote time unavailable"),
 };
 
-function formatQuoteTime(iso, { locale, timeZone } = {}) {
+function formatQuoteTime(iso, { locale = languageLocale(), timeZone } = {}) {
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return null;
   return new Intl.DateTimeFormat(locale, {

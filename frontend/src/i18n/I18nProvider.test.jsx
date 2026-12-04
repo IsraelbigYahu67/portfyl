@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 
 import { I18nProvider, rich, translate, useI18n } from "./I18nProvider";
+import { formatLongDate, formatMoney } from "../lib/format";
 import { LANGUAGE_STORAGE_KEY, initialLanguage } from "./languages";
 
 afterEach(() => localStorage.clear());
@@ -109,5 +110,21 @@ describe("I18nProvider", () => {
 
     expect(await screen.findByText("Einstellungen")).toBeInTheDocument();
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe("I18nProvider formatting", () => {
+  function Amounts() {
+    useI18n();
+    return <p>{formatLongDate("2026-12-04")} | {formatMoney(9.2, "USD")}</p>;
+  }
+
+  it("formats dates and amounts in the UI language and follows a switch", async () => {
+    const { unmount } = render(<I18nProvider initial="cs"><Amounts /></I18nProvider>);
+    expect(await screen.findByText("4. prosince 2026 | 9,20 US$")).toBeInTheDocument();
+    unmount();
+
+    render(<I18nProvider initial="en"><Amounts /></I18nProvider>);
+    expect(screen.getByText("December 4, 2026 | $9.20")).toBeInTheDocument();
   });
 });

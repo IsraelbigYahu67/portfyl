@@ -1,6 +1,6 @@
 ﻿import { formatMoney, formatPercent, formatCompact, formatNumber, formatShortDate, formatNumberSpaced, formatMoneySpaced } from "./format";
 
-import { formatLongDate, formatQuantity, formatDateTime, formatTableDate, humanizeCode, pluralize, displayLocale } from "./format";
+import { setFormatLanguage, formatLocalDate, formatLongDate, formatQuantity, formatDateTime, formatTableDate, humanizeCode, pluralize, displayLocale } from "./format";
 
 it('formats response timestamps with a timezone and rejects invalid dates', () => {
   expect(formatDateTime('2026-09-16T10:00:00Z')).toMatch(/2026/);
@@ -168,5 +168,46 @@ describe("locale-aware formatting", () => {
   it("pluralize picks the singular only for exactly one", () => {
     expect(pluralize(1, "share", "shares")).toBe("share");
     expect(pluralize(0.4, "share", "shares")).toBe("shares");
+  });
+});
+
+describe("formatting follows the UI language", () => {
+  afterEach(() => setFormatLanguage("en"));
+  const NBSP = /[\s  ]/;
+
+  it("keeps the English output unchanged", () => {
+    setFormatLanguage("en");
+    expect(formatMoney(9.2, "USD")).toBe("$9.20");
+    expect(formatTableDate("2024-07-01", new Date(2026, 0, 1))).toBe("Jul 1, 2024");
+    expect(formatLongDate("2026-12-04")).toBe("December 4, 2026");
+    expect(formatNumber(1234.5, 1)).toBe("1,234.5");
+  });
+
+  it("formats Czech dates and amounts the Czech way, in the chosen currency", () => {
+    setFormatLanguage("cs");
+    expect(formatTableDate("2024-07-01", new Date(2026, 0, 1))).toBe("1. 7. 2024");
+    expect(formatShortDate("2024-07-01")).toBe("1. 7.");
+    expect(formatLongDate("2026-12-04")).toBe("4. prosince 2026");
+    expect(formatMoney(9.2, "USD")).toBe("9,20 US$");
+    expect(formatMoney(1234.5, "EUR")).toMatch(/^1[\s ]234,50[\s ]€$/);
+    expect(formatMoney(1234.5, "CZK")).toMatch(/^1[\s ]234,50[\s ]Kč$/);
+    expect(formatNumber(1234.5, 1)).toMatch(new RegExp(`^1${NBSP.source}234,5$`));
+    expect(formatCompact(63700, "USD")).toBe("$63,7K");
+    expect(formatQuantity(0.5, "USD")).toBe("0,5");
+    expect(displayLocale("USD")).toBe("cs-CZ");
+  });
+
+  it("formats German dates and amounts the German way", () => {
+    setFormatLanguage("de");
+    expect(formatTableDate("2024-07-01", new Date(2026, 0, 1))).toBe("1. Juli 2024");
+    expect(formatLongDate("2026-12-04")).toBe("4. Dezember 2026");
+    expect(formatMoney(9.2, "USD")).toBe("9,20 $");
+    expect(formatMoney(1234.5, "EUR")).toBe("1.234,50 €");
+    expect(formatLocalDate("2024-07-01T12:00:00")).toBe("1.7.2024");
+  });
+
+  it("falls back to English for an unknown language code", () => {
+    setFormatLanguage("xx");
+    expect(formatMoney(9.2, "USD")).toBe("$9.20");
   });
 });
