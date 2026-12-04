@@ -13,10 +13,12 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import io
 import re
+import zipfile
 from zoneinfo import ZoneInfo
 
 from openpyxl import load_workbook
 
+from importers.archive_limits import ArchiveTooLargeError, check_xlsx_archive, looks_like_xlsx
 from importers.base import ImportFile, ImportFormat, ParseResult
 from importers.dividends import DividendLeg, net_dividend_rows
 from importers.instruments import InstrumentRef, unresolved_errors
@@ -49,6 +51,14 @@ def _detect(file: ImportFile) -> bool:
     if file.content[:2] != b"PK":
         return False
     try:
+        check_xlsx_archive(file.content)
+    except ArchiveTooLargeError:
+        # Recognised as XTB so the user gets the size error from _parse, but
+        # never opened here.
+        return looks_like_xlsx(file.content)
+    except zipfile.BadZipFile:
+        return False
+    try:
         wb = load_workbook(io.BytesIO(file.content), read_only=True, data_only=True)
     except Exception:
         return False  # a zip that is not a workbook (or a damaged one)
@@ -74,6 +84,11 @@ def _ref_for(symbol: str) -> InstrumentRef:
 
 def _parse(file: ImportFile, resolver) -> ParseResult:
     result = ParseResult("XTB (xStation)", rows=[], source_events=0)
+    try:
+        check_xlsx_archive(file.content)
+    except ArchiveTooLargeError:
+        result.errors.append("XLSX file is too large when unpacked (limit 100 MB)")
+        return result
     wb = load_workbook(io.BytesIO(file.content), read_only=True, data_only=True)
     try:
         values = [list(row) for row in _sheet(wb).iter_rows(values_only=True)]

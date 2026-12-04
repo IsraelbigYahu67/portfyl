@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 import pytest
 
@@ -231,3 +232,12 @@ def test_flex_xml_routes_through_import_preview(monkeypatch):
     assert parsed.format_name == "Interactive Brokers (Flex XML)"
     assert parsed.mandatory_replace is False
     assert parsed.skipped_reasons == {"options (synced to Options)": 1, "unsupported asset: BOND": 1}
+
+
+from routers import ibkr as ibkr_router  # noqa: E402
+
+
+@pytest.mark.parametrize("parse", [ibkr_router._parse_balance, ibkr_router._parse_options_trades])
+def test_router_parsers_refuse_doctype(parse):
+    with pytest.raises(ET.ParseError):
+        parse('<!DOCTYPE r [<!ENTITY a "b">]><FlexQueryResponse/>')

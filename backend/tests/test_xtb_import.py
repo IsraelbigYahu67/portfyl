@@ -5,6 +5,7 @@ import pytest
 from openpyxl import Workbook
 
 from importers import registry
+from importers.archive_limits import ArchiveTooLargeError
 from importers.base import ImportFile, validate_rows
 from importers.formats import xtb
 from importers.instruments import DefaultInstrumentResolver
@@ -154,3 +155,23 @@ def test_upload_routes_xlsx_to_xtb_preview(monkeypatch):
     assert parsed.format_name == "XTB (xStation)"
     assert not parsed.mandatory_replace
     assert sorted(r["type"] for r in parsed.rows) == ["buy", "deposit", "dividend", "sell"]
+
+
+def _always_too_large(content, **_):
+    raise ArchiveTooLargeError("too large")
+
+
+def test_zip_bomb_is_detected_as_xtb_and_reported_not_opened(monkeypatch):
+    monkeypatch.setattr(xtb, "check_xlsx_archive", _always_too_large)
+    file = _workbook(ROWS)
+    assert xtb.FORMAT.detect(file) is True
+    result = xtb.FORMAT.parse(file, RESOLVER)
+    assert result.rows == []
+    assert result.errors == ["XLSX file is too large when unpacked (limit 100 MB)"]
+
+
+def test_large_real_workbook_passes_the_guard():
+    rows = [[i, "Deposit", datetime(2025, 1, 2, 9, 0), "Deposit", None, 10] for i in range(20_000)]
+    file = _workbook(rows)
+    assert xtb.FORMAT.detect(file) is True
+    assert not xtb.FORMAT.parse(file, RESOLVER).errors

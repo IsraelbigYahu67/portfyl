@@ -19,6 +19,7 @@ from entitlements import (
 )
 from logging_setup import redact
 from rate_limit import rate_limit
+from safe_xml import parse_untrusted_xml
 from models import BrokerConnection, OptionsTrade, BrokerBalance, Portfolio
 from importers.formats.ibkr_flex import flex_account_ids
 from private_loop import run_on_private_loop
@@ -95,7 +96,7 @@ async def _send_flex_request(token: str, query_id: str) -> str:
     """Send a Flex request and return the reference code on success."""
     url = FLEX_SEND_URL.format(token=token, queryId=query_id)
     for delay in (*_FLEX_RETRY_DELAYS, None):
-        root = ET.fromstring(await _flex_get(url))
+        root = parse_untrusted_xml(await _flex_get(url))
         status = root.findtext("Status", "")
         if status == "Success":
             ref_code = root.findtext("ReferenceCode", "")
@@ -135,7 +136,7 @@ async def _poll_flex_statement(token: str, reference_code: str) -> str:
 
         # Try parsing as status XML
         try:
-            root = ET.fromstring(text)
+            root = parse_untrusted_xml(text)
         except ET.ParseError:
             # Non-XML response, might be the raw report in unexpected format
             raise HTTPException(
@@ -168,7 +169,7 @@ async def _poll_flex_statement(token: str, reference_code: str) -> str:
 
 def _parse_options_trades(xml_text: str) -> list[dict]:
     """Parse Flex XML and extract OPT trades as dicts."""
-    root = ET.fromstring(xml_text)
+    root = parse_untrusted_xml(xml_text)
     trades = []
 
     # Navigate: FlexQueryResponse/FlexStatements/FlexStatement/Trades/Trade
@@ -311,7 +312,7 @@ def _parse_balance(xml_text: str) -> dict | None:
     when the statement contains neither section — i.e. the user's Flex Query
     isn't configured to include "Net Asset Value (NAV) in Base" or "Cash Report".
     """
-    root = ET.fromstring(xml_text)
+    root = parse_untrusted_xml(xml_text)
 
     # AccountInformation.currency is the account's base currency, if that section
     # is enabled. EquitySummary/CashReport base figures are denominated in it.
