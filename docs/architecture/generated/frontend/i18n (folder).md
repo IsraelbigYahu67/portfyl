@@ -45,4 +45,5 @@ generated: true
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

@@ -351,6 +351,23 @@ def test_runtime_role_has_exact_grants_on_stripe_events(runtime_session: Session
     assert grants == ["INSERT", "SELECT", "UPDATE"]
 
 
+def test_runtime_role_has_exact_grants_on_erasure_records(runtime_session: Session):
+    """Global erasure log: written at erasure, updated by the Stripe cleanup, purged."""
+    grants = runtime_session.execute(
+        text(
+            """
+            SELECT privilege_type
+            FROM information_schema.role_table_grants
+            WHERE grantee = 'portfyl_runtime'
+              AND table_schema = 'public'
+              AND table_name = 'erasure_records'
+            ORDER BY privilege_type
+            """
+        )
+    ).scalars().all()
+    assert set(grants) == {"SELECT", "INSERT", "UPDATE", "DELETE"}
+
+
 def test_runtime_role_has_exact_grants_on_beta_invites(runtime_session: Session):
     grants = runtime_session.execute(
         text(

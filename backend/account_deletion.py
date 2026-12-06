@@ -31,7 +31,9 @@ from emails.notify import send_account_notice
 from firebase_identity import VerifiedIdentity
 from billing_config import WITHDRAWAL_DAYS, withdrawal_ends_at, withdrawal_open
 from database import release_connection
+from erasure_records import record_erasure
 from models import (
+    BillingCustomer,
     Membership,
     Subscription,
     TermsAcceptance,
@@ -492,6 +494,7 @@ class DeletionResult:
     account_deleted: bool
     farewell: tuple[str, str] | None = None
     refund: RefundOutcome = RefundOutcome()
+    erasure_record_id: UUID | None = None
 
 
 def _erase_workspace(
@@ -516,22 +519,49 @@ def _erase_workspace(
         )
     ) or 0
 
+    # The billing customer row goes with the workspace (cascade), so read the
+    # Stripe id first; it is kept in the erasure record.
+    stripe_customer_id = db.scalar(
+        select(BillingCustomer.stripe_customer_id).where(
+            BillingCustomer.workspace_id == workspace.id
+        )
+    )
+    workspace_id = workspace.id
+    user_id = user.id
+
     farewell: tuple[str, str] | None = None
     db.delete(workspace)
     db.flush()
+    # Written before the Firebase delete: nothing that can fail may sit between
+    # the irreversible identity deletion and the end of this function. A later
+    # failure rolls the record back with the rest of the transaction.
+    record = record_erasure(
+        db,
+        workspace_id=workspace_id,
+        user_id=user_id if other_memberships == 0 else None,
+        stripe_customer_id=stripe_customer_id,
+        now=now,
+    )
     if other_memberships == 0:
         if user.email:
             farewell = (user.email, lang)
         user.disabled_at = now
         db.flush()
-        if user.firebase_uid:
-            identity_admin.delete_user(user.firebase_uid)
+        firebase_uid = user.firebase_uid
         # Also cascades in PostgreSQL (ON DELETE CASCADE); explicit so the
         # sign-up acceptance never outlives the account on any backend.
         db.execute(delete(TermsAcceptance).where(TermsAcceptance.user_id == user.id))
         db.delete(user)
         db.flush()
-    return DeletionResult(account_deleted=other_memberships == 0, farewell=farewell)
+        # The irreversible step runs last: nothing after it can fail, so a
+        # rollback never leaves a deleted identity behind a surviving account.
+        if firebase_uid:
+            identity_admin.delete_user(firebase_uid)
+    return DeletionResult(
+        account_deleted=other_memberships == 0,
+        farewell=farewell,
+        erasure_record_id=record.id,
+    )
 
 
 def delete_workspace_now(
@@ -565,7 +595,9 @@ def delete_workspace_now(
     is the refund trace (see ``_persist_refund_trace``), written before the
     erasure so a failed erasure can be retried with the refund still known.
     There is no audit row to write, because audit rows are scoped to the
-    workspace and the user being deleted and would be deleted with them.
+    workspace and the user being deleted and would be deleted with them. An
+    ``erasure_records`` row (random UUIDs and the Stripe customer id, no
+    personal data) is written in the same transaction instead.
     """
     now = _as_utc(now or datetime.now(timezone.utc))
     teardown = _validate_deletion_request(

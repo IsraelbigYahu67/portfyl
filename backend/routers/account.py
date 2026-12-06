@@ -7,6 +7,7 @@ import logging
 from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Annotated, Any
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
@@ -24,9 +25,11 @@ from audit import record_audit_event
 from auth import clear_session_cookie
 from billing_sync import make_stripe_client
 from database import get_db, release_connection
+from models import ErasureRecord
 from firebase_identity import FirebaseIdentityVerifier, IdentityVerificationError
 from routers.auth import get_identity_verifier
 from routers.auth_email import Mailer, get_mailer
+from stripe_erasure import delete_stripe_customer
 from tenancy import (
     RequestContext,
     RequestContextError,
@@ -63,7 +66,8 @@ class DeletionRequestPayload(BaseModel):
 
 def get_stripe_client_factory(request: Request) -> Callable[[], Any]:
     """A lazy Stripe client builder: only called when a subscription must be
-    cancelled, so a workspace without one never needs Stripe configured."""
+    cancelled or the Stripe customer deleted after an erasure, so a workspace
+    without either never needs Stripe configured."""
     config = request.app.state.billing_config
 
     def factory():
@@ -119,6 +123,48 @@ def get_deletion_status(
     )
 
 
+def _delete_stripe_customer_after_commit(
+    db: Session,
+    erasure_record_id: UUID | None,
+    stripe_client_factory: Callable[[], Any] | None,
+) -> None:
+    """First attempt to delete the Stripe customer, after the erasure committed.
+
+    Best effort and silent: whatever goes wrong (billing off, Stripe down) the
+    erasure record stays pending and the daily cleanup job retries it, and the
+    deletion response never changes.
+    """
+    if erasure_record_id is None or stripe_client_factory is None:
+        return
+    client = None
+    try:
+        record = db.get(ErasureRecord, erasure_record_id)
+        if record is None or not record.stripe_customer_id:
+            return
+        # The connection goes back to the pool before the outbound call.
+        release_connection(db)
+        client = stripe_client_factory()
+        delete_stripe_customer(
+            db, record, client, now=datetime.now(timezone.utc)
+        )
+        db.commit()
+    except Exception as exc:  # noqa: BLE001 - never fail a committed deletion
+        db.rollback()
+        # The exception class only: its message can contain the customer id.
+        logger.warning(
+            "Stripe customer deletion deferred for erasure record %s (%s)",
+            erasure_record_id,
+            type(exc).__name__,
+        )
+    finally:
+        close = getattr(client, "close", None)
+        if callable(close):
+            try:
+                close()
+            except Exception:  # noqa: BLE001
+                pass
+
+
 @router.post("/deletion")
 def delete_workspace(
     payload: DeletionRequestPayload,
@@ -171,6 +217,7 @@ def delete_workspace(
         send_account_deleted_notice(
             to=result.farewell[0], lang=result.farewell[1], mailer=mailer
         )
+    _delete_stripe_customer_after_commit(db, result.erasure_record_id, stripe_client_factory)
     refund = result.refund
     return {
         "deleted": True,

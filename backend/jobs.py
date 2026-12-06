@@ -1281,6 +1281,15 @@ async def rate_limit_cleanup_pass(
     return [{"deleted": deleted_total}] if deleted_total else []
 
 
+def _stripe_client_for_cleanup():
+    """Build the Stripe client the way `billing_reconcile_pass` does; raises
+    when billing is off, which leaves erasure records pending."""
+    from billing_config import BillingConfig
+    from billing_sync import make_stripe_client
+
+    return make_stripe_client(BillingConfig.from_env(os.environ))
+
+
 async def account_deletion_cleanup_pass(
     db: Session,
     now: datetime | None = None,
@@ -1311,7 +1320,30 @@ async def account_deletion_cleanup_pass(
     from legal_acceptance import purge_stale_pending
 
     pending_acceptances = purge_stale_pending(db, now or datetime.now(timezone.utc))
+    from erasure_records import purge_expired_erasure_records
+    from stripe_erasure import retry_pending_stripe_customer_deletions
+
+    erasure_now = now or datetime.now(timezone.utc)
+    stripe_summary = {"pending": 0, "deleted": 0, "failed": 0, "skipped_billing_off": 0}
+    try:
+        # Stripe is slow and may be off or down; it must not stop the rest.
+        stripe_summary = retry_pending_stripe_customer_deletions(
+            db, _stripe_client_for_cleanup, now=erasure_now
+        )
+    except Exception:  # noqa: BLE001
+        db.rollback()
+        log.exception("erasure_records stripe retry failed")
+    erasure_purged = purge_expired_erasure_records(db, now=erasure_now)
     db.commit()
+    log.info(
+        "erasure_records stripe_pending=%d stripe_deleted=%d stripe_failed=%d "
+        "skipped_billing_off=%d purged=%d",
+        stripe_summary["pending"],
+        stripe_summary["deleted"],
+        stripe_summary["failed"],
+        stripe_summary["skipped_billing_off"],
+        erasure_purged,
+    )
     log.info("terms_acceptance_pending_purge deleted=%d", pending_acceptances)
     log.info(
         "trial_records_purge identities=%d ip_marks=%d broker_marks=%d",

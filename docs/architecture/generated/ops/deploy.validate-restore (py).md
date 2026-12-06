@@ -12,10 +12,11 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Database and migrations]] · [[Deploy and operations]]
-**Source:** `deploy/validate-restore.py` (316 lines)
+**Source:** `deploy/validate-restore.py` (317 lines)
 
 ## Mentioned in docs
 - [[operations/neon-backup-restore]]
 - [[operations/operational-verification-2026-09-09]]
 - [[operations/security-incident-response]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
+- [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]

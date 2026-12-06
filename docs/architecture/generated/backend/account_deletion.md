@@ -14,7 +14,7 @@ generated: true
 Verified, immediate workspace (and, with its last workspace, account) deletion.
 
 **Hub:** [[Account deletion and data lifecycle]]
-**Source:** `backend/account_deletion.py` (805 lines)
+**Source:** `backend/account_deletion.py` (837 lines)
 
 ## Imports
 - [[audit]]
@@ -22,12 +22,14 @@ Verified, immediate workspace (and, with its last workspace, account) deletion.
 - [[database]]
 - [[emails.catalog]]
 - [[emails.notify]]
+- [[erasure_records]]
 - [[firebase_identity]]
 - [[models]]
 - [[stripe_client]]
 - [[tenancy]]
 
 ## Tables used
+- [[billing_customers (table)]]
 - [[memberships (table)]]
 - [[subscriptions (table)]]
 - [[terms_acceptances (table)]]
@@ -55,4 +57,6 @@ Verified, immediate workspace (and, with its last workspace, account) deletion.
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-11-17-portfyl-own-emails-session-handoff]]
+- [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
+- [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/specs/2026-09-07-portfyl-data-export-account-deletion-design]]

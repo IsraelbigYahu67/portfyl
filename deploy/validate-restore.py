@@ -75,6 +75,7 @@ ALL_TABLES: tuple[str, ...] = (
     "beta_invites",
     "job_runs",
     "rate_limit_buckets",
+    "erasure_records",
 ) + TENANT_RLS_TABLES
 
 
