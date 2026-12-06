@@ -161,7 +161,7 @@ zpracovávány mimo Evropský hospodářský prostor.
 |---|---|
 | Účet, portfolia a všechna data v aplikaci | po dobu existence účtu; po vaší žádosti o smazání viz níže |
 | Zálohy databáze | zálohy sloužící k obnovení databáze uchovávají smazaná data nejvýše 7 dní, poté jsou nenávratně přepsána. Kdybychom databázi obnovovali ze zálohy, účty smazané po okamžiku obnovy před spuštěním znovu vymažeme. |
-| Záznam o výmazu | jen náhodné identifikátory a čas výmazu, 30 dní, abychom výmaz mohli zopakovat po obnově ze zálohy a doložit ho |
+| Záznam o výmazu | jen náhodné identifikátory a čas výmazu a, dokud nesmažeme váš záznam zákazníka u Stripe, i identifikátor zákazníka u Stripe; 30 dní, déle jen do smazání záznamu u Stripe; slouží k tomu, abychom výmaz mohli zopakovat po obnově ze zálohy a doložit ho |
 | Provozní záznamy (logy) | 30 dní; neobsahují obsah portfolia ani hesla |
 | Záznamy o přihlašovacích relacích (včetně prohlížeče, systému a země ze seznamu vašich zařízení) | relace končí po 30 dnech, po 14 dnech bez použití nebo odhlášením; záznam se pak smaže po 30 dnech |
 | Záznam o přijetí podmínek | po dobu existence účtu, smaže se s ním. **Nedokončená registrace:** záznam vytvořený před ověřením e-mailu odstraníme nejpozději po 30 dnech. Účet v přihlašovací službě Firebase, který nebyl ověřen ani dokončen, zatím automaticky nemažeme `[[ROZHODNOUT: zavést automatické mazání, nebo do té doby mazat ručně v konzoli Firebase nejpozději po 30 dnech, a text upravit]]` |
@@ -203,10 +203,13 @@ objednávky vám vrátíme celou cenu, později se zbývající část období n
   je na základě oprávněného zájmu, aby stejná osoba nemohla zkušební období
   opakovat. Námitku nebo žádost o výmaz tohoto záznamu vyřídíme podle čl. 7.
 - **Technické záznamy o oznámeních od Stripe** (viz tabulka výše).
-- **Doklady a platební údaje u Platebního partnera**, který je samostatným
-  správcem. Váš záznam zákazníka u Stripe smažeme spolu s účtem. Stripe (Link)
-  jako obchodník (merchant of record) uchovává záznamy o platbách, které musí
-  uchovávat podle zákona, podle svých zásad.
+- **Doklady a platební údaje u Platebního partnera** (Stripe/Link), který je
+  samostatným správcem; váš záznam zákazníka u něj smažeme spolu s účtem a
+  Stripe si podle svých zásad ponechá jen záznamy o platbách, které musí
+  uchovávat ze zákona.
+- **Záznam o výmazu** (náhodné identifikátory, čas výmazu, případně
+  identifikátor zákazníka u Stripe), abychom výmaz mohli zopakovat po obnově ze
+  zálohy a doložit ho – 30 dní, déle jen do smazání záznamu u Stripe.
 - **E-maily u Brevo** – záznamy o doručení podle jeho doby uchování.
 - **Analytický profil v PostHogu**, pokud jste udělili souhlas s analytikou:
   může zůstat až 1 rok.
