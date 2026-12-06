@@ -171,6 +171,24 @@ a 13.
   od 20. 7. 2025).
 - Většina nálezů starší revize z 2026-11-06 je vyřešená (viz 03-compliance, oddíl 3).
 
+## Stav oprav (2026-12-06, větev `fix/legal-quick-wins`)
+
+Opravené části témat (zbytek témat dál čeká):
+
+- **11 – cookie lišta:** „Odmítnout“ a „Přijmout“ mají stejný styl, hlídá to test.
+- **8 – kód doporučení:** drží se jen v paměti stránky, do úložiště prohlížeče se nezapisuje;
+  starý klíč `portfyl_referral_code` se při načtení maže. Ostatní body tématu 8 jsou otevřené.
+- **10 – Google:** skript a spojení s Googlem až po najetí, zaměření nebo stisku tlačítka
+  Google. Doplnit zásady o právní základ zůstává.
+- **7 – trial:** landing (CS/EN/DE) už neslibuje trial „každému účtu“, ale „jeden na osobu“;
+  FAQ uvádí, kdy se trial neposkytne. Podmínky (čl. 4) zůstávají k úpravě.
+- **15 – screenshoty:** obrázky s reálnými kotacemi (allocation, stock, dashboard) jsou
+  odstraněné, zůstala jen křivka výkonnosti; popisky jsou pravdivé.
+- **1 – pojistka:** `npm run build:cloud` (a tedy Docker image) skončí chybou, když je
+  `VITE_PUBLIC_SIGNUP=true` a texty v `docs/legal/` obsahují `[[značky]]` nebo hlavičku
+  návrhu (`frontend/scripts/check-legal-ready.mjs`). `Dockerfile` nově předává
+  `VITE_PUBLIC_SIGNUP` jako build argument. Doplnit identifikaci provozovatele zůstává.
+
 ## Doporučené pořadí
 
 1. **Hned, jde o malé změny v kódu:**
