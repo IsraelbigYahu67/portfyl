@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+import provider_health
 from edition import Edition
 
 logger = logging.getLogger("portfyl.emails.transport")
@@ -222,8 +223,10 @@ class BrevoTransport:
         with self._lock:
             self._failures = 0
             self._unavailable_until = None
+        provider_health.record_success("brevo")
 
     def _record_failure(self, reason: str, *, auth: bool = False) -> None:
+        provider_health.record_failure("brevo")
         with self._lock:
             self._failures += 1
             if not (auth or self._failures >= FAILURE_THRESHOLD):

@@ -16,6 +16,8 @@ from urllib.parse import urlencode
 
 import httpx
 
+import provider_health
+
 
 STRIPE_API_BASE = "https://api.stripe.com/v1"
 WEBHOOK_TOLERANCE_SECONDS = 300
@@ -117,7 +119,14 @@ class StripeClient:
                     headers={**headers, "Content-Type": "application/x-www-form-urlencoded"},
                 )
         except httpx.HTTPError as exc:
+            provider_health.record_failure("stripe")
             raise StripeError(f"Stripe request failed: {type(exc).__name__}", transient=True) from exc
+        # An answer means Stripe is reachable; only 429/5xx count as an outage
+        # (a 4xx is a refusal of this one request).
+        if response.status_code == 429 or response.status_code >= 500:
+            provider_health.record_failure("stripe")
+        else:
+            provider_health.record_success("stripe")
         try:
             body = response.json()
         except ValueError:

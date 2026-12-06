@@ -309,6 +309,28 @@ def livez():
     return {"status": "ok"}
 
 
+def _provider_checks() -> dict[str, dict]:
+    """Recent outcome of Yahoo, Brevo, Stripe and Firebase calls.
+
+    Reads what the call sites recorded in `provider_health`; makes no outbound
+    call and carries no key, address or error text.
+    """
+    import provider_health
+    from emails.transport import BrevoTransport
+
+    providers = {name: provider_health.snapshot(name) for name in provider_health.PROVIDERS}
+
+    transport = getattr(getattr(app.state, "portfyl_mailer", None), "transport", None)
+    if not isinstance(transport, BrevoTransport):
+        providers["brevo"] = {"status": "disabled"}
+    elif not transport.available():
+        providers["brevo"] = {**providers["brevo"], "status": "degraded"}
+
+    if not app.state.billing_config.enabled:
+        providers["stripe"] = {"status": "disabled"}
+    return providers
+
+
 @app.get("/health")
 def health(db=Depends(get_db)):
     """Cheap, dependency-aware service health without upstream network I/O."""
@@ -351,6 +373,9 @@ def health(db=Depends(get_db)):
         "status": "ok" if scheduler_ok else "degraded",
         "jobs": jobs,
     }
+    # Informational only: a provider outage must not flip the overall status
+    # (the "Dependency health" alert watches it, and it is not Portfyl's fault).
+    checks["providers"] = _provider_checks()
     return {
         "status": "ok" if scheduler_ok else "degraded",
         "checks": checks,
