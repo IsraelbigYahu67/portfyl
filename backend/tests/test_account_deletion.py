@@ -18,6 +18,7 @@ from account_deletion import (
 )
 from firebase_identity import VerifiedIdentity
 from models import (
+    BetaInvite,
     BillingCustomer,
     ErasureRecord,
     Membership,
@@ -371,6 +372,42 @@ def test_delete_keeps_account_when_another_workspace_remains(db_session, request
     assert db_session.get(Workspace, kept.id) is not None
     assert db_session.get(User, request_context.user.id) is not None
     assert admin.deleted_uids == []
+
+
+def _add_invite(db, email):
+    from beta_access import normalize_email
+
+    db.add(BetaInvite(email=normalize_email(email), status="accepted"))
+    db.commit()
+
+
+def test_deleting_the_last_workspace_removes_the_beta_invite(db_session, request_context):
+    _add_invite(db_session, request_context.user.email)
+    _add_invite(db_session, "someone.else@example.com")
+
+    result = _delete_now(db_session, request_context)
+    db_session.commit()
+
+    assert result.account_deleted is True
+    remaining = {row.email for row in db_session.scalars(select(BetaInvite)).all()}
+    assert remaining == {"someone.else@example.com"}
+
+
+def test_deleting_one_of_two_workspaces_keeps_the_beta_invite(db_session, request_context):
+    kept = Workspace(id=uuid4(), name="Kept workspace")
+    db_session.add(kept)
+    db_session.flush()
+    db_session.add(Membership(
+        user_id=request_context.user.id, workspace_id=kept.id, role="owner", status="active",
+    ))
+    db_session.commit()
+    _add_invite(db_session, request_context.user.email)
+
+    result = _delete_now(db_session, request_context)
+    db_session.commit()
+
+    assert result.account_deleted is False
+    assert db_session.scalars(select(BetaInvite)).one() is not None
 
 
 def test_deletion_writes_erasure_record_with_user_and_stripe_customer(
@@ -1569,6 +1606,29 @@ def test_an_old_trace_is_not_reported(db_session, request_context):
     result = _delete_with_stripe(db_session, request_context, RefundStripe(), cancel=True)
 
     assert result.refund.refunded is False
+
+
+def _trace_at(db_session, request_context, at):
+    db_session.add(WorkspaceSetting(
+        workspace_id=request_context.workspace.id,
+        key="privacy.withdrawal_refund",
+        value=json.dumps({"amount_cents": 599, "currency": "eur", "at": at.isoformat()}),
+    ))
+    db_session.commit()
+
+
+def test_a_trace_lives_until_the_withdrawal_window_ends(db_session, request_context):
+    from billing_config import withdrawal_ends_at
+
+    at = NOW - timedelta(days=13)
+    ends = withdrawal_ends_at(at)
+    _trace_at(db_session, request_context, at)
+
+    from account_deletion import _read_refund_trace
+
+    ctx = request_context.workspace.id
+    assert _read_refund_trace(db_session, ctx, now=ends - timedelta(seconds=1)).refunded is True
+    assert _read_refund_trace(db_session, ctx, now=ends) is None
 
 
 def test_a_trace_without_an_amount_still_reports_refunded(db_session, request_context):
