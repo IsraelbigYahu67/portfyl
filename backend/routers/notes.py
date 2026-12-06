@@ -1,10 +1,10 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
-from typing import Optional
+from typing import Annotated, Optional
 
 from database import get_db
 from models import Portfolio, TradeNote, Transaction
@@ -150,29 +150,44 @@ def delete_note(
     return {"status": "ok"}
 
 
+# Notes of the whole scope come back as one array: at most this many, oldest
+# first, unless the caller asks for fewer.
+NOTES_LIST_MAX = 10000
+
+
 @router.get("/all")
 def get_all_notes(
     db: Session = Depends(get_db),
     scope: PortfolioScope = Depends(require_portfolio_scope),
+    limit: Annotated[int, Query(ge=1, le=NOTES_LIST_MAX)] = NOTES_LIST_MAX,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    txns = db.query(Transaction).filter(
-        Transaction.portfolio_id.in_(scope.ids),
-        Transaction.workspace_id == scope.workspace_id,
-    ).all()
-    if not txns:
-        return []
-    public_id_by_internal_id = {t.id: t.public_id for t in txns}
-    notes = db.query(TradeNote).filter(
-        TradeNote.transaction_id.in_(list(public_id_by_internal_id.keys())),
-        TradeNote.workspace_id == scope.workspace_id,
-    ).all()
+    # One joined query: the notes of the scope's transactions, never the
+    # scope's whole transaction list.
+    rows = (
+        db.query(TradeNote, Transaction.public_id)
+        .join(
+            Transaction,
+            (Transaction.id == TradeNote.transaction_id)
+            & (Transaction.workspace_id == TradeNote.workspace_id),
+        )
+        .filter(
+            Transaction.portfolio_id.in_(scope.ids),
+            Transaction.workspace_id == scope.workspace_id,
+            TradeNote.workspace_id == scope.workspace_id,
+        )
+        .order_by(TradeNote.id)
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
     return [
         {
-            "transaction_id": str(public_id_by_internal_id[n.transaction_id]),
+            "transaction_id": str(txn_public_id),
             "content": n.content,
             "tags": n.tags,
             "sentiment": n.sentiment,
             "updated_at": n.updated_at.isoformat() if n.updated_at else None,
         }
-        for n in notes
+        for n, txn_public_id in rows
     ]
