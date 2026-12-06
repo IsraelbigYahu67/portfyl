@@ -78,6 +78,7 @@ class StripeClientProtocol(Protocol):
     def update_schedule(self, schedule_id: str, params: Mapping[str, Any]) -> dict: ...
     def release_schedule(self, schedule_id: str) -> dict: ...
     def cancel_subscription(self, subscription_id: str) -> dict: ...
+    def delete_customer(self, customer_id: str) -> dict: ...
     def update_subscription(self, subscription_id: str, params: Mapping[str, Any]) -> dict: ...
     def list_paid_payments(self, subscription_id: str) -> list[dict]: ...
     def create_refund(
@@ -202,6 +203,12 @@ class StripeClient:
             f"/subscriptions/{subscription_id}",
             params={"prorate": False, "invoice_now": False},
         )
+
+    def delete_customer(self, customer_id: str) -> dict:
+        """Permanently delete a customer (and cancel its subscriptions) so
+        Stripe no longer holds the e-mail address. A customer that does not
+        exist answers 404 `resource_missing`."""
+        return self._request("DELETE", f"/customers/{customer_id}")
 
     def update_subscription(self, subscription_id: str, params: Mapping[str, Any]) -> dict:
         """Change a subscription in place (Portfyl uses it to set or clear
