@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `backend/routers/analytics.py` (1838 lines)
+**Source:** `backend/routers/analytics.py` (1839 lines)
 **API prefix:** `/api/analytics`
 
 ## Endpoints
@@ -29,6 +29,7 @@ generated: true
 - [[fx]]
 - [[market_data]]
 - [[models]]
+- [[money]]
 - [[routers.portfolio]]
 - [[routers.portfolios]]
 - [[tenancy]]

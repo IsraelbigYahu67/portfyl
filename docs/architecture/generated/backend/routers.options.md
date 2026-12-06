@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Edition boundary]]
-**Source:** `backend/routers/options.py` (172 lines)
+**Source:** `backend/routers/options.py` (180 lines)
 **API prefix:** `/api/options`
 
 ## Endpoints

@@ -14,7 +14,7 @@ generated: true
 Benchmark management + portfolio-vs-benchmark comparison.
 
 **Hub:** [[Market data]]
-**Source:** `backend/routers/benchmarks.py` (384 lines)
+**Source:** `backend/routers/benchmarks.py` (402 lines)
 **API prefix:** `/api/analytics/benchmarks`
 
 ## Endpoints

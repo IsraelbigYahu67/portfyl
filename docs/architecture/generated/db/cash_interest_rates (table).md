@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/portfolio-analytics, hub/database-and-migrations]
-source: "backend/models.py:1422"
+source: "backend/models.py:1430"
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]] · [[Database and migrations]]
-**Source:** `backend/models.py:1422`
+**Source:** `backend/models.py:1430`
 **SQLAlchemy model:** `CashInterestRate`
 
 ## Defined in

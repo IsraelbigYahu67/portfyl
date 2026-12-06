@@ -14,10 +14,11 @@ generated: true
 Read-only comparison of the ledger's open quantities with the broker's current position snapshot (T212 snapshot-first sync plan, §6.3).
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `backend/broker_reconciliation.py` (103 lines)
+**Source:** `backend/broker_reconciliation.py` (104 lines)
 
 ## Imports
 - [[models]]
+- [[money]]
 
 ## Tables used
 - [[broker_positions (table)]]

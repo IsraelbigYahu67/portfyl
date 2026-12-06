@@ -12,11 +12,13 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `frontend/src/pages/Pricing.jsx` (563 lines)
+**Source:** `frontend/src/pages/Pricing.jsx` (773 lines)
 
 ## Imports
+- [[components.billing (folder)]]
 - [[components.ui (folder)]]
 - [[i18n (folder)]]
+- [[lib.billingFormat]]
 - [[lib.billingStatusQuery]]
 - [[lib.planPrices]]
 - [[lib.trial]]

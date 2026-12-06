@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `backend/routers/cash.py` (509 lines)
+**Source:** `backend/routers/cash.py` (520 lines)
 **API prefix:** `/api/cash`
 
 ## Endpoints

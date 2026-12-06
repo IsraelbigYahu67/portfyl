@@ -13,10 +13,10 @@ generated: true
 
 **Hub:** [[Backend]] · [[Database and migrations]]
 **Source:** `backend/database.py` (229 lines)
-`EXPECTED_ALEMBIC_HEAD` = `0031_session_country`
+`EXPECTED_ALEMBIC_HEAD` = `0032_billing_notice_state`
 
 ## Expected Alembic head
-- [[0031_session_country]]
+- [[0032_billing_notice_state]]
 
 ## Mentioned in docs
 - [[operations/sqlite-to-neon-migration]]

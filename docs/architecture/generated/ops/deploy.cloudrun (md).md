@@ -14,7 +14,7 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/cloudrun.md` (1534 lines)
+**Source:** `deploy/cloudrun.md` (1613 lines)
 
 ## Headings
 - Cloud Run deploy — Neon PostgreSQL + Firebase identity, multi-instance
@@ -35,6 +35,9 @@ Markdown outside the vault; its top headings are listed below.
 - Sign-up bot check (Cloudflare Turnstile)
 - Cloudflare IP Geolocation (country in the device list and sign-in alert)
 - Outage page (our own page when the backend is down)
+- Public /pricing on portfyl.com (Cloudflare Access path list)
+- Static asset caching
+- Unknown URLs answer 404
 - Ongoing rules
 - Notes / risks
 
@@ -43,6 +46,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[0025_stripe_billing]]
 - [[0027_free_trial]]
 - [[0028_password_changed_seen]]
+- [[0032_billing_notice_state]]
 - [[Dockerfile]]
 - [[analytics (folder)]]
 - [[auth]]
@@ -73,7 +77,10 @@ Markdown outside the vault; its top headings are listed below.
 - [[routers.billing]]
 - [[routers.etoro]]
 - [[routers.internal_jobs]]
+- [[routes (folder)]]
 - [[security_headers]]
+- [[seo (folder)]]
+- [[spa_serving]]
 - [[src.errorMonitoring]]
 - [[trials]]
 

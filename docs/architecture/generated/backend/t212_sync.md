@@ -14,12 +14,13 @@ generated: true
 Trading 212 snapshot-first synchronization.
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `backend/t212_sync.py` (1939 lines)
+**Source:** `backend/t212_sync.py` (1940 lines)
 
 ## Imports
 - [[fx]]
 - [[ledger_mutation]]
 - [[models]]
+- [[money]]
 - [[t212_cash]]
 - [[t212_corporate_actions]]
 - [[t212_incremental]]

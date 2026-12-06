@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/database-and-migrations]
-source: "backend/models.py:680"
+source: "backend/models.py:688"
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Database and migrations]]
-**Source:** `backend/models.py:680`
+**Source:** `backend/models.py:688`
 **SQLAlchemy model:** `DataMigrationRun`
 
 ## Defined in

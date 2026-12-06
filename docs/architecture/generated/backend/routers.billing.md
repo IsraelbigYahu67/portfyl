@@ -14,25 +14,34 @@ generated: true
 Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and the Stripe webhook.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `backend/routers/billing.py` (472 lines)
+**Source:** `backend/routers/billing.py` (694 lines)
 **API prefix:** `/api/billing`
 
 ## Endpoints
+- `POST /api/billing/cancel`
 - `POST /api/billing/change-plan`
 - `POST /api/billing/checkout`
 - `POST /api/billing/checkout/confirm`
+- `GET /api/billing/downgrade-preview`
 - `POST /api/billing/portal`
 - `GET /api/billing/status`
 - `POST /api/billing/webhook`
+- `POST /api/billing/withdraw`
 
 ## Imports
+- [[account_deletion]]
 - [[audit]]
 - [[billing_config]]
+- [[billing_notices]]
+- [[billing_preview]]
 - [[billing_sync]]
 - [[database]]
+- [[emails.catalog]]
+- [[emails.notify]]
 - [[entitlements]]
 - [[models]]
 - [[plans]]
+- [[routers.auth_email]]
 - [[stripe_client]]
 - [[tenancy]]
 

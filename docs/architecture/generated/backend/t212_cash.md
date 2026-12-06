@@ -14,7 +14,10 @@ generated: true
 Pure mapping of Trading 212 `/equity/history/transactions` events.
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `backend/t212_cash.py` (142 lines)
+**Source:** `backend/t212_cash.py` (143 lines)
+
+## Imports
+- [[money]]
 
 ## Mentioned in docs
 - [[seo/content-drafts/metodika-vypoctu]]

@@ -12,20 +12,31 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `frontend/src/components/billing/` (119 lines)
+**Source:** `frontend/src/components/billing/` (607 lines)
 
 ## Files
 - `frontend/src/components/billing/CloudShell.jsx`
+- `frontend/src/components/billing/DowngradeDialog.jsx`
+- `frontend/src/components/billing/DowngradePreview.jsx`
+- `frontend/src/components/billing/PastDueBanner.jsx`
 - `frontend/src/components/billing/TrialBanner.jsx`
 - `frontend/src/components/billing/useEntitlementRefresh.js`
+- `frontend/src/components/billing/WithdrawDialog.jsx`
 
 ## Imports
 - [[auth.AuthProvider]]
 - [[components.UpgradePrompt]]
 - [[components.ui (folder)]]
 - [[i18n (folder)]]
+- [[lib.billingDowngrade]]
+- [[lib.billingFormat]]
 - [[lib.billingStatusQuery]]
+- [[lib.format]]
 - [[lib.trial]]
+- [[src.api]]
+
+## Calls backend
+- [[routers.billing]]
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
