@@ -28,6 +28,10 @@ ARG VITE_GOOGLE_OAUTH_CLIENT_ID=
 # runtime only and never baked in.
 ARG VITE_TURNSTILE_SITE_KEY=
 ARG VITE_PORTFYL_EDITION=cloud
+# "true" opens public sign-up on the landing page. Closed by default. With "true"
+# the build also runs scripts/check-legal-ready.mjs (part of `npm run build:cloud`)
+# and FAILS while docs/legal/ still holds drafts; see "Go-live order" in deploy/cloudrun.md.
+ARG VITE_PUBLIC_SIGNUP=false
 # PostHog Cloud EU activation analytics. Both stay EMPTY until the public
 # privacy notice covering PostHog is legally reviewed and published (see
 # docs/operations/posthog-activation-analytics.md); empty = no-op adapter, so
@@ -37,6 +41,7 @@ ARG VITE_POSTHOG_HOST=
 ENV VITE_POSTHOG_KEY=$VITE_POSTHOG_KEY \
     VITE_POSTHOG_HOST=$VITE_POSTHOG_HOST
 ENV VITE_PORTFYL_EDITION=$VITE_PORTFYL_EDITION \
+    VITE_PUBLIC_SIGNUP=$VITE_PUBLIC_SIGNUP \
     VITE_FIREBASE_API_KEY=$VITE_FIREBASE_API_KEY \
     VITE_FIREBASE_AUTH_DOMAIN=$VITE_FIREBASE_AUTH_DOMAIN \
     VITE_FIREBASE_PROJECT_ID=$VITE_FIREBASE_PROJECT_ID \

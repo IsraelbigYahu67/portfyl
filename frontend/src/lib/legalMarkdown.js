@@ -19,6 +19,12 @@ const DOC_ROUTES = {
 
 const INLINE = /`([^`]+)`|\*\*(.+?)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)\s]+)\)/;
 const EXTERNAL = /^https?:\/\//;
+const CODE_SPAN = /`([^`]+)`/g;
+
+// A code span holding [[...]] is an unfinished placeholder. This is the one
+// definition of that, shared by the renderer (parseInline) and the build guard
+// (findPendingMarkers, used by scripts/check-legal-ready.mjs).
+const isPendingCode = (code) => code.startsWith("[[") && code.endsWith("]]");
 
 export function resolveLegalHref(href) {
   if (EXTERNAL.test(href) || href.startsWith("mailto:")) return href;
@@ -34,7 +40,7 @@ export function parseInline(text) {
     if (match.index) nodes.push({ type: "text", value: rest.slice(0, match.index) });
     const [whole, code, strong, em, linkText, href] = match;
     if (code !== undefined) {
-      if (code.startsWith("[[") && code.endsWith("]]")) nodes.push({ type: "pending", value: code.slice(2, -2).trim() });
+      if (isPendingCode(code)) nodes.push({ type: "pending", value: code.slice(2, -2).trim() });
       else if (EXTERNAL.test(code)) nodes.push({ type: "link", href: code, children: [{ type: "text", value: code }] });
       else nodes.push({ type: "code", value: code });
     } else if (strong !== undefined) {
@@ -172,4 +178,52 @@ function countPending(nodes) {
       .flatMap((group) => (Array.isArray(group[0]) ? group.flat() : group));
     return total + countPending(nested);
   }, 0);
+}
+
+// --- Draft detection for the build guard (scripts/check-legal-ready.mjs) ---
+
+// Every pending marker in a raw document as { line, marker, text } (1-based
+// line of the marker's opening backtick). Spans are matched per paragraph, the
+// way the renderer sees them, so a marker wrapped across source lines is found
+// once and an unpaired backtick cannot shift the pairing past a blank line.
+export function findPendingMarkers(source) {
+  const lines = source.replace(/\r\n?/g, "\n").split("\n");
+  const found = [];
+  let start = 0;
+  while (start < lines.length) {
+    if (!lines[start].trim()) { start += 1; continue; }
+    let end = start;
+    while (end < lines.length && lines[end].trim()) end += 1;
+    const paragraph = lines.slice(start, end).join("\n");
+    for (const match of paragraph.matchAll(CODE_SPAN)) {
+      if (!isPendingCode(match[1])) continue;
+      const line = start + 1 + (paragraph.slice(0, match.index).match(/\n/g)?.length ?? 0);
+      found.push({ line, marker: match[1], text: match[1].slice(2, -2).trim() });
+    }
+    start = end;
+  }
+  return found;
+}
+
+// The documents state their draft status at the top, above the first "##"
+// section: a "DRAFT - DO NOT PUBLISH" / "NÁVRH – NEZVEŘEJŇOVAT" quote and a
+// "Version: 0.2 (draft)" / "Verze: 0.2 (návrh)" line. The page lifts that quote
+// out of the body, so clearing the markers alone would not remove it.
+const DRAFT_WORDING = /(?<![\p{L}])(?:draft|do not publish|návrh|nezveřejňovat)(?![\p{L}])/iu;
+
+export function findDraftHeaders(source) {
+  const lines = source.replace(/\r\n?/g, "\n").split("\n");
+  const found = [];
+  for (let index = 0; index < lines.length && !/^##\s/.test(lines[index]); index += 1) {
+    if (DRAFT_WORDING.test(lines[index])) found.push({ line: index + 1, text: lines[index].trim() });
+  }
+  return found;
+}
+
+// Both kinds of draft marking, by line: [{ line, kind: "pending" | "draft-header", text }].
+export function findLegalDraftIssues(source) {
+  return [
+    ...findPendingMarkers(source).map(({ line, marker }) => ({ line, kind: "pending", text: marker })),
+    ...findDraftHeaders(source).map(({ line, text }) => ({ line, kind: "draft-header", text })),
+  ].sort((a, b) => a.line - b.line);
 }

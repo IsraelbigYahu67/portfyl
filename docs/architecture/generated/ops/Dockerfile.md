@@ -14,7 +14,7 @@ generated: true
 syntax=docker/dockerfile:1
 
 **Hub:** [[Deploy and operations]]
-**Source:** `Dockerfile` (88 lines)
+**Source:** `Dockerfile` (93 lines)
 
 ## Mentioned in docs
 - [[compliance/2026-11-06-privacy-notice-review]]
