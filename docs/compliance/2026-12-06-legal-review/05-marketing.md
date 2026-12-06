@@ -88,7 +88,7 @@ Legenda závažnosti: KRITICKÉ = řešit před veřejným spuštěním dané fu
 ## Příloha: ověřené odkazy a metodické poznámky
 
 - Číslování zákona 634/1992 Sb. (§ 4, 5, 5a, 5b, 5c, 12a): ověřeno na zakonyprolidi.cz/cs/1992-634 (částečně, první polovina textu).
-- Zákon 480/2004 Sb.: dle ověření § 7 upravuje obchodní sdělení; **ustanovení o identifikačních údajích poskytovatele se v něm nenašlo**, proto se pro D1 odkazuje na občanský zákoník (§ 1820 odst. 1 písm. a), § 435) a § 5a zákona 634/1992 s tagem `[verify]`.
+- Zákon 480/2004 Sb.: dle ověření § 7 upravuje obchodní sdělení; **ustanovení o identifikačních údajích poskytovatele se v něm nenašlo**, proto se pro D1 odkazuje na občanský zákoník (§ 1820 odst. 1 písm. b), c), § 435) a § 5a zákona 634/1992 s tagem `[verify]`. (opraveno 2026-12-06 po ověření: písm. a) není identifikace, správně jsou písm. b), c); zák. 480/2004 Sb. identifikační povinnost nemá.)
 - Funkce odstoupení (čl. 11a směrnice 2011/83/EU, směrnice 2023/2673): použitelná od 19. 6. 2026 (zdroje: Hogan Lovells, Taylor Wessing, K&L Gates, iubenda). České provedení: komentář na epravo.cz uvádí, že novela je "pending"; nepotvrzeno.
 - Směrnice 2024/825: Mayer Brown (27. 10. 2026) a CMS tracker uvádějí ČR mezi státy bez notifikovaného provedení; k datu revize nepotvrzeno.
 - Nepodařilo se ověřit (neuvedeno jako fakt): aktuální znění § 435 OZ, přesné znění § 5 DDG, pinpointy Přílohy I UCPD (body 11, 20, 22), pinpointy MAR/2016/958, aktuální judikatura k odkazujícímu užití známek. Tyto body musí advokát ověřit.

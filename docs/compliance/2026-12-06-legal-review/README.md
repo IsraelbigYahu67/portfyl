@@ -41,7 +41,7 @@ a 13.
    provozovatele.** `/terms` a `/privacy` se renderují z návrhů s `[[značkami]]` a hlavičkou
    „NÁVRH“. Chybí účinnost, DIČ, kontakt a subjekt Link. Zápatí webu uvádí jen „© Portfyl“.
    Nic technicky nebrání vydat cloud s `VITE_PUBLIC_SIGNUP=true`.
-   (§ 1820 odst. 1 písm. a)–c) a § 435 OZ; § 5a zák. 634/1992 Sb.; čl. 13 GDPR.)
+   (§ 1820 odst. 1 písm. b), c) a § 435 OZ; § 5a zák. 634/1992 Sb.; čl. 13 GDPR; opraveno 2026-12-06 po ověření.)
    Zdroj: 4-G1, 1-PU-04, 5-D1.
    *Oprava:* doplnit údaje a přidat test v buildu nebo CI, který selže, když texty obsahují
    značky a registrace nebo platby jsou zapnuté.
@@ -68,7 +68,7 @@ a 13.
    Zdroj: 4-B1, 4-B2, 1-PU-03, 5-D4.
 5. **Lhůta pro odstoupení se počítá o kus kratší.** Kód počítá 14 × 24 hodin od vzniku
    předplatného. Zákonná lhůta končí až koncem 14. dne (§ 1829 a § 605 OZ), takže
-   spotřebitel může přijít až o zhruba 10 hodin.
+   spotřebitel může přijít až téměř o 24 hodin (opraveno 2026-12-06 po ověření).
    Kód: `billing_config.py`, `account_deletion.py`. Zdroj: 1-PU-06.
 6. **Neznámé právní základy a nesmazaná data u plateb.** Smazání účtu nemaže zákazníka ve
    Stripe a tabulka `stripe_events` nemá dobu uchování. Zásady přitom slibují smazání.
