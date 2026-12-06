@@ -453,6 +453,19 @@ def test_checkout_requires_the_immediate_start_consent(db_session, request_conte
     assert exc.value.detail == {"code": "immediate_start_consent_required"}
 
 
+def test_checkout_rejects_an_explicit_false_consent_with_422(db_session, request_context, config):
+    stripe = FakeStripe()
+    with pytest.raises(HTTPException) as exc:
+        billing_router.create_checkout(
+            billing_router.CheckoutPayload(plan=PlanTier.PRO, accept_immediate_start=False),
+            db=db_session, context=request_context, config=config, client=stripe,
+        )
+    assert exc.value.status_code == 422
+    assert exc.value.detail == {"code": "immediate_start_consent_required"}
+    assert stripe.customers_created == 0
+    assert db_session.scalar(select(AuditLog).where(AuditLog.action == "billing.checkout.created")) is None
+
+
 def test_checkout_is_owner_only(db_session, request_context, config):
     request_context.membership.role = "member"
     with pytest.raises(HTTPException) as exc:
@@ -486,6 +499,7 @@ def test_checkout_creates_a_managed_payments_session(db_session, request_context
     assert customer.stripe_customer_id == "cus_new"
     audit = db_session.scalar(select(AuditLog).where(AuditLog.action == "billing.checkout.created"))
     assert audit.event_metadata["immediate_start_consent"] is True
+    assert audit.event_metadata["consent_version"] == "2026-11-24"
     assert audit.event_metadata["plan"] == "pro"
 
     # A second checkout reuses the stored customer.
@@ -756,17 +770,21 @@ def test_renewing_subscription_blocks_workspace_deletion(db_session, request_con
 # ---------------------------------------------------------------------------
 
 
-def test_withdrawal_rule_is_14_days_from_the_order_on_the_server_clock():
+def test_withdrawal_rule_is_14_calendar_days_on_the_server_clock():
     from billing_config import WITHDRAWAL_DAYS, withdrawal_ends_at, withdrawal_open
 
     assert WITHDRAWAL_DAYS == 14
     assert withdrawal_ends_at(None) is None
     assert withdrawal_open(None, NOW) is False
-    assert withdrawal_ends_at(NOW) == NOW + timedelta(days=14)
-    assert withdrawal_open(NOW, NOW + timedelta(days=14) - timedelta(seconds=1)) is True
-    assert withdrawal_open(NOW, NOW + timedelta(days=14)) is False
+    # Ordered Wednesday 2026-10-28 (13:00 Prague); D+14 = Wednesday 2026-11-11
+    # is a working day, so the window ends 00:00 Prague on 2026-11-12 (CET).
+    ends_at = datetime(2026, 11, 11, 23, tzinfo=timezone.utc)
+    assert withdrawal_ends_at(NOW) == ends_at
+    assert withdrawal_open(NOW, ends_at - timedelta(seconds=1)) is True
+    assert withdrawal_open(NOW, ends_at) is False
     # naive datetimes (SQLite) are read as UTC
     assert withdrawal_open(NOW.replace(tzinfo=None), NOW + timedelta(days=1)) is True
+    assert withdrawal_ends_at(NOW.replace(tzinfo=None)) == ends_at
 
 
 def test_checkout_consent_version_was_bumped_for_the_withdrawal_text():
@@ -792,20 +810,25 @@ def test_status_reports_ordered_at_and_the_open_window(db_session, request_conte
     )["subscription"]
 
     assert subscription["ordered_at"] == ordered.isoformat()
-    assert subscription["withdrawal_ends_at"] == (ordered + timedelta(days=14)).isoformat()
+    # Ordered Sunday 2026-10-25; D+14 is Sunday 2026-11-08, so the last day is
+    # Monday 2026-11-09 and the window ends 00:00 Prague (CET) = 23:00 UTC.
+    assert subscription["withdrawal_ends_at"] == datetime(2026, 11, 9, 23, tzinfo=timezone.utc).isoformat()
     assert subscription["withdrawal_open"] is True
 
 
-def test_status_window_closes_exactly_14_days_after_the_order(db_session, request_context, config):
+def test_status_window_closes_at_the_end_of_the_last_withdrawal_day(db_session, request_context, config):
+    from billing_config import withdrawal_ends_at
+
     ordered = NOW - timedelta(days=14)
     _subscription(db_session, request_context.workspace, created_at=ordered)
     request = _fake_request(config)
+    ends_at = withdrawal_ends_at(ordered)
 
     at_end = billing_router._status_payload(
-        db_session, request, request_context, now=NOW,
+        db_session, request, request_context, now=ends_at,
     )["subscription"]
     just_before = billing_router._status_payload(
-        db_session, request, request_context, now=NOW - timedelta(seconds=1),
+        db_session, request, request_context, now=ends_at - timedelta(seconds=1),
     )["subscription"]
 
     assert at_end["withdrawal_open"] is False

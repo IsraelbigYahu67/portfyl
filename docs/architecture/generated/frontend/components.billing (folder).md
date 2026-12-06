@@ -40,3 +40,4 @@ generated: true
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
+- [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]

@@ -10,12 +10,13 @@ entitlements.resolve_entitlements derives the plan.
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -75,14 +76,17 @@ class CheckoutPayload(BaseModel):
     plan: PlanTier
     # The customer's express request to start the digital service during the
     # 14-day withdrawal period (Directive 2011/83/EU art. 8(8); CZ civil code
-    # s. 1823). It does NOT waive or shorten the withdrawal right: starting the
-    # service ends the right only on full performance (art. 16(a)), and a
-    # monthly subscription is never fully performed inside the 14 days. The law
-    # would let Portfyl keep a proportionate part for the days already used
-    # (art. 14(3); s. 1834); Portfyl chooses to refund everything, and says so
-    # on the pricing page (POST /billing/withdraw does the refund). Managed
-    # Payments checkout cannot show custom text, so the consent is collected
-    # before redirecting.
+    # s. 1824a para. 3). It does NOT remove the withdrawal right for a monthly
+    # subscription: starting the service ends the right only on full
+    # performance (art. 16(a)), and a monthly subscription is never fully
+    # performed inside the 14 days. Although the law would let Portfyl keep a
+    # proportionate part for the days already used (art. 14(3); s. 1834),
+    # Portfyl refunds the whole amount on withdrawal, and says so on the
+    # pricing page (POST /billing/withdraw does the refund). Managed Payments
+    # checkout cannot show custom text, so the consent is collected on the
+    # pricing page before redirecting. The server rejects `false`, and the
+    # accepted consent and its wording version go into the
+    # `billing.checkout.created` audit event.
     accept_immediate_start: bool = False
     # The app language, for e-mails sent later from a webhook. Anything is
     # accepted; unknown values fall back to English.
@@ -112,8 +116,45 @@ class CancelPayload(BaseModel):
     lang: Any = None
 
 
+# A plausible single address: no whitespace or header-injection characters, a
+# dotted domain. Not a full RFC 5322 check; the mail provider rejects the rest.
+_CONTACT_EMAIL = re.compile(
+    r"^[^@\s<>,;:\"'()\[\]\\]{1,64}@"
+    r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+    r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
+)
+
+
 class WithdrawPayload(BaseModel):
+    """The withdrawal form (CZ civil code s. 1830a, from 2027-01-01). Both
+    fields are optional: the account holder is identified by the session."""
+
     lang: Any = None
+    full_name: str | None = Field(default=None, max_length=200)
+    contact_email: str | None = Field(default=None, max_length=254)
+
+    @field_validator("full_name", mode="before")
+    @classmethod
+    def _clean_name(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            value = value.strip()
+            return value or None
+        return value
+
+    @field_validator("contact_email", mode="before")
+    @classmethod
+    def _clean_contact_email(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            value = value.strip()
+            return value or None
+        return value
+
+    @field_validator("contact_email")
+    @classmethod
+    def _check_contact_email(cls, value: str | None) -> str | None:
+        if value is not None and not _CONTACT_EMAIL.match(value):
+            raise ValueError("contact_email must be a valid e-mail address")
+        return value
 
 
 def get_billing_config(request: Request) -> BillingConfig:
@@ -154,6 +195,11 @@ def _status_payload(
     # `incomplete` payment (3DS, up to ~23 h) can have a row BEFORE it is paid,
     # so the window can end that many hours earlier than 14 days after the paid
     # order. The server clock decides `withdrawal_open`; the browser never does.
+    # `withdrawal_ends_at` counts calendar days in Czech local time (CZ civil
+    # code s. 1829, 605, 607): the window runs to 00:00 Europe/Prague of the
+    # day after D+14 (D = the local date of the order), moved to the next
+    # working day when D+14 is a weekend or public holiday, and is never
+    # shorter than 14 x 24 h (see billing_config.withdrawal_ends_at).
     ordered_at = as_utc(subscription.created_at) if subscription is not None else None
     ends_at = withdrawal_ends_at(ordered_at)
     return {
@@ -263,7 +309,7 @@ def create_checkout(
         target_id=workspace_public_id,
         metadata={
             "plan": payload.plan.value,
-            "immediate_start_consent": True,
+            "immediate_start_consent": payload.accept_immediate_start,
             "consent_version": CHECKOUT_CONSENT_VERSION,
         },
     )
@@ -496,8 +542,10 @@ def withdraw_from_contract(
     audited before Stripe is called (``billing.withdrawal.requested`` is the
     moment the withdrawal was received), and again with the outcome. A refund
     failure leaves the subscription untouched; a cancel failure after a refund
-    is repaired by a retry (the refund is idempotent). The confirmation e-mail
-    is sent after the commit, best effort.
+    is repaired by a retry (the refund is idempotent). The confirmation of
+    receipt (contract, receipt date and time in Czech local time, refund) is
+    sent after the commit, best effort, to the account address and, when the
+    optional form named a different ``contact_email``, to that one too.
     """
     _require_owner(context)
     subscription = live_subscription(db, context.workspace.id)
@@ -511,8 +559,12 @@ def withdraw_from_contract(
     workspace_id = context.workspace.id
     subscription_id = subscription.stripe_subscription_id
     plan_value = subscription.plan
+    ordered_at = as_utc(subscription.created_at)
     lang = normalize_language(payload.lang)
     email = context.user.email
+    # Receipt of the withdrawal (s. 1830a): the exact UTC time is recorded in
+    # the audit before Stripe is called. The raw contact e-mail is never
+    # logged, only whether one was given.
     record_audit_event(
         db,
         actor_user_id=context.user.id,
@@ -520,7 +572,12 @@ def withdraw_from_contract(
         action="billing.withdrawal.requested",
         target_type="workspace",
         target_id=workspace_public_id,
-        metadata={"plan": plan_value},
+        metadata={
+            "plan": plan_value,
+            "received_at": now.isoformat(),
+            "full_name": payload.full_name,
+            "contact_email_given": payload.contact_email is not None,
+        },
     )
     # The receipt must survive a failing Stripe call below.
     release_connection(db, commit_pending=True)
@@ -561,20 +618,26 @@ def withdraw_from_contract(
     db.commit()
 
     release_connection(db)
-    send_account_notice(
-        EmailKind.WITHDRAWAL_CONFIRMED,
-        to=email,
-        lang=lang,
-        params=withdrawal_notice_params(
-            email=email, plan=plan_value, received_at=now, lang=lang,
-            amount_cents=outcome.amount_cents if outcome.refunded else None,
-            currency=outcome.currency,
-        ),
-        mailer=mailer,
+    notice_params = withdrawal_notice_params(
+        email=email, plan=plan_value, received_at=now, lang=lang,
+        amount_cents=outcome.amount_cents if outcome.refunded else None,
+        currency=outcome.currency, ordered_at=ordered_at,
     )
+    recipients = [email]
+    if payload.contact_email and payload.contact_email.lower() != email.lower():
+        recipients.append(payload.contact_email)
+    for recipient in recipients:
+        send_account_notice(
+            EmailKind.WITHDRAWAL_CONFIRMED,
+            to=recipient,
+            lang=lang,
+            params=notice_params,
+            mailer=mailer,
+        )
     return {
         **result,
         "withdrawal": {
+            "received_at": now.isoformat(),
             "refunded": outcome.refunded,
             "amount_cents": outcome.amount_cents if outcome.refunded else None,
             "currency": outcome.currency if outcome.refunded else None,

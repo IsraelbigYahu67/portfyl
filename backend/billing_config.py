@@ -9,9 +9,11 @@ two paid tiers named here.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
+from functools import lru_cache
 from types import MappingProxyType
 from typing import Mapping
+from zoneinfo import ZoneInfo
 
 from plans import PlanTier
 
@@ -30,11 +32,30 @@ MONTHLY_PRICE_CENTS = MappingProxyType({
 # changes, so the audit log records which text the customer accepted.
 CHECKOUT_CONSENT_VERSION = "2026-11-24"
 
-# Withdrawal window: within this many days of the first paid ORDER of a
+# Withdrawal window: within WITHDRAWAL_DAYS of the first paid ORDER of a
 # subscription, deleting the workspace counts as a withdrawal (the
 # subscription is cancelled and every payment refunded in full). After it,
 # deletion only cancels. One rule for the status payload and the deletion.
+#
+# The period is counted in calendar days (CZ civil code s. 1829 with s. 605 and
+# s. 607): the day of the order (D) is not counted, so the window runs to the
+# END of day D+14 in Czech local time, i.e. 00:00 of day D+15 in
+# Europe/Prague. When D+14 is a Saturday, Sunday or Czech public holiday the
+# last day moves to the next working day (s. 607; the safer reading for the
+# customer). The window is never shorter than 14 x 24 hours from the order.
 WITHDRAWAL_DAYS = 14
+
+PRAGUE = ZoneInfo("Europe/Prague")
+
+# Czech public holidays with a fixed date as (month, day): New Year / Day of
+# the Restoration of the Independent Czech State, Labour Day, Liberation Day,
+# Saints Cyril and Methodius, Jan Hus, Statehood Day, Independent
+# Czechoslovak State Day, Struggle for Freedom and Democracy Day, Christmas
+# Eve, Christmas Day, St Stephen's Day.
+_FIXED_HOLIDAYS = (
+    (1, 1), (5, 1), (5, 8), (7, 5), (7, 6), (9, 28), (10, 28), (11, 17),
+    (12, 24), (12, 25), (12, 26),
+)
 
 
 def as_utc(value: datetime) -> datetime:
@@ -43,11 +64,54 @@ def as_utc(value: datetime) -> datetime:
     return value.astimezone(timezone.utc)
 
 
+def _easter_sunday(year: int) -> date:
+    """Gregorian Easter Sunday (anonymous Gregorian / Meeus algorithm)."""
+    a = year % 19
+    b, c = divmod(year, 100)
+    d, e = divmod(b, 4)
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    ell = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * ell) // 451
+    month, day = divmod(h + ell - 7 * m + 114, 31)
+    return date(year, month, day + 1)
+
+
+@lru_cache(maxsize=64)
+def czech_public_holidays(year: int) -> frozenset[date]:
+    """Czech public holidays of ``year``: the fixed dates plus Good Friday and
+    Easter Monday."""
+    easter = _easter_sunday(year)
+    days = {date(year, month, day) for month, day in _FIXED_HOLIDAYS}
+    days.add(easter - timedelta(days=2))
+    days.add(easter + timedelta(days=1))
+    return frozenset(days)
+
+
+def is_czech_working_day(day: date) -> bool:
+    return day.weekday() < 5 and day not in czech_public_holidays(day.year)
+
+
 def withdrawal_ends_at(ordered_at: datetime | None) -> datetime | None:
-    """End of the withdrawal window (UTC), or None without an order."""
+    """End of the withdrawal window (UTC), or None without an order.
+
+    00:00 Europe/Prague of the day after the last withdrawal day, where the
+    last day is D+14 (D = the local Prague date of the order) moved forward to
+    the next working day (see the comment above ``WITHDRAWAL_DAYS``)."""
     if ordered_at is None:
         return None
-    return as_utc(ordered_at) + timedelta(days=WITHDRAWAL_DAYS)
+    ordered = as_utc(ordered_at)
+    last_day = ordered.astimezone(PRAGUE).date() + timedelta(days=WITHDRAWAL_DAYS)
+    while not is_czech_working_day(last_day):
+        last_day += timedelta(days=1)
+    # Midnight never falls in a Prague DST gap or overlap (shifts happen at
+    # 02:00/03:00), so combining with the zone is unambiguous.
+    end = datetime.combine(last_day + timedelta(days=1), time.min, tzinfo=PRAGUE)
+    # Across the spring DST change the calendar-day end can be up to one hour
+    # short of 14 x 24 h; the window is never shorter than that.
+    return max(end.astimezone(timezone.utc), ordered + timedelta(days=WITHDRAWAL_DAYS))
 
 
 def withdrawal_open(ordered_at: datetime | None, now: datetime) -> bool:

@@ -24,7 +24,8 @@ def test_locale_matches_english(lang):
         assert locale.messages[kind].subject != ENGLISH.messages[kind].subject
 
 PARAMS = {"email": "jana@example.com", "date": "16 Dec 2026", "datetime": "16 Nov 2026, 14:05 UTC",
-          "device": "Chrome on Windows", "country": "DE", "plan": "Investor", "amount": "5.99 EUR"}
+          "device": "Chrome on Windows", "country": "DE", "plan": "Investor", "amount": "5.99 EUR",
+          "order_date": "2 Nov 2026"}
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 @pytest.mark.parametrize("kind", list(EmailKind))
@@ -86,6 +87,7 @@ def test_billing_notices_are_filled_in(lang):
     withdrawal = render(EmailKind.WITHDRAWAL_CONFIRMED, lang, params=PARAMS)
     assert "Investor" in withdrawal.text and "5.99 EUR" in withdrawal.text
     assert PARAMS["datetime"] in withdrawal.text and "jana@example.com" in withdrawal.text
+    assert PARAMS["order_date"] in withdrawal.text  # the contract's order date (s. 1830a)
     failed = render(EmailKind.PAYMENT_FAILED, lang, params=PARAMS, action_url="https://x.test/pricing")
     assert "Investor" in failed.text and PARAMS["date"] in failed.text
     assert "https://x.test/pricing" in failed.html

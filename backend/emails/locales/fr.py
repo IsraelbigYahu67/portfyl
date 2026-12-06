@@ -89,7 +89,7 @@ LOCALE = Locale(
                 "Nous avons reçu votre rétractation du contrat d'abonnement **{plan}** pour **{email}**. L'abonnement est résilié et nous avons demandé au prestataire de paiement de vous rembourser l'intégralité de ce que vous avez payé.",
                 "L'argent revient sur votre moyen de paiement d'origine, en général sous 5 à 10 jours ouvrés. Le prestataire de paiement envoie son propre reçu. Votre espace de travail est conservé et passe à l'offre Free ; rien n'est supprimé.",
             ),
-            facts=(("Rétractation reçue", "{datetime}"), ("Remboursement", "{amount}")),
+            facts=(("Contrat", "Portfyl {plan}"), ("Commandé le", "{order_date}"), ("Rétractation reçue", "{datetime}"), ("Remboursement", "{amount}")),
             note="Des questions ? Écrivez à support@portfyl.com.",
             footer_reason="account",
         ),

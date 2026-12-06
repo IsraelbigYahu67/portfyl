@@ -89,7 +89,7 @@ LOCALE = Locale(
                 "Otrzymaliśmy Twoje odstąpienie od umowy subskrypcji **{plan}** dla **{email}**. Subskrypcja jest anulowana, a operatora płatności poprosiliśmy o zwrot wszystkiego, co zapłaciłeś(-aś).",
                 "Pieniądze wracają na pierwotną metodę płatności, zwykle w ciągu 5-10 dni roboczych. Operator płatności wysyła własne potwierdzenie. Twoja przestrzeń robocza zostaje i przechodzi na plan Free; nic nie jest usuwane.",
             ),
-            facts=(("Odstąpienie otrzymane", "{datetime}"), ("Zwrot pieniędzy", "{amount}")),
+            facts=(("Umowa", "Portfyl {plan}"), ("Zamówiono", "{order_date}"), ("Odstąpienie otrzymane", "{datetime}"), ("Zwrot pieniędzy", "{amount}")),
             note="Pytania? Napisz na support@portfyl.com.",
             footer_reason="account",
         ),

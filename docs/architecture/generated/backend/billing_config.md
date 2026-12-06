@@ -14,7 +14,7 @@ generated: true
 Cloud billing configuration (Stripe Managed Payments).
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `backend/billing_config.py` (134 lines)
+**Source:** `backend/billing_config.py` (198 lines)
 
 ## Imports
 - [[plans]]
@@ -32,4 +32,5 @@ Cloud billing configuration (Stripe Managed Payments).
 - [[operations/withdrawal-refund]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/o-nas]]
+- [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

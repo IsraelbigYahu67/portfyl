@@ -88,7 +88,7 @@ LOCALE = Locale(
                 "Abbiamo ricevuto il tuo recesso dal contratto di abbonamento **{plan}** per **{email}**. L'abbonamento è annullato e abbiamo chiesto al fornitore di pagamenti di rimborsarti tutto ciò che hai pagato.",
                 "Il denaro torna al tuo metodo di pagamento originale, di solito entro 5-10 giorni lavorativi. Il fornitore di pagamenti invia una propria ricevuta. Il tuo spazio di lavoro resta e passa al piano Free; non viene eliminato nulla.",
             ),
-            facts=(("Recesso ricevuto", "{datetime}"), ("Rimborso", "{amount}")),
+            facts=(("Contratto", "Portfyl {plan}"), ("Ordinato il", "{order_date}"), ("Recesso ricevuto", "{datetime}"), ("Rimborso", "{amount}")),
             note="Domande? Scrivi a support@portfyl.com.",
             footer_reason="account",
         ),

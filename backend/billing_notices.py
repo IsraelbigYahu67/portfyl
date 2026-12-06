@@ -27,7 +27,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from billing_config import as_utc
-from emails.catalog import EmailKind, format_money, locale_for, normalize_language
+from emails.catalog import (
+    EmailKind,
+    format_date_prague,
+    format_datetime_prague,
+    format_money,
+    locale_for,
+    normalize_language,
+)
 from emails.notify import send_account_notice
 from models import BillingCustomer, Subscription
 from plans import PlanTier
@@ -114,8 +121,11 @@ def notify_past_due_if_needed(
 
 def withdrawal_notice_params(
     *, email: str, plan: PlanTier | str, received_at: datetime, lang: str,
-    amount_cents: int | None, currency: str | None,
+    amount_cents: int | None, currency: str | None, ordered_at: datetime | None = None,
 ) -> dict[str, Any]:
+    """Parameters of the withdrawal confirmation (CZ civil code s. 1830a): the
+    contract (plan and order date), the exact receipt time and the refund. Both
+    dates are shown in Czech local time (Europe/Prague)."""
     plan_value = plan.value if isinstance(plan, PlanTier) else str(plan)
     if amount_cents is not None and currency:
         amount = format_money(amount_cents, currency, lang)
@@ -124,6 +134,7 @@ def withdrawal_notice_params(
     return {
         "email": email,
         "plan": plan_display_name(plan_value),
-        "datetime": received_at,
+        "order_date": format_date_prague(ordered_at, lang) if ordered_at is not None else "-",
+        "datetime": format_datetime_prague(received_at, lang),
         "amount": amount,
     }
