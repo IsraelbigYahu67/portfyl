@@ -12,5 +12,5 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]] · [[Frontend structure]]
-**Source:** `frontend/src/hooks/usePieTouchScrub.jsx` (104 lines)
+**Source:** `frontend/src/hooks/usePieTouchScrub.jsx` (105 lines)
 **Exports:** `PieTouchScrub`

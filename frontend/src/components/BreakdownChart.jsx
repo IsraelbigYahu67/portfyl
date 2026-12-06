@@ -47,7 +47,9 @@ export default function BreakdownChart({ title, data, currencyLabel, legendColum
         {title}
       </h2>
       <div className={`flex flex-col items-stretch gap-6 ${stacked ? "" : "sm:flex-row sm:items-start"}`}>
-        <PieTouchScrub className={`pie-pop w-48 h-48 shrink-0 self-center ${stacked ? "" : "sm:self-auto"}`}>
+        {/* The legend beside the donut lists every slice with its share, so the
+            donut itself is decoration for assistive technology (audit 166). */}
+        <PieTouchScrub aria-hidden="true" className={`pie-pop w-48 h-48 shrink-0 self-center ${stacked ? "" : "sm:self-auto"}`}>
           {(tooltipProps) => (
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>

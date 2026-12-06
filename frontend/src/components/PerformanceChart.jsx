@@ -1,7 +1,8 @@
 import {
   ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Customized,
 } from "recharts";
-import { currencyParts, formatMoney, formatPercent } from "../lib/format";
+import { currencyParts, formatLongDate, formatMoney, formatPercent } from "../lib/format";
+import { describeSeries } from "../lib/chartSummary";
 import { useT } from "../i18n/I18nProvider";
 import { AXIS_TICK_STYLE, LEGEND_TEXT_STYLE, GRID_STROKE, NEUTRAL_COLOR, SERIES_STYLES } from "../lib/chartTheme";
 import { buildPercentAxis } from "../lib/chartPercentAxis";
@@ -166,8 +167,21 @@ export default function PerformanceChart({ data, currency = "USD", mode = "value
 
   const fmtPctAxis = (v) => `${v > 0 ? "+" : ""}${v}%`;
 
+  // Text alternative for the picture (audit 166): the same facts in a sentence.
+  const summary = describeSeries({
+    t,
+    subject: isGrowth ? t("Time-weighted return") : t("Portfolio value"),
+    points: merged,
+    valueKey: isGrowth ? "pnl_pct" : "value",
+    formatValue: isGrowth ? (v) => formatPercent(v) : (v) => formatMoney(v, currency),
+    formatDate: formatLongDate,
+  });
+  const comparedWith = benchmarkMeta.length
+    ? ` ${t("Compared with {names}.", { names: benchmarkMeta.map((b) => b.label).join(", ") })}`
+    : "";
+
   return (
-    <div className="flex-1 min-h-[300px] mt-6 -mx-2 -mb-2 relative">
+    <div className="flex-1 min-h-[300px] mt-6 -mx-2 -mb-2 relative" role="img" aria-label={`${summary}${comparedWith}`.trim()}>
       <div className="absolute inset-0">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={sampled} margin={{ top: 4, right: hasBenchmarks && !isGrowth ? 50 : 4, left: 0, bottom: 0 }}>

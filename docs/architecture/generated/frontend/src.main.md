@@ -12,9 +12,10 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/main.jsx` (39 lines)
+**Source:** `frontend/src/main.jsx` (43 lines)
 
 ## Imports
+- [[lib.offlineFallback]]
 - [[lib.referral]]
 - [[lib.routes]]
 - [[lib.staleBuild]]

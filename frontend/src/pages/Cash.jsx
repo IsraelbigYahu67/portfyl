@@ -456,6 +456,7 @@ export default function Cash() {
           <input
             className="input w-28"
             type="number"
+            inputMode="decimal"
             step="0.01"
             placeholder={t("Amount")}
             aria-label={t("Amount")}

@@ -12,11 +12,12 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/components/PerformanceChart.jsx` (305 lines)
+**Source:** `frontend/src/components/PerformanceChart.jsx` (319 lines)
 
 ## Imports
 - [[i18n (folder)]]
 - [[lib.chartPercentAxis]]
+- [[lib.chartSummary]]
 - [[lib.chartTheme]]
 - [[lib.format]]
 - [[lib.growthLineSegments]]

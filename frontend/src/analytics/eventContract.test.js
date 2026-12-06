@@ -20,6 +20,7 @@ const validEvents = [
   ["calculator_used", { calculator: "compound-interest", language: "cs" }],
   ["share_card_created", { kind: "year", with_amounts: false }],
   ["referral_link_copied", {}],
+  ["web_vital", { metric: "LCP", value: 2310, rating: "good", page: "landing" }],
 ];
 
 describe("activation event contract", () => {

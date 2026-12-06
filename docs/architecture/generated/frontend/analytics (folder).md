@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/analytics/` (835 lines)
+**Source:** `frontend/src/analytics/` (896 lines)
 
 ## Files
 - `frontend/src/analytics/activationState.js`
@@ -24,6 +24,8 @@ generated: true
 - `frontend/src/analytics/ConsentBanner.jsx`
 - `frontend/src/analytics/eventContract.js`
 - `frontend/src/analytics/useRegisteredActivation.js`
+- `frontend/src/analytics/webVitals.js`
+- `frontend/src/analytics/WebVitalsReporter.jsx`
 
 ## Imports
 - [[auth.AuthProvider]]

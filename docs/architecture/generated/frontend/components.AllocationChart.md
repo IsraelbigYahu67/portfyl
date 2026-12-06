@@ -12,10 +12,12 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/components/AllocationChart.jsx` (64 lines)
+**Source:** `frontend/src/components/AllocationChart.jsx` (73 lines)
 
 ## Imports
 - [[hooks.usePieTouchScrub]]
+- [[i18n (folder)]]
+- [[lib.chartSummary]]
 - [[lib.chartTheme]]
 - [[lib.displayCurrency]]
 - [[lib.format]]

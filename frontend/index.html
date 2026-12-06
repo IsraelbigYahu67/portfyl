@@ -6,6 +6,13 @@
     <title>Portfyl</title>
     <link rel="icon" type="image/png" sizes="256x256" href="/logo.png" />
     <link rel="icon" type="image/svg+xml" href="/portfyl-mark.svg" />
+    <!-- Home-screen icon (iOS ignores the manifest icons), the web app manifest
+         and the browser-bar color. The color is the Premium palette's page
+         background (DESIGN.md section 3); a meta tag cannot read the theme
+         tokens, and public/theme-init.js swaps it to the dark background. -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#F3E8DA" />
     <!-- Classic (non-module, no defer/async) script: runs before first paint.
          Kept in public/ rather than inline so the CSP needs no 'unsafe-inline'. -->
     <script src="/theme-init.js"></script>

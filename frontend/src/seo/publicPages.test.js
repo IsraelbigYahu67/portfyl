@@ -3,7 +3,7 @@ import { sourcePath } from "../test/sourcePath";
 import { COPY } from "../pages/welcomeCopy";
 import { HAS_PUBLIC_HOME, LANDING_PATHS, landingLanguage } from "../lib/routes";
 import {
-  DISALLOWED_PATHS, PUBLIC_PAGES as ALL_PUBLIC_PAGES, SEZNAM_VERIFICATION, TRAINING_CRAWLERS, alternatesFor, contentPublicPages, headTags, robotsTxt, sitemapXml, structuredData,
+  DISALLOWED_PATHS, PUBLIC_PAGES as ALL_PUBLIC_PAGES, SEZNAM_VERIFICATION, TRAINING_CRAWLERS, absoluteUrl, alternatesFor, contentPublicPages, headTags, robotsTxt, sitemapXml, structuredData,
 } from "./publicPages";
 import { FIXTURE_PAGES, fixtureCs, fixtureEn, fixtureNoindex, fixtureSolo } from "../test/contentFixtures";
 
@@ -61,6 +61,15 @@ it("renders head tags with a self canonical, escaped text and data-only JSON-LD"
   expect(head.match(/<script/g)).toHaveLength(1);
   expect(head).toContain('<script type="application/ld+json">');
   expect(head).toContain('<meta property="og:locale:alternate" content="cs_CZ" />');
+});
+
+it("gives every public page an absolute twitter:image equal to its Open Graph image", () => {
+  for (const page of ALL_PUBLIC_PAGES) {
+    const head = headTags(page, ALL_PUBLIC_PAGES);
+    const image = absoluteUrl(page.ogImage);
+    expect(head, page.path).toContain(`<meta property="og:image" content="${image}" />`);
+    expect(head, page.path).toContain(`<meta name="twitter:image" content="${image}" />`);
+  }
 });
 
 it("puts the Seznam Webmaster verification tag on the home page only", () => {

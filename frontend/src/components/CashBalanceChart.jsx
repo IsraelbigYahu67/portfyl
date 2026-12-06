@@ -1,5 +1,7 @@
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
 import { formatLongDate, formatMoney, formatShortDate } from "../lib/format";
+import { describeSeries } from "../lib/chartSummary";
+import { useT } from "../i18n/I18nProvider";
 import { AXIS_TICK_STYLE, GRID_STROKE } from "../lib/chartTheme";
 
 // Cash holds flat between events and jumps on each deposit/withdrawal/trade, so
@@ -24,9 +26,18 @@ function CashTooltip({ active, payload, currency }) {
 }
 
 export default function CashBalanceChart({ data = [], currency = "USD" }) {
+  const t = useT();
   if (!Array.isArray(data) || data.length < 2) return null;
+  const summary = describeSeries({
+    t,
+    subject: t("Cash balance"),
+    points: data,
+    valueKey: "balance",
+    formatValue: (v) => formatMoney(v, currency),
+    formatDate: formatLongDate,
+  });
   return (
-    <div className="h-56 w-full">
+    <div className="h-56 w-full" role="img" aria-label={summary}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
           <defs>

@@ -102,6 +102,7 @@ export default function SyncScheduleSettings() {
               <span className="flex items-center gap-2 text-sm text-ink">
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   max="168"
                   aria-label={t("Hours between syncs")}

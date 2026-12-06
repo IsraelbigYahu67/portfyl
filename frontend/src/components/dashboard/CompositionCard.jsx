@@ -86,7 +86,9 @@ export default function CompositionCard({ breakdown, currency }) {
         <p className="text-sm text-muted py-6 text-center">{t("No holdings to group yet.")}</p>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] items-center">
-          <PieTouchScrub className="pie-pop relative mx-auto w-full max-w-[280px] aspect-square">
+          {/* The table next to the donut lists every group with its share, so the
+              donut is decoration for assistive technology (audit 166). */}
+          <PieTouchScrub aria-hidden="true" className="pie-pop relative mx-auto w-full max-w-[280px] aspect-square">
             {() => (
               <>
                 <ResponsiveContainer width="100%" height="100%">
