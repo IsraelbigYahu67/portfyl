@@ -80,6 +80,30 @@ LOCALE = Locale(
             link="Reimposta la mia password",
             footer_reason="account",
         ),
+        EmailKind.WITHDRAWAL_CONFIRMED: EmailContent(
+            subject="Abbiamo ricevuto il tuo recesso dal contratto Portfyl",
+            preheader="L'abbonamento è annullato e il pagamento viene rimborsato.",
+            heading="Recesso confermato",
+            paragraphs=(
+                "Abbiamo ricevuto il tuo recesso dal contratto di abbonamento **{plan}** per **{email}**. L'abbonamento è annullato e abbiamo chiesto al fornitore di pagamenti di rimborsarti tutto ciò che hai pagato.",
+                "Il denaro torna al tuo metodo di pagamento originale, di solito entro 5-10 giorni lavorativi. Il fornitore di pagamenti invia una propria ricevuta. Il tuo spazio di lavoro resta e passa al piano Free; non viene eliminato nulla.",
+            ),
+            facts=(("Recesso ricevuto", "{datetime}"), ("Rimborso", "{amount}")),
+            note="Domande? Scrivi a support@portfyl.com.",
+            footer_reason="account",
+        ),
+        EmailKind.PAYMENT_FAILED: EmailContent(
+            subject="Il pagamento di Portfyl non è andato a buon fine",
+            preheader="Aggiorna il metodo di pagamento per mantenere il piano {plan}.",
+            heading="Non siamo riusciti ad addebitare il tuo metodo di pagamento",
+            paragraphs=(
+                "L'ultimo pagamento del tuo piano **{plan}** di Portfyl non è andato a buon fine. Il piano resta attivo fino al **{date}** mentre il fornitore di pagamenti riprova.",
+                "Per mantenere il piano, aggiorna il metodo di pagamento entro quella data. Dopo, lo spazio di lavoro passerà al piano Free. Non viene eliminato nulla.",
+            ),
+            button="Aggiorna il metodo di pagamento",
+            note="Hai già risolto? Allora puoi ignorare questa e-mail.",
+            footer_reason="account",
+        ),
     },
     footer_reasons={
         "account": "Ricevi questa e-mail perché riguarda il tuo account Portfyl.",
@@ -88,6 +112,8 @@ LOCALE = Locale(
     footer_help="Hai bisogno di aiuto? support@portfyl.com",
     unknown_device="Dispositivo sconosciuto",
     unknown_country="Sconosciuto",
+    refund_full_amount="L'intero importo pagato",
+    decimal_separator=",",
     months=(
         "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",
     ),

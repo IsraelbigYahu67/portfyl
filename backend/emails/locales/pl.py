@@ -81,6 +81,30 @@ LOCALE = Locale(
             link="Zresetuj moje hasło",
             footer_reason="account",
         ),
+        EmailKind.WITHDRAWAL_CONFIRMED: EmailContent(
+            subject="Otrzymaliśmy Twoje odstąpienie od umowy z Portfylem",
+            preheader="Subskrypcja jest anulowana, a płatność jest zwracana.",
+            heading="Odstąpienie potwierdzone",
+            paragraphs=(
+                "Otrzymaliśmy Twoje odstąpienie od umowy subskrypcji **{plan}** dla **{email}**. Subskrypcja jest anulowana, a operatora płatności poprosiliśmy o zwrot wszystkiego, co zapłaciłeś(-aś).",
+                "Pieniądze wracają na pierwotną metodę płatności, zwykle w ciągu 5-10 dni roboczych. Operator płatności wysyła własne potwierdzenie. Twoja przestrzeń robocza zostaje i przechodzi na plan Free; nic nie jest usuwane.",
+            ),
+            facts=(("Odstąpienie otrzymane", "{datetime}"), ("Zwrot pieniędzy", "{amount}")),
+            note="Pytania? Napisz na support@portfyl.com.",
+            footer_reason="account",
+        ),
+        EmailKind.PAYMENT_FAILED: EmailContent(
+            subject="Płatność za Portfyl nie powiodła się",
+            preheader="Zaktualizuj metodę płatności, aby zachować plan {plan}.",
+            heading="Nie udało się pobrać płatności",
+            paragraphs=(
+                "Ostatnia płatność za Twój plan **{plan}** w Portfylu nie przeszła. Plan pozostaje aktywny do **{date}**, a operator płatności ponawia próbę.",
+                "Aby zachować plan, zaktualizuj metodę płatności przed tą datą. Potem przestrzeń robocza przejdzie na plan Free. Nic nie jest usuwane.",
+            ),
+            button="Zaktualizuj metodę płatności",
+            note="Już naprawione? Wtedy możesz zignorować ten e-mail.",
+            footer_reason="account",
+        ),
     },
     footer_reasons={
         "account": "Dostajesz ten e-mail, ponieważ dotyczy Twojego konta Portfyl.",
@@ -89,6 +113,8 @@ LOCALE = Locale(
     footer_help="Potrzebujesz pomocy? support@portfyl.com",
     unknown_device="Nieznane urządzenie",
     unknown_country="Nieznany",
+    refund_full_amount="Cała zapłacona kwota",
+    decimal_separator=",",
     months=(
         "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia",
     ),
