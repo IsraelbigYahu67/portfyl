@@ -116,11 +116,11 @@ function AddModal({ onClose, portfolios = null }) {
             </div>
             <div>
               <label className="text-xs text-muted mb-1 block">{t("Shares")} *</label>
-              <input className="input" type="number" min="0.00000001" step="any" placeholder={t("e.g. {example}", { example: "10" })} aria-label={t("Shares")} value={form.shares} onChange={set("shares")} required />
+              <input className="input" type="number" inputMode="decimal" min="0.00000001" step="any" placeholder={t("e.g. {example}", { example: "10" })} aria-label={t("Shares")} value={form.shares} onChange={set("shares")} required />
             </div>
             <div>
               <label className="text-xs text-muted mb-1 block">{t("Price per share")} *</label>
-              <input className="input" type="number" min="0.00000001" step="any" placeholder={t("e.g. {example}", { example: "185.50" })} aria-label={t("Price per share")} value={form.price} onChange={set("price")} required />
+              <input className="input" type="number" inputMode="decimal" min="0.00000001" step="any" placeholder={t("e.g. {example}", { example: "185.50" })} aria-label={t("Price per share")} value={form.price} onChange={set("price")} required />
             </div>
             <div>
               <label className="text-xs text-muted mb-1 block">{t("Date")} *</label>
