@@ -8,17 +8,17 @@ updated: 2026-12-06
 spec: ../../compliance/2026-12-06-legal-review/overeni/README.md
 phases:
   - name: "Vlna 1 – A: billing backend (lhůta D+14 Praha, § 1830a backend, potvrzovací e-mail)"
-    status: in-progress
+    status: done
   - name: "Vlna 1 – B: billing frontend (ceník: obnova, podmínky, prodávající; tlačítko odstoupení)"
-    status: in-progress
+    status: done
   - name: "Vlna 1 – C: moduly retence (stripe_events, User-Agent v auditu, neověřené účty Firebase)"
-    status: in-progress
+    status: done
   - name: "Vlna 1 – D: texty podmínek a zásad (CS + EN)"
-    status: in-progress
+    status: done
   - name: "Vlna 1 – E: interní dokumenty (záznamy čl. 30, DPIA screening, test vyváženosti, citace)"
-    status: in-progress
+    status: done
   - name: "Vlna 2 – zapojit moduly C do jobs.py, beta_invites při výmazu (po sloučení fix/erasure-*)"
-    status: blocked
+    status: in-progress
   - name: "Vlna 3 – sloučení, testy, buildy, architektura"
     status: todo
 needs_user:
@@ -37,9 +37,8 @@ needs_user:
 našla. Nejde o právní poradenství. Texty v `docs/legal` zůstávají koncepty se značkami `[[…]]`,
 dokud je neschválí advokát.
 
-Vlna 2 je blokovaná: sahá na `backend/jobs.py` a `backend/account_deletion.py`, které teď
-vlastní plán `2026-12-06-portfyl-erasure-backups` (větve `fix/erasure-*`); čeká na jejich
-sloučení do `main`.
+Vlna 1 je sloučená v `main` (1b13d9d). Plán `2026-12-06-portfyl-erasure-backups` mezitím sloučil
+svou vlnu 2, takže vlna 2 tohoto plánu běží (migrace 0034 s právy pro úklid, zapojení do jobs.py).
 
 ## Mimo rozsah (vlastní je jiný plán)
 
