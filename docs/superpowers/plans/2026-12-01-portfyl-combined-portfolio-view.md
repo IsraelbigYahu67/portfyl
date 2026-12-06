@@ -13,7 +13,7 @@ phases:
   - name: "Wave 2: Tasks 3-5 (portfolio, analytics, cash routers)"
     status: done
   - name: "Wave 3: Task 7 (Transactions, Cash), Task 8 (Dashboard, Allocation, Dividends, Analytics)"
-    status: in-progress
+    status: done
   - name: "Wave 4: Task 9 (docs, help article, final verification)"
     status: in-progress
 needs_user:
