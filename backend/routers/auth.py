@@ -108,6 +108,36 @@ def _refresh_profile(user: User, identity: VerifiedIdentity) -> None:
     user.email_verified_at = _verified_now()
 
 
+def _accept_email_change(db: Session, user: User, identity: VerifiedIdentity) -> None:
+    """Follow a verified e-mail change made in Firebase (Settings -> Security).
+
+    The caller only gets here for the same Firebase UID, and `exchange_session`
+    has already required `email_verified`, so the new address was proven by a
+    link sent to it (`verifyBeforeUpdateEmail`). An address that already
+    belongs to another Portfyl user is a conflict and changes nothing. Every
+    live session ends (the caller creates the new one afterwards), and the
+    audit row names neither address. Firebase itself e-mails the old address
+    with a link to undo the change (handled by /auth/action).
+    """
+    taken = db.scalar(
+        select(User.id).where(User.email == identity.email, User.id != user.id)
+    )
+    if taken is not None:
+        raise AuthAPIError(409, "identity_conflict")
+    user.email = identity.email
+    db.flush()
+    revoked = revoke_all_sessions(db, user.id)
+    set_rls_context(db, user_id=user.id, workspace_id=None)
+    record_audit_event(
+        db,
+        actor_user_id=user.id,
+        action="auth.email_changed",
+        target_type="user",
+        target_id=str(user.id),
+        metadata={"revoked_count": revoked},
+    )
+
+
 def _provision_identity(
     db: Session,
     identity: VerifiedIdentity,
@@ -126,8 +156,10 @@ def _provision_identity(
     is the caller's decision."""
     user = db.scalar(select(User).where(User.firebase_uid == identity.uid))
     if user is not None:
-        if user.email != identity.email or user.disabled_at is not None:
+        if user.disabled_at is not None:
             raise AuthAPIError(401, "authentication_required")
+        if user.email != identity.email:
+            _accept_email_change(db, user, identity)
         _refresh_profile(user, identity)
         db.flush()
         return user, False
