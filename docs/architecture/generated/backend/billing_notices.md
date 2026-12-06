@@ -14,7 +14,7 @@ generated: true
 Best-effort billing e-mails and the data they need (cloud only).
 
 **Hub:** [[Backend]]
-**Source:** `backend/billing_notices.py` (130 lines)
+**Source:** `backend/billing_notices.py` (141 lines)
 
 ## Imports
 - [[billing_config]]

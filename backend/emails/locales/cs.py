@@ -86,7 +86,7 @@ LOCALE = Locale(
                 "Přijali jsme vaše odstoupení od smlouvy o předplatném **{plan}** pro **{email}**. Předplatné je zrušeno a poskytovatele plateb jsme požádali o vrácení všeho, co jste zaplatili.",
                 "Peníze se vrátí na původní platební metodu, obvykle do 5 až 10 pracovních dnů. Poskytovatel plateb pošle vlastní doklad. Váš pracovní prostor zůstává a přechází na tarif Free; nic se nemaže.",
             ),
-            facts=(("Odstoupení přijato", "{datetime}"), ("Vrácení peněz", "{amount}")),
+            facts=(("Smlouva", "Portfyl {plan}"), ("Objednáno", "{order_date}"), ("Odstoupení přijato", "{datetime}"), ("Vrácení peněz", "{amount}")),
             note="Dotazy? Napište na support@portfyl.com.",
             footer_reason="account",
         ),

@@ -15,13 +15,14 @@ from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from enum import Enum
 from typing import Literal, Mapping
+from zoneinfo import ZoneInfo
 
 LANGUAGES: tuple[str, ...] = ("cs", "en", "de", "fr", "es", "it", "pt", "pl", "nl")
 SOURCE_LANGUAGE = "en"
 
 # Placeholder names a template may use.
 PLACEHOLDERS: frozenset[str] = frozenset(
-    {"email", "date", "plan", "price", "broker", "datetime", "device", "country", "amount"}
+    {"email", "date", "plan", "price", "broker", "datetime", "device", "country", "amount", "order_date"}
 )
 
 
@@ -68,6 +69,8 @@ class Locale:
     )
     date_pattern: str = "{day} {month} {year}"
     datetime_pattern: str = "{date}, {time} UTC"
+    # Czech local time (see ``format_datetime_prague``); {tz} is CET or CEST.
+    local_datetime_pattern: str = "{date}, {time} {tz}"
     # Stand-ins for a value the sign-in alert cannot fill (see sign_in_alerts).
     unknown_device: str = "Unknown device"
     unknown_country: str = "Unknown"
@@ -170,7 +173,12 @@ ENGLISH = Locale(
                 "business days. The payment provider sends its own receipt. Your workspace "
                 "stays and moves to the Free plan; nothing is deleted.",
             ),
-            facts=(("Withdrawal received", "{datetime}"), ("Refund", "{amount}")),
+            facts=(
+                ("Contract", "Portfyl {plan}"),
+                ("Ordered", "{order_date}"),
+                ("Withdrawal received", "{datetime}"),
+                ("Refund", "{amount}"),
+            ),
             note="Questions about this? Write to support@portfyl.com.",
             footer_reason="account",
         ),
@@ -250,6 +258,30 @@ def format_datetime(value: datetime, lang: str) -> str:
     value = _utc(value)
     return locale.datetime_pattern.format(
         date=format_date(value, lang), time=f"{value.hour:02d}:{value.minute:02d}"
+    )
+
+
+PRAGUE = ZoneInfo("Europe/Prague")
+
+
+def format_date_prague(value: datetime, lang: str) -> str:
+    """The calendar date of ``value`` in Czech local time (Europe/Prague)."""
+    locale = locale_for(lang)
+    local = _utc(value).astimezone(PRAGUE)
+    return locale.date_pattern.format(
+        day=local.day, month=locale.months[local.month - 1], year=local.year
+    )
+
+
+def format_datetime_prague(value: datetime, lang: str) -> str:
+    """``16 November 2026, 15:05 CET``: date and time in Czech local time, with
+    the zone abbreviation, so a legally relevant receipt time is unambiguous."""
+    locale = locale_for(lang)
+    local = _utc(value).astimezone(PRAGUE)
+    return locale.local_datetime_pattern.format(
+        date=format_date_prague(value, lang),
+        time=f"{local.hour:02d}:{local.minute:02d}",
+        tz=local.tzname(),
     )
 
 

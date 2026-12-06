@@ -843,12 +843,19 @@ def test_withdrawal_refunds_every_payment_and_charge_ids_use_the_charge_param(
     assert result.refund.amount_cents == 699
 
 
+# The window is counted in Czech calendar days (billing_config.withdrawal_ends_at):
+# ordered Monday 2026-08-24, D+14 = Monday 2026-09-07 (a working day), so it ends
+# 00:00 Prague (CEST) on 2026-09-08 = 22:00 UTC on 2026-09-07.
+WINDOW_ORDER = datetime(2026, 8, 24, 12, 0, tzinfo=timezone.utc)
+WINDOW_END = datetime(2026, 9, 7, 22, 0, tzinfo=timezone.utc)
+
+
 def test_withdrawal_window_boundary_uses_the_deletion_time(db_session, request_context):
-    # Ordered exactly 14 days ago: the window is closed, so cancel only.
-    _add_subscription(db_session, request_context, created_at=NOW - timedelta(days=14))
+    # Deleting exactly at the window end: the window is closed, so cancel only.
+    _add_subscription(db_session, request_context, created_at=WINDOW_ORDER)
     stripe = RefundStripe()
 
-    result = _delete_with_stripe(db_session, request_context, stripe, cancel=True)
+    result = _delete_with_stripe(db_session, request_context, stripe, cancel=True, now=WINDOW_END)
 
     assert stripe.refunds == []
     assert [event[0] for event in stripe.events] == ["cancel"]
@@ -856,13 +863,12 @@ def test_withdrawal_window_boundary_uses_the_deletion_time(db_session, request_c
 
 
 def test_just_inside_the_window_still_refunds(db_session, request_context):
-    _add_subscription(
-        db_session, request_context,
-        created_at=NOW - timedelta(days=14) + timedelta(seconds=1),
-    )
+    _add_subscription(db_session, request_context, created_at=WINDOW_ORDER)
     stripe = RefundStripe()
 
-    result = _delete_with_stripe(db_session, request_context, stripe, cancel=True)
+    result = _delete_with_stripe(
+        db_session, request_context, stripe, cancel=True, now=WINDOW_END - timedelta(seconds=1),
+    )
 
     assert len(stripe.refunds) == 1
     assert result.refund.refunded is True
@@ -1331,17 +1337,14 @@ def test_refund_expected_with_a_closed_window_is_409_before_any_stripe_call(
     db_session, request_context,
 ):
     # window ended 20 minutes ago: beyond the 15 minute tolerance
-    _add_subscription(
-        db_session, request_context,
-        created_at=NOW - timedelta(days=14) - timedelta(minutes=20),
-    )
+    _add_subscription(db_session, request_context, created_at=WINDOW_ORDER)
     stripe = RefundStripe()
     calls = []
 
     with pytest.raises(RequestContextError) as exc_info:
         _delete_with_stripe(
             db_session, request_context, stripe, cancel=True,
-            refund_expected=True, factory_calls=calls,
+            refund_expected=True, factory_calls=calls, now=WINDOW_END + timedelta(minutes=20),
         )
 
     assert exc_info.value.status_code == 409
@@ -1353,15 +1356,13 @@ def test_refund_expected_with_a_closed_window_is_409_before_any_stripe_call(
 
 def test_refund_expected_inside_the_tolerance_still_refunds(db_session, request_context):
     # window ended 10 minutes ago, within the 15 minute tolerance
-    _add_subscription(
-        db_session, request_context,
-        created_at=NOW - timedelta(days=14) - timedelta(minutes=10),
-    )
+    _add_subscription(db_session, request_context, created_at=WINDOW_ORDER)
     workspace_id = request_context.workspace.id
     stripe = RefundStripe()
 
     result = _delete_with_stripe(
         db_session, request_context, stripe, cancel=True, refund_expected=True,
+        now=WINDOW_END + timedelta(minutes=10),
     )
     db_session.commit()
 
@@ -1371,27 +1372,24 @@ def test_refund_expected_inside_the_tolerance_still_refunds(db_session, request_
 
 
 def test_tolerance_ends_at_exactly_fifteen_minutes(db_session, request_context):
-    _add_subscription(
-        db_session, request_context,
-        created_at=NOW - timedelta(days=14) - timedelta(minutes=15),
-    )
+    _add_subscription(db_session, request_context, created_at=WINDOW_ORDER)
 
     with pytest.raises(RequestContextError) as exc_info:
         _delete_with_stripe(
             db_session, request_context, RefundStripe(), cancel=True, refund_expected=True,
+            now=WINDOW_END + timedelta(minutes=15),
         )
 
     assert exc_info.value.code == "withdrawal_window_changed"
 
 
 def test_the_tolerance_never_applies_without_refund_expected(db_session, request_context):
-    _add_subscription(
-        db_session, request_context,
-        created_at=NOW - timedelta(days=14) - timedelta(minutes=5),
-    )
+    _add_subscription(db_session, request_context, created_at=WINDOW_ORDER)
     stripe = RefundStripe()
 
-    result = _delete_with_stripe(db_session, request_context, stripe, cancel=True)
+    result = _delete_with_stripe(
+        db_session, request_context, stripe, cancel=True, now=WINDOW_END + timedelta(minutes=5),
+    )
 
     assert [event[0] for event in stripe.events] == ["cancel"]
     assert result.refund.refunded is False

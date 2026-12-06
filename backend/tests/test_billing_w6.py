@@ -130,6 +130,8 @@ def test_withdrawal_refunds_cancels_audits_and_confirms_by_email(
 
     assert stripe.refunds == ["pi_1"]
     assert stripe.cancelled == ["sub_1"]
+    received_at = result["withdrawal"].pop("received_at")
+    assert datetime.fromisoformat(received_at).utcoffset() == timedelta(0)
     assert result["withdrawal"] == {"refunded": True, "amount_cents": 599, "currency": "eur"}
     assert result["subscription"] is None  # ended: the workspace is back on Free
     row = db_session.scalar(select(Subscription))
@@ -163,7 +165,8 @@ def test_withdrawal_after_the_window_is_refused_without_touching_stripe(
 ):
     stripe = _subscribed_refundable(db_session, request_context, config)
     row = db_session.scalar(select(Subscription))
-    row.created_at = datetime.now(timezone.utc) - timedelta(days=15)
+    # 20 days: past D+14 even when that day is moved over a weekend/holidays
+    row.created_at = datetime.now(timezone.utc) - timedelta(days=20)
     db_session.commit()
 
     with pytest.raises(HTTPException) as exc:
@@ -225,6 +228,7 @@ def test_withdrawal_with_nothing_paid_just_cancels(db_session, request_context, 
 
     result = _withdraw(db_session, request_context, config, stripe)
 
+    result["withdrawal"].pop("received_at")
     assert result["withdrawal"] == {"refunded": False, "amount_cents": None, "currency": None}
     assert stripe.cancelled == ["sub_1"]
 
