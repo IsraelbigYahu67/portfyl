@@ -42,7 +42,9 @@ Portfyl does not store it in its database.
 - When you disconnect a broker, the stored key is deleted.
 - Deleting your account takes effect immediately: the data is removed from
   the database at once. Disaster-recovery backups may keep deleted data for
-  at most 7 days, after which it is irreversibly overwritten.
+  at most 7 days, after which it is irreversibly overwritten. If we ever
+  restore the database from a backup, accounts deleted after the restore
+  point are erased again before it goes live.
 
 Details on personal data are in the [Privacy
 Policy](privacy-policy-en.md).

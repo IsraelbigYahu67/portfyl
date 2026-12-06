@@ -23,4 +23,5 @@ Erasure records: proof that a workspace was erased, kept for a short time.
 - [[erasure_records (table)]]
 
 ## Mentioned in docs
+- [[compliance/data-processing-inventory]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
