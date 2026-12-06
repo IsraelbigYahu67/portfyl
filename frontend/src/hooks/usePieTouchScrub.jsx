@@ -93,10 +93,11 @@ export default function usePieTouchScrub() {
 
 // Wraps a Recharts donut: `children` is called with the props to spread onto
 // its <Tooltip>. Keeps the hook out of components with early returns.
-export function PieTouchScrub({ className, children }) {
+// Extra props (aria-hidden, role, aria-label) go to the wrapper.
+export function PieTouchScrub({ className, children, ...rest }) {
   const { ref, tooltipProps } = usePieTouchScrub();
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} className={className} {...rest}>
       {children(tooltipProps)}
     </div>
   );
