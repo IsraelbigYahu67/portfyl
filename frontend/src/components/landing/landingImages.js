@@ -2,7 +2,7 @@
 // languages. A null entry is a picture that has not been shot yet: its figure
 // is not rendered. Until the owner's new set arrives (plan Task 5) the
 // 2026-09-11 captures stand in for hero, allocation and stock.
-const live = (name, width, height) => ({ src: `/landing/${name}-live-20260911.png`, width, height });
+const live = (name, width, height) => ({ src: `/landing/${name}-live-20260911.webp`, width, height });
 
 export const LANDING_IMAGES = Object.freeze({
   hero: live("performance", 1004, 455),
