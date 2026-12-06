@@ -38,7 +38,8 @@ neukládá ve své databázi.
 - Když odpojíte brokera, uložený klíč se smaže.
 - Smazání účtu proběhne okamžitě: data jsou odstraněna z databáze hned.
   Záložní kopie pro obnovu po havárii mohou smazaná data uchovat nejvýše
-  7 dní, poté jsou nenávratně přepsána.
+  7 dní, poté jsou nenávratně přepsána. Kdybychom databázi obnovovali ze
+  zálohy, účty smazané po okamžiku obnovy před spuštěním znovu vymažeme.
 
 Podrobnosti o osobních údajích najdete v [Zásadách ochrany osobních
 údajů](zasady-ochrany-osobnich-udaju-cs.md).

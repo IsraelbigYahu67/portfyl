@@ -101,7 +101,7 @@ Zranitelnosti v Pythonu hlídá týdenní pip-audit.
 | # | Co | Kdo |
 |---|---|---|
 | 38 | Zkontrolovat deletion protection na Neon projektu; produkční URL z lokálního `.env` úplně odstranit | C |
-| 39 | Zálohy mimo Neon účet: denní `pg_dump` (Cloud Run Job) do GCS bucketu v jiném projektu, šifrovaný, s retencí 30 dní | K + C |
+| 39 | Zálohy mimo Neon účet: denní `pg_dump` (Cloud Run Job) do GCS bucketu v jiném projektu, šifrovaný, s retencí **nejvýše 7 dní** (slib v zásadách čl. 6 a v dialogu mazání; delší retence jen po samostatném rozhodnutí o šifrování s klíčem pro každého uživatele, viz `2026-12-06-portfyl-erasure-backups.md`) | K + C |
 | 40 | PITR okno ≥ 7 dní (placený Neon plán) nebo doložit, že 39 to nahrazuje | C + Z |
 | 45 | Staging: druhá Cloud Run služba + Neon branch, deploy nejdřív tam | K + C |
 | 48 | Rollback cvičení na čas (`gcloud run services update-traffic`) a zapsat výsledek | C |

@@ -160,7 +160,8 @@ what safeguards, data may be processed outside the European Economic Area.
 | Data | Retention |
 |---|---|
 | Account, portfolios and all in-app data | while your account exists; for deletion requests see below |
-| Database backups | the backups used to recover the database keep deleted data for at most 7 days, after which it is irreversibly overwritten |
+| Database backups | the backups used to recover the database keep deleted data for at most 7 days, after which it is irreversibly overwritten. If we ever restore the database from a backup, accounts deleted after the restore point are erased again before it goes live. |
+| Erasure record | only random identifiers and the time of erasure, 30 days, so that we can repeat the erasure after a restore from a backup and be able to prove it |
 | Operational logs | 30 days; they contain no portfolio content or passwords |
 | Session records (including the browser, system and country shown in your device list) | a session ends after 30 days, or after 14 days without use, or when you sign out; the record is then deleted after 30 days |
 | Record of acceptance of the terms | while your account exists; deleted with it. **Unfinished registration:** a record created before your e-mail is verified is removed after 30 days at the latest. A Firebase sign-in account that was neither verified nor completed is not yet removed automatically `[[DECIDE: introduce automatic removal, or until then delete manually in the Firebase console within 30 days, and adjust this text]]` |
@@ -204,7 +205,10 @@ remaining part of the period is not refunded (the terms, Sections 6 and 8.3).
   request about this record as described in Section 7.
 - **Technical records of notices from Stripe** (see the table above).
 - **Receipts and payment details at the Payment Partner**, which is an
-  independent controller.
+  independent controller. We delete your customer record at Stripe together
+  with your account. Stripe (Link), as the merchant of record, keeps the
+  records of payments that it is required by law to keep, under its own
+  policies.
 - **E-mails at Brevo** – delivery records for as long as Brevo keeps them.
 - **The analytics profile in PostHog**, if you gave consent to analytics: it
   may remain for up to 1 year.
