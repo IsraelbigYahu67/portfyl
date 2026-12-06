@@ -6,6 +6,15 @@ the recurring jobs, adds bounded account-deletion and data-retention execution,
 sets up monitoring, verifies alert delivery, and repairs deployment-image
 retention. It does not close the product, legal, or human-response launch gates.
 
+> **Note 2026-12-06:** this page is a 2026-09-09 record and is not updated. Since
+> then: production moved to project `portfyl-prod-f6shqb` (see
+> `deploy/cloudrun.md`); there are seven jobs, not five (`broker_backfill` and
+> `billing_reconcile` were added, see `deploy/operations.json`); `alerts` runs
+> hourly, not every 15 minutes; deletion and cleanup run as described in the
+> current [runbook](scheduler-monitoring.md); the uptime check polls `/livez`,
+> not `/health`; and there are six alert policies, not three. The runbook is
+> the current source.
+
 ## Deployed configuration
 
 - Project/service/region: `portfyl-cloud-fstxby` / `portfyl` / `europe-west1`.

@@ -2,9 +2,14 @@
 
 ## Configuration
 
-Use `deploy/operations.json` for the six recurring jobs, UTC cron schedules,
-five-minute attempt deadline, and bounded retries. Use
-`deploy/monitoring-policies.json` for alert policies, substituting the created
+Use `deploy/operations.json` for the seven recurring jobs, UTC cron schedules,
+five-minute attempt deadline, and bounded retries. The jobs are `alerts`,
+`autosync`, `broker_backfill`, `dividends`, `rate_limit_cleanup`,
+`account_deletion_cleanup` and `billing_reconcile`. In Cloud Scheduler each one
+is named `portfyl-<job name with hyphens>` (for example
+`portfyl-account-deletion-cleanup`) and posts to
+`/internal/jobs/<job name>` (`backend/routers/internal_jobs.py`).
+Use `deploy/monitoring-policies.json` for alert policies, substituting the created
 uptime check ID for `__HEALTH_CHECK_ID__` and the operator notification-channel
 resource name for `__NOTIFICATION_CHANNEL__` before submitting each policy
 to the Monitoring API. The health-check template additionally needs an
@@ -22,9 +27,17 @@ to the Monitoring API. The health-check template additionally needs an
 - Dividends: every 12 hours; existing plan/notification preferences still apply.
 - Expired rate-limit buckets: hourly, using the existing bounded cleanup.
 - Due account deletion and technical retention cleanup: daily at 03:17 UTC.
-  The job rechecks the explicit request, 30-day deadline, sole ownership, and
-  Firebase identity state before deletion. It also applies the bounded periods
-  in `docs/compliance/private-test-retention-policy.md`.
+  Account deletion itself is immediate since 2026-11-18, so the job now only
+  finishes requests scheduled under the old 30-day rule (it rechecks the
+  explicit request, the deadline, sole ownership, and Firebase identity state).
+  It also applies the bounded periods in
+  `docs/compliance/private-test-retention-policy.md` and purges expired trial
+  records and unfinished registrations (`backend/jobs.py`). `/health` reports
+  it stale after 26 hours in the cloud edition.
+- Billing reconcile (`billing_reconcile`): daily at 04:43 UTC. Re-fetches every
+  customer's Stripe subscriptions, the safety net for a lost webhook (see
+  "Stripe Managed Payments" in `deploy/cloudrun.md`). `/health` reports it stale
+  after 26 hours in the cloud edition.
 
 Scheduler calls the direct service origin, with Google OIDC audience equal
 to the exact service URL and caller equal to the dedicated `portfyl-scheduler`
@@ -57,18 +70,31 @@ Because of this, the check proves the web process is up but no longer proves
 the database or scheduler heartbeats are healthy: open `/health` for that, and
 rely on the 5xx and Cloud Scheduler error policies below for failures.
 
-The three policies cover:
+`deploy/monitoring-policies.json` holds six policies. The first three are the
+core ones:
 
-1. Dependency health failing from at least two checkers for five minutes,
-   or a series producing no observations for 15 minutes. Database failures and
-   missing/stale job heartbeats are covered through the aggregate health status.
+1. Uptime check failing from at least two checkers for five minutes, or a
+   series producing no observations for 15 minutes. Since the check now polls
+   `/livez`, this covers only the web process; database failures and
+   missing/stale job heartbeats are visible in `/health` but no policy alerts
+   on them (see the paragraph above).
 2. At least five HTTP 5xx responses in a five-minute aligned window across
    the `portfyl` Cloud Run service's revisions.
 3. ERROR-or-higher Cloud Scheduler logs for `portfyl-*` jobs, with notification
    rate limiting of 15 minutes.
 
-This solves the HTTP-200/degraded blind spot without changing `/health` into
-a failing container startup/liveness probe when a background job is stale.
+The other three are log-based alerts for specific failures: a Trading 212
+history import stuck in `needs_review` ("T212 history import blocked"), a
+Stripe subscription change that billing parked in quarantine ("Portfyl billing
+sync quarantined"), and a Stripe webhook answered with 4xx/5xx ("Stripe webhook
+rejected"). Each carries its own handling steps in the policy's
+`documentation` field.
+
+When the check polled `/health` (until the switch to `/livez`) it covered the
+HTTP-200/degraded blind spot (HTTP 200 with JSON `status` `degraded`); since the
+switch that blind spot is covered only by a manual look at `/health`. Either way
+`/health` must not become a failing container startup/liveness probe when a
+background job is stale.
 Do not use dependency health as a container liveness check: restarting all
 web instances cannot fix a missing scheduler.
 
@@ -89,8 +115,11 @@ the private Access gate and check the public login route separately.
    `gcloud scheduler jobs run`. The immediate acknowledgement is not proof of
    successful execution: wait for the corresponding heartbeat and successful
    execution status/log. Respect existing broker/notification preferences.
-5. Require `/health` JSON status `ok`, database `ok`, and all five job statuses
-   `ok` with fresh timestamps. Also observe subsequent scheduled runs.
+5. Require `/health` JSON status `ok`, database `ok`, and every job status
+   `ok` with fresh timestamps: seven jobs in the cloud edition (`alerts`,
+   `autosync`, `dividends`, `broker_backfill`, `rate_limit_cleanup`,
+   `account_deletion_cleanup`, `billing_reconcile`; `_JOB_MAX_AGES` in
+   `backend/main.py`), four in local. Also observe subsequent scheduled runs.
 6. Inspect Monitoring time series for the exact uptime check ID. Require
    successful observations, not only accepted configuration. Confirm the
    notification channel and linked policies are enabled.

@@ -1,10 +1,10 @@
 # Withdrawal refund on workspace deletion
 
-Status: implemented on branch `feat/withdrawal-refund` (2026-11-24) and revised
-after an independent review (`fix/refund-review-backend`), **not deployed, never
-run against Stripe**. Payments are off in production
-(`PORTFYL_BILLING_ENABLED` unset). Run the test-mode checklist below before
-payments go live.
+Status: implemented (2026-11-24), revised after an independent review, and
+present in `main` as of 2026-12-06 (`backend/account_deletion.py`,
+`backend/billing_config.py`). Never run against Stripe. Payments are off in
+production (`PORTFYL_BILLING_ENABLED` unset); whether this code is deployed is
+not recorded here. Run the test-mode checklist below before payments go live.
 
 ## Policy (operator decision, 2026-11-24)
 

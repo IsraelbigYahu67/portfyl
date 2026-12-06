@@ -24,6 +24,7 @@ undercount):
 
 ```powershell
 $env:PROD_DATABASE_URL = "<neondb_owner pooled connection string>"
+New-Item -ItemType Directory -Force docs/operations/control-files | Out-Null   # git-ignored, may not exist yet
 python deploy/validate-restore.py --database-url-env PROD_DATABASE_URL --capture --output docs/operations/control-files/prod-YYYYMMDD.json
 ```
 
@@ -80,7 +81,10 @@ using the template at the bottom of this file.
    # Local drill-only values; never copy production edge/rate-limit secrets.
    $env:PORTFYL_EDGE_TOKEN = "local-restore-drill-edge-token"
    $env:RATE_LIMIT_KEY_SECRET = "local-restore-drill-rate-limit-secret"
-   foreach ($rule in @("GLOBAL", "AUTH_SESSION", "BROKER_SYNC")) {
+   # The cloud edition also refuses to start without a Turnstile secret or this explicit opt-out.
+   $env:PORTFYL_TURNSTILE_DISABLED = "1"
+   # One limit and one window per rate-limit rule; all five are required (backend/rate_limit.py).
+   foreach ($rule in @("GLOBAL", "AUTH_SESSION", "BROKER_SYNC", "AUTH_EMAIL", "AUTH_EMAIL_TARGET")) {
        [Environment]::SetEnvironmentVariable("RATE_LIMIT_${rule}_LIMIT", "100", "Process")
        [Environment]::SetEnvironmentVariable("RATE_LIMIT_${rule}_WINDOW_SECONDS", "60", "Process")
    }
