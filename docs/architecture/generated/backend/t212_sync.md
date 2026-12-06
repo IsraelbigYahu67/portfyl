@@ -33,6 +33,7 @@ Trading 212 snapshot-first synchronization.
 - [[transactions (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[research/2026-10-16-broker-integrations]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]

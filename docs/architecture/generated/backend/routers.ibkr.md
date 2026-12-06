@@ -46,6 +46,7 @@ generated: true
 - [[portfolios (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[operations/press-fact-sheet]]
 - [[research/2026-10-16-broker-integrations]]
 - [[seo/content-drafts/o-nas]]

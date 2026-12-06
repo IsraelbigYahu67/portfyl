@@ -20,4 +20,5 @@ Portfyl action links built from Firebase one-time codes (spec 5.2).
 - [[firebase_identity]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

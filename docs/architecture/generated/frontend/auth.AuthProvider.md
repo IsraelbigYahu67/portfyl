@@ -30,6 +30,7 @@ generated: true
 
 ## Mentioned in docs
 - [[compliance/2026-11-06-privacy-notice-review]]
+- [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[operations/posthog-activation-analytics]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]

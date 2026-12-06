@@ -32,6 +32,7 @@ generated: true
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
+- [[compliance/2026-12-06-legal-review/overeni/02-odstoupeni]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]

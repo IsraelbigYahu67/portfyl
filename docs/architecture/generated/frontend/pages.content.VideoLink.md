@@ -17,4 +17,5 @@ generated: true
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]

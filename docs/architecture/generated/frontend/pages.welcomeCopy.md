@@ -17,6 +17,7 @@ generated: true
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/README]]
+- [[compliance/2026-12-06-legal-review/overeni/03-provozovatel]]
 - [[ideas]]
 - [[operations/press-fact-sheet]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]

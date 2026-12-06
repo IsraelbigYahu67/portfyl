@@ -21,6 +21,7 @@ Envelope-encryption cipher for secrets stored at rest.
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[operations/press-fact-sheet]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]

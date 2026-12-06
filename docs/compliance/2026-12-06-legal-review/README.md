@@ -20,6 +20,10 @@
 
 Některé nálezy se mezi balíky překrývají. Níže jsou sloučené do 16 témat.
 
+**Ověření (2026-12-06):** otevřené body ověřené v primárních zdrojích a v kódu, včetně
+oprav citací (§ 1820 písm. b), c); zák. 480/2004 Sb. identifikaci neupravuje; PU-06 až
+24 h; prodávajícím je Portfyl, ne Stripe), jsou v [[overeni/README|overeni]].
+
 ## Celkový verdikt
 
 Texty jsou obsahově pečlivé a většina tvrzení o datech odpovídá kódu: retence relací,

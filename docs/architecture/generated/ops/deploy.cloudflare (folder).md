@@ -28,5 +28,6 @@ Cloudflare Worker (beta proxy) and its wrangler config, deployed with wrangler.
 - [[deploy.cloudrun (md)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[operations/private-beta-access]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]

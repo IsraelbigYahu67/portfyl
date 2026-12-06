@@ -24,4 +24,5 @@ Add security audit trail and recurring-job success state.
 - [[job_runs (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[operations/billing-verification-2026-09-05]]

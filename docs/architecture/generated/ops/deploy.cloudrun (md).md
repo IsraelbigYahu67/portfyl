@@ -79,6 +79,9 @@ Markdown outside the vault; its top headings are listed below.
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/overeni/01-stripe-prodavajici]]
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/data-processing-inventory]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[operations/billing-verification-2026-09-05]]

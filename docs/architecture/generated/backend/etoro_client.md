@@ -17,5 +17,6 @@ eToro Public API client (read-only, personal keys).
 **Source:** `backend/etoro_client.py` (152 lines)
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]

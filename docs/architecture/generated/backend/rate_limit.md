@@ -22,6 +22,7 @@ Cloud-only fixed-window API rate limiting. See docs/superpowers/specs/2026-09-05
 - [[tenancy]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[finished]]
 - [[operations/neon-backup-restore]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]

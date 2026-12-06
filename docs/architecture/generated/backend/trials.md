@@ -35,6 +35,8 @@ The free Pro trial: grant, abuse guards, lookup and purge.
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[compliance/2026-12-06-legal-review/README]]
+- [[compliance/2026-12-06-legal-review/overeni/02-odstoupeni]]
+- [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/data-processing-inventory]]
 - [[compliance/trial-fingerprint-balancing-test]]
 - [[operations/billing-verification-2026-09-05]]

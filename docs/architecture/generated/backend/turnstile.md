@@ -21,6 +21,7 @@ Cloudflare Turnstile bot check for new Portfyl identities.
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[operations/free-tier-limits]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]

@@ -36,6 +36,7 @@ generated: true
 ## Mentioned in docs
 - [[compliance/2026-11-06-privacy-notice-review]]
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[compliance/data-processing-inventory]]
 - [[operations/free-tier-limits]]
 - [[operations/onboarding-funnel]]

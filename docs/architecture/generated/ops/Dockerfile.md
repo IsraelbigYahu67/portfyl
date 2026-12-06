@@ -19,6 +19,7 @@ syntax=docker/dockerfile:1
 ## Mentioned in docs
 - [[compliance/2026-11-06-privacy-notice-review]]
 - [[compliance/2026-12-06-legal-review/README]]
+- [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[operations/activation-analytics-browser-check]]
 - [[operations/posthog-activation-analytics]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]

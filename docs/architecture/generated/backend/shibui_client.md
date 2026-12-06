@@ -17,5 +17,6 @@ Client for the Shibui Finance MCP server (https://mcp.shibui.finance).
 **Source:** `backend/shibui_client.py` (97 lines)
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]

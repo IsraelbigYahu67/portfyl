@@ -27,6 +27,7 @@ Server-side record that a person accepted the Terms at sign-up.
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
+- [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/data-processing-inventory]]
 - [[legal/poznamky-pro-pravnika]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
