@@ -1,7 +1,7 @@
 ---
 plan_format: 1
 title: "Opravy z ověřené právní revize (2026-12-06)"
-status: in-progress
+status: done
 created: 2026-12-06
 approved: 2026-12-06
 updated: 2026-12-06
@@ -18,9 +18,9 @@ phases:
   - name: "Vlna 1 – E: interní dokumenty (záznamy čl. 30, DPIA screening, test vyváženosti, citace)"
     status: done
   - name: "Vlna 2 – zapojit moduly C do jobs.py, beta_invites při výmazu (po sloučení fix/erasure-*)"
-    status: in-progress
+    status: done
   - name: "Vlna 3 – sloučení, testy, buildy, architektura"
-    status: todo
+    status: done
 needs_user:
   - "Doplnit údaje o provozovateli (jméno, IČO, sídlo, rejstřík, kontakt) a s daňovým poradcem rozhodnout o DPH; do té doby zůstávají [[značky]] a build guard blokuje veřejnou registraci."
   - "V dashboardech Google Cloud/Firebase, Neon, Cloudflare, Brevo a Stripe přijmout DPA a uložit PDF; DPA s PostHogem před zapnutím analytiky."
@@ -74,3 +74,10 @@ vlastník lhůtu rozhodne.
 
 Sloučit větve do `main`, spustit backend pytest, `npm test` (local + cloud), oba buildy,
 `python scripts/build_obsidian_architecture.py`, aktualizovat stav v revizi.
+
+## Stav (2026-12-06)
+
+Všechny tři vlny jsou v lokálním `main` (68a0f98), nic není pushnuté ani nasazené.
+Ověřeno: backend 3309 testů (vlna 1) a 3328 + 542 PostgreSQL testů (vlna 2), frontend
+2519 local / 2524 cloud testů, oba buildy. Před nasazením spustit migraci 0034 přes
+migrační Job; `PORTFYL_FIREBASE_UNVERIFIED_CLEANUP` začíná na `dry_run`.
