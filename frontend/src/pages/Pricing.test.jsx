@@ -136,19 +136,19 @@ describe("Pricing with Stripe payments", () => {
     expect(screen.getByText(/Secure payments through Link/)).toBeInTheDocument();
     expect(fetchTestPlan).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("checkbox", { name: /get the full amount back/i }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /start immediately/i }));
     fireEvent.click(upgrade);
 
-    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith("pro", "en"));
+    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith("pro", "en", true));
     await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("https://checkout.stripe.test/cs_1"));
   });
 
-  it("words the consent as an immediate start with a full refund within 14 days", async () => {
+  it("words the consent so that starting immediately keeps the withdrawal right and the full refund", async () => {
     fetchBillingStatus.mockResolvedValue(billingStatus());
     render(<Pricing />);
 
     expect(await screen.findByRole("checkbox", {
-      name: "I want my subscription to start immediately. I can withdraw from the contract within 14 days of ordering and I will get the full amount back.",
+      name: "I want my subscription to start immediately. Starting immediately does not take away my right to withdraw from the contract within 14 days of ordering: if I withdraw in that period, Portfyl refunds the full amount.",
     })).not.toBeChecked();
     expect(screen.queryByText(/proportionate/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/lose my/i)).not.toBeInTheDocument();
@@ -171,12 +171,12 @@ describe("Pricing with Stripe payments", () => {
     expect(within(pro).queryByText("Current plan")).not.toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Free" })).queryByText("Current plan")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("checkbox", { name: /get the full amount back/i }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /start immediately/i }));
     const upgrade = within(pro).getByRole("button", { name: "Order with obligation to pay (Pro plan)" });
     expect(upgrade).toBeEnabled();
     fireEvent.click(upgrade);
 
-    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith("pro", "en"));
+    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith("pro", "en", true));
   });
 
   it("explains why a trial ended early", async () => {

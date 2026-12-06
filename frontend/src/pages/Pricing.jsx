@@ -14,6 +14,7 @@ import {
 } from "../api";
 import DowngradeDialog from "../components/billing/DowngradeDialog";
 import WithdrawDialog from "../components/billing/WithdrawDialog";
+import { withdrawalDate } from "../components/billing/withdrawalFormat";
 import { Badge } from "../components/ui/Badge";
 import { msg, rich, useI18n, useT } from "../i18n/I18nProvider";
 import { BILLING_STATUS_KEY } from "../lib/billingStatusQuery";
@@ -309,6 +310,30 @@ function subscriptionSummary(subscription, t, language) {
 }
 
 
+// What the person must be told before paying (the payment provider's terms,
+// section 3.2, and the consumer rules on subscriptions): the monthly price with
+// VAT, that it renews by itself until cancelled, how to cancel, and the Terms.
+// Shown right under each plan's order button.
+function CheckoutDisclosure({ price, legalLang }) {
+  const t = useT();
+  return (
+    <div className="financial-meta mt-3 space-y-1">
+      <p>{t("{price} per month, VAT included. The subscription renews automatically every month until you cancel it.", { price: euro(price) })}</p>
+      <p>{t("Cancel any time on this page; the cancellation takes effect at the end of the paid period.")}</p>
+      <p>
+        {rich(t("The <terms>Terms of Service</terms> apply to your order."), {
+          terms: (words) => (
+            <a href={`/terms?lang=${legalLang}`} target="_blank" rel="noreferrer" className="text-brand hover:underline">
+              {words}
+            </a>
+          ),
+        })}
+      </p>
+    </div>
+  );
+}
+
+
 function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
   const { t, language } = useI18n();
   const [consented, setConsented] = useState(false);
@@ -401,17 +426,17 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
     }
   };
   const openPortal = () => goTo("portal", openBillingPortal);
-  const checkout = (plan) => goTo(plan.id, () => startCheckout(plan.id, language));
+  const checkout = (plan) => goTo(plan.id, () => startCheckout(plan.id, language, consented));
 
   const summary = subscriptionSummary(subscription, t, language);
   const withdrawalOpen = canManage && subscription?.withdrawal_open === true;
-  const withdrawalDeadline = withdrawalOpen ? longDate(subscription.withdrawal_ends_at, language) : null;
+  const withdrawalDeadline = withdrawalOpen ? withdrawalDate(subscription.withdrawal_ends_at, language) : null;
   const periodEnd = longDate(subscription?.current_period_end, language);
 
   return (
     <>
       <Notice icon={CreditCard} title={t("Secure payments through Link")}>
-        {t("Payments are processed by Link, a Stripe company, as the seller of record. It handles VAT, receipts and payment support. Portfyl never sees your card details. Cancel anytime; you keep your plan until the end of the paid month.")}
+        {t("You buy from Portfyl (the operator named in the Terms of Service). Payments, invoices and tax are handled by our payment partner Stripe (Link) as merchant of record. Portfyl never sees your card details.")}
       </Notice>
 
       {subscription && (
@@ -460,20 +485,9 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
             className="mt-0.5 h-4 w-4 accent-brand"
           />
           <span className="text-sm">
-            {t("I want my subscription to start immediately. I can withdraw from the contract within 14 days of ordering and I will get the full amount back.")}
+            {t("I want my subscription to start immediately. Starting immediately does not take away my right to withdraw from the contract within 14 days of ordering: if I withdraw in that period, Portfyl refunds the full amount.")}
           </span>
         </label>
-      )}
-      {!subscription && canManage && (
-        <p className="text-sm text-muted">
-          {rich(t("The <terms>Terms of Service</terms> apply to your order."), {
-            terms: (words) => (
-              <a href={`/terms?lang=${legalLang}`} target="_blank" rel="noreferrer" className="text-brand hover:underline">
-                {words}
-              </a>
-            ),
-          })}
-        </p>
       )}
       {!canManage && (
         <p className="text-sm text-muted">{t("Only the workspace owner can change the plan or manage billing.")}</p>
@@ -537,18 +551,21 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
             // pay. The plan is named for screen readers only; its card already
             // shows it to everyone else.
             action = (
-              <PlanButton
-                primary
-                disabled={!canManage || !consented || busy}
-                busy={redirecting === plan.id}
-                onClick={() => checkout(plan)}
-              >
-                {/* One wrapper: the button is a flex row, which drops the space between its children. */}
-                <span>
-                  {t("Order with obligation to pay")}{" "}
-                  <span className="sr-only">{t("({plan} plan)", { plan: plan.name })}</span>
-                </span>
-              </PlanButton>
+              <>
+                <PlanButton
+                  primary
+                  disabled={!canManage || !consented || busy}
+                  busy={redirecting === plan.id}
+                  onClick={() => checkout(plan)}
+                >
+                  {/* One wrapper: the button is a flex row, which drops the space between its children. */}
+                  <span>
+                    {t("Order with obligation to pay")}{" "}
+                    <span className="sr-only">{t("({plan} plan)", { plan: plan.name })}</span>
+                  </span>
+                </PlanButton>
+                {canManage && <CheckoutDisclosure price={price} legalLang={legalLang} />}
+              </>
             );
           }
           return (
@@ -567,6 +584,8 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
       {dialog?.type === "withdraw" && (
         <WithdrawDialog
           endsAt={subscription?.withdrawal_ends_at}
+          planName={planName(subscription?.plan)}
+          orderedAt={subscription?.ordered_at}
           onClose={closeDialog}
           onWithdrawn={onWithdrawn}
           onStale={onRefresh}

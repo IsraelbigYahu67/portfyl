@@ -97,11 +97,13 @@ describe("ConnectStep", () => {
     const upgrade = screen.getByRole("button", { name: "Upgrade to Investor" });
     expect(upgrade).toBeDisabled();
     fireEvent.click(screen.getByRole("checkbox", {
-      name: "I want my subscription to start immediately. I can withdraw from the contract within 14 days of ordering and I will get the full amount back.",
+      name: "I want my subscription to start immediately. Starting immediately does not take away my right to withdraw from the contract within 14 days of ordering: if I withdraw in that period, Portfyl refunds the full amount.",
     }));
     expect(upgrade).toBeEnabled();
     fireEvent.click(upgrade);
     expect(connect.onUpgrade).toHaveBeenCalledTimes(1);
+    // The ticked checkbox is what goes to checkout.
+    expect(connect.onUpgrade).toHaveBeenCalledWith({ acceptImmediateStart: true });
   });
 
   it("tells a non-owner who can upgrade", () => {

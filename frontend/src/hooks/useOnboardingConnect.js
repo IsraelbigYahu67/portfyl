@@ -251,7 +251,9 @@ export function useOnboardingConnect({
 
   const recheck = useCallback(() => load({ keepNotice: true }), [load]);
 
-  const upgrade = useCallback(async () => {
+  // `acceptImmediateStart` is the consent checkbox of the gated screen; it only
+  // matters for the paid checkout (the free test switch ignores it).
+  const upgrade = useCallback(async ({ acceptImmediateStart = false } = {}) => {
     const { broker: current, plan: knownPlan } = latest.current;
     if (!current || upgradingRef.current) return;
     const key = current.key;
@@ -275,7 +277,7 @@ export function useOnboardingConnect({
       rememberConnectStep(key);
       rememberIntendedBroker(key);
       try {
-        const { url } = await startCheckout("investor");
+        const { url } = await startCheckout("investor", undefined, acceptImmediateStart === true);
         window.location.assign(url);
       } catch (checkoutError) {
         const code = apiErrorCode(checkoutError);
