@@ -4,14 +4,14 @@ title: "Portfyl: plán oprav mezer z auditu (roadmapa)"
 status: in-progress
 created: 2026-12-03
 approved: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-06
 phases:
   - name: "W1 Bezpečnostní rychlé opravy (K)"
     status: done
   - name: "W2 CI a dodavatelský řetězec (K)"
     status: in-progress
   - name: "W3 Provoz a odolnost (C + K)"
-    status: todo
+    status: in-progress
   - name: "W4 Správnost dat a výkon (K)"
     status: todo
   - name: "W5 Právo a compliance (P + Z)"
@@ -19,14 +19,16 @@ phases:
   - name: "W6 Připravenost plateb (K)"
     status: todo
   - name: "W7 Účet a přihlášení v UI (K)"
-    status: todo
+    status: in-progress
   - name: "W8 Frontend: vzhled, přístupnost, rychlost (K)"
-    status: todo
+    status: in-progress
   - name: "W9 SEO a okraj sítě (C + K)"
     status: todo
   - name: "W10 Růst a interní nástroje (K + Z)"
     status: todo
 needs_user:
+  - "W3 hotovo v kódu (55, 63/64, 66, 71, 75, 76; deploy/cloudrun.md doplněno): zbývá C-část (38-40, 45, 48, 51, 54, 68/69, 74), jmenovat zástup pro pohotovost a schválit doby reakce z docs/operations/incident-postmortem-template.md, projít čísla UNVERIFIED v docs/operations/free-tier-limits.md. Ověřit, že existuje Cloud Scheduler job portfyl-billing-reconcile (jinak /health hlásí billing_reconcile jako chybějící)."
+  - "W7 a W8 sloučeno v kódu, zbývá: ručně ověřit na testovacím Firebase účtu změnu hesla a e-mailu (odkaz verifyAndChangeEmail), Firebase nastavení 16/19, MFA 17/156 vyžaduje Identity Platform; W8: 139 O nás (potřebuje ověřenou identitu provozovatele) a 117 EAA audit; zásady a souhlas doplnit o měření výkonu (web-vitals); ručně 375 px v přihlášené aplikaci."
   - "W3 (cloud konzole): zkontrolovat deletion protection na Neon projektu, nastavit zálohy mimo Neon a PITR okno (položky 38-40); rozhodnout, zda zdroj PITR nahradí záloha."
   - "W5: oslovit právníka a rozhodnout Z-body (např. „jen EU“, co s USA)."
   - "Z-rozhodnutí z opravených faktů auditu: má být přepínač tarifů /api/test-plans dostupný všem uživatelům bety, dokud jsou platby vypnuté?"

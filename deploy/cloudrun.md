@@ -331,6 +331,14 @@ values.
   in broker imports (`backend/importers/openfigi.py`). Unset, imports still work
   on the anonymous limit; when OpenFIGI throttles or is down, the import
   preview returns 503 and the user retries later.
+- `PORTFYL_DAILY_CAP_ALPHAVANTAGE` (default 25), `PORTFYL_DAILY_CAP_OPENFIGI`
+  (default 2000), `PORTFYL_DAILY_CAP_FMP` (default 250): optional daily call
+  caps for paid market-data APIs (`backend/provider_budget.py`; `0` blocks the
+  provider, an invalid value falls back to the default). Shared across
+  instances through `rate_limit_buckets`, fails closed. Raise the AlphaVantage
+  cap together with any paid plan. See `docs/operations/provider-daily-caps.md`.
+  `/health` also reports a `checks.providers` block (Yahoo, Brevo, Stripe,
+  Firebase: status only, no outbound call).
 
 ```powershell
 gcloud secrets create portfyl-etoro-app-key --replication-policy=automatic
@@ -445,7 +453,7 @@ gcloud run services update $SERVICE --region=$REGION --update-env-vars="PORTFYL_
 Use `--update-env-vars` here: `--set-env-vars` replaces the whole environment
 map and would remove the KMS settings from step 6.
 
-Then create the six scheduler jobs. Cron expressions mirror today's
+Then create the seven scheduler jobs. Cron expressions mirror today's
 poller intervals except autosync: the old 60-second in-process heartbeat
 only existed so `jobs.sync_due()` could catch a due schedule within a
 minute — Cloud Scheduler's minimum useful resolution is coarser than that
@@ -472,6 +480,8 @@ gcloud scheduler jobs create http portfyl-rate-limit-cleanup --location=$REGION 
 gcloud scheduler jobs create http portfyl-account-deletion-cleanup --location=$REGION --schedule="17 3 * * *" --uri="https://portfyl-xxxxx.a.run.app/internal/jobs/account_deletion_cleanup" --http-method=POST --oidc-service-account-email="portfyl-scheduler@$PROJECT_ID.iam.gserviceaccount.com" --oidc-token-audience="https://portfyl-xxxxx.a.run.app" --max-retry-attempts=3 --min-backoff=30s --max-backoff=300s
 
 gcloud scheduler jobs create http portfyl-broker-backfill --location=$REGION --schedule="0 * * * *" --uri="https://portfyl-xxxxx.a.run.app/internal/jobs/broker_backfill" --http-method=POST --oidc-service-account-email="portfyl-scheduler@$PROJECT_ID.iam.gserviceaccount.com" --oidc-token-audience="https://portfyl-xxxxx.a.run.app" --max-retry-attempts=3 --min-backoff=30s --max-backoff=300s
+
+gcloud scheduler jobs create http portfyl-billing-reconcile --location=$REGION --schedule="43 4 * * *" --uri="https://portfyl-xxxxx.a.run.app/internal/jobs/billing_reconcile" --http-method=POST --oidc-service-account-email="portfyl-scheduler@$PROJECT_ID.iam.gserviceaccount.com" --oidc-token-audience="https://portfyl-xxxxx.a.run.app" --max-retry-attempts=3 --min-backoff=30s --max-backoff=300s
 ```
 
 Verify: `gcloud scheduler jobs run portfyl-alerts --location=$REGION` should
