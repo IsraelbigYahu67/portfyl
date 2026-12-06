@@ -17,6 +17,7 @@ export const ANALYTICS_EVENTS = Object.freeze({
   CALCULATOR_USED: "calculator_used",
   SHARE_CARD_CREATED: "share_card_created",
   REFERRAL_LINK_COPIED: "referral_link_copied",
+  WEB_VITAL: "web_vital",
 });
 
 const languages = new Set(["cs", "en", "de"]);
@@ -38,9 +39,22 @@ const calculators = new Set([
 // Share cards (growth plan G4): the kind of card, and whether the user chose to
 // include absolute amounts (off by default). Add a kind here with its feature.
 const shareCardKinds = new Set(["year"]);
+// Core Web Vitals (audit 168): which metric, how it rated and the kind of page
+// it was measured on -- never the URL, so nothing about the portfolio or the
+// account can ride along.
+const webVitalMetrics = new Set(["LCP", "INP", "CLS", "FCP", "TTFB"]);
+const webVitalRatings = new Set(["good", "needs-improvement", "poor"]);
+const webVitalPages = new Set(["landing", "content", "app"]);
 
 function booleanField(value) {
   return typeof value === "boolean" ? value : null;
+}
+
+// A finite, non-negative number, rounded: whole milliseconds, or three decimals
+// for CLS (a unitless score below 1 in practice). Anything else is rejected.
+function numberField(value, { max = 1e7 } = {}) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > max) return null;
+  return Math.round(value * 1000) / 1000;
 }
 
 function stringField(value, { max = 80, values } = {}) {
@@ -67,6 +81,10 @@ const fields = Object.freeze({
   calculator: (value) => stringField(value, { values: calculators }),
   kind: (value) => stringField(value, { values: shareCardKinds }),
   with_amounts: booleanField,
+  metric: (value) => stringField(value, { values: webVitalMetrics }),
+  rating: (value) => stringField(value, { values: webVitalRatings }),
+  page: (value) => stringField(value, { values: webVitalPages }),
+  value: numberField,
 });
 
 const schemas = Object.freeze({
@@ -88,6 +106,7 @@ const schemas = Object.freeze({
   // Referral programme (growth plan G5): no properties. Neither the code nor
   // the link ever goes into an event.
   [ANALYTICS_EVENTS.REFERRAL_LINK_COPIED]: [],
+  [ANALYTICS_EVENTS.WEB_VITAL]: ["metric", "value", "rating", "page"],
 });
 
 function fail(strict, message) {

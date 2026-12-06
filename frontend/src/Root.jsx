@@ -5,6 +5,7 @@ import RouteBoundary from "./components/layout/RouteBoundary";
 import AnalyticsProvider, { useAnalytics } from "./analytics/AnalyticsProvider";
 import ConsentBanner from "./analytics/ConsentBanner";
 import AnalyticsPreferences from "./analytics/AnalyticsPreferences";
+import WebVitalsReporter from "./analytics/WebVitalsReporter";
 
 const Tracker = lazy(() => import("./TrackerBootstrap"));
 const Welcome = HAS_PUBLIC_HOME ? lazy(() => import("./pages/Welcome")) : null;
@@ -79,6 +80,8 @@ export default function Root({ location, contentPages }) {
     <RouteBoundary key={routeKey} fullScreen><Suspense fallback={LOADING}>
       {legal ? <Legal page={legal} /> : retiredDemo ? <RetiredDemo /> : showWelcome ? <Welcome language={welcomeLanguage} /> : contentPage && ContentRoute ? <ContentRoute page={contentPage} pages={contentPages ?? CONTENT_PAGES} /> : <Tracker />}
     </Suspense></RouteBoundary>
+    {/* Core Web Vitals, sent as events only after analytics was accepted. */}
+    <WebVitalsReporter page={showWelcome ? "landing" : contentPage || legal ? "content" : "app"} />
     {/* On a landing or content page the consent text follows the page language. */}
     <AnalyticsOverlay language={welcomeLanguage ?? contentPage?.language ?? null} />
   </AnalyticsProvider>;
