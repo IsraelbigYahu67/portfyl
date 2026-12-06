@@ -154,7 +154,7 @@ def test_export_contains_portable_workspace_data_without_cross_tenant_rows(
         exported_at=EXPORTED_AT,
     )
 
-    assert payload["schema_version"] == 9
+    assert payload["schema_version"] == EXPORT_SCHEMA_VERSION
     assert payload["exported_at"] == "2026-09-07T12:30:00+00:00"
     assert payload["workspace"]["id"] == str(request_context.workspace.public_id)
     assert payload["membership"] == {
@@ -461,7 +461,7 @@ def test_export_includes_corporate_actions_and_applications(db_session, request_
 
     payload = build_workspace_export(db_session, request_context, exported_at=EXPORTED_AT)
 
-    assert payload["schema_version"] == 9
+    assert payload["schema_version"] == EXPORT_SCHEMA_VERSION
     [a] = payload["broker_corporate_actions"]
     assert a["action_type"] == "STOCK_SPLIT"
     assert float(a["ratio_numerator"]) == 10.0
@@ -486,7 +486,7 @@ def test_export_includes_allocation_targets_for_own_portfolios(db_session, reque
 
     payload = build_workspace_export(db_session, request_context, exported_at=EXPORTED_AT)
 
-    assert payload["schema_version"] == 9
+    assert payload["schema_version"] == EXPORT_SCHEMA_VERSION
     [row] = payload["allocation_targets"]
     assert row["portfolio_id"] == str(portfolio.public_id)
     assert row["ticker"] == "VWCE.DE"
@@ -570,7 +570,7 @@ def test_export_audit_metadata_holds_no_portfolio_data(db_session, request_conte
     _seed_export_rows(db_session, request_context)
     export_workspace_data(db_session, request_context)
     (row,) = _export_audit_rows(db_session)
-    assert row.event_metadata == {"schema_version": EXPORT_SCHEMA_VERSION}
+    assert row.event_metadata == {"schema_version": EXPORT_SCHEMA_VERSION, "format": "json"}
 
 
 def test_exported_file_does_not_contain_its_own_audit_row(db_session, request_context):

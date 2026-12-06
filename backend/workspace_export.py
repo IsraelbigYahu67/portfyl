@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from models import (
     AllocationTarget,
+    AuthSession,
     Benchmark,
     BenchmarkComponent,
     BrokerBalance,
@@ -26,6 +27,7 @@ from models import (
     Portfolio,
     PolymarketPosition,
     PriceAlert,
+    Subscription,
     TermsAcceptance,
     TradeNote,
     Transaction,
@@ -34,10 +36,12 @@ from models import (
     WatchlistItem,
     WorkspaceSetting,
 )
+import session_devices
 from tenancy import RequestContext
 
 
-EXPORT_SCHEMA_VERSION = 9
+# 10: account, billing and sessions blocks (audit 96/186).
+EXPORT_SCHEMA_VERSION = 10
 
 _WORKSPACE_PREFERENCE_KEYS = (
     "broker_sync_daily_time",
@@ -238,6 +242,16 @@ def build_workspace_export(
             DividendNotification.id,
         )
     ).all()
+    subscriptions = db.scalars(
+        select(Subscription)
+        .where(Subscription.workspace_id == workspace_id)
+        .order_by(Subscription.created_at, Subscription.id)
+    ).all()
+    auth_sessions = db.scalars(
+        select(AuthSession)
+        .where(AuthSession.user_id == context.user.id)
+        .order_by(AuthSession.created_at, AuthSession.id)
+    ).all()
     workspace_preferences = db.scalars(
         select(WorkspaceSetting)
         .where(
@@ -250,6 +264,49 @@ def build_workspace_export(
     return {
         "schema_version": EXPORT_SCHEMA_VERSION,
         "exported_at": _iso(exported_at),
+        # The sign-in identity this workspace belongs to: what Portfyl holds
+        # about the person themselves (no Firebase UID, no password data).
+        "account": {
+            "email": context.user.email,
+            "display_name": context.user.display_name,
+            "email_verified_at": _iso(context.user.email_verified_at),
+            "created_at": _iso(context.user.created_at),
+        },
+        # Our local copy of the Stripe subscription(s); receipts and payment
+        # history stay with the payment partner (see the privacy policy).
+        "billing": {
+            "subscriptions": [
+                {
+                    "stripe_subscription_id": subscription.stripe_subscription_id,
+                    "stripe_customer_id": subscription.stripe_customer_id,
+                    "plan": subscription.plan,
+                    "status": subscription.status,
+                    "current_period_end": _iso(subscription.current_period_end),
+                    "cancel_at_period_end": bool(subscription.cancel_at_period_end),
+                    "scheduled_plan": subscription.scheduled_plan,
+                    "scheduled_change_at": _iso(subscription.scheduled_change_at),
+                    "ended_at": _iso(subscription.ended_at),
+                    "created_at": _iso(subscription.created_at),
+                }
+                for subscription in subscriptions
+            ],
+        },
+        # Sign-in sessions kept for the device list: the browser and system
+        # family and the country only, never the raw user agent, an IP
+        # address or a token digest.
+        "sessions": [
+            {
+                "browser": device[0],
+                "os": device[1],
+                "country": session.country,
+                "created_at": _iso(session.created_at),
+                "last_seen_at": _iso(session.last_seen_at),
+                "expires_at": _iso(session.expires_at),
+                "revoked_at": _iso(session.revoked_at),
+            }
+            for session in auth_sessions
+            for device in [session_devices.device_family(session.user_agent)]
+        ],
         "workspace": {
             "id": str(context.workspace.public_id),
             "name": context.workspace.name,
