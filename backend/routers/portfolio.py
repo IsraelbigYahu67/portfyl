@@ -1776,7 +1776,7 @@ def _ts_to_date_str(raw) -> str | None:
         return None
     try:
         if isinstance(raw, (int, float)):
-            return datetime.utcfromtimestamp(int(raw)).strftime("%Y-%m-%d")
+            return datetime.fromtimestamp(int(raw), timezone.utc).strftime("%Y-%m-%d")
     except Exception:
         pass
     try:
