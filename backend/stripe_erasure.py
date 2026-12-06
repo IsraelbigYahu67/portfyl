@@ -20,6 +20,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from database import release_connection
 from models import ErasureRecord
 from stripe_client import StripeClientProtocol, StripeError
 
@@ -44,6 +45,14 @@ def delete_stripe_customer(
         client.delete_customer(record.stripe_customer_id)
     except StripeError as exc:
         if exc.status == 404 or exc.code == "resource_missing":
+            # A key of the wrong mode (test vs live) also answers 404, so leave
+            # a trace of every customer treated as already gone.
+            logger.info(
+                "stripe_customer_already_missing record=%s status=%s code=%s",
+                record.id,
+                exc.status,
+                exc.code,
+            )
             record.stripe_customer_deleted_at = now
             return True
         record.stripe_attempts = (record.stripe_attempts or 0) + 1
@@ -70,9 +79,9 @@ def retry_pending_stripe_customer_deletions(
     Commits after each record. When no client can be built (billing off) the
     records stay untouched and are reported as `skipped_billing_off`.
     """
-    records = list(
+    pending = list(
         db.scalars(
-            select(ErasureRecord)
+            select(ErasureRecord.id)
             .where(
                 ErasureRecord.stripe_customer_id.is_not(None),
                 ErasureRecord.stripe_customer_deleted_at.is_(None),
@@ -81,16 +90,25 @@ def retry_pending_stripe_customer_deletions(
             .limit(limit)
         )
     )
-    summary = {"pending": len(records), "deleted": 0, "failed": 0, "skipped_billing_off": 0}
-    if not records:
+    summary = {"pending": len(pending), "deleted": 0, "failed": 0, "skipped_billing_off": 0}
+    if not pending:
         return summary
     try:
         client = client_factory()
     except Exception:  # noqa: BLE001 - billing off / client not buildable
-        summary["skipped_billing_off"] = len(records)
+        summary["skipped_billing_off"] = len(pending)
         return summary
     try:
-        for record in records:
+        for record_id in pending:
+            record = db.get(ErasureRecord, record_id)
+            if (
+                record is None
+                or not record.stripe_customer_id
+                or record.stripe_customer_deleted_at is not None
+            ):
+                continue
+            # The connection goes back to the pool before each outbound call.
+            release_connection(db)
             if delete_stripe_customer(db, record, client, now=now):
                 summary["deleted"] += 1
             else:

@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/reapply-erasures.py` (178 lines)
+**Source:** `deploy/reapply-erasures.py` (229 lines)
 
 ## Mentioned in docs
 - [[compliance/data-processing-inventory]]

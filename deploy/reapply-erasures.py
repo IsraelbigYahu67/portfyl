@@ -3,7 +3,7 @@
 A Neon point-in-time restore brings back workspaces and users that were erased
 after the restore point. Every erasure writes a row to ``erasure_records`` in
 the same transaction, so the old production branch still lists them. This
-script copies the records with ``erased_at >= --since`` from that branch (the
+script copies the records with ``erased_at >= --since - 1 hour`` from that branch (the
 source, only read) into the recovery branch (the target) and deletes those
 workspaces and users there again. Matching is by the internal UUIDs only,
 never by e-mail: a restored branch is an exact copy, so the ids are identical.
@@ -19,10 +19,10 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy import bindparam, create_engine, delete, func, select
+from sqlalchemy import bindparam, create_engine, delete, func, select, text
 from sqlalchemy.engine import Connection
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1] / "backend"
@@ -41,6 +41,20 @@ _WORKSPACES = Workspace.__table__
 _USERS = User.__table__
 _RESERVATIONS = UsageReservation.__table__
 
+# ``erased_at`` is taken when a deletion starts, before the Stripe teardown, the
+# Firebase delete and the commit, so a deletion that began just before the
+# restore point can be committed after it and exist in the restored branch.
+# Looking this far back catches it; matching by UUID makes extra rows harmless.
+SINCE_MARGIN = timedelta(hours=1)
+
+
+class TargetRoleError(RuntimeError):
+    """The target connection cannot see every workspace (forced RLS)."""
+
+
+class ErasureIncompleteError(RuntimeError):
+    """Rows were still present after the delete; the transaction must roll back."""
+
 
 def _ids(column):
     return column.in_(bindparam("ids", expanding=True))
@@ -57,16 +71,39 @@ def _count_existing(target: Connection, table, ids: list) -> int:
     )
 
 
+def _require_rls_bypass(target: Connection) -> None:
+    """On PostgreSQL the target role must bypass the forced RLS on tenant tables.
+
+    ``workspaces`` has forced RLS, ``users`` has none: without BYPASSRLS the
+    workspace count and DELETE would see 0 rows while the users DELETE still
+    worked, a silent half-erasure. Refuse before anything is written.
+    """
+    if target.dialect.name != "postgresql":
+        return
+    allowed = target.execute(
+        text("SELECT rolbypassrls OR rolsuper FROM pg_roles WHERE rolname = current_user")
+    ).scalar()
+    if not allowed:
+        raise TargetRoleError(
+            "the target database role must be the owner/migration role "
+            "(BYPASSRLS or superuser); a runtime role cannot see tenant rows"
+        )
+
+
 def reapply_erasures(
     source: Connection, target: Connection, *, since: datetime, apply: bool
 ) -> dict[str, int | bool]:
     """Repeat the erasures recorded in ``source`` since ``since`` on ``target``.
 
     The caller owns the target transaction. With ``apply=False`` nothing is
-    written; the counts say what ``apply=True`` would delete.
+    written; the counts say what ``apply=True`` would delete. Records are taken
+    from ``since - SINCE_MARGIN``. Raises ``TargetRoleError`` (before any write)
+    for a PostgreSQL role without BYPASSRLS, and ``ErasureIncompleteError`` when
+    rows survive the delete; the caller's transaction then rolls back.
     """
+    _require_rls_bypass(target)
     rows = source.execute(
-        select(_RECORDS).where(_RECORDS.c.erased_at >= since)
+        select(_RECORDS).where(_RECORDS.c.erased_at >= since - SINCE_MARGIN)
     ).mappings().all()
     record_ids = [row["id"] for row in rows]
     workspace_ids = [row["workspace_id"] for row in rows]
@@ -96,6 +133,12 @@ def reapply_erasures(
         target.execute(delete(_WORKSPACES).where(_ids(_WORKSPACES.c.id)), {"ids": workspace_ids})
         if user_ids:
             target.execute(delete(_USERS).where(_ids(_USERS.c.id)), {"ids": user_ids})
+        if _count_existing(target, _WORKSPACES, workspace_ids) or _count_existing(
+            target, _USERS, user_ids
+        ):
+            raise ErasureIncompleteError(
+                "workspaces or users were still present after the delete"
+            )
 
     return {
         "apply": apply,
@@ -128,7 +171,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--since", required=True,
-        help="ISO 8601 time with a time zone (the restore point); erasures at or after it are repeated",
+        help="ISO 8601 time with a time zone (the restore point); erasures at or after it, minus a built-in 1-hour margin, are repeated",
     )
     parser.add_argument(
         "--apply", action="store_true",
@@ -160,15 +203,23 @@ def main(argv: list[str] | None = None) -> int:
         print("source and target must be different databases", file=sys.stderr)
         return 2
 
-    source_engine = create_engine(urls["source"], pool_pre_ping=True)
-    target_engine = create_engine(urls["target"], pool_pre_ping=True)
+    # hide_parameters keeps customer ids and UUIDs out of any traceback.
+    source_engine = create_engine(urls["source"], pool_pre_ping=True, hide_parameters=True)
+    target_engine = create_engine(urls["target"], pool_pre_ping=True, hide_parameters=True)
     try:
         with source_engine.connect() as source, target_engine.begin() as target:
             result = reapply_erasures(source, target, since=since, apply=args.apply)
+    except TargetRoleError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    except ErasureIncompleteError as exc:
+        print(f"{exc}; the target was rolled back, nothing was changed", file=sys.stderr)
+        return 1
     finally:
         source_engine.dispose()
         target_engine.dispose()
 
+    result["since_margin_seconds"] = int(SINCE_MARGIN.total_seconds())
     print(json.dumps(result, sort_keys=True))
     return 0
 

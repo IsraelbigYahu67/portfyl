@@ -61,7 +61,15 @@ def test_immediate_deletion_erases_alice_completely_and_leaves_bob_alone(
     workspace owns cascades away, her user and sessions go with it, the
     identity provider is told, the cookie is cleared, and Bob is untouched."""
     from firebase_identity import VerifiedIdentity
-    from models import AuthSession, Membership, Portfolio, User, Workspace
+    from models import (
+        AuthSession,
+        BillingCustomer,
+        ErasureRecord,
+        Membership,
+        Portfolio,
+        User,
+        Workspace,
+    )
     from routers.auth import get_identity_verifier
 
     alice = matrix_tenants.alice
@@ -70,6 +78,13 @@ def test_immediate_deletion_erases_alice_completely_and_leaves_bob_alone(
         user = db.get(User, alice.user_id)
         uid, email = user.firebase_uid, user.email
         name = db.get(Workspace, alice.workspace_id).name
+        # Read before the delete: the row goes with the workspace.
+        alice_stripe_id = db.scalar(
+            select(BillingCustomer.stripe_customer_id).where(
+                BillingCustomer.workspace_id == alice.workspace_id
+            )
+        )
+    assert alice_stripe_id and alice_stripe_id.startswith("cus_alice_")
     deleted_uids = []
 
     class Verifier:
@@ -122,6 +137,15 @@ def test_immediate_deletion_erases_alice_completely_and_leaves_bob_alone(
         assert db.get(User, bob.user_id) is not None
         assert db.scalar(select(func.count()).select_from(Portfolio).where(
             Portfolio.workspace_id == bob.workspace_id)) == 1
+        # The Stripe customer id was captured under forced RLS before the
+        # cascade removed the billing row, and the record outlives the account.
+        record = db.scalars(
+            select(ErasureRecord).where(ErasureRecord.workspace_id == alice.workspace_id)
+        ).one()
+        assert record.stripe_customer_id == alice_stripe_id
+        assert record.user_id == alice.user_id
+        assert db.scalar(select(func.count()).select_from(ErasureRecord).where(
+            ErasureRecord.workspace_id == bob.workspace_id)) == 0
 
 
 def test_refund_trace_survives_a_failed_erase_under_rls(

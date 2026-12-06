@@ -8,7 +8,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
-from sqlalchemy import create_engine, event, func, select
+from sqlalchemy import create_engine, event, false, func, select
+from sqlalchemy import delete as sa_delete
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -39,6 +40,8 @@ main = reapply_module.main
 SINCE = datetime(2026, 12, 6, 10, 0, tzinfo=timezone.utc)
 AFTER = SINCE + timedelta(hours=1)
 BEFORE = SINCE - timedelta(hours=1)
+# Older than the script's one-hour safety margin before --since.
+LONG_BEFORE = SINCE - timedelta(hours=3)
 
 
 def _engine():
@@ -192,7 +195,7 @@ def test_reapply_deletes_only_workspace_when_user_id_null(source, target):
 
 def test_reapply_ignores_records_before_since(source, target):
     user_id, (workspace_id,) = _seed_account(target)
-    _record(source, workspace_id=workspace_id, user_id=user_id, erased_at=BEFORE)
+    _record(source, workspace_id=workspace_id, user_id=user_id, erased_at=LONG_BEFORE)
 
     result = _run(source, target, apply=True)
 
@@ -202,6 +205,81 @@ def test_reapply_ignores_records_before_since(source, target):
     assert _count(target, Workspace) == 1
     assert _count(target, User) == 1
     assert _count(target, ErasureRecord) == 0
+
+
+def test_reapply_includes_records_within_margin_before_since(source, target):
+    # A deletion that started 20 minutes before the restore point can have been
+    # committed after it, so it exists in the restored branch.
+    user_id, (workspace_id,) = _seed_account(target)
+    _record(
+        source,
+        workspace_id=workspace_id,
+        user_id=user_id,
+        erased_at=SINCE - timedelta(minutes=20),
+    )
+
+    result = _run(source, target, apply=True)
+
+    assert result["records"] == 1
+    assert result["workspaces_deleted"] == 1
+    assert result["users_deleted"] == 1
+    assert _count(target, Workspace) == 0
+    assert _count(target, User) == 0
+
+
+def test_reapply_fails_and_rolls_back_when_rows_survive(source, target, monkeypatch):
+    user_id, (workspace_id,) = _seed_account(target)
+    _record(source, workspace_id=workspace_id, user_id=user_id)
+    # Simulate a role that cannot see/delete the rows: every DELETE is a no-op.
+    monkeypatch.setattr(
+        reapply_module, "delete", lambda table: sa_delete(table).where(false())
+    )
+
+    with pytest.raises(reapply_module.ErasureIncompleteError):
+        _run(source, target, apply=True)
+
+    assert _count(target, Workspace) == 1
+    assert _count(target, User) == 1
+    assert _count(target, Portfolio) == 1
+    # The record copy was part of the same transaction and is rolled back too.
+    assert _count(target, ErasureRecord) == 0
+
+
+def test_cli_reports_incomplete_erasure_with_exit_1(tmp_path, monkeypatch, capsys):
+    source_file = tmp_path / "source.db"
+    target_file = tmp_path / "target.db"
+    for path in (source_file, target_file):
+        engine = create_engine(f"sqlite:///{path.as_posix()}")
+        Base.metadata.create_all(engine)
+        engine.dispose()
+    target_engine = create_engine(f"sqlite:///{target_file.as_posix()}")
+    user_id, (workspace_id,) = _seed_account(target_engine)
+    target_engine.dispose()
+    source_engine = create_engine(f"sqlite:///{source_file.as_posix()}")
+    _record(source_engine, workspace_id=workspace_id, user_id=user_id)
+    source_engine.dispose()
+    monkeypatch.setenv("OLD_PROD_URL", f"sqlite:///{source_file.as_posix()}")
+    monkeypatch.setenv("RESTORE_DATABASE_URL", f"sqlite:///{target_file.as_posix()}")
+    monkeypatch.setattr(
+        reapply_module, "delete", lambda table: sa_delete(table).where(false())
+    )
+
+    code = main(
+        [
+            "--source-url-env", "OLD_PROD_URL",
+            "--target-url-env", "RESTORE_DATABASE_URL",
+            "--since", SINCE.isoformat(),
+            "--apply",
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert code == 1
+    assert captured.out == ""
+    assert "rolled back" in captured.err
+    check = create_engine(f"sqlite:///{target_file.as_posix()}")
+    assert _count(check, Workspace) == 1
+    check.dispose()
 
 
 def test_reapply_dry_run_changes_nothing(source, target):
@@ -276,9 +354,10 @@ def test_reapply_matches_by_id_not_email(source, target):
     assert _count(target, Workspace) == 1
 
 
-def test_cli_rejects_naive_since(monkeypatch):
+def test_cli_rejects_naive_since(tmp_path, monkeypatch, capsys):
+    # Two different URLs, so only the time-zone check can produce exit code 2.
     monkeypatch.setenv("OLD_PROD_URL", "sqlite://")
-    monkeypatch.setenv("RESTORE_DATABASE_URL", "sqlite://")
+    monkeypatch.setenv("RESTORE_DATABASE_URL", f"sqlite:///{(tmp_path / 'target.db').as_posix()}")
 
     code = main(
         [
@@ -289,6 +368,7 @@ def test_cli_rejects_naive_since(monkeypatch):
     )
 
     assert code == 2
+    assert "time zone" in capsys.readouterr().err
 
 
 def test_cli_dry_run_prints_one_json_line_without_personal_data(tmp_path, monkeypatch, capsys):
@@ -321,6 +401,7 @@ def test_cli_dry_run_prints_one_json_line_without_personal_data(tmp_path, monkey
     assert json.loads(out) == {
         "apply": False,
         "records": 1,
+        "since_margin_seconds": 3600,
         "workspaces_deleted": 1,
         "users_deleted": 1,
     }

@@ -14,9 +14,10 @@ generated: true
 Delete the Stripe customer of an erased workspace.
 
 **Hub:** [[Backend]]
-**Source:** `backend/stripe_erasure.py` (113 lines)
+**Source:** `backend/stripe_erasure.py` (131 lines)
 
 ## Imports
+- [[database]]
 - [[models]]
 - [[stripe_client]]
 

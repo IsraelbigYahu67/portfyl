@@ -148,10 +148,13 @@ def _delete_stripe_customer_after_commit(
             db, record, client, now=datetime.now(timezone.utc)
         )
         db.commit()
-    except Exception:  # noqa: BLE001 - never fail a committed deletion
+    except Exception as exc:  # noqa: BLE001 - never fail a committed deletion
         db.rollback()
+        # The exception class only: its message can contain the customer id.
         logger.warning(
-            "Stripe customer deletion deferred for erasure record %s", erasure_record_id
+            "Stripe customer deletion deferred for erasure record %s (%s)",
+            erasure_record_id,
+            type(exc).__name__,
         )
     finally:
         close = getattr(client, "close", None)

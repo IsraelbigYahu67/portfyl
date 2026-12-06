@@ -532,18 +532,9 @@ def _erase_workspace(
     farewell: tuple[str, str] | None = None
     db.delete(workspace)
     db.flush()
-    if other_memberships == 0:
-        if user.email:
-            farewell = (user.email, lang)
-        user.disabled_at = now
-        db.flush()
-        if user.firebase_uid:
-            identity_admin.delete_user(user.firebase_uid)
-        # Also cascades in PostgreSQL (ON DELETE CASCADE); explicit so the
-        # sign-up acceptance never outlives the account on any backend.
-        db.execute(delete(TermsAcceptance).where(TermsAcceptance.user_id == user.id))
-        db.delete(user)
-        db.flush()
+    # Written before the Firebase delete: nothing that can fail may sit between
+    # the irreversible identity deletion and the end of this function. A later
+    # failure rolls the record back with the rest of the transaction.
     record = record_erasure(
         db,
         workspace_id=workspace_id,
@@ -551,6 +542,21 @@ def _erase_workspace(
         stripe_customer_id=stripe_customer_id,
         now=now,
     )
+    if other_memberships == 0:
+        if user.email:
+            farewell = (user.email, lang)
+        user.disabled_at = now
+        db.flush()
+        firebase_uid = user.firebase_uid
+        # Also cascades in PostgreSQL (ON DELETE CASCADE); explicit so the
+        # sign-up acceptance never outlives the account on any backend.
+        db.execute(delete(TermsAcceptance).where(TermsAcceptance.user_id == user.id))
+        db.delete(user)
+        db.flush()
+        # The irreversible step runs last: nothing after it can fail, so a
+        # rollback never leaves a deleted identity behind a surviving account.
+        if firebase_uid:
+            identity_admin.delete_user(firebase_uid)
     return DeletionResult(
         account_deleted=other_memberships == 0,
         farewell=farewell,

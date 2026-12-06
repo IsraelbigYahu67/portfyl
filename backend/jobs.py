@@ -1336,10 +1336,12 @@ async def account_deletion_cleanup_pass(
     erasure_purged = purge_expired_erasure_records(db, now=erasure_now)
     db.commit()
     log.info(
-        "erasure_records stripe_pending=%d stripe_deleted=%d stripe_failed=%d purged=%d",
+        "erasure_records stripe_pending=%d stripe_deleted=%d stripe_failed=%d "
+        "skipped_billing_off=%d purged=%d",
         stripe_summary["pending"],
         stripe_summary["deleted"],
         stripe_summary["failed"],
+        stripe_summary["skipped_billing_off"],
         erasure_purged,
     )
     log.info("terms_acceptance_pending_purge deleted=%d", pending_acceptances)

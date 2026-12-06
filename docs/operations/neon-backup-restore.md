@@ -89,9 +89,15 @@ using the template at the bottom of this file.
    point. `deploy/reapply-erasures.py` reads `erasure_records` from the old
    production branch (source, read only) and, in the recovery branch (target),
    copies the missing records and deletes those workspaces and users by UUID.
-   Both URLs must use the owner role (it needs `BYPASSRLS`, like stage 4).
-   `--since` is the time of the restore point chosen in stage 2, with a time
-   zone. Run a dry run first, check the counts, then apply:
+   Both URLs must use the owner role (it needs `BYPASSRLS`, like stage 4);
+   on PostgreSQL the script checks the target role first and exits 2 without
+   writing anything when it lacks `BYPASSRLS`. The recovery branch must be at
+   the Alembic head that includes `erasure_records` (stage 5 already checks
+   the head). `--since` is the time of the restore point chosen in stage 2,
+   with a time zone. The script subtracts a one-hour safety margin from it
+   automatically (a deletion that started shortly before the restore point
+   can have committed after it); records are matched by UUID, so the extra
+   rows are harmless. Run a dry run first, check the counts, then apply:
 
    ```powershell
    $env:OLD_PROD_URL = "<old production branch, owner role>"
@@ -100,10 +106,12 @@ using the template at the bottom of this file.
    python deploy/reapply-erasures.py --source-url-env OLD_PROD_URL --target-url-env RESTORE_DATABASE_URL --since 2026-12-06T10:00:00+00:00 --apply
    ```
 
-   Each run prints one JSON line (`apply`, `records`, `workspaces_deleted`,
-   `users_deleted`; counts only, no personal data) and exits 0; exit 2 means a
-   bad argument (for example `--since` without a time zone). The script is
-   idempotent. Copy the output into the drill record. Run it after the
+   Each run prints one JSON line (`apply`, `records`, `since_margin_seconds`,
+   `workspaces_deleted`, `users_deleted`; counts only, no personal data) and
+   exits 0; exit 2 means a bad argument (for example `--since` without a time
+   zone) or a target role without `BYPASSRLS`; exit 1 means rows were still
+   present after the delete, in which case the target transaction was rolled
+   back and nothing changed. The script is idempotent. Copy the output into the drill record. Run it after the
    validation in stages 5-6, because the erased rows make the table counts
    differ from the control file.
 
@@ -151,8 +159,10 @@ using the template at the bottom of this file.
    secrets at the new branch.
 
    Run `reapply-erasures.py --apply` (stage 6a) again right before switching
-   `DATABASE_URL`, and once more immediately after it (the old branch still
-   exists, see stage 9), so that erasures made in the meantime are not lost.
+   `DATABASE_URL`, and once more after it, but only once the old Cloud Run
+   revision has stopped serving traffic (old instances keep writing to the old
+   branch until then; the old branch still exists, see stage 9), so that
+   erasures made in the meantime are not lost.
 
 9. **Retain the old branch until post-restore verification** is complete —
    don't delete the pre-incident production branch immediately after
