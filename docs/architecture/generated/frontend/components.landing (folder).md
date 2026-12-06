@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/landing/` (907 lines)
+**Source:** `frontend/src/components/landing/` (911 lines)
 
 ## Files
 - `frontend/src/components/landing/Brand.jsx`
@@ -24,7 +24,7 @@ generated: true
 - `frontend/src/components/landing/LandingFooter.jsx`
 - `frontend/src/components/landing/LandingHeader.jsx`
 - `frontend/src/components/landing/LandingHero.jsx`
-- `frontend/src/components/landing/landingImages.js`: Product screenshots on the landing page. English UI, one set for all three languages. A null entry is a picture that has not been shot yet: its figure is not rendered. Until the owner's new set arrives (plan Task 5) the 2026-09-11 captures stand in for hero, allocation and stock.
+- `frontend/src/components/landing/landingImages.js`: Product screenshots on the landing page. English UI, one set for all three languages. A null entry is a picture that has not been shot yet: its figure is not rendered. Of the 2026-09-11 captures only the performance curve of a test portfolio is kept; it shows no quote, price or market cap. The allo…
 - `frontend/src/components/landing/languagePrefs.js`
 - `frontend/src/components/landing/minidemo/appPremiumScope.js`
 - `frontend/src/components/landing/minidemo/AppScope.jsx`

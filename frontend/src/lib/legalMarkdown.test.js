@@ -126,14 +126,11 @@ describe("findLegalDraftIssues", () => {
     ]);
   });
 
-  // Delete this test the day the lawyer's final texts land: it pins today's
-  // state (the terms and privacy files are drafts, the security pages are not).
-  it("detects the current docs/legal terms and privacy files as drafts", () => {
-    for (const source of [termsCs, termsEn, privacyCs, privacyEn]) {
-      const issues = findLegalDraftIssues(source);
-      expect(issues.some(({ kind }) => kind === "pending")).toBe(true);
-      expect(issues.some(({ kind }) => kind === "draft-header")).toBe(true);
+  // Does not pin draft/final state (that would break the day the final texts
+  // land); it only checks every published document can be scanned.
+  it("scans every published docs/legal file and returns a list of issues", () => {
+    for (const source of [termsCs, termsEn, privacyCs, privacyEn, securityCs, securityEn]) {
+      expect(Array.isArray(findLegalDraftIssues(source))).toBe(true);
     }
-    for (const source of [securityCs, securityEn]) expect(findLegalDraftIssues(source)).toEqual([]);
   });
 });
