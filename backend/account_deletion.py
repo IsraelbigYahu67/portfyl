@@ -29,10 +29,12 @@ from audit import record_audit_event
 from emails.catalog import SOURCE_LANGUAGE, EmailKind, normalize_language
 from emails.notify import send_account_notice
 from firebase_identity import VerifiedIdentity
-from billing_config import WITHDRAWAL_DAYS, withdrawal_ends_at, withdrawal_open
+from beta_access import normalize_email
+from billing_config import withdrawal_ends_at, withdrawal_open
 from database import release_connection
 from erasure_records import record_erasure
 from models import (
+    BetaInvite,
     BillingCustomer,
     Membership,
     Subscription,
@@ -382,8 +384,15 @@ def _read_refund_trace(
     except (KeyError, TypeError, ValueError, json.JSONDecodeError):
         return None
     # A trace only explains a retry of the SAME deletion: it is worthless once
-    # the withdrawal period it belongs to is over.
-    if now - at > timedelta(days=WITHDRAWAL_DAYS):
+    # the withdrawal period it belongs to is over, i.e. from
+    # `withdrawal_ends_at(order time)` on. The order time is not stored in the
+    # trace, only the refund time `at`. A refund happens only inside the window,
+    # so `at` is never earlier than the order and `withdrawal_ends_at(at)` is
+    # never earlier than the real end: the trace may live a little longer than
+    # strictly needed, never shorter (a flat 14 days from `at` was too short
+    # when the end is moved past a weekend or Czech holiday).
+    ends_at = withdrawal_ends_at(at)
+    if ends_at is not None and now >= ends_at:
         return None
     return outcome
 
@@ -551,6 +560,16 @@ def _erase_workspace(
         # Also cascades in PostgreSQL (ON DELETE CASCADE); explicit so the
         # sign-up acceptance never outlives the account on any backend.
         db.execute(delete(TermsAcceptance).where(TermsAcceptance.user_id == user.id))
+        # The private-beta invite is keyed by the same e-mail: once the account
+        # is gone it is a leftover personal record. Same transaction as the
+        # user row. (No age-based purge of other invites: that retention is an
+        # open decision.)
+        if user.email:
+            db.execute(
+                delete(BetaInvite).where(
+                    BetaInvite.email == normalize_email(user.email)
+                )
+            )
         db.delete(user)
         db.flush()
         # The irreversible step runs last: nothing after it can fail, so a

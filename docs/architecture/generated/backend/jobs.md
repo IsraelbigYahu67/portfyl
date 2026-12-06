@@ -14,7 +14,7 @@ generated: true
 Background job passes, driven by the periodic pollers in main.py.
 
 **Hub:** [[Jobs and Cloud Scheduler]]
-**Source:** `backend/jobs.py` (1377 lines)
+**Source:** `backend/jobs.py` (1487 lines)
 
 ## Imports
 - [[account_deletion]]
@@ -27,8 +27,10 @@ Background job passes, driven by the periodic pollers in main.py.
 - [[entitlements]]
 - [[erasure_records]]
 - [[firebase_identity]]
+- [[firebase_unverified_cleanup]]
 - [[legal_acceptance]]
 - [[models]]
+- [[retention]]
 - [[routers.alerts]]
 - [[routers.broker]]
 - [[routers.discord]]

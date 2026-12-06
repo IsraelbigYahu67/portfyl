@@ -335,7 +335,7 @@ def test_runtime_role_has_exact_grants_on_rate_limit_buckets(runtime_session: Se
 
 
 def test_runtime_role_has_exact_grants_on_stripe_events(runtime_session: Session):
-    """Global webhook receipts: inserted and updated, never deleted by the app."""
+    """Global webhook receipts: inserted, updated, and (migration 0034) purged after 180 days."""
     grants = runtime_session.execute(
         text(
             """
@@ -348,7 +348,7 @@ def test_runtime_role_has_exact_grants_on_stripe_events(runtime_session: Session
             """
         )
     ).scalars().all()
-    assert grants == ["INSERT", "SELECT", "UPDATE"]
+    assert grants == ["DELETE", "INSERT", "SELECT", "UPDATE"]
 
 
 def test_runtime_role_has_exact_grants_on_erasure_records(runtime_session: Session):

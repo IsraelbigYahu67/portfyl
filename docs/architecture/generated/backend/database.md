@@ -13,10 +13,10 @@ generated: true
 
 **Hub:** [[Backend]] · [[Database and migrations]]
 **Source:** `backend/database.py` (229 lines)
-`EXPECTED_ALEMBIC_HEAD` = `0033_erasure_records`
+`EXPECTED_ALEMBIC_HEAD` = `0034_retention_grants`
 
 ## Expected Alembic head
-- [[0033_erasure_records]]
+- [[0034_retention_grants]]
 
 ## Mentioned in docs
 - [[operations/sqlite-to-neon-migration]]

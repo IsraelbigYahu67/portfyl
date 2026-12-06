@@ -1290,11 +1290,107 @@ def _stripe_client_for_cleanup():
     return make_stripe_client(BillingConfig.from_env(os.environ))
 
 
+FIREBASE_UNVERIFIED_CLEANUP_ENV = "PORTFYL_FIREBASE_UNVERIFIED_CLEANUP"
+_FIREBASE_CLEANUP_MODES = ("off", "dry_run", "on")
+
+
+def _firebase_unverified_cleanup_mode(env=None) -> str:
+    """`off`, `dry_run` (default) or `on`. A misspelt value falls back to the
+    harmless `dry_run` and is logged, so a typo never starts real deletions."""
+    raw = (env if env is not None else os.environ).get(FIREBASE_UNVERIFIED_CLEANUP_ENV)
+    if raw is None or not raw.strip():
+        return "dry_run"
+    mode = raw.strip().lower()
+    if mode not in _FIREBASE_CLEANUP_MODES:
+        log.warning(
+            "%s has an unknown value; using dry_run", FIREBASE_UNVERIFIED_CLEANUP_ENV
+        )
+        return "dry_run"
+    return mode
+
+
+def _is_cloud_edition() -> bool:
+    from edition import Edition, edition_from_env
+
+    try:
+        return edition_from_env(os.environ) is Edition.CLOUD
+    except RuntimeError:
+        return False
+
+
+def _run_retention_expiry_steps(
+    db: Session, *, now: datetime, firebase_user_admin=None
+) -> dict[str, int]:
+    """Three independent daily clean-ups. Each has its own try/except, so one
+    failing never stops the others, and none of them raises: a failure is
+    logged by exception class only (never a message that could carry a row
+    value, uid or e-mail) and counted as 0.
+
+    * finished `stripe_events` rows older than 180 days are deleted;
+    * the User-Agent is removed from `audit_logs` rows older than 90 days;
+    * stale unverified Firebase accounts are removed (cloud only; honours
+      ``PORTFYL_FIREBASE_UNVERIFIED_CLEANUP``, default a counting-only dry run).
+    """
+    import retention
+
+    counts = {
+        "stripe_events_purged": 0,
+        "audit_user_agents_stripped": 0,
+        "firebase_unverified_eligible": 0,
+        "firebase_unverified_deleted": 0,
+        "firebase_unverified_errors": 0,
+    }
+    try:
+        counts["stripe_events_purged"] = retention.purge_stripe_events(db, now=now)
+        db.commit()
+    except Exception as exc:  # noqa: BLE001 - must not stop the other clean-ups
+        db.rollback()
+        log.warning("stripe_events purge failed error=%s", type(exc).__name__)
+    try:
+        counts["audit_user_agents_stripped"] = retention.purge_audit_user_agents(
+            db, now=now
+        )
+        db.commit()
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        log.warning("audit user-agent purge failed error=%s", type(exc).__name__)
+
+    mode = _firebase_unverified_cleanup_mode()
+    if mode != "off" and _is_cloud_edition():
+        try:
+            import firebase_unverified_cleanup
+
+            result = firebase_unverified_cleanup.cleanup_unverified_firebase_users(
+                db, now=now, admin=firebase_user_admin, dry_run=(mode != "on"),
+            )
+            counts["firebase_unverified_eligible"] = result["eligible"]
+            counts["firebase_unverified_deleted"] = result["deleted"]
+            counts["firebase_unverified_errors"] = result["errors"]
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            log.warning(
+                "firebase unverified cleanup failed error=%s", type(exc).__name__
+            )
+    log.info(
+        "retention_expiry stripe_events=%d audit_user_agents=%d "
+        "firebase_unverified_mode=%s firebase_unverified_eligible=%d "
+        "firebase_unverified_deleted=%d firebase_unverified_errors=%d",
+        counts["stripe_events_purged"],
+        counts["audit_user_agents_stripped"],
+        mode if _is_cloud_edition() else "not_cloud",
+        counts["firebase_unverified_eligible"],
+        counts["firebase_unverified_deleted"],
+        counts["firebase_unverified_errors"],
+    )
+    return counts
+
+
 async def account_deletion_cleanup_pass(
     db: Session,
     now: datetime | None = None,
     *,
     identity_admin=None,
+    firebase_user_admin=None,
 ) -> list[dict]:
     """Execute explicit workspace-deletion requests whose grace period ended.
 
@@ -1303,6 +1399,10 @@ async def account_deletion_cleanup_pass(
     workspace, and is safe to retry. Any per-workspace failure keeps this
     recurring job's heartbeat stale so monitoring and Scheduler retries expose
     the incomplete pass.
+
+    It also runs the three time-limit clean-ups of
+    :func:`_run_retention_expiry_steps` (Stripe receipts, audit User-Agents,
+    unverified Firebase accounts), which never fail the pass.
     """
     from account_deletion import purge_due_workspace_deletions
     from data_retention import cleanup_retained_operational_data
@@ -1369,8 +1469,18 @@ async def account_deletion_cleanup_pass(
         retention["dividend_notifications"],
         retention["broker_sync_events"],
     )
+    # After everything that can fail the pass (and the commits above), so the
+    # slow Firebase listing never holds a transaction and never changes the
+    # outcome of the erasure work.
+    expiry = _run_retention_expiry_steps(
+        db,
+        now=now or datetime.now(timezone.utc),
+        firebase_user_admin=firebase_user_admin,
+    )
     if summary["errors"]:
         raise RuntimeError(
             f"account deletion cleanup completed with {summary['errors']} error(s)"
         )
-    return [{"purged": summary["purged"]}] if summary["purged"] else []
+    entry: dict[str, int] = {"purged": summary["purged"]} if summary["purged"] else {}
+    entry.update({key: value for key, value in expiry.items() if value})
+    return [entry] if entry else []

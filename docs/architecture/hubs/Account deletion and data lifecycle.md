@@ -21,6 +21,7 @@ This area decides how long data lives and how a person can take it with them or 
 - **UI.** [[components.DataPrivacySettings]] (in [[pages.Settings]]) shows the JSON and CSV export buttons and the delete flow, with the typed name, re-login and a 10 second countdown. The warning also says that database backups can hold deleted data for up to 7 days (Neon keeps 6 hours today, verified 2026-12-06; 7 days is the promised cap, which also limits any future backup export kept outside Neon) and that the payment partner, e-mail provider and (with consent) analytics keep their own records.
 - **Legacy requests.** Requests scheduled under the old 30-day rule are still finished by `purge_due_workspace_deletions`, run by the daily `account_deletion_cleanup` job ([[jobs]], [[routers.internal_jobs]]) and also available as the command [[purge_account_deletions]]. `DELETE /api/account/deletion` cancels such a request. Nothing creates new ones.
 - **Retention.** The same daily job calls [[data_retention]] `cleanup_retained_operational_data`: invalid sessions after 30 days, usage reservations and notification outbox rows after 90 days, dividend notifications after 400 days, sync staging after 14 days (review details 90 days), at most 10,000 rows per category per run. It also purges trial guard records (see [[Free trial]]).
+- **Time-limited records.** After the retention sweep the same job runs three independent steps ([[jobs]] `_run_retention_expiry_steps`, each in its own try/except): [[retention]] `purge_stripe_events` (finished receipts after 180 days), [[retention]] `purge_audit_user_agents` (User-Agent removed from audit rows after 90 days; needs the grants of migration 0034 and walks workspaces and users under forced RLS) and [[firebase_unverified_cleanup]] (unverified Firebase accounts after 30 days, cloud only, mode set by `PORTFYL_FIREBASE_UNVERIFIED_CLEANUP`: `off`, `dry_run` default, `on`). Erasing a user's last workspace also deletes their `beta_invites` row.
 - **Demo cleanup.** [[demo_cleanup]] removes the onboarding sample portfolio once a real broker account is connected, unless the user added their own data to it.
 - **Import undo.** [[import_undo]] saves a workspace-scoped, single-use snapshot of the portfolio before each CSV import and restores it within `UNDO_WINDOW` (24 hours). See [[Onboarding and CSV import]].
 
@@ -33,6 +34,8 @@ This area decides how long data lives and how a person can take it with them or 
 - [[erasure_records]]: ID-only erasure records, written with every erasure and purged after 30 days
 - [[stripe_erasure]]: deletes the Stripe customer of an erased account
 - [[data_retention]]: bounded operational cleanup
+- [[retention]]: Stripe receipt and audit User-Agent time limits
+- [[firebase_unverified_cleanup]]: unverified Firebase account cleanup
 - [[demo_cleanup]]: sample-data removal
 - [[import_undo]]: 24-hour undo snapshots
 - [[firebase_identity]]: `delete_user` for the identity side
