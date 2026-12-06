@@ -21,6 +21,7 @@ Narrow Firebase Admin boundary used only during identity exchange.
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/free-tier-limits]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]

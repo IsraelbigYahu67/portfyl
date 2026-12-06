@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/routers/auth.py` (780 lines)
+**Source:** `backend/routers/auth.py` (784 lines)
 **API prefix:** `/api/auth`
 
 ## Endpoints
@@ -57,6 +57,7 @@ generated: true
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/2026-12-06-legal-review/overeni/README]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]

@@ -47,6 +47,7 @@ generated: true
 - [[universes]]
 
 ## Mentioned in docs
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]

@@ -90,6 +90,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/data-processing-inventory]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[operations/billing-verification-2026-09-05]]
 - [[operations/free-tier-limits]]

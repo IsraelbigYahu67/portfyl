@@ -25,3 +25,6 @@ Cloud-only referral API: the signed-in user's own link and counts.
 - [[rate_limit]]
 - [[referrals]]
 - [[tenancy]]
+
+## Mentioned in docs
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]

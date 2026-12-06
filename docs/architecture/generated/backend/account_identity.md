@@ -17,4 +17,5 @@ Deterministic, non-reversible upstream broker account identity.
 **Source:** `backend/account_identity.py` (50 lines)
 
 ## Mentioned in docs
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]

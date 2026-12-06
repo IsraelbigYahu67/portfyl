@@ -60,6 +60,7 @@ Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and th
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/2026-12-06-legal-review/overeni/README]]
 - [[compliance/data-processing-inventory]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/billing-verification-2026-09-05]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]

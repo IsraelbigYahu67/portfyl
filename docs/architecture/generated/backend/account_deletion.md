@@ -48,6 +48,7 @@ Verified, immediate workspace (and, with its last workspace, account) deletion.
 - [[compliance/2026-12-06-legal-review/overeni/README]]
 - [[compliance/data-processing-inventory]]
 - [[compliance/private-test-retention-policy]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/withdrawal-refund]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/o-nas]]

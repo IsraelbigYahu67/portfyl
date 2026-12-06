@@ -563,7 +563,11 @@ def exchange_session(
         target_type="user",
         target_id=str(user.id),
         metadata={
-            "user_agent": request.headers.get("User-Agent") or "",
+            # Coarse family + major version, never the raw header (data
+            # minimisation); `retention.purge_audit_user_agents` drops it later.
+            "user_agent": session_devices.audit_user_agent(
+                request.headers.get("User-Agent")
+            ),
             "provider": identity.sign_in_provider or "unknown",
         },
     )

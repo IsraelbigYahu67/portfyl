@@ -25,3 +25,4 @@ Invitation-only admission for the cloud beta.
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]

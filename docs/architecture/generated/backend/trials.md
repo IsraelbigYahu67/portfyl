@@ -39,6 +39,7 @@ The free Pro trial: grant, abuse guards, lookup and purge.
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/data-processing-inventory]]
 - [[compliance/trial-fingerprint-balancing-test]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/billing-verification-2026-09-05]]
 - [[operations/press-fact-sheet]]
 - [[seo/content-drafts/comparison-notes]]

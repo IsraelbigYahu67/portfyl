@@ -14,4 +14,7 @@ generated: true
 Short, dependency-free labels for a session's User-Agent and country.
 
 **Hub:** [[Backend]]
-**Source:** `backend/session_devices.py` (68 lines)
+**Source:** `backend/session_devices.py` (100 lines)
+
+## Mentioned in docs
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]

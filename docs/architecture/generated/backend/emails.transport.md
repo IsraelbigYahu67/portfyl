@@ -24,5 +24,6 @@ E-mail transports: Brevo over HTTP (with a health flag) and a console stand-in.
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/data-processing-inventory]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/free-tier-limits]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

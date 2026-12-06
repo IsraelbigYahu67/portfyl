@@ -18,5 +18,6 @@ Wake the cloud broker_backfill job now instead of at its next hourly tick.
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

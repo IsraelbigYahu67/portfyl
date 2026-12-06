@@ -18,4 +18,5 @@ Client for SEC EDGAR's public filing archive.
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]

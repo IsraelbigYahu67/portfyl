@@ -22,5 +22,6 @@ Minimal sync OpenFIGI v3 /mapping client.
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]

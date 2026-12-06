@@ -24,4 +24,5 @@ Read-only comparison of the ledger's open quantities with the broker's current p
 - [[broker_positions (table)]]
 
 ## Mentioned in docs
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]

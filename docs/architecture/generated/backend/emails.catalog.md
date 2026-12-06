@@ -20,6 +20,7 @@ E-mail copy model: kinds, content shape, languages, English source copy.
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/free-tier-limits]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]

@@ -28,4 +28,5 @@ Best-effort billing e-mails and the data they need (cloud only).
 - [[subscriptions (table)]]
 
 ## Mentioned in docs
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]

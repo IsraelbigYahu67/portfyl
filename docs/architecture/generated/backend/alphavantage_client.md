@@ -21,4 +21,5 @@ Client for Alpha Vantage's free REST API -- used only for the on-demand Congress
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]

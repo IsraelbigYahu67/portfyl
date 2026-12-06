@@ -24,5 +24,6 @@ Security audit trail helpers.
 - [[audit_logs (table)]]
 
 ## Mentioned in docs
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]

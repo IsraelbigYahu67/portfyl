@@ -25,3 +25,6 @@ What a downgrade takes away, shown to the owner before they confirm it.
 - [[portfolios (table)]]
 - [[price_alerts (table)]]
 - [[watchlists (table)]]
+
+## Mentioned in docs
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]

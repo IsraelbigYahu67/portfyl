@@ -35,3 +35,4 @@ The referral program (cloud edition, behind `PORTFYL_REFERRALS_ENABLED`).
 - [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[compliance/2026-12-06-legal-review/05-marketing]]
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]

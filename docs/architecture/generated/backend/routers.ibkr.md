@@ -47,6 +47,7 @@ generated: true
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/press-fact-sheet]]
 - [[research/2026-10-16-broker-integrations]]
 - [[seo/content-drafts/o-nas]]

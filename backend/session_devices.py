@@ -26,6 +26,17 @@ _OSES = (
     ("macOS", re.compile(r"Mac OS X|Macintosh")),
     ("Linux", re.compile(r"Linux")),
 )
+# Where each browser family keeps its major version. Safari's is the
+# `Version/` token; every other family has its own marker.
+_VERSIONS = {
+    "Edge": re.compile(r"Edg(?:e|A|iOS)?/(\d{1,4})"),
+    "Opera": re.compile(r"OPR/(\d{1,4})"),
+    "Samsung Internet": re.compile(r"SamsungBrowser/(\d{1,4})"),
+    "Firefox": re.compile(r"(?:Firefox|FxiOS)/(\d{1,4})"),
+    "Chrome": re.compile(r"(?:Chrome|CriOS)/(\d{1,4})"),
+    "Safari": re.compile(r"Version/(\d{1,4})"),
+}
+AUDIT_USER_AGENT_MAX = 64
 UNKNOWN = "Unknown"
 _COUNTRY = re.compile(r"^[A-Z]{2}$")
 # Cloudflare: XX = unknown, T1 = Tor.
@@ -57,6 +68,27 @@ def device_label(user_agent: str | None) -> str:
     if browser == UNKNOWN:
         return os_name
     return f"{browser} on {os_name}"
+
+
+def audit_user_agent(user_agent: str | None) -> str:
+    """Coarse form stored in the audit log instead of the raw header.
+
+    "Chrome 131 / Windows": browser family, major version and OS family only,
+    at most `AUDIT_USER_AGENT_MAX` characters. Nothing that could single out a
+    device (build numbers, device models, extensions) survives. An unknown
+    browser and OS give "" so no free-form header text is ever kept.
+    """
+    ua = (user_agent or "")[:512]
+    browser, os_name = device_family(ua)
+    if browser == UNKNOWN and os_name == UNKNOWN:
+        return ""
+    parts = []
+    if browser != UNKNOWN:
+        version = _VERSIONS[browser].search(ua)
+        parts.append(f"{browser} {version.group(1)}" if version else browser)
+    if os_name != UNKNOWN:
+        parts.append(os_name)
+    return " / ".join(parts)[:AUDIT_USER_AGENT_MAX]
 
 
 def normalize_country(value: str | None) -> str | None:

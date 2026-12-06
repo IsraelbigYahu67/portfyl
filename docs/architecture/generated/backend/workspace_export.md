@@ -52,6 +52,7 @@ Versioned, allow-listed workspace data portability export.
 - [[compliance/2026-12-06-legal-review/01-podminky]]
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[compliance/data-processing-inventory]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-09-07-portfyl-public-trust-compliance]]

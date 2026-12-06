@@ -43,6 +43,7 @@ eToro connection via the Public API with the user's personal (Read) key.
 - [[transactions (table)]]
 
 ## Mentioned in docs
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/press-fact-sheet]]
 - [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]

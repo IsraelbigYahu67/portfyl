@@ -24,6 +24,7 @@ Bounded, cached access to yfinance ``.info``.
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/sledovani-dividend]]

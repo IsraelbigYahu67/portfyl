@@ -38,6 +38,7 @@ generated: true
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[compliance/data-processing-inventory]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/free-tier-limits]]
 - [[operations/onboarding-funnel]]
 - [[operations/posthog-activation-analytics]]

@@ -76,6 +76,7 @@ generated: true
 - [[transactions (table)]]
 
 ## Mentioned in docs
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[research/t212-corporate-action-encoding]]

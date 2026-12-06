@@ -22,5 +22,6 @@ Opt-in via VITE_SENTRY_DSN, a no-op without it. The SDK itself is loaded with a 
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[compliance/data-processing-inventory]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/free-tier-limits]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
