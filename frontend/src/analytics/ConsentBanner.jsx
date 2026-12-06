@@ -38,7 +38,9 @@ export default function ConsentBanner({ language }) {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button type="button" onClick={rejectAnalytics} className="btn-ghost text-sm text-ink">
+          {/* Same class on both buttons: refusing must look exactly as easy as
+              accepting (EDPB Guidelines 03/2022, cookie-banner taskforce 2023). */}
+          <button type="button" onClick={rejectAnalytics} className="btn-primary text-sm bg-brand-dim">
             {t.reject}
           </button>
           <button type="button" onClick={acceptAnalytics} className="btn-primary text-sm bg-brand-dim">
