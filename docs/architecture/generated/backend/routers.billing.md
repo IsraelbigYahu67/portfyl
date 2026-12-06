@@ -14,7 +14,7 @@ generated: true
 Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and the Stripe webhook.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `backend/routers/billing.py` (757 lines)
+**Source:** `backend/routers/billing.py` (762 lines)
 **API prefix:** `/api/billing`
 
 ## Endpoints

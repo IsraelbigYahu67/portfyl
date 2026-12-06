@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `frontend/src/components/billing/` (715 lines)
+**Source:** `frontend/src/components/billing/` (729 lines)
 
 ## Files
 - `frontend/src/components/billing/CloudShell.jsx`

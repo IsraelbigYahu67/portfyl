@@ -511,10 +511,47 @@ user is deleted once it is older than 30 days
 this period, so change both together). It needs no Scheduler entry of its own,
 no migration and no env flag, logs `terms_acceptance_pending_purge deleted=N`,
 and never touches a row linked to a user. The Firebase identity of such an
-unverified registration is *not* removed by it: an abandoned, never-verified
-Firebase account has to be cleaned from the Firebase Console (Authentication,
-look for accounts with an unverified e-mail and no sign-in) until an automated
-purge exists.
+unverified registration is removed by a separate step of the same daily job,
+described next.
+
+#### Three retention steps in the daily job (migration 0034)
+
+The same `account_deletion_cleanup` job now also does three small clean-ups.
+Each runs on its own, so one failing never stops the others or fails the job;
+a failure shows in the log by error class only.
+
+1. **Stripe receipts.** Finished webhook receipts (`stripe_events` with status
+   `processed` or `ignored`) older than 180 days are deleted. Open or failed
+   ones are never touched.
+2. **Audit User-Agent.** The browser/OS label is removed from audit-log rows
+   older than 90 days. The audit event itself (who, what, when) stays.
+3. **Unverified Firebase accounts.** Firebase accounts whose e-mail was never
+   confirmed, that are older than 30 days, have not signed in during those 30
+   days and have no Portfyl user are deleted (cloud edition only). This step
+   obeys `PORTFYL_FIREBASE_UNVERIFIED_CLEANUP`:
+   - `dry_run` (the default when unset): counts only, deletes nothing;
+   - `on`: really deletes (at most 500 per run);
+   - `off`: skips the step.
+
+   Start with the default. After the first deploy read the log line
+   `retention_expiry ... firebase_unverified_eligible=N` (and
+   `firebase_unverified_cleanup listed=... eligible=...`); if N looks like
+   the abandoned sign-ups you expect, set the variable to `on`
+   (`gcloud run services update $SERVICE --region=$REGION --update-env-vars=PORTFYL_FIREBASE_UNVERIFIED_CLEANUP=on`).
+   A misspelt value counts as `dry_run`. Logs carry counts only, never uids or
+   e-mail addresses.
+
+**Order of work:** migration `0034_retention_grants` must run **before** the
+service deploy, via the migration Job in step 5. It only adds two database
+rights for the runtime role (delete on `stripe_events`, update of the
+`metadata` column of `audit_logs`) and is safe while older instances still
+serve. The new service version refuses to start until the database is at
+this revision, so skipping the migration shows up at once, not as a silent
+failure.
+
+Deleting an account (its last workspace) also deletes the user's private-beta
+invite row (`beta_invites`, matched by e-mail). Other invites are not purged by
+age: that retention is still an open owner decision.
 For `portfyl-broker-backfill`, connect a disposable T212 demo account and
 confirm `gcloud scheduler jobs run portfyl-broker-backfill --location=$REGION`
 logs a `broker_backfill pass: N event(s)` line tagged with a
