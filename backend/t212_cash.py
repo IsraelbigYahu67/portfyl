@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import money
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 
@@ -132,7 +133,7 @@ def map_cash_event(item: dict) -> CashRow | ZeroCash | UnsupportedCash:
     utc = when.astimezone(timezone.utc)
     return CashRow(
         type=ledger_type,
-        amount=round(abs(amount), 6),
+        amount=money.round_precise(abs(amount)),
         currency=currency,
         executed_at=utc,
         date=utc.date(),

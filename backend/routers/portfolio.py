@@ -32,6 +32,7 @@ from entitlements import (
 from models import BrokerConnection, BrokerSyncRun, Portfolio, TradeNote, Transaction
 from cash_ledger import TRADE_TYPES, POSITION_TYPES, signed_cash
 from schemas import TransactionCreate, TransactionResponse
+import money
 from fx import fetch_fx_to_czk, bulk_fetch_fx, normalize_currency, subunit
 from routers.portfolios import require_portfolio
 from ticker_map import yf_symbol
@@ -210,7 +211,7 @@ def _normalize_t212_detailed(df: pd.DataFrame) -> tuple[list[dict], int, list[st
             leg = "open" if action_lc.endswith("open") else "close"
             currency = normalize_currency(_t212_str(row, "currency (price / share)", "USD"))
             rate = _t212_num(row, "exchange rate")
-            fx_to_czk = 1.0 if currency == "CZK" else (1.0 / rate if rate else None)
+            fx_to_czk = money.t212_split_fx(currency, rate)
             split_row = {
                 "ticker": ticker,
                 "name": _t212_str(row, "name", ticker),
@@ -309,20 +310,12 @@ def _normalize_t212_detailed(df: pd.DataFrame) -> tuple[list[dict], int, list[st
         currency = normalize_currency(_t212_str(row, "currency (price / share)", "USD"))
         rate = _t212_num(row, "exchange rate")
 
-        # fx_to_czk: exact from the export rather than a yfinance lookup.
-        # Trades quote `Exchange rate` as price-ccy per 1 CZK (~0.048 for USD);
-        # dividends quote it inverted, CZK per 1 price-ccy (~21) -- for those,
-        # Total / (shares*price) reproduces it exactly, fees don't apply.
-        fx_to_czk = None
-        if currency == "CZK" or total_ccy != "CZK":
-            fx_to_czk = 1.0 if currency == "CZK" else None
-        elif txn_type == "dividend":
-            if total and shares and price:
-                fx_to_czk = abs(total) / (shares * price)
-            elif rate:
-                fx_to_czk = rate
-        elif rate:
-            fx_to_czk = 1.0 / rate
+        # fx_to_czk: exact from the export rather than a yfinance lookup
+        # (the T212 conventions are documented in money.t212_trade_fx).
+        fx_to_czk = money.t212_trade_fx(
+            currency=currency, total_currency=total_ccy, txn_type=txn_type,
+            total=total, shares=shares, price=price, exchange_rate=rate,
+        )
 
         rows.append({
             "ticker": ticker,
@@ -795,57 +788,16 @@ def _live_fx_to_czk(currency: str, cache: dict) -> float:
     return rate
 
 
-class _DisplayFx:
-    """Converts money booked on a past date into the display currency at the
-    rate of that date, pivoting through CZK:
-
-        amount x (its ccy -> CZK on the date) / (display -> CZK on the date)
-
-    The first leg is the transaction's own `fx_to_czk` snapshot; the second
-    comes from one batched daily history. An amount already in the display
-    currency is never converted, so a US stock in the USD view is pure
-    dollars: its return is the stock's own, untouched by the koruna. In the
-    CZK view the second leg is 1, i.e. exactly the per-transaction snapshot.
-    Today's value is converted at live rates by the callers, as before."""
+class _DisplayFx(money.DisplayFx):
+    """`money.DisplayFx` wired to this module's live-rate and history lookups
+    (resolved at call time, so they stay patchable here)."""
 
     def __init__(self, display_ccy: str, transactions, live_cache: dict | None = None):
-        self.display = normalize_currency(display_ccy)
-        self._live = live_cache if live_cache is not None else {}
-        self.live_display_to_czk = _live_fx_to_czk(self.display, self._live)
-        self._hist: dict = {}
-        if self.display == "CZK":
-            return
-        dates = {
-            t.date for t in transactions
-            if t.date and (
-                normalize_currency(t.currency) != self.display
-                or normalize_currency(getattr(t, "cash_currency", None),
-                                      default=self.display) != self.display
-            )
-        }
-        if dates:
-            try:
-                self._hist = bulk_fetch_fx((self.display, d) for d in dates)
-            except Exception:
-                self._hist = {}  # no history: degrade to today's display rate
-
-    def _display_to_czk_on(self, on) -> float:
-        if self.display == "CZK":
-            return 1.0
-        return self._hist.get((self.display, on)) or self.live_display_to_czk
-
-    def rate(self, ccy: str | None, on, snapshot_to_czk: float | None = None) -> float:
-        src = normalize_currency(ccy)
-        if src == self.display:
-            return 1.0
-        if src == "CZK":
-            src_to_czk = 1.0
-        elif snapshot_to_czk:
-            src_to_czk = snapshot_to_czk
-        else:
-            # No rate stored with the row: today's cross rate is all we have.
-            return _live_fx_to_czk(src, self._live) / self.live_display_to_czk
-        return src_to_czk / self._display_to_czk_on(on)
+        super().__init__(
+            display_ccy, transactions, live_cache,
+            live_rate=lambda ccy, cache: _live_fx_to_czk(ccy, cache),
+            history=lambda pairs: bulk_fetch_fx(pairs),
+        )
 
 
 @router.get("/transactions", response_model=List[TransactionResponse])
@@ -969,7 +921,7 @@ def create_transaction(
         fx_to_czk=fx,
         # Manual trades settle from the CZK cash pile like imported ones; without
         # a rate we leave settlement unset and signed_cash falls back to native.
-        cash_amount=round(txn.shares * txn.price * fx, 2) if fx else None,
+        cash_amount=money.settlement_cash_amount(txn.shares, txn.price, fx),
         cash_currency="CZK" if fx else None,
         workspace_id=portfolio.workspace_id,
         portfolio_id=portfolio.id,
@@ -1086,21 +1038,12 @@ def preview_import_csv(
 
 def _prepare_import_transactions(rows: list[dict], portfolio: Portfolio) -> list[Transaction]:
     prepared_rows = [dict(row) for row in rows]
-    fx_needed = {
-        (row["currency"], row["date"])
-        for row in prepared_rows
-        if not row.get("fx_to_czk")
-    }
-    fx_map = bulk_fetch_fx(fx_needed)
+    fx_map = bulk_fetch_fx(money.missing_fx_keys(prepared_rows))
     prepared: list[Transaction] = []
     errors: list[str] = []
     for row in prepared_rows:
         try:
-            if not row.get("fx_to_czk"):
-                currency = normalize_currency(row["currency"])
-                row["fx_to_czk"] = (
-                    1.0 if currency == "CZK" else fx_map.get((currency, row["date"]))
-                )
+            money.fill_missing_fx([row], fx_map)
             prepared.append(Transaction(
                 **row,
                 workspace_id=portfolio.workspace_id,
@@ -1461,14 +1404,11 @@ def import_csv(
     # behind (previously the delete was committed up-front).
     # Backfill FX only where the normaliser couldn't derive an exact rate from
     # the file itself (T212 rows carry their own; CZK rows are 1.0).
-    fx_needed = {(r["currency"], r["date"]) for r in new_rows if not r.get("fx_to_czk")}
-    fx_map = bulk_fetch_fx(fx_needed)
+    fx_map = bulk_fetch_fx(money.missing_fx_keys(new_rows))
     prepared: list[Transaction] = []
     for r in new_rows:
         try:
-            if not r.get("fx_to_czk"):
-                ccy = normalize_currency(r["currency"])
-                r["fx_to_czk"] = 1.0 if ccy == "CZK" else fx_map.get((ccy, r["date"]))
+            money.fill_missing_fx([r], fx_map)
             r["source"] = "t212_csv" if fmt == "Trading 212" else "csv"
             prepared.append(Transaction(
                 **r, workspace_id=portfolio.workspace_id, portfolio_id=portfolio.id,
@@ -1937,7 +1877,7 @@ def _normalize_dividend_row(
     return {
         "ticker": ticker,
         "name": name,
-        "shares": round(float(shares), 8),
+        "shares": money.round_qty(float(shares)),
         "currency": currency,
         "dividend_rate": round(rate, 4) if rate else None,
         "dividend_yield": round(quoted_yield, 2) if quoted_yield else None,

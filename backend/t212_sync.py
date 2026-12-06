@@ -40,6 +40,7 @@ from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+import money
 from fx import bulk_fetch_fx, normalize_currency
 from models import (
     BrokerConnection,
@@ -1484,7 +1485,7 @@ def _finalize_dividend_event(event: BrokerSyncEvent, run: BrokerSyncRun):
     # a fabricated receipt or silently marking this event as handled.
     raw_amount = item.get("amount")
     try:
-        net_amount = round(abs(float(raw_amount)), 6)
+        net_amount = money.round_precise(abs(float(raw_amount)))
     except (TypeError, ValueError) as exc:
         raise ValueError("Trading 212 dividend paid amount is unavailable") from exc
     if not math.isfinite(net_amount) or net_amount <= 0:
@@ -1747,7 +1748,7 @@ def finalize_run(db: Session, run: BrokerSyncRun, portfolio: Portfolio) -> Final
             continue
         keys = _dedup_keys(t.ticker, t.date, t.type, t.shares, t.price)
         if t.type == "dividend":
-            keys |= _dedup_keys(t.ticker, t.date, "dividend", round(t.shares * t.price, 6))
+            keys |= _dedup_keys(t.ticker, t.date, "dividend", money.round_precise(t.shares * t.price))
         unmatched_legacy_keys.append(keys)
 
     orders_imported = orders_dup = orders_non_trade = orders_invalid = 0
@@ -1831,7 +1832,7 @@ def finalize_run(db: Session, run: BrokerSyncRun, portfolio: Portfolio) -> Final
         dedup_keys = (
             _dedup_keys(txn.ticker, txn.date, txn.type, txn.shares, txn.price)
             if txn.type != "dividend"
-            else _dedup_keys(txn.ticker, txn.date, "dividend", round(txn._native_cash_amount, 6))
+            else _dedup_keys(txn.ticker, txn.date, "dividend", money.round_precise(txn._native_cash_amount))
         )
         legacy_match = next((i for i, keys in enumerate(unmatched_legacy_keys)
                              if dedup_keys & keys), None)
@@ -1864,14 +1865,14 @@ def finalize_run(db: Session, run: BrokerSyncRun, portfolio: Portfolio) -> Final
     for t in (*new_txns, *revised_copies):
         ccy = t._native_cash_currency
         price_ccy = normalize_currency(t.currency)
-        price_fx = 1.0 if price_ccy == "CZK" else fx_map.get((price_ccy, t.date))
-        cash_fx = 1.0 if ccy == "CZK" else fx_map.get((ccy, t.date))
+        price_fx = money.lookup_fx(fx_map, price_ccy, t.date)
+        cash_fx = money.lookup_fx(fx_map, ccy, t.date)
         if price_fx:
             t.fx_to_czk = price_fx
         if getattr(t, "_is_cash_row", False):
             continue  # denominated by amount/currency; no separate settlement
         if cash_fx:
-            t.cash_amount = round(t._native_cash_amount * cash_fx, 2)
+            t.cash_amount = money.native_cash_to_czk(t._native_cash_amount, cash_fx)
             t.cash_currency = "CZK"
         else:
             # The provider's paid/settled amount is still exact in its native
@@ -1899,8 +1900,8 @@ def finalize_run(db: Session, run: BrokerSyncRun, portfolio: Portfolio) -> Final
         if mapped.fx_to_czk is not None:
             existing_row.fx_to_czk = mapped.fx_to_czk
         elif date_moved:
-            # No rate for the new date yet; the startup backfill fills it in
-            # rather than leaving the old date's rate on the row.
+            # No rate for the new date yet; it is valued at today's rate when
+            # read (see money.py) rather than keeping the old date's rate.
             existing_row.fx_to_czk = None
     if revisions:
         reapply_recorded_splits(

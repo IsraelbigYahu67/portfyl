@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Iterable, Mapping
 
+import money
 from models import BrokerPosition
 
 # Shares. Matches the open-position epsilon in routers.portfolio._build_holdings;
@@ -92,9 +93,9 @@ def reconcile_positions(
         different.append({
             "ticker": ticker,
             "provider_tickers": provider_tickers.get(ticker, []),
-            "broker_quantity": round(broker, 8),
-            "ledger_quantity": round(ledger, 8),
-            "difference": round(difference, 8),
+            "broker_quantity": money.round_qty(broker),
+            "ledger_quantity": money.round_qty(ledger),
+            "difference": money.round_qty(difference),
             "direction": direction,
             "likely_causes": causes,
         })

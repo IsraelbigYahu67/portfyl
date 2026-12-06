@@ -19,6 +19,7 @@ from tenancy import PortfolioScope, require_portfolio_scope
 from ticker_map import yf_symbol
 from transaction_ordering import chronological_key
 from routers.portfolio import _xirr, _live_to_usd, _received_dividend_in_currency
+import money
 import market_data
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
@@ -433,10 +434,10 @@ def _compute_capital_gains(transactions: list, tax_year: int | None = None):
                 "ticker": txn.ticker,
                 "sell_date": txn.date.isoformat(),
                 "buy_date": lot["date"].isoformat(),
-                "shares": round(sold_from_lot, 8),
-                "cost_basis": round(cost_basis, 6),
-                "proceeds": round(proceeds, 6),
-                "gain": round(gain, 6),
+                "shares": money.round_qty(sold_from_lot),
+                "cost_basis": money.round_precise(cost_basis),
+                "proceeds": money.round_precise(proceeds),
+                "gain": money.round_precise(gain),
                 "gain_pct": None if abs(cost_basis) < 0.005 else round(gain / cost_basis * 100, 2),
                 "holding_days": holding_days,
                 "term": "long" if is_long_term else "short",
@@ -444,9 +445,9 @@ def _compute_capital_gains(transactions: list, tax_year: int | None = None):
                 # be None if any FX rate is missing.
                 "cz_exempt_time_test": cz_exempt_time_test,
                 "cz_exempt_date": first_exempt_day.isoformat(),
-                "cost_basis_czk": round(cost_basis_czk, 6) if cost_basis_czk is not None else None,
-                "proceeds_czk": round(proceeds_czk, 6) if proceeds_czk is not None else None,
-                "gain_czk": round(gain_czk, 6) if gain_czk is not None else None,
+                "cost_basis_czk": money.round_precise(cost_basis_czk) if cost_basis_czk is not None else None,
+                "proceeds_czk": money.round_precise(proceeds_czk) if proceeds_czk is not None else None,
+                "gain_czk": money.round_precise(gain_czk) if gain_czk is not None else None,
                 "_gain_raw": gain,
                 "_cost_basis_czk_raw": cost_basis_czk,
                 "_proceeds_czk_raw": proceeds_czk,
@@ -659,10 +660,10 @@ def _compute_unrealized_gains(transactions: list):
             unrealized.append({
                 "ticker": ticker,
                 "buy_date": lot["date"].isoformat(),
-                "shares": round(lot["remaining"], 8),
-                "cost_basis": round(cost_basis, 6),
-                "market_value": round(market_value, 6),
-                "unrealized_gain": round(gain, 6),
+                "shares": money.round_qty(lot["remaining"]),
+                "cost_basis": money.round_precise(cost_basis),
+                "market_value": money.round_precise(market_value),
+                "unrealized_gain": money.round_precise(gain),
                 "gain_pct": None if abs(cost_basis) < 0.005 else round(gain / cost_basis * 100, 2),
                 "holding_days": holding_days,
                 "term": "long" if holding_days > 365 else "short",
