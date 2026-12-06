@@ -15,6 +15,7 @@ import EtoroConnectionCard from "../components/settings/EtoroConnectionCard";
 import IBKRConnectionCard from "../components/settings/IBKRConnectionCard";
 import PreferencesSettings from "../components/settings/PreferencesSettings";
 import PortfolioDataManagement from "../components/settings/PortfolioDataManagement";
+import AccountCredentialsCard from "../components/settings/AccountCredentialsCard";
 import SessionsCard from "../components/settings/SessionsCard";
 import T212ApiGuide from "../components/settings/T212ApiGuide";
 import SettingsSectionNav, { SETTINGS_SECTIONS } from "../components/settings/SettingsSectionNav";
@@ -353,6 +354,7 @@ function SecuritySettings({ headingRef }) {
   return (
     <section aria-labelledby="settings-security-heading" className="space-y-6">
       <SectionHeading id="settings-security-heading" headingRef={headingRef} description={t("Review the devices signed in to your account and sign out any you don't recognise.")}>{t("Security")}</SectionHeading>
+      <AccountCredentialsCard />
       <SessionsCard />
     </section>
   );

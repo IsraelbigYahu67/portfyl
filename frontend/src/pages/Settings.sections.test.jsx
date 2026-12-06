@@ -91,6 +91,8 @@ it("shows the signed-in devices card in the Security section (/settings?section=
   });
   mount("/settings?section=security");
   expect(await screen.findByRole("heading", { level: 2, name: "Security" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 3, name: "Sign-in details" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Change password" })).toBeInTheDocument();
   expect(await screen.findByRole("heading", { level: 3, name: "Signed-in devices" })).toBeInTheDocument();
   expect(await screen.findByText("Chrome on Windows")).toBeInTheDocument();
   expect(mocks.apiGet).toHaveBeenCalledWith("/auth/sessions");
