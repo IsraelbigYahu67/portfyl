@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { fetchTransactionsPage, createTransaction, deleteTransaction, fetchAllTradeNotes } from "../api";
+import { fetchTransactionsPage, createTransaction, deleteTransaction, fetchAllTradeNotes, upsertTradeNote } from "../api";
 import { Plus, Trash2, X, StickyNote } from "lucide-react";
 import { useCurrency, usePortfolio } from "../App";
 import { TickerLink } from "../components/StockDetail";
@@ -193,14 +193,56 @@ export default function Transactions() {
   const { data: allNotes = [] } = useQuery({ queryKey: ["trade-notes-all"], queryFn: fetchAllTradeNotes });
   const notesMap = Object.fromEntries(allNotes.map((n) => [n.transaction_id, n]));
 
+  const refreshLedger = () => {
+    ["holdings", "summary", "heatmap", "performance"].forEach((k) =>
+      qc.invalidateQueries({ queryKey: [k] })
+    );
+    qc.invalidateQueries({ queryKey: ["transactions"] });
+    qc.invalidateQueries({ queryKey: ["trade-notes-all"] });
+  };
+
+  // Undo of a delete (audit 150) needs no server support: only manual
+  // transactions can be deleted one by one, and they carry nothing but the
+  // fields the add form sets, so the same transaction is simply created again
+  // (it gets a new id), together with its trade note if it had one.
+  const undoMut = useMutation({
+    mutationFn: async ({ txn, portfolioId, note }) => {
+      const restored = await createTransaction({
+        ticker: txn.ticker,
+        type: txn.type,
+        shares: txn.shares,
+        price: txn.price,
+        currency: txn.currency,
+        date: txn.date,
+        notes: txn.notes ?? null,
+      }, portfolioId);
+      if (note?.content) {
+        await upsertTradeNote(restored.id, {
+          content: note.content,
+          tags: note.tags ?? null,
+          sentiment: note.sentiment ?? null,
+        }, portfolioId).catch(() => {
+          // The transaction is back; a note that cannot be restored is not worth failing the undo.
+        });
+      }
+      return restored;
+    },
+    onSuccess: () => {
+      refreshLedger();
+      toast.success(t("Transaction restored"));
+    },
+    onError: (err) =>
+      toast.error(err.response?.data?.detail || t("Could not restore the transaction")),
+  });
+
   const delMut = useMutation({
     mutationFn: ({ id, portfolioId }) => deleteTransaction(id, portfolioId),
-    onSuccess: () => {
-      ["holdings", "summary", "heatmap", "performance"].forEach((k) =>
-        qc.invalidateQueries({ queryKey: [k] })
-      );
-      qc.invalidateQueries({ queryKey: ["transactions"] });
-      toast.success(t("Transaction deleted"));
+    onSuccess: (_result, { txn, portfolioId, note }) => {
+      refreshLedger();
+      toast.success(t("Transaction deleted"), {
+        duration: 10000,
+        action: { label: t("Undo"), onClick: () => undoMut.mutate({ txn, portfolioId, note }) },
+      });
       // If the deleted row was the only one on this page, step back one page.
       if (fetched.length === 1 && offset > 0) {
         updateParams({ offset: String(Math.max(0, offset - limit)) });
@@ -224,7 +266,14 @@ export default function Transactions() {
       confirmLabel: t("Delete"),
       danger: true,
     });
-    if (ok) delMut.mutate({ id: txn.id, portfolioId: isCombined ? txn.portfolio?.id : undefined });
+    if (ok) {
+      delMut.mutate({
+        id: txn.id,
+        portfolioId: isCombined ? txn.portfolio?.id : undefined,
+        txn,
+        note: notesMap[txn.id],
+      });
+    }
   };
 
   const hasFilter = filter.trim().length > 0;

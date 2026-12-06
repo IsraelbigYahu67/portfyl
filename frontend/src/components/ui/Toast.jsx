@@ -16,6 +16,10 @@ const ToastContext = createContext(null);
  *   const toast = useToast();
  *   toast.success("Saved");
  *   toast.error("Something went wrong");
+ *   toast.success("Deleted", { duration: 10000, action: { label: "Undo", onClick } });
+ *
+ * An `action` adds one button to the toast; pressing it closes the toast and
+ * runs `onClick`.
  */
 export function useToast() {
   const ctx = useContext(ToastContext);
@@ -40,9 +44,9 @@ export function ToastProvider({ children }) {
   }, []);
 
   const push = useCallback(
-    (message, variant, duration = 4000) => {
+    (message, variant, duration = 4000, action = null) => {
       const id = ++seq;
-      setToasts((list) => [...list, { id, message, variant }]);
+      setToasts((list) => [...list, { id, message, variant, action }]);
       if (duration) setTimeout(() => dismiss(id), duration);
       return id;
     },
@@ -51,9 +55,9 @@ export function ToastProvider({ children }) {
 
   const toast = useMemo(
     () => ({
-      success: (msg, opts) => push(msg, "success", opts?.duration),
-      error: (msg, opts) => push(msg, "error", opts?.duration ?? 6000),
-      info: (msg, opts) => push(msg, "info", opts?.duration),
+      success: (msg, opts) => push(msg, "success", opts?.duration, opts?.action),
+      error: (msg, opts) => push(msg, "error", opts?.duration ?? 6000, opts?.action),
+      info: (msg, opts) => push(msg, "info", opts?.duration, opts?.action),
       dismiss,
     }),
     [push, dismiss]
@@ -78,6 +82,18 @@ export function ToastProvider({ children }) {
             >
               <Icon size={18} className={`mt-0.5 shrink-0 ${accent}`} />
               <p className="flex-1 text-sm text-ink">{item.message}</p>
+              {item.action && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismiss(item.id);
+                    item.action.onClick();
+                  }}
+                  className="shrink-0 text-sm font-semibold text-brand hover:underline"
+                >
+                  {item.action.label}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
