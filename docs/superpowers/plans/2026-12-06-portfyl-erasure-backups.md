@@ -10,13 +10,13 @@ phases:
   - name: "Vlna 1 – Task 1: záznam o výmazu (tabulka, migrace, zápis při mazání)"
     status: done
   - name: "Vlna 2 – Task 2: smazání zákazníka ve Stripe (hned + denní opakování)"
-    status: in-progress
+    status: done
   - name: "Vlna 2 – Task 3: znovu-výmaz po obnově ze zálohy (skript + runbook)"
-    status: in-progress
+    status: done
   - name: "Vlna 2 – Task 4: texty pro uživatele, inventář, plán položky 39"
-    status: in-progress
+    status: done
   - name: "Vlna 3 – integrace, ověření, nasazení"
-    status: todo
+    status: in-progress
 needs_user:
   - "Právník potvrdí upravené věty v docs/legal (zálohy + Stripe, Task 4) a 30denní uchování záznamu o výmazu, než se texty zveřejní."
   - "Schválit produkční nasazení: migrace 0033 na Neonu (deploy/run-migrations.ps1) a pak deploy služby (Vlna 3)."
