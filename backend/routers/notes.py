@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -17,6 +18,37 @@ class NoteUpsert(BaseModel):
     content: str
     tags: Optional[str] = None
     sentiment: Optional[str] = None
+    # The `updated_at` the editor loaded. When it no longer matches, the note
+    # was changed (or deleted) elsewhere and the save is refused (409). Left
+    # out, the save simply overwrites, as before.
+    expected_updated_at: Optional[str] = None
+
+
+def _utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+def _note_payload(txn: Transaction, note: TradeNote) -> dict:
+    return {
+        "transaction_id": str(txn.public_id),
+        "content": note.content,
+        "tags": note.tags,
+        "sentiment": note.sentiment,
+        "updated_at": note.updated_at.isoformat() if note.updated_at else None,
+    }
+
+
+def _check_expected_version(txn: Transaction, note: TradeNote | None, expected: str) -> None:
+    try:
+        expected_at = _utc(datetime.fromisoformat(expected))
+    except ValueError:
+        raise HTTPException(400, "expected_updated_at must be an ISO 8601 timestamp")
+    if note is not None and note.updated_at is not None and _utc(note.updated_at) == expected_at:
+        return
+    raise HTTPException(409, detail={
+        "code": "edit_conflict",
+        "current": _note_payload(txn, note) if note is not None else None,
+    })
 
 
 def _find_transaction(db: Session, portfolio: Portfolio, transaction_id: UUID) -> Transaction:
@@ -30,11 +62,18 @@ def _find_transaction(db: Session, portfolio: Portfolio, transaction_id: UUID) -
     return txn
 
 
-def _find_note(db: Session, portfolio: Portfolio, txn: Transaction) -> TradeNote | None:
-    return db.query(TradeNote).filter(
+def _find_note(
+    db: Session, portfolio: Portfolio, txn: Transaction, *, for_update: bool = False
+) -> TradeNote | None:
+    query = db.query(TradeNote).filter(
         TradeNote.transaction_id == txn.id,
         TradeNote.workspace_id == portfolio.workspace_id,
-    ).first()
+    )
+    if for_update:
+        # Two saves racing on the same version: the second waits, then sees
+        # the new version and is refused instead of overwriting.
+        query = query.with_for_update()
+    return query.first()
 
 
 @router.get("/transaction/{transaction_id}")
@@ -69,7 +108,9 @@ def upsert_note(
     if body.sentiment and body.sentiment not in ("bullish", "bearish", "neutral"):
         raise HTTPException(400, "Sentiment must be bullish, bearish, or neutral")
 
-    note = _find_note(db, portfolio, txn)
+    note = _find_note(db, portfolio, txn, for_update=body.expected_updated_at is not None)
+    if body.expected_updated_at is not None:
+        _check_expected_version(txn, note, body.expected_updated_at)
     if note:
         note.content = body.content
         note.tags = body.tags
