@@ -421,3 +421,50 @@ def test_a_rebuilt_route_list_is_read_again(dist):
     routes.write_text(json.dumps(["/", "/settings"]), encoding="utf-8")
     os.utime(routes, ns=(1, 2_000_000_000))
     assert _spa_file_response("settings", dist, host=PUBLIC).status_code == 200
+
+
+# --- /assets: hashed Vite files are cached for a year, everything else revalidates ---
+
+IMMUTABLE = "public, max-age=31536000, immutable"
+
+
+@pytest.fixture
+def assets_client(dist):
+    assets = pathlib.Path(dist) / "assets"
+    assets.mkdir()
+    (assets / "index-AbC123.js").write_text("console.log(1)", encoding="utf-8")
+    app = FastAPI()
+    app.mount("/assets", spa_serving.ImmutableStaticFiles(directory=str(assets)), name="assets")
+
+    @app.get("/{full_path:path}")
+    def fallback(full_path: str, request: Request):
+        return _spa_file_response(full_path, dist, host=PUBLIC)
+
+    return TestClient(app)
+
+
+def test_hashed_assets_are_cached_for_a_year_and_immutable(assets_client):
+    response = assets_client.get("/assets/index-AbC123.js")
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == IMMUTABLE
+
+
+def test_a_revalidated_asset_keeps_the_immutable_header(assets_client):
+    etag = assets_client.get("/assets/index-AbC123.js").headers["etag"]
+    response = assets_client.get("/assets/index-AbC123.js", headers={"if-none-match": etag})
+
+    assert response.status_code == 304
+    assert response.headers["cache-control"] == IMMUTABLE
+
+
+def test_a_missing_asset_is_a_plain_404_that_is_never_cached_as_immutable(assets_client):
+    response = assets_client.get("/assets/index-Gone99.js")
+
+    assert response.status_code == 404
+    assert "immutable" not in response.headers.get("cache-control", "")
+
+
+def test_the_app_shell_and_other_files_still_revalidate(assets_client):
+    for path in ("/", "/settings", "/logo.png"):
+        assert assets_client.get(path).headers["cache-control"] == "no-cache", path
