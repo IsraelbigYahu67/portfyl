@@ -329,6 +329,8 @@ export default {
   "The sign-up check is not available right now. Please try again later or write to support@portfyl.com.": "De controle bij het aanmelden is nu niet beschikbaar. Probeer het later opnieuw of mail naar support@portfyl.com.",
   "or": "of",
   "Connecting to Google…": "Verbinden met Google…",
+  "Loading Google…": "Google laden…",
+  "Google is ready. Tap the button again to continue.": "Google is klaar. Tik nog een keer op de knop om verder te gaan.",
   "Continue with Google": "Doorgaan met Google",
   "Reset your password": "Wachtwoord opnieuw instellen",
   "We'll e-mail you a link to choose a new one.": "We mailen je een link om een nieuw wachtwoord te kiezen.",

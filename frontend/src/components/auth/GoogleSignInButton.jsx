@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
@@ -26,26 +26,72 @@ function GoogleMark() {
  * `account_created`), so this one button is also a signup path and records
  * signup_completed itself. Google has already verified the address, so there
  * is no /verify-email step.
+ *
+ * Privacy: nothing here contacts Google (script, Firebase SDK, auth helper)
+ * while the page is merely displayed. Loading Google's script hands Google the
+ * visitor's IP address and browser data, which needs a decision by the
+ * visitor, so it starts only on the first sign that they reach for this
+ * button: pointer hover, keyboard focus, or touch/pointer press.
+ *
+ * Popups: a browser only opens a popup while the click's user activation is
+ * live, and a popup requested after an async gap is blocked. So:
+ *  - if the intent signal already got Google ready (desktop hover and keyboard
+ *    focus nearly always do), the click opens the popup synchronously, as
+ *    before;
+ *  - if the click comes first (a fast mobile tap, where touchstart and click
+ *    are only milliseconds apart), the button shows "Loading Google…" while
+ *    the script loads. Once ready, the popup is opened by itself only when
+ *    the browser says the tap's activation is still live
+ *    (`navigator.userActivation.isActive`, so it cannot be blocked). Otherwise
+ *    the button asks for one more tap, which is then a fresh, synchronous
+ *    user gesture. We never show an error for this and never gamble on a
+ *    popup that might be blocked.
  */
 export default function GoogleSignInButton({ sourceSurface = "direct", disabled = false, termsAccepted = false }) {
   const t = useT();
   const navigate = useNavigate();
   const { loginWithIdToken } = useAuth();
   const { capture } = useAnalytics();
-  const [pending, setPending] = useState(false);
+  // idle | loading (Google not ready yet) | connecting (popup / sign-in) | tap-again
+  const [phase, setPhase] = useState("idle");
   const [error, setError] = useState(null);
+  const prepareRef = useRef(null);
+  const readyRef = useRef(false);
+  const mountedRef = useRef(true);
 
-  // Load and initialize Firebase ahead of the click: a popup opened after an
-  // async gap is blocked by the browser.
   useEffect(() => {
-    prepareGoogleSignIn().catch(() => {
-      // A failure here resurfaces, with a message, on the actual click.
-    });
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
 
-  async function handleClick() {
-    setError(null);
-    setPending(true);
+  // Idempotent: one load per mount. A failure clears the cached promise so the
+  // next intent signal or click retries; the click reports it with a message.
+  function prepare() {
+    if (!prepareRef.current) {
+      prepareRef.current = prepareGoogleSignIn().then(
+        () => {
+          readyRef.current = true;
+        },
+        (err) => {
+          prepareRef.current = null;
+          throw err;
+        },
+      );
+    }
+    return prepareRef.current;
+  }
+
+  function handleIntent() {
+    if (disabled) return;
+    prepare().catch(() => {
+      // A failure here resurfaces, with a message, on the actual click.
+    });
+  }
+
+  async function signIn() {
+    setPhase("connecting");
     try {
       const firebaseUser = await signInWithGoogle();
       if (!firebaseUser) return; // popup dismissed
@@ -66,24 +112,64 @@ export default function GoogleSignInButton({ sourceSurface = "direct", disabled 
         navigate("/register", { state: { termsRequired: true } });
         return;
       }
-      setError(t(mapFirebaseAuthError(err)));
+      if (mountedRef.current) setError(t(mapFirebaseAuthError(err)));
     } finally {
-      setPending(false);
+      if (mountedRef.current) setPhase("idle");
     }
   }
+
+  async function handleClick() {
+    setError(null);
+    if (!readyRef.current) {
+      setPhase("loading");
+      try {
+        await prepare();
+      } catch (err) {
+        if (mountedRef.current) {
+          setError(t(mapFirebaseAuthError(err)));
+          setPhase("idle");
+        }
+        return;
+      }
+      if (!mountedRef.current) return;
+      if (navigator.userActivation?.isActive !== true) {
+        // The tap's activation has lapsed (or the browser cannot tell us), so
+        // a popup now might be blocked: ask for one more tap instead.
+        setPhase("tap-again");
+        return;
+      }
+    }
+    await signIn();
+  }
+
+  const busy = phase === "loading" || phase === "connecting";
 
   return (
     <div className="space-y-2">
       <button
         type="button"
         onClick={handleClick}
-        disabled={pending || disabled}
-        aria-busy={pending}
+        onPointerEnter={handleIntent}
+        onMouseEnter={handleIntent}
+        onFocus={handleIntent}
+        onPointerDown={handleIntent}
+        onTouchStart={handleIntent}
+        disabled={busy || disabled}
+        aria-busy={busy}
         className="btn-ghost w-full min-h-11 flex items-center justify-center gap-2.5 bg-surface text-ink font-medium disabled:opacity-60"
       >
-        {pending ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <GoogleMark />}
-        {pending ? t("Connecting to Google…") : t("Continue with Google")}
+        {busy ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <GoogleMark />}
+        {phase === "loading"
+          ? t("Loading Google…")
+          : phase === "connecting"
+            ? t("Connecting to Google…")
+            : t("Continue with Google")}
       </button>
+      {phase === "tap-again" && (
+        <p role="status" className="text-xs text-muted">
+          {t("Google is ready. Tap the button again to continue.")}
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-xs text-loss">
           {error}

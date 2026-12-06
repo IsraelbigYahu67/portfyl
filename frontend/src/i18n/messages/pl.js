@@ -329,6 +329,8 @@ export default {
   "The sign-up check is not available right now. Please try again later or write to support@portfyl.com.": "Weryfikacja przy rejestracji jest teraz niedostępna. Spróbuj ponownie później lub napisz na support@portfyl.com.",
   "or": "lub",
   "Connecting to Google…": "Łączenie z Google…",
+  "Loading Google…": "Ładowanie Google…",
+  "Google is ready. Tap the button again to continue.": "Google jest gotowy. Dotknij przycisku jeszcze raz, aby kontynuować.",
   "Continue with Google": "Kontynuuj z Google",
   "Reset your password": "Zresetuj hasło",
   "We'll e-mail you a link to choose a new one.": "Wyślemy Ci e-mailem link do ustawienia nowego.",

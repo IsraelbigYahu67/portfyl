@@ -196,6 +196,36 @@ it("signs in through Google's own popup and always offers the account chooser", 
   });
 });
 
+it("does not touch Google when the adapter is imported or e-mail sign-in is used", async () => {
+  delete window.google;
+  const firebase = await import("./firebase");
+
+  expect(document.head.querySelector("script")).toBeNull();
+
+  await firebase.signInWithEmailPassword("person@example.com", "s3cret!123");
+
+  // Only the Firebase e-mail/password path ran: no Google script, no popup.
+  expect(document.head.querySelector("script")).toBeNull();
+  expect(window.google).toBeUndefined();
+  expect(google.requests).toBe(0);
+});
+
+it("injects Google's script only when Google sign-in is prepared", async () => {
+  delete window.google;
+  const firebase = await import("./firebase");
+  expect(document.head.querySelector('script[src="https://accounts.google.com/gsi/client"]')).toBeNull();
+
+  const preparing = firebase.prepareGoogleSignIn();
+  const script = await vi.waitFor(() => {
+    const found = document.head.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    expect(found).not.toBeNull();
+    return found;
+  });
+  installGoogleIdentity();
+  script.onload();
+  await preparing;
+});
+
 it("opens the popup without awaiting anything once Google sign-in is prepared", async () => {
   const firebase = await import("./firebase");
   await firebase.prepareGoogleSignIn();
