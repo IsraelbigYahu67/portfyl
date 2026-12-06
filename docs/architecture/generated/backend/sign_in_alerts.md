@@ -30,4 +30,5 @@ Sign-in alert e-mail: tell the user about a sign-in from an unfamiliar place.
 - [[users (table)]]
 
 ## Mentioned in docs
+- [[operations/free-tier-limits]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]

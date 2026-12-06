@@ -34,6 +34,7 @@ generated: true
 ## Mentioned in docs
 - [[compliance/2026-11-06-privacy-notice-review]]
 - [[compliance/data-processing-inventory]]
+- [[operations/free-tier-limits]]
 - [[operations/onboarding-funnel]]
 - [[operations/posthog-activation-analytics]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]

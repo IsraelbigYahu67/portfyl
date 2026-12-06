@@ -24,6 +24,3 @@ Remove the unused Stripe payment runtime and automatic trials.
 - [[stripe_events (table)]]
 - [[subscriptions (table)]]
 - [[trial_grants (table)]]
-
-## Mentioned in docs
-- [[operations/sqlite-to-neon-migration]]

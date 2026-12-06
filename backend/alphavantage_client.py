@@ -16,6 +16,8 @@ from typing import Any
 
 import httpx
 
+import provider_budget
+
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 ALPHA_VANTAGE_API_KEY = os.getenv("ALPHA_VANTAGE_API_KEY")
 
@@ -27,6 +29,11 @@ class AlphaVantageError(Exception):
 async def _get(params: dict[str, str]) -> dict[str, Any]:
     if not ALPHA_VANTAGE_API_KEY:
         raise AlphaVantageError("ALPHA_VANTAGE_API_KEY is not configured")
+
+    try:
+        await provider_budget.aconsume("alphavantage")
+    except provider_budget.ProviderBudgetExceeded as e:
+        raise AlphaVantageError("Alpha Vantage daily limit reached; try again tomorrow") from e
 
     query = {**params, "apikey": ALPHA_VANTAGE_API_KEY}
     try:

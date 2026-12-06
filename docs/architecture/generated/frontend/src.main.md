@@ -22,5 +22,6 @@ generated: true
 - [[src.errorMonitoring]]
 
 ## Mentioned in docs
+- [[operations/free-tier-limits]]
 - [[superpowers/plans/2026-11-09-portfyl-seo]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]

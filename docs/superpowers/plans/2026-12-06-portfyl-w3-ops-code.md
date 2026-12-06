@@ -2,7 +2,7 @@
 plan_format: 1
 title: "W3 Provoz a odolnost: kódové a dokumentační části"
 project: portfyl
-status: in-progress
+status: done
 created: 2026-12-06
 approved: 2026-12-06
 updated: 2026-12-06
@@ -10,15 +10,15 @@ branch: wave/w3-ops-code
 spec: 2026-12-03-portfyl-vibe-gaps-roadmap.md
 phases:
   - name: "F1 Stav poskytovatelů v /health (55)"
-    status: todo
+    status: done
   - name: "F2 Denní stropy placených API (63, 64 jen kódová část)"
-    status: todo
+    status: done
   - name: "F3 Testy výpadku Yahoo a Brevo (71)"
-    status: todo
+    status: done
   - name: "F4 Dokumenty: free tarify (66), šablona rozboru a revize runbooků (75, 76)"
-    status: todo
+    status: done
   - name: "F5 Integrace: celá sada testů, architektonická mapa, hub"
-    status: todo
+    status: done
 needs_user:
   - "Integrátor doplní do deploy/cloudrun.md poznámky z docs/operations/provider-daily-caps.md (volitelné env PORTFYL_DAILY_CAP_*), tento plán na deploy/cloudrun.md nesahá"
   - "Zakladatel ověří v konzolách čísla ve free tarifech (docs/operations/free-tier-limits.md má sloupec Ověřeno)"

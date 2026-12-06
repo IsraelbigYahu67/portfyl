@@ -11,6 +11,8 @@ import os
 
 import httpx
 
+import provider_budget
+
 OPENFIGI_URL = "https://api.openfigi.com/v3/mapping"
 
 
@@ -41,6 +43,12 @@ class OpenFigiClient:
                 {"idType": "ID_ISIN", "idValue": isin, **({"exchCode": exch} if exch else {})}
                 for isin, exch in chunk
             ]
+            try:
+                provider_budget.consume("openfigi")
+            except provider_budget.ProviderBudgetExceeded as exc:
+                raise OpenFigiUnavailable(
+                    "Instrument lookup reached its daily limit; try the import again tomorrow"
+                ) from exc
             try:
                 response = self._client.post(OPENFIGI_URL, json=payload)
             except httpx.HTTPError as exc:

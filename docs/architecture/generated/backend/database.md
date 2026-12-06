@@ -19,6 +19,7 @@ generated: true
 - [[0031_session_country]]
 
 ## Mentioned in docs
+- [[operations/sqlite-to-neon-migration]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
 - [[superpowers/plans/2026-09-24-t212-corporate-actions-incremental-sync]]
