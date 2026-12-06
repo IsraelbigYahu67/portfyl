@@ -192,10 +192,11 @@ not market data. Check each image before upload.
 - [ ] 3. Dividends month by month (net amounts from the synthetic ledger)
 - [ ] 4. Import preview with duplicates marked (broker choice, then preview)
 
-Existing images in `frontend/public/landing/*-live-20260911.png` (performance,
-allocation, dashboard, stock) are the stand-in captures the landing uses; the
-repo does not prove that their data is synthetic or free of market quotes, so do
-not reuse them for press until the owner confirms (`[owner to confirm]`).
+The allocation, dashboard and stock captures (`*-live-20260911.png`) were removed
+from the repo on 2026-12-06 because they showed real tickers with live-quote
+values. Only `frontend/public/landing/performance-live-20260911.png` remains (a
+performance curve with no quote); the repo does not prove its data is synthetic,
+so do not reuse it for press until the owner confirms (`[owner to confirm]`).
 
 ## 8. Directories and listings
 
@@ -235,9 +236,10 @@ waiting list" (the repo has no waiting list, so that needs a decision).
    plan, while the landing and `CLAUDE.md` never mention them (the Options page
    was removed from the frontend on 2026-11-04 but the backend router remains).
    Do not mention them in listings.
-4. **Landing screenshots.** The landing caption calls them "a real screen from
-   the app with a sample portfolio", but the images are the 2026-09-11 live
-   captures and the plan still waits for a new set (`landingImages.js`).
+4. **Landing screenshot.** The landing shows one 2026-09-11 capture (a
+   performance curve of a test portfolio, based on historical prices); its
+   caption says exactly that. The plan still waits for a new set built from the
+   synthetic demo portfolio (`landingImages.js`).
 
 ## Related
 
