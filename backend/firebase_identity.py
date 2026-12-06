@@ -8,6 +8,9 @@ from typing import Any
 
 import firebase_admin
 from firebase_admin import auth as firebase_auth
+from firebase_admin import exceptions as firebase_exceptions
+
+import provider_health
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
@@ -40,6 +43,27 @@ def _sign_in_provider(claims: dict) -> str | None:
     return provider if provider in KNOWN_SIGN_IN_PROVIDERS else None
 
 
+_OUTAGE_CODES = frozenset({
+    firebase_exceptions.UNAVAILABLE,
+    firebase_exceptions.INTERNAL,
+    firebase_exceptions.UNKNOWN,
+    firebase_exceptions.DEADLINE_EXCEEDED,
+    firebase_exceptions.RESOURCE_EXHAUSTED,
+})
+
+
+def _note_failure(exc: Exception) -> None:
+    """Record a Firebase outage for /health, but not a rejected token.
+
+    A bad, expired or revoked token (INVALID_ARGUMENT, UNAUTHENTICATED...) says
+    nothing about Firebase being up or down. Certificate-fetch failures, 5xx,
+    quota and transport errors do.
+    """
+    code = getattr(exc, "code", None)
+    if code in _OUTAGE_CODES or isinstance(exc, OSError):
+        provider_health.record_failure("firebase")
+
+
 def _default_firebase_app():
     try:
         return firebase_admin.get_app()
@@ -60,9 +84,11 @@ class FirebaseIdentityVerifier:
                 check_revoked=True,
             )
         except Exception as exc:
+            _note_failure(exc)
             raise IdentityVerificationError(
                 "Firebase ID token verification failed"
             ) from exc
+        provider_health.record_success("firebase")
 
         uid = str(claims.get("uid") or "").strip()
         email = str(claims.get("email") or "").strip().casefold()
@@ -106,6 +132,7 @@ class FirebaseIdentityVerifier:
         try:
             record = self._auth_client.get_user(uid, app=self._app)
         except Exception as exc:
+            _note_failure(exc)
             raise IdentityVerificationError(
                 "Firebase user lookup failed"
             ) from exc

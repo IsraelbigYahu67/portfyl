@@ -7,8 +7,10 @@ never runs during application startup.
 ## Safety requirements
 
 - Use a copy of `portfyl.db`; never point the importer at the live file.
-- The target must be at Alembic head `0011_remove_payment_runtime` and contain no users or
-  tenant workspaces. System benchmark presets are expected.
+- The target must be at the current Alembic head (`EXPECTED_ALEMBIC_HEAD` in
+  `backend/database.py`, which the importer checks itself; `0031_session_country`
+  on 2026-12-06) and contain no users or tenant workspaces. System benchmark
+  presets are expected.
 - Use the migration-owner connection URL. It must be a schema owner/admin role
   with `BYPASSRLS`; never use Portfyl's pooled runtime URL.
 - Keep the URL in a secret variable and never paste it into logs, tickets, or

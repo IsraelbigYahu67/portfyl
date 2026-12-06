@@ -41,6 +41,7 @@ Verification and password-reset e-mails sent by Portfyl through Brevo.
 
 ## Mentioned in docs
 - [[compliance/data-processing-inventory]]
+- [[operations/free-tier-limits]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-11-17-portfyl-own-emails-session-handoff]]

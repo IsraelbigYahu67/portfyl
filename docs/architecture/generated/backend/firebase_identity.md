@@ -14,8 +14,12 @@ generated: true
 Narrow Firebase Admin boundary used only during identity exchange.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/firebase_identity.py` (148 lines)
+**Source:** `backend/firebase_identity.py` (175 lines)
+
+## Imports
+- [[provider_health]]
 
 ## Mentioned in docs
+- [[operations/free-tier-limits]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]

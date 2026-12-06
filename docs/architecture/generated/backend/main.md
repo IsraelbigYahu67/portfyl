@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Backend]]
-**Source:** `backend/main.py` (542 lines)
+**Source:** `backend/main.py` (567 lines)
 
 ## Mounts routers
 - [[routers.account]]
@@ -49,12 +49,14 @@ generated: true
 - [[database]]
 - [[edition]]
 - [[emails.notify]]
+- [[emails.transport]]
 - [[entitlements]]
 - [[error_monitoring]]
 - [[jobs]]
 - [[logging_setup]]
 - [[models]]
 - [[private_loop]]
+- [[provider_health]]
 - [[rate_limit]]
 - [[routers.alerts]]
 - [[routers.allocation_targets]]
@@ -91,6 +93,7 @@ generated: true
 - [[job_runs (table)]]
 
 ## Mentioned in docs
+- [[operations/free-tier-limits]]
 - [[operations/scheduler-monitoring]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]

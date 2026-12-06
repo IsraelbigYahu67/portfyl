@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 
 import yfinance as yf
 
+import provider_health
 from cache import BoundedTTLCache
 from ticker_map import yf_symbol
 
@@ -149,11 +150,14 @@ def download(*args, **kwargs):
     try:
         result = yf.download(*args, **kwargs)
     except BaseException as exc:
+        provider_health.record_failure("yahoo")
         with _shared_lock:
             _download_inflight.pop(key, None)
         pending.set_exception(exc)
         raise
     ttl = _EMPTY_TTL if getattr(result, "empty", False) else DOWNLOAD_TTL
+    if not getattr(result, "empty", False):
+        provider_health.record_success("yahoo")
     with _shared_lock:
         _download_inflight.pop(key, None)
         _download_cache.set(key, result, ttl)
@@ -163,9 +167,12 @@ def download(*args, **kwargs):
 
 def _fetch_attr(symbol: str, attr: str):
     try:
-        return getattr(yf.Ticker(symbol), attr), True
+        value = getattr(yf.Ticker(symbol), attr)
     except Exception:
+        provider_health.record_failure("yahoo")
         return None, False
+    provider_health.record_success("yahoo")
+    return value, True
 
 
 def ticker_attrs(symbols, attr: str, ttl: float = TICKER_ATTR_TTL) -> dict:
@@ -204,9 +211,13 @@ def _raw_info(symbol: str) -> dict:
         t = yf.Ticker(symbol)
         hist = t.history(period="5d")
         if hist is None or hist.empty:
+            # Usually a delisted or thin ticker, not an outage: record nothing.
             return {}
-        return t.info or {}
+        info = t.info or {}
+        provider_health.record_success("yahoo")
+        return info
     except Exception:
+        provider_health.record_failure("yahoo")
         return {}
 
 

@@ -15,6 +15,7 @@ generated: true
 **Source:** `deploy/operations.json` (22 lines)
 
 ## Mentioned in docs
+- [[operations/operational-remediation-2026-09-09]]
 - [[operations/scheduler-monitoring]]
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]

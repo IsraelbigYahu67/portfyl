@@ -14,11 +14,13 @@ generated: true
 E-mail transports: Brevo over HTTP (with a health flag) and a console stand-in.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/transport.py` (261 lines)
+**Source:** `backend/emails/transport.py` (264 lines)
 
 ## Imports
 - [[edition]]
+- [[provider_health]]
 
 ## Mentioned in docs
 - [[compliance/data-processing-inventory]]
+- [[operations/free-tier-limits]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

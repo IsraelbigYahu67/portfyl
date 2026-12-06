@@ -182,7 +182,9 @@ Before closing or restoring normal traffic:
 
 ## Post-incident record
 
-Within a reasonable review window, record:
+Use [incident-postmortem-template.md](incident-postmortem-template.md) (it also
+holds the on-call section and the severity-to-response-time table). Within a
+reasonable review window, record:
 
 - UTC timeline, detection source, scope, root cause, and contributing controls;
 - data/tenants affected and how that conclusion was established;
@@ -222,4 +224,4 @@ ownership remain required before the launch gate is closed.
 
 - Architecture: [[Secrets and security]] · [[Deploy and operations]] · [[Tenancy and RLS]]
 - Code: [[audit]] · [[audit_logs (table)]] · [[secrets_crypto]] · [[error_monitoring]] · [[logging_setup]]
-- Docs: [[operations/incident-tabletop-2026-09-09]]
+- Docs: [[operations/incident-tabletop-2026-09-09]] · [[operations/incident-postmortem-template]]

@@ -15,6 +15,8 @@ generated: true
 **Source:** `deploy/monitoring-policies.json` (201 lines)
 
 ## Mentioned in docs
+- [[operations/free-tier-limits]]
+- [[operations/incident-postmortem-template]]
 - [[operations/scheduler-monitoring]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]

@@ -51,6 +51,7 @@ Background job passes, driven by the periodic pollers in main.py.
 ## Mentioned in docs
 - [[finished]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
+- [[operations/scheduler-monitoring]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]

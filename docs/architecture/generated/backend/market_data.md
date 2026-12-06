@@ -14,11 +14,12 @@ generated: true
 Bounded, cached access to yfinance ``.info``.
 
 **Hub:** [[Market data]]
-**Source:** `backend/market_data.py` (345 lines)
+**Source:** `backend/market_data.py` (356 lines)
 
 ## Imports
 - [[cache]]
 - [[database]]
+- [[provider_health]]
 - [[ticker_map]]
 
 ## Mentioned in docs
