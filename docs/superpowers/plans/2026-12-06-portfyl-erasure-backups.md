@@ -1,20 +1,20 @@
 ---
 plan_format: 1
 title: "Výmaz účtu vs. zálohy a Stripe (GDPR čl. 17)"
-status: approved
+status: in-progress
 created: 2026-12-06
 approved: 2026-12-06
 updated: 2026-12-06
 branch: fix/erasure-backups
 phases:
   - name: "Vlna 1 – Task 1: záznam o výmazu (tabulka, migrace, zápis při mazání)"
-    status: todo
+    status: done
   - name: "Vlna 2 – Task 2: smazání zákazníka ve Stripe (hned + denní opakování)"
-    status: todo
+    status: in-progress
   - name: "Vlna 2 – Task 3: znovu-výmaz po obnově ze zálohy (skript + runbook)"
-    status: todo
+    status: in-progress
   - name: "Vlna 2 – Task 4: texty pro uživatele, inventář, plán položky 39"
-    status: todo
+    status: in-progress
   - name: "Vlna 3 – integrace, ověření, nasazení"
     status: todo
 needs_user:
