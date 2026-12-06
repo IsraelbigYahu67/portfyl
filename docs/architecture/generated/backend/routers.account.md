@@ -41,5 +41,6 @@ Workspace data portability and verified deletion endpoints.
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/comparison-notes]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]
 - [[superpowers/specs/2026-09-07-portfyl-data-export-account-deletion-design]]

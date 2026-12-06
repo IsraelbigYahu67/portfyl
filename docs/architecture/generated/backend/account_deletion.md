@@ -55,4 +55,5 @@ Verified, immediate workspace (and, with its last workspace, account) deletion.
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-11-17-portfyl-own-emails-session-handoff]]
+- [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/specs/2026-09-07-portfyl-data-export-account-deletion-design]]
