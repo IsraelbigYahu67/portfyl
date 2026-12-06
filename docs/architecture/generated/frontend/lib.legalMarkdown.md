@@ -14,5 +14,8 @@ generated: true
 A small Markdown reader for the legal texts in docs/legal/ (the public /terms and /privacy pages). It understands only what those files use: headings, paragraphs, "- " lists, pipe tables, block quotes, **bold**, *italic*, `code`, [links](url) and a trailing "\" hard line break. A code span holding …
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/lib/legalMarkdown.js` (176 lines)
-**Exports:** `resolveLegalHref`, `parseInline`, `slugifyHeading`, `parseLegalMarkdown`, `splitLegalDocument`
+**Source:** `frontend/src/lib/legalMarkdown.js` (230 lines)
+**Exports:** `resolveLegalHref`, `parseInline`, `slugifyHeading`, `parseLegalMarkdown`, `splitLegalDocument`, `findPendingMarkers`, `findDraftHeaders`, `findLegalDraftIssues`
+
+## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]

@@ -20,6 +20,7 @@ Envelope-encryption cipher for secrets stored at rest.
 - [[edition]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[operations/press-fact-sheet]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]

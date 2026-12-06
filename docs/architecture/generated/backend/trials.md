@@ -31,6 +31,10 @@ The free Pro trial: grant, abuse guards, lookup and purge.
 - [[trial_ip_marks (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/01-podminky]]
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/03-compliance]]
+- [[compliance/2026-12-06-legal-review/README]]
 - [[compliance/data-processing-inventory]]
 - [[compliance/trial-fingerprint-balancing-test]]
 - [[operations/billing-verification-2026-09-05]]

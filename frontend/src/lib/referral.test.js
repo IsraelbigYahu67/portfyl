@@ -1,6 +1,5 @@
 import {
-  REFERRAL_STORAGE_KEY,
-  REFERRAL_TTL_MS,
+  LEGACY_REFERRAL_STORAGE_KEY,
   captureReferralFromLocation,
   clearReferralCode,
   initReferralCapture,
@@ -10,8 +9,15 @@ import {
   rememberReferralCode,
 } from "./referral";
 
+// Everything a page can write to the device (ePrivacy art. 5(3)): the referral
+// code must never be in any of it.
+const deviceStorageDump = () =>
+  JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]);
+
 afterEach(() => {
+  clearReferralCode();
   localStorage.clear();
+  sessionStorage.clear();
   vi.unstubAllEnvs();
   window.history.replaceState(null, "", "/");
   document.body.innerHTML = "";
@@ -37,28 +43,26 @@ describe("normalizeReferralCode", () => {
 });
 
 describe("remembered code", () => {
-  it("is stored on this device only as the code and a timestamp, and read back", () => {
-    rememberReferralCode("abc123", 1000);
-    expect(JSON.parse(localStorage.getItem(REFERRAL_STORAGE_KEY))).toEqual({ code: "abc123", savedAt: 1000 });
-    expect(readReferralCode(2000)).toBe("abc123");
+  it("is held in memory and read back", () => {
+    rememberReferralCode("abc123");
+    expect(readReferralCode()).toBe("abc123");
   });
 
-  it("never stores an invalid code", () => {
+  it("is never written to localStorage, sessionStorage or a cookie", () => {
+    rememberReferralCode("abc123");
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+    expect(document.cookie).toBe("");
+    expect(deviceStorageDump()).not.toContain("abc123");
+  });
+
+  it("never remembers an invalid code", () => {
     rememberReferralCode("not valid!");
-    expect(localStorage.getItem(REFERRAL_STORAGE_KEY)).toBeNull();
-  });
-
-  it("expires after 30 days and is then deleted", () => {
-    rememberReferralCode("abc123", 0);
-    expect(readReferralCode(REFERRAL_TTL_MS)).toBe("abc123");
-    expect(readReferralCode(REFERRAL_TTL_MS + 1)).toBeNull();
-    expect(localStorage.getItem(REFERRAL_STORAGE_KEY)).toBeNull();
-  });
-
-  it("does not trust what is in storage", () => {
-    localStorage.setItem(REFERRAL_STORAGE_KEY, JSON.stringify({ code: "<b>x</b>", savedAt: Date.now() }));
     expect(readReferralCode()).toBeNull();
-    localStorage.setItem(REFERRAL_STORAGE_KEY, "not json");
+  });
+
+  it("does not read anything from storage, even a legacy value", () => {
+    localStorage.setItem(LEGACY_REFERRAL_STORAGE_KEY, JSON.stringify({ code: "abc123", savedAt: Date.now() }));
     expect(readReferralCode()).toBeNull();
   });
 
@@ -68,22 +72,20 @@ describe("remembered code", () => {
     expect(readReferralCode()).toBeNull();
   });
 
-  it("survives blocked storage without throwing", () => {
-    const blocked = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+  it("works with blocked storage and never calls the storage setters", () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("blocked");
     });
-    const blockedSet = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    const blockedRemove = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+    const getItem = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("blocked");
     });
     expect(() => rememberReferralCode("abc123")).not.toThrow();
-    expect(readReferralCode()).toBeNull();
+    expect(readReferralCode()).toBe("abc123");
     expect(() => clearReferralCode()).not.toThrow();
-    blocked.mockRestore();
-    blockedSet.mockRestore();
-    blockedRemove.mockRestore();
+    expect(setItem).not.toHaveBeenCalled();
+    expect(getItem).not.toHaveBeenCalled();
+    setItem.mockRestore();
+    getItem.mockRestore();
   });
 
   it("is never written to a cookie", () => {
@@ -96,11 +98,14 @@ describe("remembered code", () => {
 });
 
 describe("captureReferralFromLocation", () => {
-  it("remembers a valid ?ref= in the cloud edition and removes it from the address bar", () => {
+  it("keeps a valid ?ref= in memory only in the cloud edition and removes it from the address bar", () => {
     vi.stubEnv("VITE_PORTFYL_EDITION", "cloud");
     window.history.replaceState(null, "", "/en/?ref=Ab3-xY_9&utm_source=news#top");
     captureReferralFromLocation();
     expect(readReferralCode()).toBe("Ab3-xY_9");
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+    expect(deviceStorageDump()).not.toContain("Ab3-xY_9");
     expect(window.location.search).toBe("?utm_source=news");
     expect(window.location.hash).toBe("#top");
   });
@@ -112,6 +117,18 @@ describe("captureReferralFromLocation", () => {
     expect(readReferralCode()).toBeNull();
     expect(localStorage.length).toBe(0);
     expect(window.location.search).toBe("");
+  });
+
+  it("removes a stale value an older version stored, without storing anything", () => {
+    vi.stubEnv("VITE_PORTFYL_EDITION", "cloud");
+    localStorage.setItem(LEGACY_REFERRAL_STORAGE_KEY, JSON.stringify({ code: "old123", savedAt: Date.now() }));
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    window.history.replaceState(null, "", "/?ref=abc123");
+    captureReferralFromLocation();
+    expect(localStorage.getItem(LEGACY_REFERRAL_STORAGE_KEY)).toBeNull();
+    expect(setItem).not.toHaveBeenCalled();
+    expect(readReferralCode()).toBe("abc123");
+    setItem.mockRestore();
   });
 
   it("does nothing when there is no ?ref=", () => {
@@ -167,6 +184,19 @@ describe("the sign-up link carries the code to the app origin", () => {
     expect(login.href).toBe("https://app.portfyl.com/login");
     expect(other.href).toBe("https://example.com/register");
     expect(carried.href).toBe("https://app.portfyl.com/register?ref=other");
+    stop();
+  });
+
+  it("carries a code captured from the page's ?ref= onto the register link without storing it", () => {
+    vi.stubEnv("VITE_PORTFYL_EDITION", "cloud");
+    window.history.replaceState(null, "", "/?ref=Ab3-xY_9");
+    const stop = initReferralCapture();
+    expect(window.location.search).toBe("");
+    const link = addLink("https://app.portfyl.com/register");
+    link.addEventListener("click", (event) => event.preventDefault());
+    link.click();
+    expect(new URL(link.href).searchParams.get("ref")).toBe("Ab3-xY_9");
+    expect(deviceStorageDump()).not.toContain("Ab3-xY_9");
     stop();
   });
 

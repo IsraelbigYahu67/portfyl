@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `frontend/src/pages/Register.jsx` (253 lines)
+**Source:** `frontend/src/pages/Register.jsx` (255 lines)
 
 ## Imports
 - [[analytics (folder)]]
@@ -29,6 +29,9 @@ generated: true
 - [[routers.auth]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
+- [[compliance/2026-12-06-legal-review/05-marketing]]
 - [[compliance/data-processing-inventory]]
 - [[ideas]]
 - [[operations/posthog-activation-analytics]]

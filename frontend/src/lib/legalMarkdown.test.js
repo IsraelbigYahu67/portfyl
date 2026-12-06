@@ -1,4 +1,10 @@
-import { parseInline, parseLegalMarkdown, splitLegalDocument } from "./legalMarkdown";
+import { findDraftHeaders, findLegalDraftIssues, findPendingMarkers, parseInline, parseLegalMarkdown, splitLegalDocument } from "./legalMarkdown";
+import termsCs from "../../../docs/legal/podminky-uzivani-cs.md?raw";
+import termsEn from "../../../docs/legal/terms-of-service-en.md?raw";
+import privacyCs from "../../../docs/legal/zasady-ochrany-osobnich-udaju-cs.md?raw";
+import privacyEn from "../../../docs/legal/privacy-policy-en.md?raw";
+import securityCs from "../../../docs/legal/security-cs.md?raw";
+import securityEn from "../../../docs/legal/security-en.md?raw";
 
 describe("parseInline", () => {
   it("turns [[...]] code spans into pending nodes and keeps other code", () => {
@@ -67,5 +73,64 @@ describe("splitLegalDocument", () => {
     const doc = splitLegalDocument("# Title\n\n## 1. Kdo službu provozuje\n\nText\n\n## Related\n\n- Hub: [[Portfyl]]\n");
     expect(doc.sections).toEqual([{ id: "1-kdo-sluzbu-provozuje", text: "1. Kdo službu provozuje" }]);
     expect(JSON.stringify(doc.blocks)).not.toMatch(/Related|\[\[/);
+  });
+});
+
+describe("findPendingMarkers", () => {
+  it("returns each [[...]] code span with its 1-based line", () => {
+    const source = "# T\n\nEffective: `[[TODO: date]]`\n\ntext `code` and `[[DECIDE: x]]`\n";
+    expect(findPendingMarkers(source)).toEqual([
+      { line: 3, marker: "[[TODO: date]]", text: "TODO: date" },
+      { line: 5, marker: "[[DECIDE: x]]", text: "DECIDE: x" },
+    ]);
+  });
+
+  it("finds a marker wrapped across source lines and handles CRLF", () => {
+    const source = "# T\r\n\r\nfirst line\r\nthen `[[TODO:\r\nwrapped]]` here\r\n";
+    expect(findPendingMarkers(source)).toEqual([{ line: 4, marker: "[[TODO:\nwrapped]]", text: "TODO:\nwrapped" }]);
+  });
+
+  it("passes clean text, plain code, bare wikilinks and unpaired backticks past a blank line", () => {
+    expect(findPendingMarkers("# T\n\nUse `portfyl.com` and [[Portfyl]] here.\n\nstray ` backtick\n\nok\n")).toEqual([]);
+    expect(findPendingMarkers("")).toEqual([]);
+  });
+
+  it("agrees with the renderer: every marker the page shows as pending is found", () => {
+    for (const source of [termsCs, termsEn, privacyCs, privacyEn, securityCs, securityEn]) {
+      expect(findPendingMarkers(source).length).toBeGreaterThanOrEqual(splitLegalDocument(source).pendingCount);
+    }
+  });
+});
+
+describe("findDraftHeaders", () => {
+  it("flags draft wording above the first section, in both languages", () => {
+    const cs = "# Podmínky\n\n> **NÁVRH – NEZVEŘEJŇOVAT.** Text čeká.\n\nVerze: 0.2 (návrh)\n\n## 1. Kdo\n";
+    expect(findDraftHeaders(cs).map(({ line }) => line)).toEqual([3, 5]);
+    const en = "# Terms\n\n> **DRAFT – DO NOT PUBLISH.**\n\nVersion: 0.2 (draft)\n\n## 1. Who\n";
+    expect(findDraftHeaders(en).map(({ line }) => line)).toEqual([3, 5]);
+  });
+
+  it("ignores the same words in the body and inside longer words", () => {
+    expect(findDraftHeaders("# T\n\nVersion: 1.0\n\n## 1. A\n\nThis draft law and the návrh of a lawyer\n")).toEqual([]);
+    expect(findDraftHeaders("# Drafting notes\n\nUndrafted návrhy\n")).toEqual([]);
+  });
+});
+
+describe("findLegalDraftIssues", () => {
+  it("merges both kinds in line order", () => {
+    const source = "# T\n\n> **DRAFT.** fill `[[TODO]]`\n\n## 1. A\n\n`[[LAWYER: x]]`\n";
+    expect(findLegalDraftIssues(source)).toEqual([
+      { line: 3, kind: "pending", text: "[[TODO]]" },
+      { line: 3, kind: "draft-header", text: "> **DRAFT.** fill `[[TODO]]`" },
+      { line: 7, kind: "pending", text: "[[LAWYER: x]]" },
+    ]);
+  });
+
+  // Does not pin draft/final state (that would break the day the final texts
+  // land); it only checks every published document can be scanned.
+  it("scans every published docs/legal file and returns a list of issues", () => {
+    for (const source of [termsCs, termsEn, privacyCs, privacyEn, securityCs, securityEn]) {
+      expect(Array.isArray(findLegalDraftIssues(source))).toBe(true);
+    }
   });
 });

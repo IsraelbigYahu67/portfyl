@@ -20,6 +20,8 @@ Content-Security-Policy and related headers for rendered SPA HTML. See docs/supe
 - [[turnstile]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[ideas]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]

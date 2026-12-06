@@ -14,10 +14,11 @@ generated: true
 syntax=docker/dockerfile:1
 
 **Hub:** [[Deploy and operations]]
-**Source:** `Dockerfile` (88 lines)
+**Source:** `Dockerfile` (93 lines)
 
 ## Mentioned in docs
 - [[compliance/2026-11-06-privacy-notice-review]]
+- [[compliance/2026-12-06-legal-review/README]]
 - [[operations/activation-analytics-browser-check]]
 - [[operations/posthog-activation-analytics]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]

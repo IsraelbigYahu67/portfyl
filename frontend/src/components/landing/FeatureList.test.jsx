@@ -64,7 +64,7 @@ describe("placeholder content", () => {
   it("holds the desktop screenshots of the feature, never a phone picture", () => {
     const withPhone = { ...copy, features: copy.features.map((feature, index) => (index === 0
       ? { ...feature, images: ["allocation", "phoneAllocation"], alts: ["desktop", "phone"] }
-      : feature)) };
+      : index === 1 ? { ...feature, images: ["stock"], alts: ["desktop"] } : feature)) };
     const { container } = render(<FeatureList copy={withPhone} language="en" />);
     const allocation = container.querySelector('figure[data-minidemo="allocation"]');
     expect([...allocation.querySelectorAll("img")].map((img) => img.getAttribute("src"))).toEqual([LANDING_IMAGES.allocation.src]);
@@ -80,7 +80,11 @@ describe("placeholder content", () => {
   });
 
   it("still lays out a feature without a demo as before: a row with a screenshot, otherwise the text strip", () => {
-    const plain = { ...copy, features: copy.features.map(({ demo, ...rest }) => rest) };
+    // The real set has no desktop picture for these two; the mock above stands in for them.
+    const pictured = { 0: ["allocation"], 1: ["stock"] };
+    const plain = { ...copy, features: copy.features.map(({ demo, ...rest }, index) => (pictured[index]
+      ? { ...rest, images: pictured[index], alts: ["desktop"] }
+      : rest)) };
     const { container } = render(<FeatureList copy={plain} language="en" />);
     expect(container.querySelectorAll("figure.welcome-minidemo")).toHaveLength(0);
     expect(container.querySelectorAll("article.welcome-feature")).toHaveLength(2);

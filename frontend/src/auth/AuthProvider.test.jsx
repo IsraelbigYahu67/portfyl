@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "./AuthProvider";
 import AnalyticsProvider, { useAnalytics } from "../analytics/AnalyticsProvider";
 import { createMemoryAdapter } from "../analytics/analyticsClient";
-import { REFERRAL_STORAGE_KEY, readReferralCode, rememberReferralCode } from "../lib/referral";
+import { clearReferralCode, readReferralCode, rememberReferralCode } from "../lib/referral";
 
 // vi.mock factories are hoisted above top-level consts — see
 // SyncScheduleSettings.test.jsx for the same pattern already used in this repo.
@@ -38,7 +38,9 @@ vi.mock("./TurnstileWidget", () => ({
 }));
 
 afterEach(() => {
+  clearReferralCode();
   localStorage.clear();
+  sessionStorage.clear();
   vi.unstubAllEnvs();
 });
 
@@ -315,7 +317,7 @@ describe("AuthProvider", () => {
       await waitFor(() => expect(screen.getByTestId("ready").textContent).toBe("true"));
     }
 
-    it("sends a remembered code as referralCode and deletes it once the account exists", async () => {
+    it("sends the in-memory code as referralCode (never stored) and forgets it once the account exists", async () => {
       rememberReferralCode("Ab3-xY_9");
       await mountSignedOut();
       apiMocks.exchangeSession.mockResolvedValueOnce(account);
@@ -326,7 +328,8 @@ describe("AuthProvider", () => {
 
       expect(apiMocks.exchangeSession).toHaveBeenCalledWith("id-token-123", { referralCode: "Ab3-xY_9" });
       expect(readReferralCode()).toBeNull();
-      expect(localStorage.getItem(REFERRAL_STORAGE_KEY)).toBeNull();
+      expect(localStorage.length).toBe(0);
+      expect(sessionStorage.length).toBe(0);
     });
 
     it("combines it with the Terms acceptance", async () => {

@@ -36,6 +36,10 @@ Verified, immediate workspace (and, with its last workspace, account) deletion.
 - [[workspaces (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/01-podminky]]
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
+- [[compliance/2026-12-06-legal-review/README]]
 - [[compliance/data-processing-inventory]]
 - [[compliance/private-test-retention-policy]]
 - [[operations/withdrawal-refund]]

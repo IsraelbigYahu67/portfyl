@@ -18,6 +18,7 @@ Firebase JS SDK browser adapter.
 **Exports:** `registerWithEmailPassword`, `deleteFirebaseUser`, `signInWithEmailPassword`, `sendVerificationEmail`, `reloadFirebaseUser`, `sendPasswordReset`, `applyEmailActionCode`, `checkEmailActionCode`, `verifyResetCode`, `confirmNewPassword`, `getIdToken`, `reauthenticateWithPassword` …
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-11-15-branded-auth-emails-handoff]]
 - [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]

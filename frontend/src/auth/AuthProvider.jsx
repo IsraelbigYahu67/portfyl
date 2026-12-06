@@ -203,8 +203,9 @@ export function AuthProvider({ children }) {
     async (idToken, { termsAccepted = false } = {}) => {
       // Sent only when the register page's box was ticked (first Google sign-in).
       const accepted = termsAccepted ? { termsAccepted: true } : null;
-      // The code of the referral link this visitor arrived with, if any (the
-      // server uses it only when this exchange creates the account).
+      // The code of the referral link this visitor arrived with, if any, held
+      // in memory only (lib/referral.js; never stored on the device). The server
+      // uses it only when this exchange creates the account.
       const referralCode = readReferralCode();
       const extra = { ...accepted, ...(referralCode ? { referralCode } : {}) };
       let payload;

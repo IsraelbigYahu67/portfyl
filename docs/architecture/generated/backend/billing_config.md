@@ -20,6 +20,9 @@ Cloud billing configuration (Stripe Managed Payments).
 - [[plans]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/01-podminky]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
+- [[compliance/2026-12-06-legal-review/README]]
 - [[compliance/data-processing-inventory]]
 - [[operations/billing-verification-2026-09-05]]
 - [[operations/press-fact-sheet]]

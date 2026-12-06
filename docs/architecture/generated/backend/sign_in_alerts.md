@@ -30,5 +30,7 @@ Sign-in alert e-mail: tell the user about a sign-in from an unfamiliar place.
 - [[users (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[operations/free-tier-limits]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]

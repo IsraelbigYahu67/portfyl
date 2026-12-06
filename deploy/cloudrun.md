@@ -584,7 +584,7 @@ git archive --format=tar -o "$SRC.tar" main
 tar -x -f "$SRC.tar" -C $SRC
 Remove-Item "$SRC.tar"
 $fb = @{}
-Get-Content frontend/.env.local | Where-Object { $_ -match '^(VITE_(?:FIREBASE|POSTHOG|GOOGLE|TURNSTILE)_\w+)=(.*)$' } | ForEach-Object { $fb[$Matches[1]] = $Matches[2].Trim().Trim('"') }
+Get-Content frontend/.env.local | Where-Object { $_ -match '^(VITE_(?:(?:FIREBASE|POSTHOG|GOOGLE|TURNSTILE)_\w+|PUBLIC_SIGNUP))=(.*)$' } | ForEach-Object { $fb[$Matches[1]] = $Matches[2].Trim().Trim('"') }
 # A missing flag silently builds Google sign-in off; prod has it on, so require an explicit true/false.
 if ($fb.VITE_FIREBASE_GOOGLE_SIGN_IN -notin @("true", "false")) { throw "frontend/.env.local needs VITE_FIREBASE_GOOGLE_SIGN_IN=true (or =false to turn Google sign-in off)" }
 # Without the client ID the button is hidden even when the flag is true.
@@ -602,6 +602,7 @@ steps:
          '--build-arg', 'VITE_TURNSTILE_SITE_KEY=$($fb.VITE_TURNSTILE_SITE_KEY)',
          '--build-arg', 'VITE_POSTHOG_KEY=$($fb.VITE_POSTHOG_KEY)',
          '--build-arg', 'VITE_POSTHOG_HOST=$($fb.VITE_POSTHOG_HOST)',
+         '--build-arg', 'VITE_PUBLIC_SIGNUP=$($fb.VITE_PUBLIC_SIGNUP)',
          '.']
 images: ['${REPO}:$SHA']
 "@ | Set-Content -Encoding ascii (Join-Path $SRC "cloudbuild.yaml")
@@ -1218,6 +1219,19 @@ saying which guard fired).
 Turnstile secret and site key ("Sign-up bot check" below), (3)
 `PORTFYL_TRIAL_DAYS` unset or `10`, (4) build with `VITE_PUBLIC_SIGNUP=true`,
 (5) only then open Cloudflare Access.
+
+**Legal-text guard (fail closed).** `npm run build:cloud` first runs
+`frontend/scripts/check-legal-ready.mjs` (also `npm run check:legal`). With
+`VITE_PUBLIC_SIGNUP` not `true` it prints one notice line and passes, so the
+invite-only beta keeps building. With `VITE_PUBLIC_SIGNUP=true` it reads the six
+`docs/legal/` files that `Legal.jsx` bundles and fails the build, listing every
+`file:line`, while any of them still has a `[[...]]` marker or draft wording in
+its header (`DRAFT`, `DO NOT PUBLISH`, `NÁVRH`, `NEZVEŘEJŇOVAT`). It reads the
+value the way Vite does: the Dockerfile's `ARG VITE_PUBLIC_SIGNUP` (default
+`false`) becomes `ENV`, so pass `--build-arg VITE_PUBLIC_SIGNUP=true` to the
+image build; it also reads `frontend/.env.local`. The routine redeploy copies the
+line from `frontend/.env.local`, so go-live is that one line plus finished legal
+texts.
 
 ## Referral program switches
 

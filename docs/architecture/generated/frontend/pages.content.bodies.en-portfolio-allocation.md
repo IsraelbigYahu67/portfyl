@@ -15,3 +15,6 @@ Body of /en/portfolio-allocation/ (see seo/pages/en-portfolio-allocation.js). En
 
 **Hub:** [[Frontend structure]]
 **Source:** `frontend/src/pages/content/bodies/en-portfolio-allocation.jsx` (211 lines)
+
+## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/05-marketing]]

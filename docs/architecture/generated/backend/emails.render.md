@@ -20,5 +20,6 @@ Layout: e-mail content + params -> subject, HTML and plain text.
 - [[emails.catalog]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

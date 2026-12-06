@@ -27,6 +27,13 @@ describe("ConsentBanner", () => {
     expect(screen.getByRole("button", { name: t.reject })).toBeInTheDocument();
   });
 
+  it("styles reject exactly like accept (no visual nudge towards consent)", () => {
+    mount();
+    const accept = screen.getByRole("button", { name: ANALYTICS_COPY.en.accept });
+    const reject = screen.getByRole("button", { name: ANALYTICS_COPY.en.reject });
+    expect(reject.className).toBe(accept.className);
+  });
+
   it("accepting hides the banner", async () => {
     mount();
     fireEvent.click(screen.getByRole("button", { name: ANALYTICS_COPY.en.accept }));

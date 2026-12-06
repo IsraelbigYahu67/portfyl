@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `frontend/src/components/auth/` (201 lines)
+**Source:** `frontend/src/components/auth/` (287 lines)
 
 ## Files
 - `frontend/src/components/auth/AuthMethodDivider.jsx`: The "or" rule between alternative ways to prove identity (Google vs. e-mail and password). Purely decorative, so it is hidden from assistive tech.
@@ -28,4 +28,5 @@ generated: true
 - [[lib.routes]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]

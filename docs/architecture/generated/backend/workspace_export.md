@@ -49,6 +49,8 @@ Versioned, allow-listed workspace data portability export.
 - [[workspace_settings (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/01-podminky]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[compliance/data-processing-inventory]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]

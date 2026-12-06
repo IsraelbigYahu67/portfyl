@@ -41,6 +41,10 @@ Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and th
 - [[stripe_events (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/01-podminky]]
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/03-compliance]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[compliance/data-processing-inventory]]
 - [[operations/billing-verification-2026-09-05]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]

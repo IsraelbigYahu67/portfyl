@@ -25,4 +25,5 @@ Add the referral program tables (behind PORTFYL_REFERRALS_ENABLED).
 - [[referrals (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]

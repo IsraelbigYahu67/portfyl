@@ -37,6 +37,7 @@ generated: true
 - [[routers.broker]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/01-podminky]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]

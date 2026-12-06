@@ -31,6 +31,8 @@ Project canonical Stripe subscription state into Portfyl (cloud only).
 - [[workspaces (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/01-podminky]]
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[compliance/data-processing-inventory]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]

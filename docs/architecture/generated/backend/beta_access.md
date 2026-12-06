@@ -21,3 +21,6 @@ Invitation-only admission for the cloud beta.
 
 ## Tables used
 - [[beta_invites (table)]]
+
+## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/03-compliance]]
