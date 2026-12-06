@@ -78,6 +78,7 @@ class StripeClientProtocol(Protocol):
     def update_schedule(self, schedule_id: str, params: Mapping[str, Any]) -> dict: ...
     def release_schedule(self, schedule_id: str) -> dict: ...
     def cancel_subscription(self, subscription_id: str) -> dict: ...
+    def update_subscription(self, subscription_id: str, params: Mapping[str, Any]) -> dict: ...
     def list_paid_payments(self, subscription_id: str) -> list[dict]: ...
     def create_refund(
         self, *, payment_intent: str | None = None, charge: str | None = None, idempotency_key: str
@@ -201,6 +202,11 @@ class StripeClient:
             f"/subscriptions/{subscription_id}",
             params={"prorate": False, "invoice_now": False},
         )
+
+    def update_subscription(self, subscription_id: str, params: Mapping[str, Any]) -> dict:
+        """Change a subscription in place (Portfyl uses it to set or clear
+        ``cancel_at_period_end`` together with ``cancellation_details``)."""
+        return self._request("POST", f"/subscriptions/{subscription_id}", params=params)
 
     def list_paid_payments(self, subscription_id: str) -> list[dict]:
         """Every successful payment of a subscription's paid invoices, as

@@ -53,7 +53,7 @@ def test_normalize_language(raw, expected):
 
 def test_english_has_every_kind():
     assert set(ENGLISH.messages) == set(EmailKind)
-    assert len(EmailKind) == 6
+    assert len(EmailKind) == 8
     assert "en" in LANGUAGES and len(LANGUAGES) == 9
 
 W2 = {"email": "jana@example.com", "date": "16 December 2026", "datetime": "16 November 2026, 14:05 UTC"}

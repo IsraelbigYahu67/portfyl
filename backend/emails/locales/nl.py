@@ -81,6 +81,30 @@ LOCALE = Locale(
             link="Mijn wachtwoord opnieuw instellen",
             footer_reason="account",
         ),
+        EmailKind.WITHDRAWAL_CONFIRMED: EmailContent(
+            subject="We hebben je herroeping van het Portfyl-contract ontvangen",
+            preheader="Je abonnement is stopgezet en je betaling wordt terugbetaald.",
+            heading="Herroeping bevestigd",
+            paragraphs=(
+                "We hebben je herroeping van het abonnementscontract **{plan}** voor **{email}** ontvangen. Het abonnement is stopgezet en we hebben de betalingsaanbieder gevraagd alles terug te betalen wat je hebt betaald.",
+                "Het geld gaat terug naar je oorspronkelijke betaalmethode, meestal binnen 5 tot 10 werkdagen. De betalingsaanbieder stuurt een eigen bewijs. Je werkruimte blijft bestaan en gaat over naar het Free-abonnement; er wordt niets verwijderd.",
+            ),
+            facts=(("Herroeping ontvangen", "{datetime}"), ("Terugbetaling", "{amount}")),
+            note="Vragen hierover? Schrijf naar support@portfyl.com.",
+            footer_reason="account",
+        ),
+        EmailKind.PAYMENT_FAILED: EmailContent(
+            subject="Je betaling voor Portfyl is mislukt",
+            preheader="Werk je betaalmethode bij om je {plan}-abonnement te behouden.",
+            heading="We konden je betaalmethode niet belasten",
+            paragraphs=(
+                "De laatste betaling voor je Portfyl-abonnement **{plan}** is niet gelukt. Je abonnement blijft actief tot **{date}** terwijl de betalingsaanbieder het opnieuw probeert.",
+                "Werk je betaalmethode vóór die datum bij om je abonnement te behouden. Daarna gaat de werkruimte over naar Free. Er wordt niets verwijderd.",
+            ),
+            button="Betaalmethode bijwerken",
+            note="Al opgelost? Dan kun je deze e-mail negeren.",
+            footer_reason="account",
+        ),
     },
     footer_reasons={
         "account": "Je ontvangt deze e-mail omdat deze over je Portfyl-account gaat.",
@@ -89,6 +113,8 @@ LOCALE = Locale(
     footer_help="Hulp nodig? support@portfyl.com",
     unknown_device="Onbekend apparaat",
     unknown_country="Onbekend",
+    refund_full_amount="Het volledige bedrag dat je hebt betaald",
+    decimal_separator=",",
     months=(
         "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december",
     ),

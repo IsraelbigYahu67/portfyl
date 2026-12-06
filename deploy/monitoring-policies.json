@@ -151,13 +151,13 @@
     ],
     "documentation": {
       "mimeType": "text/markdown",
-      "content": "Billing refused to apply a Stripe subscription change and parked it (quarantine), so a user's entitlement may now differ from what Stripe says. Log keys: stripe_webhook_quarantined (webhook event could not be projected), stripe_webhook_unmapped (the Stripe customer or subscription maps to no workspace), checkout_confirm_quarantined (checkout return could not be confirmed), change_plan_quarantined (plan change could not be projected), billing_reconcile_quarantined (the daily reconcile found a subscription it cannot apply). The `subscription` label holds the Stripe subscription id. Look that subscription up in the Stripe dashboard, fix the mapping or the underlying cause, then re-run the billing_reconcile job. Never paste card or personal data into the incident."
+      "content": "Billing refused to apply a Stripe subscription change and parked it (quarantine), so a user's entitlement may now differ from what Stripe says. Log keys: stripe_webhook_quarantined (webhook event could not be projected), stripe_webhook_unmapped (the Stripe customer or subscription maps to no workspace), checkout_confirm_quarantined (checkout return could not be confirmed), change_plan_quarantined (plan change could not be projected), cancel_quarantined (a cancellation could not be projected), withdrawal_quarantined (a withdrawal was refunded and cancelled in Stripe but the local row could not be updated), billing_reconcile_quarantined (the daily reconcile found a subscription it cannot apply). The `subscription` label holds the Stripe subscription id. Look that subscription up in the Stripe dashboard, fix the mapping or the underlying cause, then re-run the billing_reconcile job. Never paste card or personal data into the incident."
     },
     "conditions": [
       {
         "displayName": "Billing quarantine log line",
         "conditionMatchedLog": {
-          "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"portfyl\" AND textPayload=~\"(stripe_webhook_quarantined|stripe_webhook_unmapped|checkout_confirm_quarantined|change_plan_quarantined|billing_reconcile_quarantined)\"",
+          "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"portfyl\" AND textPayload=~\"(stripe_webhook_quarantined|stripe_webhook_unmapped|checkout_confirm_quarantined|change_plan_quarantined|cancel_quarantined|withdrawal_quarantined|billing_reconcile_quarantined)\"",
           "labelExtractors": {
             "subscription": "REGEXP_EXTRACT(textPayload, \"subscription=(\\S+)\")"
           }

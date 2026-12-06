@@ -81,6 +81,30 @@ LOCALE = Locale(
             link="Passwort zurücksetzen",
             footer_reason="account",
         ),
+        EmailKind.WITHDRAWAL_CONFIRMED: EmailContent(
+            subject="Wir haben Ihren Widerruf des Portfyl-Vertrags erhalten",
+            preheader="Ihr Abonnement ist beendet und die Zahlung wird erstattet.",
+            heading="Widerruf bestätigt",
+            paragraphs=(
+                "Wir haben Ihren Widerruf des Abonnementvertrags **{plan}** für **{email}** erhalten. Das Abonnement ist beendet, und wir haben den Zahlungsanbieter gebeten, alles zu erstatten, was Sie gezahlt haben.",
+                "Das Geld geht auf Ihr ursprüngliches Zahlungsmittel zurück, in der Regel innerhalb von 5 bis 10 Werktagen. Der Zahlungsanbieter sendet einen eigenen Beleg. Ihr Arbeitsbereich bleibt bestehen und wechselt zum Tarif Free; nichts wird gelöscht.",
+            ),
+            facts=(("Widerruf eingegangen", "{datetime}"), ("Erstattung", "{amount}")),
+            note="Fragen dazu? Schreiben Sie an support@portfyl.com.",
+            footer_reason="account",
+        ),
+        EmailKind.PAYMENT_FAILED: EmailContent(
+            subject="Ihre Zahlung für Portfyl ist fehlgeschlagen",
+            preheader="Aktualisieren Sie Ihr Zahlungsmittel, um Ihren Tarif {plan} zu behalten.",
+            heading="Wir konnten Ihr Zahlungsmittel nicht belasten",
+            paragraphs=(
+                "Die letzte Zahlung für Ihren Portfyl-Tarif **{plan}** ist nicht durchgegangen. Ihr Tarif bleibt bis **{date}** aktiv, während der Zahlungsanbieter es erneut versucht.",
+                "Um Ihren Tarif zu behalten, aktualisieren Sie bis dahin Ihr Zahlungsmittel. Danach wechselt der Arbeitsbereich zum Tarif Free. Nichts wird gelöscht.",
+            ),
+            button="Zahlungsmittel aktualisieren",
+            note="Schon erledigt? Dann können Sie diese E-Mail ignorieren.",
+            footer_reason="account",
+        ),
     },
     footer_reasons={
         "account": "Sie erhalten diese E-Mail, weil sie Ihr Portfyl-Konto betrifft.",
@@ -89,6 +113,8 @@ LOCALE = Locale(
     footer_help="Brauchen Sie Hilfe? support@portfyl.com",
     unknown_device="Unbekanntes Gerät",
     unknown_country="Unbekannt",
+    refund_full_amount="Der gesamte gezahlte Betrag",
+    decimal_separator=",",
     months=(
         "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember",
     ),

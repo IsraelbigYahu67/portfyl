@@ -1161,10 +1161,31 @@ the live ones for testing.
    in `stripe_events` and logged as `stripe_webhook_quarantined`; resolve
    them by hand in the Stripe Dashboard.
 
-Before the first paid customer: the checkout consent (immediate start and
-loss of the 14-day withdrawal right) is collected on Portfyl's pricing page
-because Managed Payments checkout cannot show custom text, and the audit log
-records it as `billing.checkout.created` with `consent_version`.
+Before the first paid customer: the checkout consent (the customer's express
+request that the service starts immediately) is collected on Portfyl's pricing
+page because Managed Payments checkout cannot show custom text, and the audit
+log records it as `billing.checkout.created` with `consent_version`. The
+consent does **not** waive the 14-day withdrawal right: the pricing page keeps
+a "Withdraw from contract" button (`POST /api/billing/withdraw`, EU
+2023/2673) open for 14 days after the order, which cancels the subscription,
+refunds every payment in full through Stripe, keeps the workspace on Free,
+audits `billing.withdrawal.requested` / `.completed` and e-mails a
+confirmation (`withdrawal_confirmed`).
+
+### Payment readiness test-mode checklist (roadmap W6, before `PORTFYL_BILLING_ENABLED=1`)
+
+The code paths below are covered by mocked unit tests
+(`backend/tests/test_billing_w6.py`, `test_billing.py`); the steps that need a
+real Stripe **test-mode** account (`sk_test_...`, test Price IDs, a test webhook
+secret) are run by the owner once and the result is written here.
+
+| Step | How | Result |
+| --- | --- | --- |
+| SCA on renewal (item 128) | Dashboard, test mode: Settings > Billing > Subscriptions and emails: turn on "Send emails when card payments require 3D Secure" and set Smart Retries. Subscribe with test card `4000 0025 0000 3155`, then advance the test clock past the renewal: the subscription goes `past_due`, Stripe e-mails the authentication link, Portfyl sends `payment_failed` once and shows the in-app banner. Pay the invoice: status returns to `active`, banner disappears. | not run |
+| Withdrawal refund (item 130) | Subscribe with `4242 4242 4242 4242`, press "Withdraw from contract" on the pricing page. Expect: a refund of the full amount in the Stripe test Dashboard, subscription `canceled`, workspace on Free, `billing.withdrawal.requested` and `.completed` in `audit_logs`, a `withdrawal_confirmed` e-mail with the amount. Press it again: 409 `no_active_subscription`. | not run |
+| Paused and refunded states (item 133) | Pause the subscription in the test Dashboard (Pause payment collection): `customer.subscription.paused` arrives, the workspace falls to Free; resume it: back to the paid plan. Refund a charge in the Dashboard without cancelling: nothing changes in Portfyl (only the subscription status counts); alerting on `stripe_events` failures comes from W1. | not run |
+| Cancellation reason (item 190) | Cancel from the pricing page with a reason: the subscription shows `cancel_at_period_end` and the reason appears under Stripe's cancellation details and as `billing.cancellation.requested` (code only) in `audit_logs`. | not run |
+| Dunning e-mail language | `billing_customers.notice_email` / `notice_lang` are set at checkout, cancel and withdraw. A customer whose checkout predates migration `0032_billing_notice_state` has no address, so no `payment_failed` e-mail goes out until they next use a billing action (Stripe's own e-mails still do). | n/a |
 
 ## Free trial (10 days of Pro, no card)
 

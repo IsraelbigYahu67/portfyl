@@ -12,14 +12,20 @@ from __future__ import annotations
 import logging
 import uuid
 from datetime import datetime, timezone
-from typing import Annotated
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from account_deletion import (
+    # The same refund-then-cancel steps a deletion inside the withdrawal window
+    # runs, so a withdrawal that keeps the workspace behaves identically.
+    _cancel_subscription_before_erasure as cancel_subscription_now,
+    _refund_subscription_payments as refund_all_payments,
+)
 from audit import record_audit_event
 from billing_config import (
     CHECKOUT_CONSENT_VERSION,
@@ -29,6 +35,8 @@ from billing_config import (
     withdrawal_ends_at,
     withdrawal_open,
 )
+from billing_notices import apply_notice_target, notify_past_due_if_needed, plan_display_name, withdrawal_notice_params
+from billing_preview import downgrade_preview
 from billing_sync import (
     ENTITLED_STATUSES,
     BillingDataError,
@@ -43,9 +51,12 @@ from billing_sync import (
     workspace_public_id_of,
 )
 from database import get_db, release_connection
+from emails.catalog import EmailKind, normalize_language
+from emails.notify import send_account_notice
 from entitlements import resolve_entitlements
 from models import BillingCustomer, StripeEvent
 from plans import PlanTier
+from routers.auth_email import Mailer, get_mailer
 from stripe_client import InvalidWebhookSignature, StripeClientProtocol, StripeError, verify_webhook
 from tenancy import RequestContext, get_request_context, require_csrf
 
@@ -64,12 +75,18 @@ class CheckoutPayload(BaseModel):
     plan: PlanTier
     # The customer's express request to start the digital service during the
     # 14-day withdrawal period (Directive 2011/83/EU art. 8(8); CZ civil code
-    # s. 1823) and acknowledgement that withdrawing then costs a proportionate
-    # part of the price (art. 14(3); s. 1834). Starting the service does NOT end
-    # the withdrawal right -- only full performance does (art. 16(a)). Managed
-    # Payments checkout cannot show custom text, so Portfyl collects it before
-    # redirecting.
+    # s. 1823). It does NOT waive or shorten the withdrawal right: starting the
+    # service ends the right only on full performance (art. 16(a)), and a
+    # monthly subscription is never fully performed inside the 14 days. The law
+    # would let Portfyl keep a proportionate part for the days already used
+    # (art. 14(3); s. 1834); Portfyl chooses to refund everything, and says so
+    # on the pricing page (POST /billing/withdraw does the refund). Managed
+    # Payments checkout cannot show custom text, so the consent is collected
+    # before redirecting.
     accept_immediate_start: bool = False
+    # The app language, for e-mails sent later from a webhook. Anything is
+    # accepted; unknown values fall back to English.
+    lang: Any = None
 
 
 class CheckoutConfirmPayload(BaseModel):
@@ -78,6 +95,25 @@ class CheckoutConfirmPayload(BaseModel):
 
 class PlanChangePayload(BaseModel):
     plan: PlanTier
+
+
+# Stripe's own cancellation-feedback values, so the answer can be passed on
+# to Stripe's Dashboard reports unchanged.
+CancelReason = Literal[
+    "too_expensive", "unused", "missing_features", "switched_service",
+    "too_complex", "low_quality", "customer_service", "other",
+]
+
+
+class CancelPayload(BaseModel):
+    # One optional question; ``None`` means the customer skipped it.
+    reason: CancelReason | None = None
+    comment: str | None = Field(default=None, max_length=500)
+    lang: Any = None
+
+
+class WithdrawPayload(BaseModel):
+    lang: Any = None
 
 
 def get_billing_config(request: Request) -> BillingConfig:
@@ -208,12 +244,16 @@ def create_checkout(
         raise _stripe_unavailable(exc) from exc
 
     if customer is None:
-        db.add(BillingCustomer(workspace_id=context.workspace.id, stripe_customer_id=customer_id))
+        new_customer = BillingCustomer(workspace_id=context.workspace.id, stripe_customer_id=customer_id)
+        apply_notice_target(new_customer, email=context.user.email, lang=payload.lang)
+        db.add(new_customer)
         try:
             db.flush()
         except IntegrityError:
             # A concurrent request stored the same customer first.
             db.rollback()
+    else:
+        apply_notice_target(customer, email=context.user.email, lang=payload.lang)
     record_audit_event(
         db,
         actor_user_id=context.user.id,
@@ -362,6 +402,186 @@ def change_plan(
     return result
 
 
+@router.get("/downgrade-preview")
+def downgrade_preview_endpoint(
+    plan: Annotated[PlanTier, Query()],
+    request: Request,
+    db: Session = Depends(get_db),
+    context: RequestContext = Depends(get_request_context),
+):
+    """What moving to ``plan`` would take away: lost capabilities and the
+    resources that turn read-only. Changes nothing; works with billing off."""
+    access = resolve_entitlements(db, edition=request.app.state.portfyl_edition, workspace_id=context.workspace.id)
+    return downgrade_preview(
+        db, workspace_id=context.workspace.id, current_plan=access.plan, target_plan=plan,
+    )
+
+
+@router.post("/cancel")
+def cancel_subscription_at_period_end(
+    payload: CancelPayload,
+    request: Request,
+    db: Session = Depends(get_db),
+    context: RequestContext = Depends(require_csrf),
+    client: StripeClientProtocol = Depends(get_stripe_client),
+    config: BillingConfig = Depends(get_billing_config),
+):
+    """Cancel at the end of the paid period (no refund), with the optional
+    one-question reason. Idempotent. The reason goes to Stripe's cancellation
+    details and, as a code only, to the audit log."""
+    _require_owner(context)
+    subscription = live_subscription(db, context.workspace.id)
+    if subscription is None:
+        raise HTTPException(status_code=409, detail={"code": "no_active_subscription"})
+    workspace_public_id = str(context.workspace.public_id)
+    plan_value = subscription.plan
+    subscription_id = subscription.stripe_subscription_id
+    if not subscription.cancel_at_period_end:
+        release_connection(db, commit_pending=True)
+        try:
+            remote, schedule = fetch_subscription_state(client, subscription_id)
+            if schedule is not None:
+                # Stripe refuses to change a subscription a schedule manages;
+                # cancelling also withdraws any booked plan switch.
+                client.release_schedule(schedule["id"])
+            update: dict[str, Any] = {"cancel_at_period_end": True}
+            if payload.reason or payload.comment:
+                update["cancellation_details"] = {"feedback": payload.reason, "comment": payload.comment or None}
+            client.update_subscription(subscription_id, update)
+            remote, schedule = fetch_subscription_state(client, subscription_id)
+        except StripeError as exc:
+            raise _stripe_unavailable(exc) from exc
+        try:
+            apply_subscription(db, workspace_id=context.workspace.id, remote=remote, config=config, schedule=schedule)
+        except BillingDataError as exc:
+            db.rollback()
+            log.error("cancel_quarantined subscription=%s reason=%s", subscription_id, exc)
+            raise HTTPException(status_code=409, detail={"code": "subscription_not_changeable"}) from exc
+        customer = db.scalar(select(BillingCustomer).where(BillingCustomer.workspace_id == context.workspace.id))
+        if customer is not None:
+            apply_notice_target(customer, email=context.user.email, lang=payload.lang)
+        record_audit_event(
+            db,
+            actor_user_id=context.user.id,
+            workspace_id=context.workspace.id,
+            action="billing.cancellation.requested",
+            target_type="workspace",
+            target_id=workspace_public_id,
+            metadata={
+                "plan": plan_value,
+                "reason": payload.reason or "skipped",
+                "has_comment": bool(payload.comment),
+            },
+        )
+    result = _status_payload(db, request, context)
+    db.commit()
+    return result
+
+
+@router.post("/withdraw")
+def withdraw_from_contract(
+    payload: WithdrawPayload,
+    request: Request,
+    db: Session = Depends(get_db),
+    context: RequestContext = Depends(require_csrf),
+    client: StripeClientProtocol = Depends(get_stripe_client),
+    config: BillingConfig = Depends(get_billing_config),
+    mailer: Mailer | None = Depends(get_mailer),
+):
+    """Withdraw from the subscription contract (EU 2023/2673 "withdrawal
+    function"): inside the 14 days after the order every payment is refunded in
+    full and the subscription ends now. The workspace stays and falls to Free.
+
+    The server clock decides whether the window is open. The request is
+    audited before Stripe is called (``billing.withdrawal.requested`` is the
+    moment the withdrawal was received), and again with the outcome. A refund
+    failure leaves the subscription untouched; a cancel failure after a refund
+    is repaired by a retry (the refund is idempotent). The confirmation e-mail
+    is sent after the commit, best effort.
+    """
+    _require_owner(context)
+    subscription = live_subscription(db, context.workspace.id)
+    if subscription is None:
+        raise HTTPException(status_code=409, detail={"code": "no_active_subscription"})
+    now = datetime.now(timezone.utc)
+    if not withdrawal_open(as_utc(subscription.created_at), now):
+        raise HTTPException(status_code=409, detail={"code": "withdrawal_window_closed"})
+
+    workspace_public_id = str(context.workspace.public_id)
+    workspace_id = context.workspace.id
+    subscription_id = subscription.stripe_subscription_id
+    plan_value = subscription.plan
+    lang = normalize_language(payload.lang)
+    email = context.user.email
+    record_audit_event(
+        db,
+        actor_user_id=context.user.id,
+        workspace_id=workspace_id,
+        action="billing.withdrawal.requested",
+        target_type="workspace",
+        target_id=workspace_public_id,
+        metadata={"plan": plan_value},
+    )
+    # The receipt must survive a failing Stripe call below.
+    release_connection(db, commit_pending=True)
+    try:
+        outcome = refund_all_payments(client, subscription_id, now=now)
+        cancel_subscription_now(
+            client, subscription_id, workspace_ref=workspace_public_id, refunded=outcome.refunded,
+        )
+        remote, schedule = fetch_subscription_state(client, subscription_id)
+    except StripeError as exc:
+        raise _stripe_unavailable(exc) from exc
+
+    try:
+        apply_subscription(db, workspace_id=workspace_id, remote=remote, config=config, schedule=schedule)
+    except BillingDataError as exc:
+        db.rollback()
+        # Money is already back and the subscription cancelled; the daily
+        # reconcile or the webhook converges the local row.
+        log.error("withdrawal_quarantined subscription=%s reason=%s", subscription_id, exc)
+    customer = db.scalar(select(BillingCustomer).where(BillingCustomer.workspace_id == workspace_id))
+    if customer is not None:
+        apply_notice_target(customer, email=email, lang=payload.lang)
+    record_audit_event(
+        db,
+        actor_user_id=context.user.id,
+        workspace_id=workspace_id,
+        action="billing.withdrawal.completed",
+        target_type="workspace",
+        target_id=workspace_public_id,
+        metadata={
+            "plan": plan_value,
+            "refunded": outcome.refunded,
+            "amount_cents": outcome.amount_cents,
+            "currency": outcome.currency,
+        },
+    )
+    result = _status_payload(db, request, context)
+    db.commit()
+
+    release_connection(db)
+    send_account_notice(
+        EmailKind.WITHDRAWAL_CONFIRMED,
+        to=email,
+        lang=lang,
+        params=withdrawal_notice_params(
+            email=email, plan=plan_value, received_at=now, lang=lang,
+            amount_cents=outcome.amount_cents if outcome.refunded else None,
+            currency=outcome.currency,
+        ),
+        mailer=mailer,
+    )
+    return {
+        **result,
+        "withdrawal": {
+            "refunded": outcome.refunded,
+            "amount_cents": outcome.amount_cents if outcome.refunded else None,
+            "currency": outcome.currency if outcome.refunded else None,
+        },
+    }
+
+
 @router.post("/portal")
 def create_portal(
     db: Session = Depends(get_db),
@@ -465,6 +685,8 @@ def stripe_webhook(
         _mark(db, row, "failed", "concurrent_update")
         raise HTTPException(status_code=503, detail={"code": "retry_later"}) from exc
     _mark(db, row, "processed")
+    # Dunning e-mail on a first past_due (best effort, commits only its mark).
+    notify_past_due_if_needed(db, workspace_id, app_url=config.app_url)
     # Last: it moves the session's workspace scope to the referrer's. A no-op
     # while PORTFYL_REFERRALS_ENABLED is off.
     reward_referrals_after_commit(db)

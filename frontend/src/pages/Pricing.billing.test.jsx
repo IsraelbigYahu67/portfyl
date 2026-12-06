@@ -1,0 +1,498 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render as rtlRender, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  cancelSubscription,
+  changePlan,
+  fetchBillingStatus,
+  fetchDowngradePreview,
+  fetchTestPlan,
+  openBillingPortal,
+  startCheckout,
+  updateTestPlan,
+  withdrawFromContract,
+} from "../api";
+import Pricing from "./Pricing";
+
+
+vi.mock("../api", () => ({
+  cancelSubscription: vi.fn(),
+  changePlan: vi.fn(),
+  confirmCheckout: vi.fn(),
+  fetchBillingStatus: vi.fn(),
+  fetchDowngradePreview: vi.fn(),
+  fetchTestPlan: vi.fn(),
+  openBillingPortal: vi.fn(),
+  startCheckout: vi.fn(),
+  updateTestPlan: vi.fn(),
+  withdrawFromContract: vi.fn(),
+}));
+
+let queryClient;
+
+function render(ui) {
+  queryClient = new QueryClient();
+  return rtlRender(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+}
+
+function billingStatus(overrides = {}) {
+  return {
+    plan: "free",
+    source: "free",
+    billing_enabled: true,
+    can_manage_billing: true,
+    has_billing_account: false,
+    prices: { currency: "eur", monthly_cents: { investor: 599, pro: 999 } },
+    subscription: null,
+    ...overrides,
+  };
+}
+
+function subscribed(plan, subscriptionOverrides = {}, statusOverrides = {}) {
+  return billingStatus({
+    plan,
+    source: "subscription",
+    has_billing_account: true,
+    subscription: {
+      plan,
+      status: "active",
+      current_period_end: "2026-12-28T12:00:00+00:00",
+      cancel_at_period_end: false,
+      grace_ends_at: null,
+      scheduled_plan: null,
+      scheduled_change_at: null,
+      ordered_at: "2026-12-01T12:00:00+00:00",
+      withdrawal_ends_at: "2026-12-15T12:00:00+00:00",
+      withdrawal_open: false,
+      ...subscriptionOverrides,
+    },
+    ...statusOverrides,
+  });
+}
+
+const originalLocation = window.location;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  fetchDowngradePreview.mockResolvedValue({ current_plan: "pro", target_plan: "free", lost_capabilities: [], read_only: [] });
+  Object.defineProperty(window, "location", {
+    configurable: true,
+    value: { ...originalLocation, assign: vi.fn(), search: "", pathname: "/pricing" },
+  });
+});
+
+afterEach(() => {
+  Object.defineProperty(window, "location", { configurable: true, value: originalLocation });
+});
+
+
+describe("order button, plan limits and terms (roadmap 112, 134)", () => {
+  it("reads exactly 'Order with obligation to pay' and names the plan for screen readers only", async () => {
+    fetchBillingStatus.mockResolvedValue(billingStatus());
+    render(<Pricing />);
+
+    const pro = within(await screen.findByRole("region", { name: "Pro" }));
+    const button = pro.getByRole("button", { name: "Order with obligation to pay (Pro plan)" });
+    // The visible text is the legally required wording, nothing more.
+    expect(button.querySelector("span:not(.sr-only)").firstChild.textContent).toBe("Order with obligation to pay");
+    expect(button.querySelector(".sr-only")).toHaveTextContent("(Pro plan)");
+    expect(screen.queryByText("Upgrade to Pro")).not.toBeInTheDocument();
+  });
+
+  it("sends the app language to checkout", async () => {
+    fetchBillingStatus.mockResolvedValue(billingStatus());
+    startCheckout.mockResolvedValue({ url: "https://checkout.stripe.test/cs_9" });
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("checkbox", { name: /get the full amount back/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Order with obligation to pay (Investor plan)" }));
+
+    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith("investor", "en"));
+  });
+
+  it("links the terms of service next to the consent checkbox, and leaves its text alone", async () => {
+    fetchBillingStatus.mockResolvedValue(billingStatus());
+    render(<Pricing />);
+
+    const link = await screen.findByRole("link", { name: "Terms of Service" });
+    expect(link).toHaveAttribute("href", "/terms?lang=en");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("checkbox", {
+      name: "I want my subscription to start immediately. I can withdraw from the contract within 14 days of ordering and I will get the full amount back.",
+    })).toBeInTheDocument();
+  });
+
+  it("does not show the terms link to a subscriber or to a non-owner", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("investor"));
+    const first = render(<Pricing />);
+    await screen.findByText(/Your subscription: Investor/);
+    expect(screen.queryByRole("link", { name: "Terms of Service" })).not.toBeInTheDocument();
+    first.unmount();
+
+    fetchBillingStatus.mockResolvedValue(billingStatus({ can_manage_billing: false }));
+    render(<Pricing />);
+    await screen.findByText(/Only the workspace owner/);
+    expect(screen.queryByRole("link", { name: "Terms of Service" })).not.toBeInTheDocument();
+  });
+
+  it("marks Investor as recommended, once", async () => {
+    fetchBillingStatus.mockResolvedValue(billingStatus());
+    render(<Pricing />);
+
+    await screen.findByRole("region", { name: "Investor" });
+    expect(within(screen.getByRole("region", { name: "Investor" })).getByText("Recommended")).toBeInTheDocument();
+    expect(screen.getAllByText("Recommended")).toHaveLength(1);
+  });
+
+  it.each([
+    ["Free", ["1", "0", "3", "1", "Manual import"]],
+    ["Investor", ["5", "2", "20", "5", "Daily"]],
+    ["Pro", ["15", "5", "100", "50", "Every 6 hours"]],
+  ])("shows the %s limits", async (name, values) => {
+    fetchBillingStatus.mockResolvedValue(billingStatus());
+    render(<Pricing />);
+
+    const list = within(await screen.findByRole("region", { name })).getByText("Portfolios").closest("dl");
+    const labels = ["Portfolios", "Broker connections", "Alerts", "Watchlists", "Sync"];
+    labels.forEach((label, index) => {
+      const term = within(list).getByText(label);
+      expect(term.nextElementSibling).toHaveTextContent(values[index]);
+    });
+  });
+});
+
+
+describe("withdrawing from the contract (roadmap 111)", () => {
+  const open = (overrides = {}) => subscribed("investor", { withdrawal_open: true }, overrides);
+
+  it("offers the button to the owner while the server says the window is open", async () => {
+    fetchBillingStatus.mockResolvedValue(open());
+    render(<Pricing />);
+
+    expect(await screen.findByRole("button", { name: "Withdraw from contract" })).toBeInTheDocument();
+    expect(screen.getByText(/You can withdraw from the contract until December 15, 2026/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ["the window is closed", subscribed("investor", { withdrawal_open: false })],
+    ["the caller is not the owner", open({ can_manage_billing: false })],
+    ["there is no subscription", billingStatus()],
+  ])("hides the button when %s", async (_name, status) => {
+    fetchBillingStatus.mockResolvedValue(status);
+    render(<Pricing />);
+
+    await screen.findByRole("region", { name: "Free" });
+    expect(screen.queryByRole("button", { name: "Withdraw from contract" })).not.toBeInTheDocument();
+  });
+
+  it("explains the consequences in a labelled dialog and closes on Escape", async () => {
+    fetchBillingStatus.mockResolvedValue(open());
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Withdraw from contract" });
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(within(dialog).getByText("Your subscription is cancelled immediately.")).toBeInTheDocument();
+    expect(within(dialog).getByText("The full amount you paid is refunded to your original payment method.")).toBeInTheDocument();
+    expect(within(dialog).getByText(/The workspace moves to the Free plan right away/)).toBeInTheDocument();
+    expect(within(dialog).getByText("You can withdraw until December 15, 2026.")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Keep my subscription" })).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(withdrawFromContract).not.toHaveBeenCalled();
+  });
+
+  it("withdraws, shows the refunded amount and refreshes the billing queries", async () => {
+    fetchBillingStatus.mockResolvedValue(open());
+    withdrawFromContract.mockResolvedValue({
+      ...billingStatus(),
+      withdrawal: { refunded: true, amount_cents: 599, currency: "eur" },
+    });
+    render(<Pricing />);
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Withdraw and get a refund" }));
+
+    await waitFor(() => expect(withdrawFromContract).toHaveBeenCalledWith("en"));
+    expect(await within(dialog).findByText(/we cancelled your subscription and refunded .*5\.99/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Your workspace stays and is now on the Free plan/)).toBeInTheDocument();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["billing-status"] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["plan-capabilities"] });
+    // The page already reflects Free: no subscription card, no withdraw button.
+    expect(screen.queryByText(/Your subscription: Investor/)).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("tells the user when the 14 days ended meanwhile and re-reads the status", async () => {
+    fetchBillingStatus.mockResolvedValueOnce(open());
+    withdrawFromContract.mockRejectedValue({
+      response: { status: 409, data: { detail: { code: "withdrawal_window_closed" } } },
+    });
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+    fetchBillingStatus.mockResolvedValue(subscribed("investor", { withdrawal_open: false }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Withdraw and get a refund" }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("The 14-day withdrawal period has ended, so no refund applies");
+    await waitFor(() => expect(fetchBillingStatus).toHaveBeenCalledTimes(2));
+    expect(within(dialog).queryByRole("button", { name: "Withdraw and get a refund" })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Withdraw from contract" })).not.toBeInTheDocument());
+  });
+
+  it.each([
+    [503, "subscription_refund_failed", /Nothing was changed, so you can safely try again/],
+    [502, "payment_provider_unavailable", /payment provider is not reachable/],
+    [403, "workspace_owner_required", /Only the workspace owner can withdraw/],
+  ])("keeps the dialog open and says so on a %s (%s)", async (status, code, text) => {
+    fetchBillingStatus.mockResolvedValue(open());
+    withdrawFromContract.mockRejectedValue({ response: { status, data: { detail: { code } } } });
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Withdraw and get a refund" }));
+
+    expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent(text);
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Withdraw and get a refund" })).toBeEnabled();
+  });
+});
+
+
+describe("cancelling a subscription (roadmap 190, 129)", () => {
+  const readOnlyPreview = {
+    current_plan: "pro",
+    target_plan: "free",
+    lost_capabilities: ["broker_sync", "advanced_research", "custom_benchmarks"],
+    read_only: [
+      { resource: "portfolios", limit: 1, used: 3, read_only_count: 2 },
+      { resource: "alerts", limit: 3, used: 10, read_only_count: 7 },
+    ],
+  };
+
+  it("replaces the portal link with a dialog that shows the downgrade preview", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("pro"));
+    fetchDowngradePreview.mockResolvedValue(readOnlyPreview);
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel subscription" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Cancel your subscription" });
+    expect(fetchDowngradePreview).toHaveBeenCalledWith("free");
+    expect(openBillingPortal).not.toHaveBeenCalled();
+    expect(within(dialog).getByText(/Your plan stays active until December 28, 2026, then the workspace moves to Free/)).toBeInTheDocument();
+    expect(await within(dialog).findByText("Automatic broker sync")).toBeInTheDocument();
+    expect(within(dialog).getByText("Advanced research")).toBeInTheDocument();
+    expect(within(dialog).getByText("Custom benchmarks")).toBeInTheDocument();
+    expect(within(dialog).getByText("Portfolios")).toBeInTheDocument();
+    expect(within(dialog).getByText("In use: 3, allowed: 1, read-only: 2")).toBeInTheDocument();
+    expect(within(dialog).getByText("In use: 10, allowed: 3, read-only: 7")).toBeInTheDocument();
+    expect(within(dialog).getByText(/stay visible and you can still delete them, but you can no longer edit or sync them/)).toBeInTheDocument();
+  });
+
+  it("says nothing becomes read-only when nothing is lost", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("investor"));
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel subscription" }));
+
+    expect(await screen.findByText("Nothing in your workspace becomes read-only.")).toBeInTheDocument();
+  });
+
+  it("lets the person skip the question and cancel", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("pro"));
+    cancelSubscription.mockResolvedValue(subscribed("pro", { cancel_at_period_end: true }));
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel subscription" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("group", { name: "Why are you cancelling?" })).toBeInTheDocument();
+    expect(within(dialog).getAllByRole("radio")).toHaveLength(8);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Skip and cancel subscription" }));
+
+    await waitFor(() => expect(cancelSubscription).toHaveBeenCalledWith({ reason: undefined, comment: undefined, lang: "en" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(await screen.findByRole("status")).toHaveTextContent(/Cancelled\. Your plan stays active until December 28, 2026/);
+    // The Free card now shows the booked move instead of a second cancel action.
+    expect(screen.queryByRole("button", { name: "Cancel subscription" })).not.toBeInTheDocument();
+  });
+
+  it("sends the chosen reason, and the comment only for 'Another reason'", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("investor"));
+    cancelSubscription.mockResolvedValue(subscribed("investor", { cancel_at_period_end: true }));
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel subscription" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByLabelText("Tell us more (optional)")).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("radio", { name: "It is too expensive" }));
+    fireEvent.click(within(dialog).getByRole("radio", { name: "Another reason" }));
+    fireEvent.change(within(dialog).getByLabelText("Tell us more (optional)"), { target: { value: "  Switching brokers  " } });
+    expect(within(dialog).queryByRole("button", { name: "Skip and cancel subscription" })).not.toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel subscription" }));
+
+    await waitFor(() => expect(cancelSubscription).toHaveBeenCalledWith({
+      reason: "other",
+      comment: "Switching brokers",
+      lang: "en",
+    }));
+  });
+
+  it("sends a plain reason without a comment", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("investor"));
+    cancelSubscription.mockResolvedValue(subscribed("investor", { cancel_at_period_end: true }));
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel subscription" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("radio", { name: "A feature I need is missing" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel subscription" }));
+
+    await waitFor(() => expect(cancelSubscription).toHaveBeenCalledWith({
+      reason: "missing_features",
+      comment: undefined,
+      lang: "en",
+    }));
+  });
+
+  it("keeps the dialog open with an error when cancelling fails, and 'Keep my plan' closes it", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("investor"));
+    cancelSubscription.mockRejectedValue({ response: { status: 502, data: { detail: { code: "payment_provider_unavailable" } } } });
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel subscription" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Skip and cancel subscription" }));
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("The payment provider is not reachable right now");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Keep my plan" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("still lets the person cancel when the preview cannot be loaded", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("investor"));
+    fetchDowngradePreview.mockRejectedValue(new Error("network"));
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel subscription" }));
+
+    expect(await screen.findByText(/We could not check what changes with this plan/)).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Skip and cancel subscription" })).toBeEnabled();
+  });
+
+  it("keeps payment-method management and resuming in the billing portal", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("investor", { cancel_at_period_end: true }));
+    openBillingPortal.mockResolvedValue({ url: "https://billing.stripe.test/p" });
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Manage subscription" }));
+
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("https://billing.stripe.test/p"));
+  });
+});
+
+
+describe("downgrading Pro to Investor (roadmap 129)", () => {
+  it("asks for confirmation with the preview before booking the switch", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("pro"));
+    fetchDowngradePreview.mockResolvedValue({
+      current_plan: "pro",
+      target_plan: "investor",
+      lost_capabilities: ["options", "polymarket"],
+      read_only: [{ resource: "broker_connections", limit: 2, used: 4, read_only_count: 2 }],
+    });
+    changePlan.mockResolvedValue(subscribed("pro", { scheduled_plan: "investor", scheduled_change_at: "2026-12-28T12:00:00+00:00" }));
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Switch to Investor from December 28, 2026" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch to Investor?" });
+    expect(changePlan).not.toHaveBeenCalled();
+    expect(fetchDowngradePreview).toHaveBeenCalledWith("investor");
+    expect(await within(dialog).findByText("Options")).toBeInTheDocument();
+    expect(within(dialog).getByText("Polymarket")).toBeInTheDocument();
+    expect(within(dialog).getByText("Broker connections")).toBeInTheDocument();
+    expect(within(dialog).getByText("In use: 4, allowed: 2, read-only: 2")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Switch to Investor" }));
+
+    await waitFor(() => expect(changePlan).toHaveBeenCalledWith("investor"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(await screen.findByText(/Investor starts on December 28, 2026\. Until then you keep Pro/)).toBeInTheDocument();
+  });
+
+  it("books nothing when the person keeps the plan", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("pro"));
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Switch to Investor from December 28, 2026" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Keep my plan" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(changePlan).not.toHaveBeenCalled();
+  });
+
+  it("books an upgrade straight away, without a dialog or preview", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed("investor"));
+    changePlan.mockResolvedValue(subscribed("investor", { scheduled_plan: "pro", scheduled_change_at: "2026-12-28T12:00:00+00:00" }));
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Switch to Pro from December 28, 2026" }));
+
+    await waitFor(() => expect(changePlan).toHaveBeenCalledWith("pro"));
+    expect(fetchDowngradePreview).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+
+describe("downgrading in the private test switcher (roadmap 129)", () => {
+  beforeEach(() => {
+    fetchBillingStatus.mockResolvedValue(billingStatus({ billing_enabled: false }));
+  });
+
+  it("confirms a lower test plan with the preview first", async () => {
+    fetchTestPlan.mockResolvedValue({ plan: "pro", switching_enabled: true, payments_enabled: false });
+    updateTestPlan.mockResolvedValue({ plan: "free" });
+    fetchDowngradePreview.mockResolvedValue({
+      current_plan: "pro",
+      target_plan: "free",
+      lost_capabilities: ["broker_sync"],
+      read_only: [],
+    });
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Use Free for testing" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch to Free?" });
+    expect(updateTestPlan).not.toHaveBeenCalled();
+    expect(fetchDowngradePreview).toHaveBeenCalledWith("free");
+    expect(await within(dialog).findByText("Automatic broker sync")).toBeInTheDocument();
+    expect(within(dialog).getByText("Nothing in your workspace becomes read-only.")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Switch to Free" }));
+
+    await waitFor(() => expect(updateTestPlan).toHaveBeenCalledWith("free"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("switches up without a dialog", async () => {
+    fetchTestPlan.mockResolvedValue({ plan: "free", switching_enabled: true, payments_enabled: false });
+    updateTestPlan.mockResolvedValue({ plan: "pro" });
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Use Pro for testing" }));
+
+    await waitFor(() => expect(updateTestPlan).toHaveBeenCalledWith("pro"));
+    expect(fetchDowngradePreview).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});

@@ -21,7 +21,7 @@ SOURCE_LANGUAGE = "en"
 
 # Placeholder names a template may use.
 PLACEHOLDERS: frozenset[str] = frozenset(
-    {"email", "date", "plan", "price", "broker", "datetime", "device", "country"}
+    {"email", "date", "plan", "price", "broker", "datetime", "device", "country", "amount"}
 )
 
 
@@ -32,6 +32,8 @@ class EmailKind(str, Enum):
     ACCOUNT_DELETION_SCHEDULED = "account_deletion_scheduled"
     ACCOUNT_DELETED = "account_deleted"
     NEW_SIGN_IN = "new_sign_in"
+    WITHDRAWAL_CONFIRMED = "withdrawal_confirmed"
+    PAYMENT_FAILED = "payment_failed"
 
 
 @dataclass(frozen=True)
@@ -69,6 +71,10 @@ class Locale:
     # Stand-ins for a value the sign-in alert cannot fill (see sign_in_alerts).
     unknown_device: str = "Unknown device"
     unknown_country: str = "Unknown"
+    # Stand-in for the refund sum when it is not known (see billing_withdrawal).
+    refund_full_amount: str = "The full amount you paid"
+    # Decimal separator of money amounts (see ``format_money``).
+    decimal_separator: str = "."
 
 
 ENGLISH = Locale(
@@ -152,6 +158,36 @@ ENGLISH = Locale(
             link="Reset my password",
             footer_reason="account",
         ),
+        EmailKind.WITHDRAWAL_CONFIRMED: EmailContent(
+            subject="We received your withdrawal from the Portfyl contract",
+            preheader="Your subscription is cancelled and your payment is being refunded.",
+            heading="Withdrawal confirmed",
+            paragraphs=(
+                "We received your withdrawal from the **{plan}** subscription contract "
+                "for **{email}**. The subscription is cancelled and we asked the payment "
+                "provider to refund everything you paid.",
+                "The money returns to your original payment method, usually within 5 to 10 "
+                "business days. The payment provider sends its own receipt. Your workspace "
+                "stays and moves to the Free plan; nothing is deleted.",
+            ),
+            facts=(("Withdrawal received", "{datetime}"), ("Refund", "{amount}")),
+            note="Questions about this? Write to support@portfyl.com.",
+            footer_reason="account",
+        ),
+        EmailKind.PAYMENT_FAILED: EmailContent(
+            subject="Your Portfyl payment failed",
+            preheader="Update your payment method to keep your {plan} plan.",
+            heading="We could not charge your payment method",
+            paragraphs=(
+                "The latest payment for your Portfyl **{plan}** plan did not go through. "
+                "Your plan stays active until **{date}** while the payment provider tries again.",
+                "To keep your plan, update your payment method before then. After that the "
+                "workspace moves to the Free plan. Nothing is deleted.",
+            ),
+            button="Update payment method",
+            note="Already fixed it? Then you can ignore this e-mail.",
+            footer_reason="account",
+        ),
     },
     footer_reasons={
         "account": "You got this e-mail because it is about your Portfyl account.",
@@ -215,3 +251,11 @@ def format_datetime(value: datetime, lang: str) -> str:
     return locale.datetime_pattern.format(
         date=format_date(value, lang), time=f"{value.hour:02d}:{value.minute:02d}"
     )
+
+
+def format_money(cents: int, currency: str, lang: str) -> str:
+    """``5.99 EUR`` (``5,99 EUR`` where the language uses a decimal comma)."""
+    locale = locale_for(lang)
+    whole, fraction = divmod(abs(int(cents)), 100)
+    sign = "-" if int(cents) < 0 else ""
+    return f"{sign}{whole}{locale.decimal_separator}{fraction:02d} {str(currency).upper()}"

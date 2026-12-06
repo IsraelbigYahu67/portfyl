@@ -78,6 +78,30 @@ LOCALE = Locale(
             link="Obnovit heslo",
             footer_reason="account",
         ),
+        EmailKind.WITHDRAWAL_CONFIRMED: EmailContent(
+            subject="Přijali jsme vaše odstoupení od smlouvy s Portfylem",
+            preheader="Předplatné je zrušeno a platba se vrací.",
+            heading="Odstoupení potvrzeno",
+            paragraphs=(
+                "Přijali jsme vaše odstoupení od smlouvy o předplatném **{plan}** pro **{email}**. Předplatné je zrušeno a poskytovatele plateb jsme požádali o vrácení všeho, co jste zaplatili.",
+                "Peníze se vrátí na původní platební metodu, obvykle do 5 až 10 pracovních dnů. Poskytovatel plateb pošle vlastní doklad. Váš pracovní prostor zůstává a přechází na tarif Free; nic se nemaže.",
+            ),
+            facts=(("Odstoupení přijato", "{datetime}"), ("Vrácení peněz", "{amount}")),
+            note="Dotazy? Napište na support@portfyl.com.",
+            footer_reason="account",
+        ),
+        EmailKind.PAYMENT_FAILED: EmailContent(
+            subject="Platba za Portfyl se nezdařila",
+            preheader="Aktualizujte platební metodu, ať si tarif {plan} ponecháte.",
+            heading="Platbu se nepodařilo strhnout",
+            paragraphs=(
+                "Poslední platba za tarif **{plan}** v Portfylu neproběhla. Tarif zůstává aktivní do **{date}**, než poskytovatel plateb zkusí platbu znovu.",
+                "Chcete-li si tarif ponechat, do té doby aktualizujte platební metodu. Poté pracovní prostor přejde na tarif Free. Nic se nemaže.",
+            ),
+            button="Aktualizovat platební metodu",
+            note="Už jste to opravili? Pak tento e-mail můžete ignorovat.",
+            footer_reason="account",
+        ),
     },
     footer_reasons={
         "account": "Tento e-mail jste dostali, protože se týká vašeho účtu Portfyl.",
@@ -86,6 +110,8 @@ LOCALE = Locale(
     footer_help="Potřebujete pomoc? support@portfyl.com",
     unknown_device="Neznámé zařízení",
     unknown_country="Neznámá",
+    refund_full_amount="Celá zaplacená částka",
+    decimal_separator=",",
     months=(
         "ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince",
     ),

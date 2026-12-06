@@ -584,6 +584,11 @@ class BillingCustomer(Base):
         index=True,
     )
     stripe_customer_id = Column(String, nullable=False, unique=True, index=True)
+    # App language and e-mail address of the owner's last billing action; the
+    # "payment failed" e-mail, sent from a webhook (no browser, no user under
+    # RLS), is written in and sent to them. NULL language means English.
+    notice_lang = Column(String(8), nullable=True)
+    notice_email = Column(String(320), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
@@ -640,6 +645,9 @@ class Subscription(Base):
     scheduled_plan = Column(String, nullable=True)
     scheduled_change_at = Column(DateTime(timezone=True), nullable=True)
     grace_ends_at = Column(DateTime(timezone=True), nullable=True)
+    # Set once the "payment failed" e-mail went out for the current past_due
+    # episode; cleared when the subscription is paid again.
+    past_due_notified_at = Column(DateTime(timezone=True), nullable=True)
     ended_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())

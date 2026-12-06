@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, Clock, CreditCard, FlaskConical, Gem, LoaderCircle, Sprout, TrendingUp } from "lucide-react";
 
 import {
+  cancelSubscription,
   changePlan,
   confirmCheckout,
   fetchBillingStatus,
@@ -11,9 +12,12 @@ import {
   startCheckout,
   updateTestPlan,
 } from "../api";
+import DowngradeDialog from "../components/billing/DowngradeDialog";
+import WithdrawDialog from "../components/billing/WithdrawDialog";
 import { Badge } from "../components/ui/Badge";
-import { msg, useI18n, useT } from "../i18n/I18nProvider";
+import { msg, rich, useI18n, useT } from "../i18n/I18nProvider";
 import { BILLING_STATUS_KEY } from "../lib/billingStatusQuery";
+import { billingErrorCode, longDate } from "../lib/billingFormat";
 import { PLAN_PRICES_CENTS } from "../lib/planPrices";
 import { trialMessage, trialState } from "../lib/trial";
 
@@ -27,7 +31,8 @@ const PLANS = [
     icon: Sprout,
     tagline: msg("Track one portfolio and get to know Portfyl."),
     monthly: 0,
-    features: [msg("1 portfolio"), msg("Unlimited positions and transactions"), msg("3 alerts")],
+    limits: { portfolios: "1", brokerConnections: "0", alerts: "3", watchlists: "1", sync: msg("Manual import") },
+    features: [msg("Unlimited positions and transactions")],
   },
   {
     id: "investor",
@@ -35,7 +40,9 @@ const PLANS = [
     icon: TrendingUp,
     tagline: msg("For long-term investors with several accounts."),
     monthly: PLAN_PRICES_CENTS.investor,
-    features: [msg("5 portfolios"), msg("2 broker connections"), msg("Complete analytics"), msg("Daily sync")],
+    recommended: true,
+    limits: { portfolios: "5", brokerConnections: "2", alerts: "20", watchlists: "5", sync: msg("Daily") },
+    features: [msg("Complete analytics")],
   },
   {
     id: "pro",
@@ -43,13 +50,18 @@ const PLANS = [
     icon: Gem,
     tagline: msg("For active investors who research deeply."),
     monthly: PLAN_PRICES_CENTS.pro,
-    features: [
-      msg("15 portfolios"),
-      msg("5 broker connections"),
-      msg("6-hour sync"),
-      msg("Advanced research & custom benchmarks"),
-    ],
+    limits: { portfolios: "15", brokerConnections: "5", alerts: "100", watchlists: "50", sync: msg("Every 6 hours") },
+    features: [msg("Complete analytics"), msg("Advanced research & custom benchmarks")],
   },
+];
+
+// Rows of the limits list on each plan card, in display order.
+const LIMIT_ROWS = [
+  ["portfolios", msg("Portfolios")],
+  ["brokerConnections", msg("Broker connections")],
+  ["alerts", msg("Alerts")],
+  ["watchlists", msg("Watchlists")],
+  ["sync", msg("Sync")],
 ];
 
 const PLAN_ORDER = PLANS.map((plan) => plan.id);
@@ -61,13 +73,6 @@ function euro(cents) {
     currency: "EUR",
     minimumFractionDigits: cents === 0 ? 0 : 2,
   }).format(cents / 100);
-}
-
-
-// Spelled-out month names sit inside translated sentences, so they follow the
-// app language (numeric formats elsewhere still follow the display currency).
-function longDate(iso, language = "en") {
-  return new Intl.DateTimeFormat(language, { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 }
 
 
@@ -85,7 +90,10 @@ function PlanCard({ plan, price, isCurrent, badge, action }) {
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-light text-brand">
           <Icon size={20} aria-hidden="true" />
         </span>
-        {badge}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {plan.recommended && <Badge tone="info">{t("Recommended")}</Badge>}
+          {badge}
+        </div>
       </div>
 
       <h2 id={headingId} className="mt-4 text-lg font-bold">{plan.name}</h2>
@@ -96,6 +104,17 @@ function PlanCard({ plan, price, isCurrent, badge, action }) {
         <span className="text-sm text-muted">{t("/ month")}</span>
       </p>
       <p className="financial-meta mt-1">{price > 0 ? t("VAT included, billed monthly") : " "}</p>
+
+      <div className="my-5 h-px bg-hairline" aria-hidden="true" />
+
+      <dl aria-label={t("{plan} plan limits", { plan: plan.name })} className="space-y-1.5 text-sm">
+        {LIMIT_ROWS.map(([key, label]) => (
+          <div key={key} className="flex items-baseline justify-between gap-3">
+            <dt className="text-muted">{t(label)}</dt>
+            <dd className="font-semibold text-ink tnum">{key === "sync" ? t(plan.limits.sync) : plan.limits[key]}</dd>
+          </div>
+        ))}
+      </dl>
 
       <div className="my-5 h-px bg-hairline" aria-hidden="true" />
 
@@ -184,6 +203,8 @@ function TestPlans({ currentPlan, onPlanChanged }) {
   const [changingPlan, setChangingPlan] = useState(null);
   const [error, setError] = useState("");
   const [announcement, setAnnouncement] = useState("");
+  // A lower plan is confirmed first, with what it takes away.
+  const [downgrade, setDowngrade] = useState(null);
 
   const selectPlan = async (plan) => {
     setChangingPlan(plan.id);
@@ -200,8 +221,31 @@ function TestPlans({ currentPlan, onPlanChanged }) {
     }
   };
 
+  const chooseTestPlan = (plan) => {
+    const isDowngrade = currentPlan !== null && PLAN_ORDER.indexOf(plan.id) < PLAN_ORDER.indexOf(currentPlan);
+    if (isDowngrade) setDowngrade(plan);
+    else selectPlan(plan);
+  };
+
   return (
     <>
+      {downgrade && (
+        <DowngradeDialog
+          open
+          targetPlan={downgrade.id}
+          targetName={downgrade.name}
+          title={t("Switch to {plan}?", { plan: downgrade.name })}
+          description={t("The change takes effect immediately for this test workspace.")}
+          confirmLabel={t("Switch to {plan}", { plan: downgrade.name })}
+          keepLabel={t("Keep my plan")}
+          busy={changingPlan !== null}
+          onClose={() => setDowngrade(null)}
+          onConfirm={async () => {
+            await selectPlan(downgrade);
+            setDowngrade(null);
+          }}
+        />
+      )}
       <Notice icon={FlaskConical} title={t("Free plan switching during private testing")}>
         {t("Choose any plan below. No payment method, checkout, charge, or subscription will be created.")}
       </Notice>
@@ -224,7 +268,7 @@ function TestPlans({ currentPlan, onPlanChanged }) {
                   disabled={currentPlan === null || isCurrent || changingPlan !== null}
                   busy={changingPlan === plan.id}
                   current={isCurrent}
-                  onClick={() => selectPlan(plan)}
+                  onClick={() => chooseTestPlan(plan)}
                 >
                   {isCurrent ? t("Active for testing") : t("Use {plan} for testing", { plan: plan.name })}
                 </PlanButton>
@@ -265,17 +309,29 @@ function subscriptionSummary(subscription, t, language) {
 }
 
 
-function PaidPlans({ status, onStatusChange }) {
+function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
   const { t, language } = useI18n();
   const [consented, setConsented] = useState(false);
   const [redirecting, setRedirecting] = useState(null);
   const [changing, setChanging] = useState(null);
   const [error, setError] = useState("");
+  // The open confirm step, if any: { type: "withdraw" } | { type: "cancel" } |
+  // { type: "downgrade", plan }. `dialogBusy` / `dialogError` belong to it.
+  const [dialog, setDialog] = useState(null);
+  const [dialogBusy, setDialogBusy] = useState(false);
+  const [dialogError, setDialogError] = useState("");
 
   const subscription = status.subscription;
   const canManage = status.can_manage_billing;
   const prices = status.prices?.monthly_cents ?? {};
   const busy = redirecting !== null || changing !== null;
+  const legalLang = language === "cs" ? "cs" : "en";
+
+  const openDialog = (next) => {
+    setDialogError("");
+    setDialog(next);
+  };
+  const closeDialog = () => setDialog(null);
 
   const bookChange = async (plan) => {
     setChanging(plan.id);
@@ -286,6 +342,50 @@ function PaidPlans({ status, onStatusChange }) {
       setError(t("The plan change could not be saved. Please try again."));
     } finally {
       setChanging(null);
+    }
+  };
+
+  // Switching to a lower paid plan is confirmed first, with what it takes away.
+  const requestChange = (plan) => {
+    const lower = PLAN_ORDER.indexOf(plan.id) < PLAN_ORDER.indexOf(subscription?.plan);
+    if (lower) openDialog({ type: "downgrade", plan });
+    else bookChange(plan);
+  };
+
+  const confirmDowngrade = async (plan) => {
+    setDialogBusy(true);
+    setDialogError("");
+    try {
+      onStatusChange(await changePlan(plan.id));
+      closeDialog();
+    } catch {
+      setDialogError(t("The plan change could not be saved. Please try again."));
+    } finally {
+      setDialogBusy(false);
+    }
+  };
+
+  const confirmCancel = async ({ reason, comment }) => {
+    setDialogBusy(true);
+    setDialogError("");
+    try {
+      const next = await cancelSubscription({ reason, comment, lang: language });
+      closeDialog();
+      onStatusChange(next, subscriptionSummary(next.subscription, t, language) ?? t("Your subscription is cancelled."));
+    } catch (err) {
+      const code = billingErrorCode(err);
+      if (code === "workspace_owner_required") {
+        setDialogError(t("Only the workspace owner can cancel the subscription."));
+      } else if (code === "no_active_subscription") {
+        setDialogError(t("There is no active subscription to cancel."));
+        onRefresh();
+      } else if (code === "payment_provider_unavailable" || err?.response?.status === 502) {
+        setDialogError(t("The payment provider is not reachable right now. Nothing was changed. Please try again in a moment."));
+      } else {
+        setDialogError(t("The subscription could not be cancelled. Please try again."));
+      }
+    } finally {
+      setDialogBusy(false);
     }
   };
 
@@ -301,9 +401,12 @@ function PaidPlans({ status, onStatusChange }) {
     }
   };
   const openPortal = () => goTo("portal", openBillingPortal);
-  const checkout = (plan) => goTo(plan.id, () => startCheckout(plan.id));
+  const checkout = (plan) => goTo(plan.id, () => startCheckout(plan.id, language));
 
   const summary = subscriptionSummary(subscription, t, language);
+  const withdrawalOpen = canManage && subscription?.withdrawal_open === true;
+  const withdrawalDeadline = withdrawalOpen ? longDate(subscription.withdrawal_ends_at, language) : null;
+  const periodEnd = longDate(subscription?.current_period_end, language);
 
   return (
     <>
@@ -316,17 +419,34 @@ function PaidPlans({ status, onStatusChange }) {
           <div>
             <p className="text-sm font-semibold">{t("Your subscription: {plan}", { plan: planName(subscription.plan) })}</p>
             {summary && <p className="mt-0.5 text-sm text-muted">{summary}</p>}
+            {withdrawalDeadline && (
+              <p className="mt-0.5 text-sm text-muted">
+                {t("You can withdraw from the contract until {date} and get the full amount back.", { date: withdrawalDeadline })}
+              </p>
+            )}
           </div>
           {canManage && (
-            <button
-              type="button"
-              onClick={openPortal}
-              disabled={busy}
-              className="btn-ghost flex min-h-11 shrink-0 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {redirecting === "portal" && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}
-              {t("Manage subscription")}
-            </button>
+            <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+              {withdrawalOpen && (
+                <button
+                  type="button"
+                  onClick={() => openDialog({ type: "withdraw" })}
+                  disabled={busy}
+                  className="btn-ghost flex min-h-11 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {t("Withdraw from contract")}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={openPortal}
+                disabled={busy}
+                className="btn-ghost flex min-h-11 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {redirecting === "portal" && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}
+                {t("Manage subscription")}
+              </button>
+            </div>
           )}
         </div>
       )}
@@ -343,6 +463,17 @@ function PaidPlans({ status, onStatusChange }) {
             {t("I want my subscription to start immediately. I can withdraw from the contract within 14 days of ordering and I will get the full amount back.")}
           </span>
         </label>
+      )}
+      {!subscription && canManage && (
+        <p className="text-sm text-muted">
+          {rich(t("The <terms>Terms of Service</terms> apply to your order."), {
+            terms: (words) => (
+              <a href={`/terms?lang=${legalLang}`} target="_blank" rel="noreferrer" className="text-brand hover:underline">
+                {words}
+              </a>
+            ),
+          })}
+        </p>
       )}
       {!canManage && (
         <p className="text-sm text-muted">{t("Only the workspace owner can change the plan or manage billing.")}</p>
@@ -374,10 +505,18 @@ function PaidPlans({ status, onStatusChange }) {
             badge = <Badge tone="neutral">{t("From {date}", { date: longDate(subscription.scheduled_change_at, language) })}</Badge>;
             action = <PlanButton disabled current>{t("Starts next period")}</PlanButton>;
           } else if (subscription && plan.id === "free") {
-            // Moving to Free is a cancellation, handled in the Stripe portal.
-            action = (
-              <PlanButton disabled={!canManage || busy} onClick={openPortal}>{t("Cancel in billing portal")}</PlanButton>
-            );
+            if (subscription.cancel_at_period_end) {
+              // Already cancelled: the workspace moves to Free when the period ends.
+              if (periodEnd) badge = <Badge tone="neutral">{t("From {date}", { date: periodEnd })}</Badge>;
+              action = <PlanButton disabled current>{t("Starts next period")}</PlanButton>;
+            } else {
+              // Moving to Free is a cancellation: confirmed here, with what it takes away.
+              action = (
+                <PlanButton disabled={!canManage || busy} onClick={() => openDialog({ type: "cancel" })}>
+                  {t("Cancel subscription")}
+                </PlanButton>
+              );
+            }
           } else if (subscription?.cancel_at_period_end) {
             // Resume the cancelled subscription in the portal before switching.
             action = (
@@ -385,7 +524,7 @@ function PaidPlans({ status, onStatusChange }) {
             );
           } else if (subscription) {
             action = (
-              <PlanButton disabled={!canManage || busy} busy={changing === plan.id} onClick={() => bookChange(plan)}>
+              <PlanButton disabled={!canManage || busy} busy={changing === plan.id} onClick={() => requestChange(plan)}>
                 {subscription.current_period_end
                   ? t("Switch to {plan} from {date}", { plan: plan.name, date: longDate(subscription.current_period_end, language) })
                   : t("Switch to {plan} next period", { plan: plan.name })}
@@ -394,6 +533,9 @@ function PaidPlans({ status, onStatusChange }) {
           } else if (plan.id === "free") {
             action = <PlanButton disabled>{t("Included")}</PlanButton>;
           } else {
+            // EU "button solution": the button itself says the order obliges to
+            // pay. The plan is named for screen readers only; its card already
+            // shows it to everyone else.
             action = (
               <PlanButton
                 primary
@@ -401,7 +543,11 @@ function PaidPlans({ status, onStatusChange }) {
                 busy={redirecting === plan.id}
                 onClick={() => checkout(plan)}
               >
-                {t("Upgrade to {plan}", { plan: plan.name })}
+                {/* One wrapper: the button is a flex row, which drops the space between its children. */}
+                <span>
+                  {t("Order with obligation to pay")}{" "}
+                  <span className="sr-only">{t("({plan} plan)", { plan: plan.name })}</span>
+                </span>
               </PlanButton>
             );
           }
@@ -417,6 +563,57 @@ function PaidPlans({ status, onStatusChange }) {
           );
         })}
       </div>
+
+      {dialog?.type === "withdraw" && (
+        <WithdrawDialog
+          endsAt={subscription?.withdrawal_ends_at}
+          onClose={closeDialog}
+          onWithdrawn={onWithdrawn}
+          onStale={onRefresh}
+        />
+      )}
+      {dialog?.type === "cancel" && (
+        <DowngradeDialog
+          open
+          askReason
+          targetPlan="free"
+          targetName={planName("free")}
+          title={t("Cancel your subscription")}
+          description={periodEnd
+            ? t("Your plan stays active until {date}, then the workspace moves to Free. The current period is not refunded.", { date: periodEnd })
+            : t("Your plan stays active until the end of the paid period, then the workspace moves to Free. The current period is not refunded.")}
+          confirmLabel={t("Cancel subscription")}
+          keepLabel={t("Keep my plan")}
+          busy={dialogBusy}
+          error={dialogError}
+          onClose={closeDialog}
+          onConfirm={confirmCancel}
+        />
+      )}
+      {dialog?.type === "downgrade" && (
+        <DowngradeDialog
+          open
+          targetPlan={dialog.plan.id}
+          targetName={dialog.plan.name}
+          title={t("Switch to {plan}?", { plan: dialog.plan.name })}
+          description={periodEnd
+            ? t("{next} starts on {date}. Until then you keep {current}, with nothing extra to pay now.", {
+              next: dialog.plan.name,
+              date: periodEnd,
+              current: planName(subscription.plan),
+            })
+            : t("{next} starts when your current period ends. Until then you keep {current}.", {
+              next: dialog.plan.name,
+              current: planName(subscription.plan),
+            })}
+          confirmLabel={t("Switch to {plan}", { plan: dialog.plan.name })}
+          keepLabel={t("Keep my plan")}
+          busy={dialogBusy}
+          error={dialogError}
+          onClose={closeDialog}
+          onConfirm={() => confirmDowngrade(dialog.plan)}
+        />
+      )}
     </>
   );
 }
@@ -530,15 +727,28 @@ export default function Pricing({ planSwitching = true }) {
       {status && billing && (
         <PaidPlans
           status={status}
-          onStatusChange={(next) => {
+          onStatusChange={(next, notice) => {
             setStatus(next);
             queryClient.invalidateQueries({ queryKey: ["plan-capabilities"] });
             queryClient.invalidateQueries({ queryKey: BILLING_STATUS_KEY });
             setMessage(
-              next.subscription?.scheduled_plan
+              notice
+              ?? (next.subscription?.scheduled_plan
                 ? t("Booked: {plan} starts when your current period ends.", { plan: planName(next.subscription.scheduled_plan) })
-                : t("You stay on {plan}.", { plan: planName(next.plan) }),
+                : t("You stay on {plan}.", { plan: planName(next.plan) })),
             );
+          }}
+          // The dialog shows the outcome itself, so no page message here.
+          onWithdrawn={(next) => {
+            setStatus(next);
+            setMessage("");
+            queryClient.invalidateQueries({ queryKey: ["plan-capabilities"] });
+            queryClient.invalidateQueries({ queryKey: BILLING_STATUS_KEY });
+          }}
+          // The server's answer differs from what the page showed: read it again.
+          onRefresh={() => {
+            queryClient.invalidateQueries({ queryKey: BILLING_STATUS_KEY });
+            fetchBillingStatus().then(setStatus).catch(() => {});
           }}
         />
       )}

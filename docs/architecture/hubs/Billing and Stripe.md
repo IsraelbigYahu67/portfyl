@@ -16,6 +16,10 @@ Billing is switched off until `PORTFYL_BILLING_ENABLED=1` is set. While it is of
 - **Checkout**: `POST /api/billing/checkout` in [[routers.billing]] creates a Stripe Customer and a Checkout Session with Managed Payments turned on. Only the workspace owner may call it, and it refuses if a live subscription exists.
 - **Consent audit**: Managed Payments checkout cannot show custom text, so the customer ticks the "start now, 14-day withdrawal" consent on [[pages.Pricing]]. The API rejects a checkout without it and writes a `billing.checkout.created` audit event ([[audit]]) with the consent version.
 - **Changing plan**: `POST /api/billing/change-plan` books a switch to the other paid plan at the end of the period, with no proration. Cancelling or moving to Free goes through the Customer Portal (`POST /api/billing/portal`).
+- **Withdrawal button** (EU 2023/2673): `POST /api/billing/withdraw` in [[routers.billing]]. Owner only, open while the server clock is inside 14 days of the order (`withdrawal_open` in the status payload). It audits `billing.withdrawal.requested` first, refunds every payment in full through Stripe, cancels the subscription now (both steps reuse [[account_deletion]]'s refund and cancel helpers), re-projects the subscription (workspace stays, falls to Free), audits `billing.withdrawal.completed` and e-mails `withdrawal_confirmed`. The checkout consent does not waive the right.
+- **Cancellation with a reason**: `POST /api/billing/cancel` sets `cancel_at_period_end` (after releasing any booked plan switch) with one optional reason, which goes to Stripe's `cancellation_details` and, as a code only, to the `billing.cancellation.requested` audit event.
+- **Downgrade preview**: `GET /api/billing/downgrade-preview?plan=` ([[billing_preview]]) lists the capabilities lost and the portfolios, watchlists, alerts and broker connections that turn read-only (beyond the target limit; they stay visible and deletable).
+- **Dunning**: when a subscription becomes `past_due`, [[billing_notices]] `notify_past_due_if_needed` e-mails `payment_failed` once per episode (webhook, daily reconcile) to `billing_customers.notice_email` in `notice_lang`, because a webhook session has no user identity under RLS. `subscriptions.past_due_notified_at` is the once-marker and is cleared when the subscription is paid again; the app shows a past-due banner from the same status ([[components.billing (folder)]]). Columns come from [[0032_billing_notice_state]].
 - **Webhook**: `POST /api/billing/webhook` checks Stripe's signature and records each event once in [[stripe_events (table)]]. The event only says which subscription changed. [[billing_sync]] then re-fetches the subscription from the Stripe API and writes the result into [[subscriptions (table)]]. A forged or reordered event can therefore never set a status Stripe does not report.
 - **Referral hook**: after it writes a subscription, [[billing_sync]] tells [[referrals]] (`mark_qualified_if_paid`) so the first paid period of an invited workspace qualifies its referral; the reward is created afterwards, outside that transaction (see [[Referrals]]).
 - **Safety net**: the daily `billing_reconcile` job (`POST /api/internal/jobs/billing_reconcile`, see [[routers.internal_jobs]] and [[Jobs and Cloud Scheduler]]) re-reads every customer's subscriptions to catch lost webhooks. A failed renewal keeps paid features on for a 14-day grace period.
@@ -29,6 +33,8 @@ Billing is switched off until `PORTFYL_BILLING_ENABLED=1` is set. While it is of
 ## Key code
 - [[routers.billing]]: checkout, confirm, change-plan, portal, status and the signed webhook.
 - [[billing_sync]]: turns a fetched Stripe subscription into local rows; owns the daily reconcile pass and the grace period.
+- [[billing_notices]]: dunning and withdrawal e-mail helpers (best effort).
+- [[billing_preview]]: what a downgrade makes read-only.
 - [[billing_config]]: reads billing settings from the environment and checks they are valid.
 - [[stripe_client]]: thin Stripe REST client and webhook signature check.
 - [[entitlements]]: the single place that decides plan, capabilities and limits.
@@ -48,6 +54,7 @@ Billing is switched off until `PORTFYL_BILLING_ENABLED=1` is set. While it is of
 - [[usage_counters (table)]] and [[usage_reservations (table)]]: usage tracking used by limits.
 - [[0010_billing_entitlements]]: first billing, trial and usage tables.
 - [[0025_stripe_billing]]: Stripe Managed Payments state.
+- [[0032_billing_notice_state]]: `notice_email`, `notice_lang` and `past_due_notified_at` for the dunning e-mail.
 
 ## Related hubs
 - [[Free trial]]

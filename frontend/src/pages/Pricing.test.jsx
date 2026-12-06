@@ -3,25 +3,31 @@ import { fireEvent, render as rtlRender, screen, waitFor, within } from "@testin
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  cancelSubscription,
   changePlan,
   confirmCheckout,
   fetchBillingStatus,
+  fetchDowngradePreview,
   fetchTestPlan,
   openBillingPortal,
   startCheckout,
   updateTestPlan,
+  withdrawFromContract,
 } from "../api";
 import Pricing from "./Pricing";
 
 
 vi.mock("../api", () => ({
+  cancelSubscription: vi.fn(),
   changePlan: vi.fn(),
   confirmCheckout: vi.fn(),
   fetchBillingStatus: vi.fn(),
+  fetchDowngradePreview: vi.fn(),
   fetchTestPlan: vi.fn(),
   openBillingPortal: vi.fn(),
   startCheckout: vi.fn(),
   updateTestPlan: vi.fn(),
+  withdrawFromContract: vi.fn(),
 }));
 
 let queryClient;
@@ -125,7 +131,7 @@ describe("Pricing with Stripe payments", () => {
     startCheckout.mockResolvedValue({ url: "https://checkout.stripe.test/cs_1" });
     render(<Pricing />);
 
-    const upgrade = await screen.findByRole("button", { name: "Upgrade to Pro" });
+    const upgrade = await screen.findByRole("button", { name: "Order with obligation to pay (Pro plan)" });
     expect(upgrade).toBeDisabled();
     expect(screen.getByText(/Secure payments through Link/)).toBeInTheDocument();
     expect(fetchTestPlan).not.toHaveBeenCalled();
@@ -133,7 +139,7 @@ describe("Pricing with Stripe payments", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: /get the full amount back/i }));
     fireEvent.click(upgrade);
 
-    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith("pro"));
+    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith("pro", "en"));
     await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("https://checkout.stripe.test/cs_1"));
   });
 
@@ -166,11 +172,11 @@ describe("Pricing with Stripe payments", () => {
     expect(within(screen.getByRole("region", { name: "Free" })).queryByText("Current plan")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("checkbox", { name: /get the full amount back/i }));
-    const upgrade = within(pro).getByRole("button", { name: "Upgrade to Pro" });
+    const upgrade = within(pro).getByRole("button", { name: "Order with obligation to pay (Pro plan)" });
     expect(upgrade).toBeEnabled();
     fireEvent.click(upgrade);
 
-    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith("pro"));
+    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith("pro", "en"));
   });
 
   it("explains why a trial ended early", async () => {
@@ -184,7 +190,7 @@ describe("Pricing with Stripe payments", () => {
     fetchBillingStatus.mockResolvedValue(billingStatus({ trial_ended_reason: null }));
     render(<Pricing />);
 
-    await screen.findByRole("button", { name: "Upgrade to Pro" });
+    await screen.findByRole("button", { name: "Order with obligation to pay (Pro plan)" });
     expect(screen.queryByText(/trial/i)).not.toBeInTheDocument();
   });
 
@@ -268,6 +274,6 @@ describe("Pricing with Stripe payments", () => {
     render(<Pricing />);
 
     expect(await screen.findByText(/Only the workspace owner/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Upgrade to Investor" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Order with obligation to pay (Investor plan)" })).toBeDisabled();
   });
 });

@@ -24,7 +24,7 @@ def test_locale_matches_english(lang):
         assert locale.messages[kind].subject != ENGLISH.messages[kind].subject
 
 PARAMS = {"email": "jana@example.com", "date": "16 Dec 2026", "datetime": "16 Nov 2026, 14:05 UTC",
-          "device": "Chrome on Windows", "country": "DE"}
+          "device": "Chrome on Windows", "country": "DE", "plan": "Investor", "amount": "5.99 EUR"}
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 @pytest.mark.parametrize("kind", list(EmailKind))
@@ -79,3 +79,26 @@ def test_czech_copy_is_the_reviewed_one():
     cs = locale_for("cs").messages
     assert cs[EmailKind.VERIFY_EMAIL].subject == "Potvrďte svůj e-mail pro Portfyl"
     assert cs[EmailKind.PASSWORD_RESET].button == "Nastavit nové heslo"
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_billing_notices_are_filled_in(lang):
+    withdrawal = render(EmailKind.WITHDRAWAL_CONFIRMED, lang, params=PARAMS)
+    assert "Investor" in withdrawal.text and "5.99 EUR" in withdrawal.text
+    assert PARAMS["datetime"] in withdrawal.text and "jana@example.com" in withdrawal.text
+    failed = render(EmailKind.PAYMENT_FAILED, lang, params=PARAMS, action_url="https://x.test/pricing")
+    assert "Investor" in failed.text and PARAMS["date"] in failed.text
+    assert "https://x.test/pricing" in failed.html
+    messages = locale_for(lang).messages
+    assert messages[EmailKind.WITHDRAWAL_CONFIRMED].button is None
+    assert messages[EmailKind.PAYMENT_FAILED].button
+
+@pytest.mark.parametrize("lang", [code for code in LANGUAGES if code != "en"])
+def test_refund_fallback_is_translated(lang):
+    assert locale_for(lang).refund_full_amount != ENGLISH.refund_full_amount
+
+def test_format_money_uses_the_languages_decimal_separator():
+    from emails.catalog import format_money
+    assert format_money(599, "eur", "en") == "5.99 EUR"
+    assert format_money(599, "eur", "cs") == "5,99 EUR"
+    assert format_money(5, "eur", "de") == "0,05 EUR"

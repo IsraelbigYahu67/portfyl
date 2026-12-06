@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 import referrals
 from billing_config import BillingConfig
+from billing_notices import notify_past_due_if_needed
 from database import set_rls_context
 from models import BillingCustomer, Subscription, Workspace
 from plans import PlanTier
@@ -242,6 +243,8 @@ def apply_subscription(
             row.grace_ends_at = now + GRACE_PERIOD
     elif status in ENTITLED_STATUSES:
         row.grace_ends_at = None
+        # Paid again: a later failed payment is a new episode and e-mails anew.
+        row.past_due_notified_at = None
     row.ended_at = (_timestamp(_value(remote, "ended_at")) or now) if ended else None
     db.flush()
     # The first paid period of an invited workspace qualifies its referral. The
@@ -297,6 +300,8 @@ async def billing_reconcile_pass(db: Session) -> list[dict]:
                 log.error("billing_reconcile_quarantined subscription=%s reason=%s", _value(remote, "id"), exc)
                 results.append({"subscription": _value(remote, "id"), "status": "quarantined"})
         db.commit()
+        # Catches a past_due the webhook e-mail missed (best effort, own commit).
+        notify_past_due_if_needed(db, workspace_id, app_url=config.app_url)
         results.append({"workspace": str(workspace_id), "status": "reconciled"})
     # Last, because it changes the session's workspace scope.
     _run_referral_maintenance(db)
