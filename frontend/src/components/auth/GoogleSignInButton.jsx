@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { getIdToken, mapFirebaseAuthError, prepareGoogleSignIn, signInWithGoogle } from "../../auth/firebase";
 import { useAnalytics } from "../../analytics/AnalyticsProvider";
 import { ANALYTICS_EVENTS } from "../../analytics/eventContract";
 import { TRACKER_HOME } from "../../lib/routes";
+import { postLoginTarget } from "../../lib/postLoginRedirect";
 import { useT } from "../../i18n/I18nProvider";
 
 // Google's multicolor "G" mark, unaltered, as its branding guidelines require.
@@ -30,6 +31,7 @@ function GoogleMark() {
 export default function GoogleSignInButton({ sourceSurface = "direct", disabled = false, termsAccepted = false }) {
   const t = useT();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { loginWithIdToken } = useAuth();
   const { capture } = useAnalytics();
   const [pending, setPending] = useState(false);
@@ -58,7 +60,7 @@ export default function GoogleSignInButton({ sourceSurface = "direct", disabled 
       if (payload?.account_created) {
         capture(ANALYTICS_EVENTS.SIGNUP_COMPLETED, { source_surface: sourceSurface, auth_method: "google" });
       }
-      navigate(TRACKER_HOME, { replace: true });
+      navigate(postLoginTarget(searchParams, TRACKER_HOME), { replace: true });
     } catch (err) {
       if (err?.response?.data?.code === "terms_acceptance_required" && !termsAccepted) {
         // A first Google sign-in from /login: there is no box here, so send

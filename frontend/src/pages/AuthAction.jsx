@@ -9,6 +9,8 @@ import {
   verifyResetCode,
 } from "../auth/firebase";
 import { reportPasswordReset } from "../auth/authEmail";
+import { authErrorField } from "../auth/fieldErrors";
+import { PasswordField } from "../components/auth/FormField";
 import { rich, useI18n, useT } from "../i18n/I18nProvider";
 import { hasSavedLanguage, isAppLanguage } from "../i18n/languages";
 
@@ -102,7 +104,7 @@ export default function AuthAction() {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useState(() => readActionParams(location));
-  // working | verified | recovered | reset-form | reset-done | error
+  // working | verified | email-changed | recovered | reset-form | reset-done | error
   const [status, setStatus] = useState("working");
   const [error, setError] = useState(null);
   const [email, setEmail] = useState(null);
@@ -142,6 +144,16 @@ export default function AuthAction() {
         setEmail(address);
         setStatus("reset-form");
       }, fail);
+    } else if (mode === "verifyAndChangeEmail") {
+      // The link in the message Firebase sent to the NEW address (Settings ->
+      // Security -> Change e-mail). Applying it switches the sign-in address.
+      checkEmailActionCode(code)
+        .then(async (info) => {
+          await applyEmailActionCode(code);
+          setEmail(info.email);
+          setStatus("email-changed");
+        })
+        .catch(fail);
     } else if (mode === "recoverEmail") {
       checkEmailActionCode(code)
         .then(async (info) => {
@@ -171,6 +183,19 @@ export default function AuthAction() {
       <Shell icon={MailCheck} tone="text-gain" title={t("Your e-mail is verified")}>
         <p>{t("Thanks! Your Portfyl account is ready. If Portfyl is still open in another tab, it continues there by itself.")}</p>
         <ContinueButton to={safeContinueTarget(params.continueUrl)}>{t("Continue to Portfyl")}</ContinueButton>
+      </Shell>
+    );
+  }
+
+  if (status === "email-changed") {
+    return (
+      <Shell icon={MailCheck} tone="text-gain" title={t("Your sign-in e-mail is changed")}>
+        <p>
+          {rich(t("From now on you log in to Portfyl with <b>{email}</b>. Your password stays the same.", { email: email || "" }), {
+            b: (words) => <span className="font-medium">{words}</span>,
+          })}
+        </p>
+        <ContinueButton to="/login">{t("Log in")}</ContinueButton>
       </Shell>
     );
   }
@@ -217,17 +242,19 @@ function ResetPasswordForm({ code, email, onDone }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // { message, field }: field is "password", "confirm" or null (the whole attempt).
   const [error, setError] = useState(null);
+  const fieldError = (field) => (error?.field === field ? error.message : null);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
     if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(t("Choose a password with at least {min} characters.", { min: MIN_PASSWORD_LENGTH }));
+      setError({ message: t("Choose a password with at least {min} characters.", { min: MIN_PASSWORD_LENGTH }), field: "password" });
       return;
     }
     if (password !== confirmPassword) {
-      setError(t("Passwords don't match."));
+      setError({ message: t("Passwords don't match."), field: "confirm" });
       return;
     }
     setSubmitting(true);
@@ -238,7 +265,7 @@ function ResetPasswordForm({ code, email, onDone }) {
       reportPasswordReset(email, language).catch(() => {});
       onDone();
     } catch (err) {
-      setError(t(mapFirebaseAuthError(err)));
+      setError({ message: t(mapFirebaseAuthError(err)), field: authErrorField(err) === "password" ? "password" : null });
       setSubmitting(false);
     }
   }
@@ -253,34 +280,28 @@ function ResetPasswordForm({ code, email, onDone }) {
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {/* Lets password managers save the new password under the right account. */}
         {email && <input type="email" autoComplete="username" value={email} readOnly hidden />}
-        <div className="space-y-1.5">
-          <label htmlFor={passwordId} className="eyebrow">{t("New password")}</label>
-          <input
-            id={passwordId}
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={MIN_PASSWORD_LENGTH}
-            className="input"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor={confirmId} className="eyebrow">{t("Confirm password")}</label>
-          <input
-            id={confirmId}
-            type="password"
-            autoComplete="new-password"
-            required
-            className="input"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-        </div>
-        {error && (
+        <PasswordField
+          id={passwordId}
+          label={t("New password")}
+          autoComplete="new-password"
+          required
+          minLength={MIN_PASSWORD_LENGTH}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldError("password")}
+        />
+        <PasswordField
+          id={confirmId}
+          label={t("Confirm password")}
+          autoComplete="new-password"
+          required
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          error={fieldError("confirm")}
+        />
+        {error && !error.field && (
           <p role="alert" className="text-xs text-loss">
-            {error}
+            {error.message}
           </p>
         )}
         <button type="submit" className="btn-primary w-full" disabled={submitting}>

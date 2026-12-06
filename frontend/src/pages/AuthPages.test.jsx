@@ -60,6 +60,7 @@ function renderAt(path, { initialConsent = "accepted" } = {}) {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-email" element={<div>Verify email page</div>} />
           <Route path={TRACKER_HOME} element={<div>Home</div>} />
+          <Route path="/transactions" element={<div>Transactions page</div>} />
         </Routes>
       </AnalyticsProvider>
     </MemoryRouter>
@@ -341,7 +342,7 @@ describe("Login", () => {
 
     renderAt("/login");
     fireEvent.change(screen.getByLabelText(/e-mail/i), { target: { value: "x@example.com" } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "s3cret!123" } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "s3cret!123" } });
     fireEvent.click(screen.getByRole("button", { name: /log in/i }));
 
     expect(await screen.findByText(/verify your e-mail/i)).toBeInTheDocument();
@@ -356,11 +357,60 @@ describe("Login", () => {
 
     renderAt("/login");
     fireEvent.change(screen.getByLabelText(/e-mail/i), { target: { value: "x@example.com" } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "s3cret!123" } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "s3cret!123" } });
     fireEvent.click(screen.getByRole("button", { name: /log in/i }));
 
     await waitFor(() => expect(authMocks.loginWithIdToken).toHaveBeenCalledWith("id-token-123"));
     expect(await screen.findByText("Home")).toBeInTheDocument();
+  });
+
+  async function submitLogin() {
+    fireEvent.change(screen.getByLabelText(/e-mail/i), { target: { value: "x@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "s3cret!123" } });
+    fireEvent.click(screen.getByRole("button", { name: /log in/i }));
+  }
+
+  it("returns to the page the visitor was on (?next=) after logging in", async () => {
+    firebaseMocks.signInWithEmailPassword.mockResolvedValueOnce({ email: "x@example.com", emailVerified: true });
+
+    renderAt("/login?next=%2Ftransactions");
+    await submitLogin();
+
+    expect(await screen.findByText("Transactions page")).toBeInTheDocument();
+  });
+
+  it("ignores a ?next= that points outside the app", async () => {
+    firebaseMocks.signInWithEmailPassword.mockResolvedValueOnce({ email: "x@example.com", emailVerified: true });
+
+    renderAt("/login?next=https%3A%2F%2Fother.example%2F");
+    await submitLogin();
+
+    expect(await screen.findByText("Home")).toBeInTheDocument();
+  });
+
+  it("marks both fields invalid for a wrong e-mail/password pair, with one message", async () => {
+    firebaseMocks.signInWithEmailPassword.mockRejectedValueOnce({ code: "auth/invalid-credential" });
+
+    renderAt("/login");
+    await submitLogin();
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("auth/invalid-credential");
+    for (const field of [screen.getByLabelText(/e-mail/i), screen.getByLabelText(/^password$/i)]) {
+      expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(field.getAttribute("aria-describedby")).toBe(alert.id);
+    }
+  });
+
+  it("puts an invalid e-mail message at the e-mail field only", async () => {
+    firebaseMocks.signInWithEmailPassword.mockRejectedValueOnce({ code: "auth/invalid-email" });
+
+    renderAt("/login");
+    await submitLogin();
+
+    await screen.findByRole("alert");
+    expect(screen.getByLabelText(/e-mail/i)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/^password$/i)).not.toHaveAttribute("aria-invalid");
   });
 
   it("explains when the verified e-mail has no private-beta invitation", async () => {
@@ -377,10 +427,49 @@ describe("Login", () => {
 
     renderAt("/login");
     fireEvent.change(screen.getByLabelText(/e-mail/i), { target: { value: "outsider@example.com" } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "s3cret!123" } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "s3cret!123" } });
     fireEvent.click(screen.getByRole("button", { name: /log in/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/private beta invitation/i);
+  });
+});
+
+describe("Register field errors", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  function fill({ password, confirm }) {
+    fireEvent.change(screen.getByLabelText(/e-mail/i), { target: { value: "new@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: password } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: confirm } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /18 or older/i }));
+    fireEvent.click(screen.getByRole("button", { name: /create account/i }));
+  }
+
+  it("shows a too-short password at the password field", async () => {
+    renderAt("/register");
+    fill({ password: "short", confirm: "short" });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/at least 8 characters/i);
+    expect(screen.getByLabelText(/^password$/i)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/confirm password/i)).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("shows a mismatch at the confirmation field", async () => {
+    renderAt("/register");
+    fill({ password: "s3cret!123", confirm: "different!1" });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/don't match/i);
+    expect(screen.getByLabelText(/confirm password/i)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/^password$/i)).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("shows an already-registered e-mail at the e-mail field", async () => {
+    firebaseMocks.registerWithEmailPassword.mockRejectedValueOnce({ code: "auth/email-already-in-use" });
+    renderAt("/register");
+    fill({ password: "s3cret!123", confirm: "s3cret!123" });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("auth/email-already-in-use");
+    expect(screen.getByLabelText(/e-mail/i)).toHaveAttribute("aria-invalid", "true");
   });
 });
 

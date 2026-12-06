@@ -1,5 +1,6 @@
 import axios from "axios";
 import { normalizeReferralCode } from "./lib/referral";
+import { loginUrlFor } from "./lib/postLoginRedirect";
 
 // Single source of truth for the active portfolio id, mirrored from React state
 // by PortfolioProvider via setActivePortfolioId(). The axios interceptor below
@@ -160,7 +161,9 @@ export async function handleResponseError(error) {
   if (isSessionLost(error) && typeof window !== "undefined") {
     if (!window.__sbRedirectingToLogin && !isPublicAuthPath(window.location.pathname)) {
       window.__sbRedirectingToLogin = true;
-      window.location.assign("/login");
+      // The page the person was on comes back after the login (?next=).
+      const { pathname, search = "", hash = "" } = window.location;
+      window.location.assign(loginUrlFor(`${pathname}${search}${hash}`));
     }
   }
   return rejectWithEntitlementEvent(error);
