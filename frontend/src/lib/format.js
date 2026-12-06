@@ -102,24 +102,44 @@ export function formatNumber(n, digits = 0) {
   });
 }
 
+// Dates are written in the app language (audit 193), not in the display
+// currency's locale: a Czech reader of a USD portfolio still gets "15. 10.".
+// English stays en-US. The language is app-wide state that I18nProvider sets
+// (setDateLanguage), so the many callers do not pass it; a call can still pass
+// its own locale.
+const DATE_LOCALES = Object.freeze({
+  cs: "cs-CZ", en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT", pt: "pt-PT", pl: "pl-PL", nl: "nl-NL",
+});
+let activeDateLocale = DATE_LOCALES.en;
+
+export function dateLocale(language) {
+  return language === undefined ? activeDateLocale : DATE_LOCALES[language] ?? DATE_LOCALES.en;
+}
+
+// An unknown code is ignored: the last known language stays.
+export function setDateLanguage(language) {
+  if (language in DATE_LOCALES) activeDateLocale = DATE_LOCALES[language];
+}
+
 // Date-only ISO strings ("2024-01-01") must not go through `new Date(iso)`:
 // the spec parses them as UTC midnight, so they render as the *previous* day
 // in any timezone west of UTC. Build the Date from local components instead.
-export function formatShortDate(iso, options = { month: "short", day: "numeric" }) {
+export function formatShortDate(iso, options = { month: "short", day: "numeric" }, locale = activeDateLocale) {
   if (!iso) return DASH;
   const [y, m, d] = String(iso).split("-").map(Number);
   if (!y || !m || !d) return DASH;
-  return new Date(y, m - 1, d).toLocaleDateString("en-US", options);
+  return new Date(y, m - 1, d).toLocaleDateString(locale, options);
 }
 
-// Table cells: "Oct 15" within the current year, "Oct 15, 2025" otherwise.
+// Table cells: "Oct 15" within the current year, "Oct 15, 2025" otherwise
+// (English; other languages follow their own order).
 export function formatTableDate(iso, now = new Date()) {
   if (!iso) return DASH;
   const [y, m, d] = String(iso).split("-").map(Number);
   if (!y || !m || !d) return DASH;
   const options = { month: "short", day: "numeric" };
   if (y !== now.getFullYear()) options.year = "numeric";
-  return new Date(y, m - 1, d).toLocaleDateString("en-US", options);
+  return new Date(y, m - 1, d).toLocaleDateString(activeDateLocale, options);
 }
 
 // "INTEREST_ON_FREE_CASH" -> "Interest on free cash"
@@ -145,7 +165,7 @@ export function formatDateTime(iso) {
   if (!iso) return DASH;
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return DASH;
-  return new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat(activeDateLocale, {
     year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
   }).format(date);
 }

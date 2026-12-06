@@ -1,5 +1,6 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
+import { setDateLanguage } from "../lib/format";
 import { SOURCE_LANGUAGE, initialLanguage, isAppLanguage, saveLanguage } from "./languages";
 
 // Each dictionary is its own chunk, so a visitor downloads only the language
@@ -96,6 +97,11 @@ export function I18nProvider({ children, initial = initialLanguage }) {
   useEffect(() => {
     document.documentElement.lang = state.language;
   }, [state.language]);
+
+  // Dates read the language from lib/format.js. Set while rendering, not in an
+  // effect: children render (and format their dates) before this component's
+  // effects run. The call is idempotent, so a repeated render does no harm.
+  setDateLanguage(state.language);
 
   const value = useMemo(() => ({
     language: state.language,
