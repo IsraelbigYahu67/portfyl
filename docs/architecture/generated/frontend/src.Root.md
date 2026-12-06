@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/Root.jsx` (86 lines)
+**Source:** `frontend/src/Root.jsx` (89 lines)
 
 ## Imports
 - [[analytics (folder)]]

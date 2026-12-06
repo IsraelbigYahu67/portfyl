@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `frontend/src/components/SyncScheduleSettings.jsx` (147 lines)
+**Source:** `frontend/src/components/SyncScheduleSettings.jsx` (148 lines)
 
 ## Imports
 - [[components.ui (folder)]]

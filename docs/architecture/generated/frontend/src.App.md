@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/App.jsx` (492 lines)
+**Source:** `frontend/src/App.jsx` (496 lines)
 **Exports:** `usePalette`, `resolveDark`, `useCurrency`, `usePortfolio`
 
 ## Imports
@@ -26,6 +26,7 @@ generated: true
 - [[i18n (folder)]]
 - [[lib.displayCurrency]]
 - [[lib.routes]]
+- [[lib.themeColor]]
 - [[lib.themeTokens]]
 - [[pages.AuthAction]]
 - [[pages.ForgotPassword]]

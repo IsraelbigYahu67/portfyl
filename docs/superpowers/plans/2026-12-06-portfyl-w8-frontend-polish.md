@@ -13,19 +13,19 @@ phases:
   - name: "2. Offline stránka přes minimální service worker (146)"
     status: done
   - name: "3. inputMode u čísel a hlídací test (162)"
-    status: todo
+    status: done
   - name: "4. Datum podle jazyka aplikace (193)"
-    status: todo
+    status: done
   - name: "5. Textová alternativa ke grafům (166)"
-    status: todo
+    status: done
   - name: "6. web-vitals do analytiky se souhlasem (168)"
-    status: todo
+    status: done
   - name: "7. WebP pro obrázky na úvodní stránce (169)"
-    status: todo
+    status: done
   - name: "8. Kontrola šířky 375 px (161)"
-    status: todo
+    status: done
   - name: "9. Stránka O nás (139)"
-    status: todo
+    status: skipped
   - name: "10. Ověření, architektura, report"
     status: todo
 ---
@@ -61,8 +61,12 @@ Dividends/Analytics/Dashboard (combined view).
   přeloženým popisem u hlavních grafů (výkonnost, cash, alokace, rozpad).
 - **169 WebP:** čtyři PNG screenshoty na úvodní stránce na WebP (bezeztrátově),
   OG obrázky zůstávají JPG (sociální sítě), ikony brokerů jsou pod 3 kB, nechávám.
-- **139 O nás:** jen pokud se vejde do kontraktu `seo/pages/index.js` a použije
-  výhradně fakta, která už jsou v repu (bez vymyšlené právní identity).
+- **139 O nás (přeskočeno):** registr `seo/pages/index.js` přijímá jen text, který člověk
+  napsal a zkontroloval, a identita provozovatele je v repu jen v právních konceptech s
+  otevřenými poznámkami pro právníka. Bez schváleného textu stránka nevznikne.
+- **161 375 px:** v prohlížeči (Playwright, okno 375 px, build cloud) bez vodorovného
+  přetečení na veřejných stránkách (landing cs/en/de, /terms, kalkulačky, nápověda,
+  404). Přihlášená aplikace potřebuje backend a zůstává k ruční kontrole.
 
 ## Ověření
 

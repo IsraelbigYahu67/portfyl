@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/seo/` (1019 lines)
+**Source:** `frontend/src/seo/` (1020 lines)
 
 ## Files
 - `frontend/src/seo/contentPages.js`: Validation and defaults for the content-page registry (src/seo/pages/index.js). Pure data in, pure data out: publicPages.js merges the result into PUBLIC_PAGES, and pages/content/ContentRoute.jsx reads it to render. A bad entry throws here, so the prerender (and with it `npm run build:cloud`) fails…

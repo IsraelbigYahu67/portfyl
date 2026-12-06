@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/components/BreakdownChart.jsx` (182 lines)
+**Source:** `frontend/src/components/BreakdownChart.jsx` (184 lines)
 
 ## Imports
 - [[components.AlignedPercent]]
