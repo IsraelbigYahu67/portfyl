@@ -6,6 +6,7 @@ import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 import ErrorScreen from "./components/errors/ErrorScreen";
 import NotFound from "./pages/NotFound";
 import { isKnownAppPath } from "./routes/knownPaths";
+import { loginUrlFor } from "./lib/postLoginRedirect";
 import AppShell from "./components/layout/AppShell";
 import { buildNavGroups } from "./components/layout/navigation";
 import { SHARED_AUTHENTICATED_ROUTES, LazyOnboarding, LazyOnboardingPreview, LazyImport } from "./routes/authenticatedRoutes";
@@ -377,9 +378,18 @@ function PortfoliosLoadError({ onRetry }) {
 // currency, toast, and confirm) -- none of that state exists yet for a
 // visitor who hasn't authenticated. The full application only mounts once
 // AuthProvider has resolved a session with both a user and a workspace.
+// Where a signed-out visitor to a real app address goes: /login, which sends
+// them back to this page after they sign in (?next=, lib/postLoginRedirect.js).
+// The "verified" notice of the e-mail link is kept instead.
+function signedOutRedirect({ pathname, search, hash }) {
+  if (new URLSearchParams(search).get("verified") === "1") return { pathname: "/login", search: "?verified=1" };
+  const [loginPath, loginSearch = ""] = loginUrlFor(`${pathname}${search}${hash}`).split("?");
+  return { pathname: loginPath, search: loginSearch ? `?${loginSearch}` : "" };
+}
+
 function AuthGate() {
   const { ready, user, currentWorkspace } = useAuth();
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
 
   // E-mail action links (verify e-mail, reset password) work whether or not
   // this browser is signed in, and need no session to load first.
@@ -403,7 +413,7 @@ function AuthGate() {
             query stays: Login reads ?verified=1. An address that is no page at
             all gets the 404 screen, so a wrong link is not hidden by a login. */}
         <Route path="*" element={isKnownAppPath(pathname)
-          ? <Navigate to={{ pathname: "/login", search: new URLSearchParams(search).get("verified") === "1" ? "?verified=1" : "" }} replace />
+          ? <Navigate to={signedOutRedirect({ pathname, search, hash })} replace />
           : <NotFound />} />
       </Routes>
     );

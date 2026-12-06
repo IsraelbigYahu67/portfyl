@@ -12,12 +12,14 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `frontend/src/pages/AuthAction.jsx` (294 lines)
+**Source:** `frontend/src/pages/AuthAction.jsx` (315 lines)
 **Exports:** `AUTH_ACTION_PATH`, `safeContinueTarget`
 
 ## Imports
 - [[auth.authEmail]]
+- [[auth.fieldErrors]]
 - [[auth.firebase]]
+- [[components.auth (folder)]]
 - [[i18n (folder)]]
 
 ## Mentioned in docs

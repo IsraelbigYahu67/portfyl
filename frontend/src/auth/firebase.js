@@ -166,6 +166,39 @@ export async function reauthenticateWithPassword(email, password) {
   }
 }
 
+// Settings -> Security (audit 153). Both prove the current password first with
+// a temporary Firebase session, which is always signed out again: Portfyl's
+// HttpOnly session stays the only durable credential.
+//
+// Sets a new password and resolves to a fresh ID token for the caller to
+// exchange at /auth/session: the backend sees the moved password time, ends
+// every other session, e-mails a notice, and gives this browser a new one.
+export async function changePasswordWithReauth(email, currentPassword, newPassword) {
+  const auth = await readyAuth();
+  const { signInWithEmailAndPassword, updatePassword, signOut } = await loadFirebaseSdk();
+  try {
+    const credential = await signInWithEmailAndPassword(auth, email, currentPassword);
+    await updatePassword(credential.user, newPassword);
+    return await credential.user.getIdToken(true);
+  } finally {
+    if (auth.currentUser) await signOut(auth);
+  }
+}
+
+// Asks Firebase to e-mail a confirmation link to `newEmail`. The sign-in
+// address changes only when that link is opened (pages/AuthAction.jsx,
+// mode verifyAndChangeEmail); the old address is told and can undo it.
+export async function requestEmailChange(email, currentPassword, newEmail) {
+  const auth = await readyAuth();
+  const { signInWithEmailAndPassword, verifyBeforeUpdateEmail, signOut } = await loadFirebaseSdk();
+  try {
+    const credential = await signInWithEmailAndPassword(auth, email, currentPassword);
+    await verifyBeforeUpdateEmail(credential.user, newEmail, { url: `${window.location.origin}/login` });
+  } finally {
+    if (auth.currentUser) await signOut(auth);
+  }
+}
+
 // Google sign-in (docs/superpowers/plans/2026-10-12-portfyl-google-sign-in.md)
 // uses a popup, never a redirect: a redirect would need the Firebase session
 // to survive a full page reload, which inMemoryPersistence deliberately

@@ -9,14 +9,14 @@ generated: false
 This area decides how long data lives and how a person can take it with them or erase it. A user can export their whole workspace as JSON, undo the latest CSV import for 24 hours, and delete their workspace immediately. Operational records (old sessions, outbox rows and so on) are cleaned by a daily job with fixed retention periods. Since 2026-11-18 deletion is instant: there is no grace period and no undo.
 
 ## How it works
-- **Export.** `GET /api/account/export` in [[routers.account]] calls [[workspace_export]], which builds a versioned, allow-listed JSON file of the workspace (portfolios, transactions, watchlists, notes, alerts and so on). It never includes secrets such as broker keys.
+- **Export.** `GET /api/account/export` in [[routers.account]] calls [[workspace_export]], which builds a versioned, allow-listed JSON file of the workspace (portfolios, transactions, watchlists, notes, alerts and so on; schema 10 adds `account`, `billing` and `sessions` blocks). It never includes secrets such as broker keys, token digests or raw user agents. `?format=csv` returns a ZIP of one CSV per table built from the same payload by [[workspace_export_csv]] (formula-looking text cells are prefixed with an apostrophe). Both are audited as `account.data.exported` with the format.
 - **Delete now.** `POST /api/account/deletion` checks a fresh Firebase re-authentication, then [[account_deletion]] `delete_workspace_now` validates the guards and erases the data in the same request.
   - The caller must be the workspace owner, the only active member, and must type the exact workspace name.
   - The re-authentication must be at most 5 minutes old and match the signed-in user.
   - A renewing paid subscription blocks deletion; it must be cancelled in the Customer Portal first (see [[Billing and Stripe]]).
   - If it was the user's last workspace, the user row and the Firebase identity go too, the session cookie is cleared, and a best-effort `account_deleted` e-mail is sent after the commit (see [[Emails]]). A Firebase failure rolls everything back so the user can retry.
   - No audit row is written, because audit rows belong to the workspace and user being deleted.
-- **UI.** [[components.DataPrivacySettings]] (in [[pages.Settings]]) shows the export button and the delete flow, with the typed name, re-login and a 10 second countdown.
+- **UI.** [[components.DataPrivacySettings]] (in [[pages.Settings]]) shows the JSON and CSV export buttons and the delete flow, with the typed name, re-login and a 10 second countdown. The warning also says that database backups can hold deleted data for up to 7 days and that the payment partner, e-mail provider and (with consent) analytics keep their own records.
 - **Legacy requests.** Requests scheduled under the old 30-day rule are still finished by `purge_due_workspace_deletions`, run by the daily `account_deletion_cleanup` job ([[jobs]], [[routers.internal_jobs]]) and also available as the command [[purge_account_deletions]]. `DELETE /api/account/deletion` cancels such a request. Nothing creates new ones.
 - **Retention.** The same daily job calls [[data_retention]] `cleanup_retained_operational_data`: invalid sessions after 30 days, usage reservations and notification outbox rows after 90 days, dividend notifications after 400 days, sync staging after 14 days (review details 90 days), at most 10,000 rows per category per run. It also purges trial guard records (see [[Free trial]]).
 - **Demo cleanup.** [[demo_cleanup]] removes the onboarding sample portfolio once a real broker account is connected, unless the user added their own data to it.
@@ -25,7 +25,8 @@ This area decides how long data lives and how a person can take it with them or 
 ## Key code
 - [[account_deletion]]: guards, `delete_workspace_now`, legacy purge state machine
 - [[routers.account]]: export and deletion endpoints
-- [[workspace_export]]: export builder (schema version 8 at time of writing)
+- [[workspace_export]]: export builder (schema version 10)
+- [[workspace_export_csv]]: the CSV archive of the same payload
 - [[purge_account_deletions]]: command for due legacy deletions
 - [[data_retention]]: bounded operational cleanup
 - [[demo_cleanup]]: sample-data removal

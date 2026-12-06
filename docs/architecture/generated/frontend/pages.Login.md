@@ -12,18 +12,21 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `frontend/src/pages/Login.jsx` (193 lines)
+**Source:** `frontend/src/pages/Login.jsx` (194 lines)
 
 ## Imports
 - [[auth.AuthProvider]]
 - [[auth.authEmail]]
+- [[auth.fieldErrors]]
 - [[auth.firebase]]
 - [[components.auth (folder)]]
 - [[i18n (folder)]]
+- [[lib.postLoginRedirect]]
 - [[lib.routes]]
 
 ## Mentioned in docs
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-11-15-branded-auth-emails-handoff]]
+- [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

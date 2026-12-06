@@ -6,9 +6,9 @@ import json
 import logging
 from collections.abc import Callable
 from datetime import datetime, timezone
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -34,6 +34,7 @@ from tenancy import (
     require_csrf,
 )
 from workspace_export import EXPORT_SCHEMA_VERSION, build_workspace_export
+from workspace_export_csv import build_csv_archive
 
 
 logger = logging.getLogger("portfyl.account")
@@ -75,7 +76,12 @@ def get_stripe_client_factory(request: Request) -> Callable[[], Any]:
 def export_workspace_data(
     db: Session = Depends(get_db),
     context: RequestContext = Depends(get_request_context),
+    format: Annotated[str, Query()] = "json",
 ) -> Response:
+    """The workspace as one JSON file (complete, versioned) or, with
+    `?format=csv`, a ZIP of CSV files for spreadsheets."""
+    if format not in ("json", "csv"):
+        raise HTTPException(status_code=422, detail="format must be json or csv")
     exported_at = datetime.now(timezone.utc)
     payload = build_workspace_export(db, context, exported_at=exported_at)
     # Recorded after the payload is built so the file never holds its own row.
@@ -86,17 +92,20 @@ def export_workspace_data(
         action="account.data.exported",
         target_type="workspace",
         target_id=str(context.workspace.public_id),
-        metadata={"schema_version": EXPORT_SCHEMA_VERSION},
+        metadata={"schema_version": EXPORT_SCHEMA_VERSION, "format": format},
     )
     db.commit()
-    filename = (
-        f"portfyl-workspace-{context.workspace.public_id}-"
-        f"{exported_at:%Y%m%d}.json"
-    )
+    stem = f"portfyl-workspace-{context.workspace.public_id}-{exported_at:%Y%m%d}"
+    if format == "csv":
+        return Response(
+            content=build_csv_archive(payload),
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{stem}.zip"'},
+        )
     return Response(
         content=json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         media_type="application/json",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={"Content-Disposition": f'attachment; filename="{stem}.json"'},
     )
 
 

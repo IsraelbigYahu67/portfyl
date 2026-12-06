@@ -12,10 +12,11 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `frontend/src/components/auth/` (110 lines)
+**Source:** `frontend/src/components/auth/` (201 lines)
 
 ## Files
 - `frontend/src/components/auth/AuthMethodDivider.jsx`: The "or" rule between alternative ways to prove identity (Google vs. e-mail and password). Purely decorative, so it is hidden from assistive tech.
+- `frontend/src/components/auth/FormField.jsx`: Labelled form fields for the sign-in pages and the account forms, with the error shown at the field it belongs to (audit 149): the input gets aria-invalid and aria-describedby pointing at the message, so a screen reader announces the problem on the field itself, and the "show password" toggle (audi…
 - `frontend/src/components/auth/GoogleSignInButton.jsx`
 
 ## Imports
@@ -23,6 +24,7 @@ generated: true
 - [[auth.AuthProvider]]
 - [[auth.firebase]]
 - [[i18n (folder)]]
+- [[lib.postLoginRedirect]]
 - [[lib.routes]]
 
 ## Mentioned in docs

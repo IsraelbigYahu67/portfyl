@@ -10,6 +10,8 @@ import {
   registerWithEmailPassword,
 } from "../auth/firebase";
 import { sendVerificationEmail } from "../auth/authEmail";
+import { authErrorField } from "../auth/fieldErrors";
+import { FieldError, FormField, PasswordField } from "../components/auth/FormField";
 import AuthMethodDivider from "../components/auth/AuthMethodDivider";
 import GoogleSignInButton from "../components/auth/GoogleSignInButton";
 import { useAnalytics } from "../analytics/AnalyticsProvider";
@@ -50,12 +52,16 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  // A first Google sign-in from /login lands here: the box is needed first.
+  // { message, field }: field is "email", "password", "confirm", "agree" or null
+  // (about the whole attempt). A first Google sign-in from /login lands here
+  // with the box still to tick.
   const [error, setError] = useState(() =>
     location.state?.termsRequired
-      ? t("Please confirm that you are 18 or older and accept the Terms of Service and Privacy Policy.")
+      ? { message: t("Please confirm that you are 18 or older and accept the Terms of Service and Privacy Policy."), field: "agree" }
       : null
   );
+  const fieldError = (field) => (error?.field === field ? error.message : null);
+  const formErrorId = `${emailId}-form-error`;
   // The Firebase user created by a submit that then failed before the account
   // was usable, so a retry does not try to create the same account again. It is
   // cleared once that user was deleted again (see handleSubmit).
@@ -95,15 +101,15 @@ export default function Register() {
     setError(null);
 
     if (!agreed) {
-      setError(t("Please confirm that you are 18 or older and accept the Terms of Service and Privacy Policy."));
+      setError({ message: t("Please confirm that you are 18 or older and accept the Terms of Service and Privacy Policy."), field: "agree" });
       return;
     }
     if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(t("Choose a password with at least {min} characters.", { min: MIN_PASSWORD_LENGTH }));
+      setError({ message: t("Choose a password with at least {min} characters.", { min: MIN_PASSWORD_LENGTH }), field: "password" });
       return;
     }
     if (password !== confirmPassword) {
-      setError(t("Passwords don't match."));
+      setError({ message: t("Passwords don't match."), field: "confirm" });
       return;
     }
 
@@ -141,7 +147,7 @@ export default function Register() {
       capture(ANALYTICS_EVENTS.SIGNUP_COMPLETED, { source_surface: sourceSurface, auth_method: "password" });
       navigate("/verify-email", { state: { email } });
     } catch (err) {
-      setError(t(mapFirebaseAuthError(err)));
+      setError({ message: t(mapFirebaseAuthError(err)), field: authErrorField(err) });
     } finally {
       setSubmitting(false);
     }
@@ -159,49 +165,38 @@ export default function Register() {
         </div>
 
         <form onSubmit={handleSubmit} className="card space-y-4" noValidate>
-          <div className="space-y-1.5">
-            <label htmlFor={emailId} className="eyebrow">{t("E-mail")}</label>
-            <input
-              id={emailId}
-              type="email"
-              autoComplete="email"
-              required
-              className="input"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor={passwordId} className="eyebrow">{t("Password")}</label>
-            <input
-              id={passwordId}
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={MIN_PASSWORD_LENGTH}
-              className="input"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor={confirmId} className="eyebrow">{t("Confirm password")}</label>
-            <input
-              id={confirmId}
-              type="password"
-              autoComplete="new-password"
-              required
-              className="input"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
-          </div>
+          <FormField
+            id={emailId}
+            label={t("E-mail")}
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={fieldError("email")}
+          />
+          <PasswordField
+            id={passwordId}
+            label={t("Password")}
+            autoComplete="new-password"
+            required
+            minLength={MIN_PASSWORD_LENGTH}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={fieldError("password")}
+          />
+          <PasswordField
+            id={confirmId}
+            label={t("Confirm password")}
+            autoComplete="new-password"
+            required
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            error={fieldError("confirm")}
+          />
 
-          {error && (
-            <p role="alert" className="text-xs text-loss">
-              {error}
-            </p>
-          )}
+          {/* An error about the whole attempt (network, service refusal). */}
+          <FieldError id={formErrorId}>{error && !error.field ? error.message : null}</FieldError>
 
           <button type="submit" className="btn-primary w-full flex items-center justify-center gap-2" disabled={submitting || !agreed}>
             <UserPlus size={15} />
@@ -233,6 +228,7 @@ export default function Register() {
             className="mt-0.5 h-4 w-4 shrink-0"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
+            {...(fieldError("agree") ? { "aria-invalid": true, "aria-describedby": `${agreeId}-error` } : {})}
           />
           <label htmlFor={agreeId} className="text-xs text-muted">
             {rich(t("I am 18 or older and I accept the <terms>Terms of Service</terms> and have read the <privacy>Privacy Policy</privacy>."), {
@@ -249,6 +245,7 @@ export default function Register() {
             })}
           </label>
         </div>
+        <FieldError id={`${agreeId}-error`}>{fieldError("agree")}</FieldError>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { normalizeReferralCode } from "./lib/referral";
+import { loginUrlFor } from "./lib/postLoginRedirect";
 
 // Single source of truth for the active portfolio id, mirrored from React state
 // by PortfolioProvider via setActivePortfolioId(). The axios interceptor below
@@ -160,7 +161,9 @@ export async function handleResponseError(error) {
   if (isSessionLost(error) && typeof window !== "undefined") {
     if (!window.__sbRedirectingToLogin && !isPublicAuthPath(window.location.pathname)) {
       window.__sbRedirectingToLogin = true;
-      window.location.assign("/login");
+      // The page the person was on comes back after the login (?next=).
+      const { pathname, search = "", hash = "" } = window.location;
+      window.location.assign(loginUrlFor(`${pathname}${search}${hash}`));
     }
   }
   return rejectWithEntitlementEvent(error);
@@ -250,18 +253,25 @@ export const deleteWorkspaceNow = (payload) =>
 export const cancelWorkspaceDeletion = () =>
   api.delete("/settings/account/deletion").then((r) => r.data);
 
-export function exportFilename(contentDisposition) {
+export function exportFilename(contentDisposition, fallback = "portfyl-workspace-export.json") {
   const match = String(contentDisposition || "").match(/filename="([^"]+)"/i);
-  return match?.[1] || "portfyl-workspace-export.json";
+  return match?.[1] || fallback;
 }
 
-export async function downloadWorkspaceExport() {
+// `format` is "json" (the complete, versioned record) or "csv" (a ZIP of CSV
+// files for spreadsheets).
+export async function downloadWorkspaceExport(format = "json") {
+  const csv = format === "csv";
   const response = await api.get("/settings/account/export", {
     responseType: "blob",
+    ...(csv ? { params: { format: "csv" } } : {}),
   });
   return {
     blob: response.data,
-    filename: exportFilename(response.headers?.["content-disposition"]),
+    filename: exportFilename(
+      response.headers?.["content-disposition"],
+      csv ? "portfyl-workspace-export.zip" : "portfyl-workspace-export.json",
+    ),
   };
 }
 

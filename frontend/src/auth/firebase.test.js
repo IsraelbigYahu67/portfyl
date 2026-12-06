@@ -14,6 +14,8 @@ const sdk = vi.hoisted(() => ({
   sendEmailVerification: vi.fn(),
   sendPasswordResetEmail: vi.fn(),
   signOut: vi.fn(),
+  updatePassword: vi.fn(),
+  verifyBeforeUpdateEmail: vi.fn(),
   deleteUser: vi.fn(),
   signInWithCredential: vi.fn(),
   GoogleAuthProvider: { credential: vi.fn() },
@@ -65,6 +67,8 @@ vi.mock("firebase/auth", () => {
     sendEmailVerification: sdk.sendEmailVerification,
     sendPasswordResetEmail: sdk.sendPasswordResetEmail,
     signOut: sdk.signOut,
+    updatePassword: sdk.updatePassword,
+    verifyBeforeUpdateEmail: sdk.verifyBeforeUpdateEmail,
     deleteUser: sdk.deleteUser,
     signInWithCredential: sdk.signInWithCredential,
     GoogleAuthProvider: sdk.GoogleAuthProvider,
@@ -86,6 +90,8 @@ beforeEach(() => {
   sdk.sendEmailVerification.mockReset();
   sdk.sendPasswordResetEmail.mockReset();
   sdk.signOut.mockReset().mockResolvedValue(undefined);
+  sdk.updatePassword.mockReset().mockResolvedValue(undefined);
+  sdk.verifyBeforeUpdateEmail.mockReset().mockResolvedValue(undefined);
   sdk.deleteUser.mockReset().mockResolvedValue(undefined);
   sdk.GoogleAuthProvider.credential.mockReset().mockImplementation((idToken, accessToken) => ({ idToken, accessToken }));
   sdk.signInWithCredential.mockReset().mockResolvedValue({
@@ -318,4 +324,67 @@ it.each([
   const { mapFirebaseAuthError } = await import("./firebase");
 
   expect(mapFirebaseAuthError(error)).toMatch(message);
+});
+
+it("changes the password after proving the current one, and returns a fresh token", async () => {
+  const user = { uid: "u", getIdToken: vi.fn().mockResolvedValue("fresh-token") };
+  sdk.signInWithEmailAndPassword.mockResolvedValueOnce({ user });
+  sdk.auth.currentUser = user;
+  const firebase = await import("./firebase");
+
+  const token = await firebase.changePasswordWithReauth("person@example.com", "old-secret", "new-secret-1");
+
+  expect(sdk.signInWithEmailAndPassword).toHaveBeenCalledWith(sdk.auth, "person@example.com", "old-secret");
+  expect(sdk.updatePassword).toHaveBeenCalledWith(user, "new-secret-1");
+  expect(user.getIdToken).toHaveBeenCalledWith(true);
+  expect(token).toBe("fresh-token");
+  // The temporary Firebase session never outlives the call.
+  expect(sdk.signOut).toHaveBeenCalledWith(sdk.auth);
+});
+
+it("never sets a new password when the current one is wrong", async () => {
+  sdk.signInWithEmailAndPassword.mockRejectedValueOnce(firebaseError("auth/invalid-credential"));
+  const firebase = await import("./firebase");
+
+  await expect(firebase.changePasswordWithReauth("person@example.com", "wrong", "new-secret-1"))
+    .rejects.toMatchObject({ code: "auth/invalid-credential" });
+  expect(sdk.updatePassword).not.toHaveBeenCalled();
+});
+
+it("signs the temporary session out even when the SDK refuses the new password", async () => {
+  const user = { uid: "u", getIdToken: vi.fn() };
+  sdk.signInWithEmailAndPassword.mockResolvedValueOnce({ user });
+  sdk.auth.currentUser = user;
+  sdk.updatePassword.mockRejectedValueOnce(firebaseError("auth/weak-password"));
+  const firebase = await import("./firebase");
+
+  await expect(firebase.changePasswordWithReauth("person@example.com", "old-secret", "123"))
+    .rejects.toMatchObject({ code: "auth/weak-password" });
+  expect(sdk.signOut).toHaveBeenCalledWith(sdk.auth);
+});
+
+it("asks Firebase to verify the new e-mail address before it replaces the old one", async () => {
+  const user = { uid: "u" };
+  sdk.signInWithEmailAndPassword.mockResolvedValueOnce({ user });
+  sdk.auth.currentUser = user;
+  const firebase = await import("./firebase");
+
+  await firebase.requestEmailChange("old@example.com", "secret-1", "new@example.com");
+
+  expect(sdk.signInWithEmailAndPassword).toHaveBeenCalledWith(sdk.auth, "old@example.com", "secret-1");
+  expect(sdk.verifyBeforeUpdateEmail).toHaveBeenCalledWith(
+    user,
+    "new@example.com",
+    { url: `${window.location.origin}/login` },
+  );
+  expect(sdk.signOut).toHaveBeenCalledWith(sdk.auth);
+});
+
+it("does not ask for an e-mail change when the password is wrong", async () => {
+  sdk.signInWithEmailAndPassword.mockRejectedValueOnce(firebaseError("auth/wrong-password"));
+  const firebase = await import("./firebase");
+
+  await expect(firebase.requestEmailChange("old@example.com", "bad", "new@example.com"))
+    .rejects.toMatchObject({ code: "auth/wrong-password" });
+  expect(sdk.verifyBeforeUpdateEmail).not.toHaveBeenCalled();
 });

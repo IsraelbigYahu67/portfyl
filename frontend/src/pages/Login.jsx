@@ -3,6 +3,9 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { LogIn } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { TRACKER_HOME } from "../lib/routes";
+import { postLoginTarget } from "../lib/postLoginRedirect";
+import { authErrorField } from "../auth/fieldErrors";
+import { FieldError, FormField, PasswordField } from "../components/auth/FormField";
 import {
   getIdToken,
   isGoogleSignInEnabled,
@@ -35,7 +38,9 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // { message, field }: field is "email", "password" or null (about the whole attempt).
   const [error, setError] = useState(null);
+  const formErrorId = `${emailId}-form-error`;
   const [unverifiedUser, setUnverifiedUser] = useState(null);
   const [resendStatus, setResendStatus] = useState("idle"); // idle | sending | sent
 
@@ -56,7 +61,7 @@ export default function Login() {
       }
       const idToken = await getIdToken(firebaseUser, true);
       await loginWithIdToken(idToken);
-      navigate(TRACKER_HOME, { replace: true });
+      navigate(postLoginTarget(searchParams, TRACKER_HOME), { replace: true });
     } catch (err) {
       // The client SDK's emailVerified flag can be stale (cached ID token
       // claims); the backend is the source of truth and re-rejects with this
@@ -64,7 +69,7 @@ export default function Login() {
       if (err?.response?.status === 403 && err?.response?.data?.code === "email_verification_required") {
         setUnverifiedUser(firebaseUser || { email });
       } else {
-        setError(t(mapFirebaseAuthError(err)));
+        setError({ message: t(mapFirebaseAuthError(err)), field: authErrorField(err) });
       }
     } finally {
       setSubmitting(false);
@@ -100,30 +105,29 @@ export default function Login() {
         )}
 
         <form onSubmit={handleSubmit} className="card space-y-4" noValidate>
-          <div className="space-y-1.5">
-            <label htmlFor={emailId} className="eyebrow">{t("E-mail")}</label>
-            <input
-              id={emailId}
-              type="email"
-              autoComplete="email"
-              required
-              className="input"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor={passwordId} className="eyebrow">{t("Password")}</label>
-            <input
-              id={passwordId}
-              type="password"
-              autoComplete="current-password"
-              required
-              className="input"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
+          <FormField
+            id={emailId}
+            label={t("E-mail")}
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={error?.field === "email" ? error.message : null}
+            invalid={Boolean(error) && !error.field}
+            describedBy={formErrorId}
+          />
+          <PasswordField
+            id={passwordId}
+            label={t("Password")}
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={error?.field === "password" ? error.message : null}
+            invalid={Boolean(error) && !error.field}
+            describedBy={formErrorId}
+          />
 
           {unverifiedUser && (
             <div role="status" className="text-xs text-ink bg-surface-hover rounded-lg p-3 space-y-2">
@@ -150,11 +154,8 @@ export default function Login() {
             </div>
           )}
 
-          {error && (
-            <p role="alert" className="text-xs text-loss">
-              {error}
-            </p>
-          )}
+          {/* A wrong e-mail/password pair is about both fields, so it sits under them. */}
+          <FieldError id={formErrorId}>{error && !error.field ? error.message : null}</FieldError>
 
           <button type="submit" className="btn-primary w-full flex items-center justify-center gap-2" disabled={submitting}>
             <LogIn size={15} />

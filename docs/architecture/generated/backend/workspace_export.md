@@ -14,14 +14,16 @@ generated: true
 Versioned, allow-listed workspace data portability export.
 
 **Hub:** [[Account deletion and data lifecycle]]
-**Source:** `backend/workspace_export.py` (578 lines)
+**Source:** `backend/workspace_export.py` (635 lines)
 
 ## Imports
 - [[models]]
+- [[session_devices]]
 - [[tenancy]]
 
 ## Tables used
 - [[allocation_targets (table)]]
+- [[auth_sessions (table)]]
 - [[benchmark_components (table)]]
 - [[benchmarks (table)]]
 - [[broker_balances (table)]]
@@ -37,6 +39,7 @@ Versioned, allow-listed workspace data portability export.
 - [[polymarket_positions (table)]]
 - [[portfolios (table)]]
 - [[price_alerts (table)]]
+- [[subscriptions (table)]]
 - [[terms_acceptances (table)]]
 - [[trade_notes (table)]]
 - [[transactions (table)]]
@@ -53,3 +56,4 @@ Versioned, allow-listed workspace data portability export.
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]
 - [[superpowers/plans/2026-09-24-t212-corporate-actions-incremental-sync]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]

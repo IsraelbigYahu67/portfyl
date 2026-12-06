@@ -326,6 +326,14 @@ cards and tiles still (Allocation does this: its data/text blocks do not move).
   `--chart-3` 16% tint above the content, "Back online" in `--gain` for 3 s.
   The Cloudflare outage page (`public/errors/outage.html`) is standalone, so it
   repeats the warm palette as hex.
+- **Account forms** use `components/auth/FormField.jsx`: `FormField` and
+  `PasswordField` (an `.input` with a 44px "show password" eye button on the
+  right, `aria-pressed`) put the error under the field it belongs to as a
+  `text-xs text-loss` `role="alert"` and set `aria-invalid` +
+  `aria-describedby` on the input. An error about the whole attempt (wrong
+  e-mail/password pair) sits under both fields and marks both invalid.
+  A toast can carry one action (`toast.success(msg, { action })`), shown as a
+  brand text button, used for "Undo".
 - Numbers follow the display currency everywhere (`formatMoney`,
   `formatQuantity`): CZK reads `5 224,05 Kč`, never `5,224.05 Kč`.
 

@@ -14,12 +14,13 @@ generated: true
 Firebase JS SDK browser adapter.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `frontend/src/auth/firebase.js` (355 lines)
+**Source:** `frontend/src/auth/firebase.js` (388 lines)
 **Exports:** `registerWithEmailPassword`, `deleteFirebaseUser`, `signInWithEmailPassword`, `sendVerificationEmail`, `reloadFirebaseUser`, `sendPasswordReset`, `applyEmailActionCode`, `checkEmailActionCode`, `verifyResetCode`, `confirmNewPassword`, `getIdToken`, `reauthenticateWithPassword` …
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-11-15-branded-auth-emails-handoff]]
+- [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-09-05-portfyl-rate-limiting-design]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

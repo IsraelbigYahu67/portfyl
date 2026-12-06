@@ -360,6 +360,13 @@ describe("signed-out routing", () => {
     },
   );
 
+  it("remembers the page in ?next= so the login brings the visitor back to it", async () => {
+    renderApp("/settings?section=security");
+
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent(/^\/login$/));
+    expect(screen.getByTestId("search")).toHaveTextContent("?next=%2Fsettings%3Fsection%3Dsecurity");
+  });
+
   it.each(["/no-such-page", "/settings/extra"])("shows a full-screen 404 for %s instead of the login form", async (path) => {
     renderApp(path);
 

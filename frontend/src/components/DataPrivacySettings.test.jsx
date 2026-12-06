@@ -157,6 +157,44 @@ describe("DataPrivacySettings", () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:workspace-export");
   });
 
+  it("downloads the CSV archive from its own button", async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    mount();
+
+    fireEvent.click(await screen.findByRole("button", { name: /download csv/i }));
+
+    await waitFor(() => expect(mocks.downloadWorkspaceExport).toHaveBeenCalledWith("csv"));
+  });
+
+  it("the JSON button still asks for JSON", async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    mount();
+
+    fireEvent.click(await screen.findByRole("button", { name: /download json export/i }));
+
+    await waitFor(() => expect(mocks.downloadWorkspaceExport).toHaveBeenCalledWith("json"));
+  });
+
+  it("the warning says what backups and service providers still hold (audit 187)", async () => {
+    mount();
+    const opener = await screen.findByRole("button", { name: /^delete workspace$/i });
+    fireEvent.click(opener);
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent(/backups.*up to 7 days/i);
+    expect(dialog).toHaveTextContent(/payment partner.*e-mail provider/i);
+  });
+
+  it("the password in the deletion dialog can be shown", async () => {
+    mount();
+    await openDialogPastWarning();
+
+    const field = screen.getByLabelText(/^password$/i);
+    expect(field).toHaveAttribute("type", "password");
+    fireEvent.click(screen.getByRole("button", { name: /show password/i }));
+    expect(field).toHaveAttribute("type", "text");
+  });
+
   it("requires exact workspace name and password, then sends only a fresh token", async () => {
     mount();
     await openDialogPastWarning();

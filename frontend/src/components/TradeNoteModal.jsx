@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchTradeNote, upsertTradeNote, deleteTradeNote } from "../api";
-import { X, Loader2, TrendingUp, TrendingDown, Minus, Trash2 } from "lucide-react";
+import { AlertTriangle, X, Loader2, TrendingUp, TrendingDown, Minus, Trash2 } from "lucide-react";
 import { msg, useT } from "../i18n/I18nProvider";
 
 const SENTIMENTS = [
@@ -18,6 +18,12 @@ export default function TradeNoteModal({ transaction, onClose, portfolioId }) {
   const [content, setContent] = useState("");
   const [tags, setTags] = useState("");
   const [sentiment, setSentiment] = useState(null);
+  // The `updated_at` of the note as this editor last saw it. Sent with a save
+  // so the server can refuse overwriting a newer version (audit 152).
+  const [version, setVersion] = useState(null);
+  // Set when a save was refused because the note changed elsewhere: the newest
+  // version the server holds ({ current: note | null }).
+  const [conflict, setConflict] = useState(null);
 
   const { data: note, isLoading } = useQuery({
     queryKey: ["trade-note", transaction.id],
@@ -29,17 +35,42 @@ export default function TradeNoteModal({ transaction, onClose, portfolioId }) {
       setContent(note.content || "");
       setTags(note.tags || "");
       setSentiment(note.sentiment || null);
+      setVersion(note.updated_at || null);
     }
   }, [note]);
 
   const saveMut = useMutation({
-    mutationFn: () => upsertTradeNote(transaction.id, { content, tags: tags || null, sentiment }, portfolioId),
+    // `expected` is the version this save is checked against (null: a note
+    // that does not exist yet, or an overwrite of a note deleted elsewhere).
+    mutationFn: (expected) => upsertTradeNote(
+      transaction.id,
+      { content, tags: tags || null, sentiment, ...(expected ? { expected_updated_at: expected } : {}) },
+      portfolioId,
+    ),
+    onMutate: () => setConflict(null),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["trade-note", transaction.id] });
       queryClient.invalidateQueries({ queryKey: ["trade-notes-all"] });
       onClose();
     },
+    onError: (error) => {
+      const detail = error?.response?.data?.detail;
+      if (error?.response?.status === 409 && detail?.code === "edit_conflict") {
+        setConflict({ current: detail.current ?? null });
+      }
+    },
   });
+
+  const loadLatest = () => {
+    const current = conflict?.current;
+    setContent(current?.content || "");
+    setTags(current?.tags || "");
+    setSentiment(current?.sentiment || null);
+    setVersion(current?.updated_at || null);
+    setConflict(null);
+    queryClient.invalidateQueries({ queryKey: ["trade-note", transaction.id] });
+    queryClient.invalidateQueries({ queryKey: ["trade-notes-all"] });
+  };
 
   const deleteMut = useMutation({
     mutationFn: () => deleteTradeNote(transaction.id, portfolioId),
@@ -110,6 +141,30 @@ export default function TradeNoteModal({ transaction, onClose, portfolioId }) {
               />
             </div>
 
+            {conflict && (
+              <div role="alert" className="space-y-2 rounded-lg border border-loss/30 bg-loss/10 px-4 py-3 text-sm text-loss">
+                <p className="flex items-start gap-2">
+                  <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  {conflict.current
+                    ? t("This note was changed on another device or tab since you opened it. Nothing was saved.")
+                    : t("This note was deleted on another device or tab since you opened it. Nothing was saved.")}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={loadLatest} className="btn-ghost text-sm font-semibold min-h-11 md:min-h-0">
+                    {conflict.current ? t("Load latest version") : t("Start from an empty note")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => saveMut.mutate(conflict.current?.updated_at ?? null)}
+                    disabled={saveMut.isPending}
+                    className="btn-ghost text-sm font-semibold min-h-11 md:min-h-0 disabled:opacity-40"
+                  >
+                    {t("Overwrite with mine")}
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="flex gap-2 pt-1">
               {note?.content && (
                 <button
@@ -124,7 +179,7 @@ export default function TradeNoteModal({ transaction, onClose, portfolioId }) {
               <div className="flex-1" />
               <button onClick={onClose} className="btn-ghost px-4">{t("Cancel")}</button>
               <button
-                onClick={() => saveMut.mutate()}
+                onClick={() => saveMut.mutate(version)}
                 disabled={saveMut.isPending || !content.trim()}
                 className="btn-primary px-5"
               >

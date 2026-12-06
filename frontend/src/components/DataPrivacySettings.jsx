@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Download, Loader2, Trash2, X } from "lucide-react";
+import { AlertTriangle, Download, FileSpreadsheet, Loader2, Trash2, X } from "lucide-react";
 
 import {
   cancelWorkspaceDeletion,
@@ -24,6 +24,7 @@ import { BILLING_STATUS_KEY, billingStatusQuery } from "../lib/billingStatusQuer
 import { formatMoney, formatLocalDateTime } from "../lib/format";
 import AnalyticsPreferences from "../analytics/AnalyticsPreferences";
 import AuthMethodDivider from "./auth/AuthMethodDivider";
+import { PasswordField } from "./auth/FormField";
 
 
 // How long the warning keeps "continue" disabled, so the consequences are read
@@ -161,8 +162,9 @@ export default function DataPrivacySettings() {
   // paid order are still running. Anything but a literal true counts as closed.
   const withdrawalOpen = hasLiveSubscription && subscription.withdrawal_open === true;
 
+  // The variable is the format: "json" (complete record) or "csv" (ZIP for spreadsheets).
   const exportMutation = useMutation({
-    mutationFn: downloadWorkspaceExport,
+    mutationFn: (format) => downloadWorkspaceExport(format),
     onSuccess: ({ blob, filename }) => {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
@@ -305,16 +307,30 @@ export default function DataPrivacySettings() {
           <p className="text-xs text-muted mt-1">
             {t("Download your portfolio data, preferences, notes, alerts, and safe integration metadata as versioned JSON.")}
           </p>
+          <p className="text-xs text-muted mt-1">
+            {t("The export also holds your account details, your plan and your signed-in devices. The CSV download has the same data as spreadsheet files.")}
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={() => exportMutation.mutate()}
-          disabled={exportMutation.isPending}
-          className="btn-ghost shrink-0 flex items-center justify-center gap-2 text-sm font-medium min-h-11 md:min-h-0 disabled:opacity-50"
-        >
-          {exportMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-          {t("Download JSON export")}
-        </button>
+        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => exportMutation.mutate("json")}
+            disabled={exportMutation.isPending}
+            className="btn-ghost flex items-center justify-center gap-2 text-sm font-medium min-h-11 md:min-h-0 disabled:opacity-50"
+          >
+            {exportMutation.isPending && exportMutation.variables === "json" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            {t("Download JSON export")}
+          </button>
+          <button
+            type="button"
+            onClick={() => exportMutation.mutate("csv")}
+            disabled={exportMutation.isPending}
+            className="btn-ghost flex items-center justify-center gap-2 text-sm font-medium min-h-11 md:min-h-0 disabled:opacity-50"
+          >
+            {exportMutation.isPending && exportMutation.variables === "csv" ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />}
+            {t("Download CSV (ZIP)")}
+          </button>
+        </div>
       </div>
 
       <div className="space-y-3">
@@ -432,6 +448,8 @@ export default function DataPrivacySettings() {
                   <li>{t("Connected broker keys and saved integrations are removed.")}</li>
                   <li>{t("If this is your last workspace, your Portfyl account and sign-in are deleted too, and you are signed out.")}</li>
                   <li>{t("Portfyl cannot restore anything afterwards, not even on request. Download the export first if you want a copy.")}</li>
+                  <li>{t("Database backups may still hold the deleted data for up to 7 days, then they are overwritten.")}</li>
+                  <li>{t("Our service providers keep their own records under their own rules: the payment partner (receipts and payment history), the e-mail provider (delivery logs) and, if you agreed to it, analytics. The Privacy Policy lists them.")}</li>
                   {hasLiveSubscription && !withdrawalOpen && (
                     <li className="font-medium text-loss">
                       {periodEnd
@@ -523,16 +541,13 @@ export default function DataPrivacySettings() {
                     className="input mt-1.5 focus:border-loss"
                   />
                 </label>
-                <label className="block text-sm text-muted">
-                  {t("Password")}
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    autoComplete="current-password"
-                    className="input mt-1.5 focus:border-loss"
-                  />
-                </label>
+                <PasswordField
+                  label={t("Password")}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="current-password"
+                  className="focus:border-loss"
+                />
                 <button
                   type="button"
                   onClick={() => deleteMutation.mutate("password")}

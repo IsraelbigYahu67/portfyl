@@ -93,6 +93,9 @@ test("resets the password with the code from the link", async () => {
   fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "short" } });
   fireEvent.click(screen.getByRole("button", { name: "Save new password" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("at least 8 characters");
+  // The message sits at the field it is about.
+  expect(screen.getByLabelText("New password")).toHaveAttribute("aria-invalid", "true");
+  expect(screen.getByLabelText("Confirm password")).not.toHaveAttribute("aria-invalid");
   expect(firebaseMocks.confirmNewPassword).not.toHaveBeenCalled();
 
   fireEvent.change(screen.getByLabelText("New password"), { target: { value: "long-enough-1" } });
@@ -296,4 +299,23 @@ describe("safeContinueTarget", () => {
   test("falls back to the login page without a continue URL", () => {
     expect(safeContinueTarget(null, origin)).toBe("/login?verified=1");
   });
+});
+
+test("confirms a change of the sign-in e-mail from the link sent to the new address", async () => {
+  firebaseMocks.checkEmailActionCode.mockResolvedValueOnce({ operation: "VERIFY_AND_CHANGE_EMAIL", email: "new@example.com", previousEmail: "old@example.com" });
+  renderAction("?mode=verifyAndChangeEmail&oobCode=CHG1");
+
+  expect(await screen.findByRole("heading", { name: "Your sign-in e-mail is changed" })).toBeInTheDocument();
+  expect(firebaseMocks.applyEmailActionCode).toHaveBeenCalledTimes(1);
+  expect(firebaseMocks.applyEmailActionCode).toHaveBeenCalledWith("CHG1");
+  expect(screen.getByText("new@example.com")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+});
+
+test("a used e-mail change link shows the friendly error", async () => {
+  firebaseMocks.checkEmailActionCode.mockRejectedValueOnce({ code: "auth/invalid-action-code" });
+  renderAction("?mode=verifyAndChangeEmail&oobCode=CHG2");
+
+  expect(await screen.findByRole("heading", { name: "This link didn't work" })).toBeInTheDocument();
+  expect(firebaseMocks.applyEmailActionCode).not.toHaveBeenCalled();
 });

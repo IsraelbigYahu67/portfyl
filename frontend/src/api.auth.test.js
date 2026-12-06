@@ -150,7 +150,7 @@ describe("401 handling", () => {
     assign = vi.fn();
     Object.defineProperty(window, "location", {
       configurable: true,
-      value: { ...originalLocation, pathname: "/dashboard", assign },
+      value: { ...originalLocation, pathname: "/transactions", search: "", hash: "", assign },
     });
     window.__sbRedirectingToLogin = false;
   });
@@ -162,16 +162,24 @@ describe("401 handling", () => {
 
   const unauthorized = (data) => ({ config: { url: "/x", method: "get" }, response: { status: 401, data } });
 
-  it("sends a lost session to the login page", async () => {
+  it("sends a lost session to the login page, remembering the page it was on", async () => {
     const error = unauthorized({ code: "authentication_required" });
     await expect(handleResponseError(error)).rejects.toBe(error);
-    expect(assign).toHaveBeenCalledWith("/login");
+    expect(assign).toHaveBeenCalledWith("/login?next=%2Ftransactions");
+  });
+
+  it("keeps the query string of the page it was on", async () => {
+    window.location.pathname = "/settings";
+    window.location.search = "?section=security";
+    const error = unauthorized({ code: "authentication_required" });
+    await expect(handleResponseError(error)).rejects.toBe(error);
+    expect(assign).toHaveBeenCalledWith("/login?next=%2Fsettings%3Fsection%3Dsecurity");
   });
 
   it("still treats a bare 401 without a body as a lost session", async () => {
     const error = unauthorized(undefined);
     await expect(handleResponseError(error)).rejects.toBe(error);
-    expect(assign).toHaveBeenCalledWith("/login");
+    expect(assign).toHaveBeenCalledWith("/login?next=%2Ftransactions");
   });
 
   it("keeps the user signed in when a broker rejects their API key", async () => {
