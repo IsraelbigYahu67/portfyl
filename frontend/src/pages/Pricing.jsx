@@ -14,7 +14,7 @@ import {
 } from "../api";
 import DowngradeDialog from "../components/billing/DowngradeDialog";
 import WithdrawDialog from "../components/billing/WithdrawDialog";
-import { withdrawalDate } from "../components/billing/withdrawalFormat";
+import { withdrawalLastDay } from "../components/billing/withdrawalFormat";
 import { Badge } from "../components/ui/Badge";
 import { msg, rich, useI18n, useT } from "../i18n/I18nProvider";
 import { BILLING_STATUS_KEY } from "../lib/billingStatusQuery";
@@ -430,7 +430,7 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
 
   const summary = subscriptionSummary(subscription, t, language);
   const withdrawalOpen = canManage && subscription?.withdrawal_open === true;
-  const withdrawalDeadline = withdrawalOpen ? withdrawalDate(subscription.withdrawal_ends_at, language) : null;
+  const withdrawalDeadline = withdrawalOpen ? withdrawalLastDay(subscription.withdrawal_ends_at, language) : null;
   const periodEnd = longDate(subscription?.current_period_end, language);
 
   return (

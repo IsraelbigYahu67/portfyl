@@ -626,7 +626,9 @@ def withdraw_from_contract(
     recipients = [email]
     if payload.contact_email and payload.contact_email.lower() != email.lower():
         recipients.append(payload.contact_email)
-    for recipient in recipients:
+    # Best effort: the withdrawal stands even if no e-mail goes out, but the
+    # app must not claim a confirmation was sent when none was.
+    sent = [
         send_account_notice(
             EmailKind.WITHDRAWAL_CONFIRMED,
             to=recipient,
@@ -634,10 +636,13 @@ def withdraw_from_contract(
             params=notice_params,
             mailer=mailer,
         )
+        for recipient in recipients
+    ]
     return {
         **result,
         "withdrawal": {
             "received_at": now.isoformat(),
+            "confirmation_sent": any(sent),
             "refunded": outcome.refunded,
             "amount_cents": outcome.amount_cents if outcome.refunded else None,
             "currency": outcome.currency if outcome.refunded else None,

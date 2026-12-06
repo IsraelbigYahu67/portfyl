@@ -8,7 +8,7 @@ import { billingErrorCode } from "../../lib/billingFormat";
 import { formatMoney } from "../../lib/format";
 import { FormField } from "../auth/FormField";
 import { Modal } from "../ui/Modal";
-import { receivedAtText, withdrawalDate } from "./withdrawalFormat";
+import { receivedAtText, withdrawalDate, withdrawalLastDay } from "./withdrawalFormat";
 
 // Right of withdrawal, within 14 days of the first paid order (the server
 // decides whether it is still open). It is the withdrawal form of section 1830a
@@ -36,7 +36,7 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
   const [closed, setClosed] = useState(false);
   const [outcome, setOutcome] = useState(null);
   const titleId = "withdraw-dialog-title";
-  const deadline = withdrawalDate(endsAt, language);
+  const deadline = withdrawalLastDay(endsAt, language);
   const ordered = withdrawalDate(orderedAt, language);
 
   const failureMessage = (err) => {
@@ -74,6 +74,7 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
           : null,
         receivedAt: receivedAtText(refund?.received_at, language),
         email: contactEmail,
+        confirmationSent: refund?.confirmation_sent !== false,
       });
       onWithdrawn(result);
     } catch (err) {
@@ -129,11 +130,13 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
               ? t("Your withdrawal was received on {datetime}.", { datetime: outcome.receivedAt })
               : t("Your withdrawal was received.")}
           </p>
-          <p>
-            {outcome.email
-              ? t("We have sent a confirmation of your withdrawal to {email}.", { email: outcome.email })
-              : t("We have sent a confirmation of your withdrawal by e-mail.")}
-          </p>
+          {outcome.confirmationSent && (
+            <p>
+              {outcome.email
+                ? t("We have sent a confirmation of your withdrawal to {email}.", { email: outcome.email })
+                : t("We have sent a confirmation of your withdrawal by e-mail.")}
+            </p>
+          )}
           <p>
             {outcome.refunded
               ? (outcome.amount

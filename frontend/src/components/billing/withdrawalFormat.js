@@ -16,6 +16,17 @@ export function withdrawalDate(iso, language = "en") {
   }).format(date);
 }
 
+// The LAST day on which the customer can still withdraw. The server sends the
+// end of the window as 00:00 Europe/Prague of the FOLLOWING day, so formatting
+// that instant would name a day one too late; step back 1 ms into the last
+// day first.
+export function withdrawalLastDay(endsAtIso, language = "en") {
+  if (!endsAtIso) return null;
+  const end = new Date(endsAtIso);
+  if (!Number.isFinite(end.getTime())) return null;
+  return withdrawalDate(new Date(end.getTime() - 1).toISOString(), language);
+}
+
 // The moment a withdrawal was received, with date, time and the time zone
 // (the confirmation must say when exactly), in the person's own locale and
 // time zone. Null when the server did not send it.
