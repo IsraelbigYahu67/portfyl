@@ -109,7 +109,7 @@ data processing agreement:
 |---|---|---|
 | Google Cloud (Google Cloud EMEA Ltd. / Google LLC) | application hosting (Cloud Run), encryption keys (KMS), application secrets (Secret Manager), operational logs (Cloud Run logs, kept 30 days and stored by Google), scheduled jobs | application: EU – Belgium (`europe-west1`); encryption keys: EU – Frankfurt (`europe-west3`); operational logs: region `[[DECIDE: EU region for logs; today the default global location, either move to an EU region or state it openly]]`; application secrets: region `[[DECIDE: EU region for Secret Manager; today automatic (global) replication]]`; support may access from the US |
 | Google Firebase Authentication | registration, sign-in, e-mail verification, Google sign-in (e-mail, account identifier, password hash, name from the Google account) | **US only** (Firebase Authentication processes data exclusively in the United States); the transfer relies on the EU-U.S. Data Privacy Framework (Google LLC) and, as a fallback, on Standard Contractual Clauses (Section 5) |
-| Neon, LLC (a Databricks, Inc. company) | database (PostgreSQL) and backups | EU – Frankfurt (AWS `eu-central-1`) `[[VERIFY: confirm the region in the Neon console before publication; last verified 2026-09-09]]` |
+| Neon, LLC (a Databricks, Inc. company) | database (PostgreSQL) and backups | EU – Frankfurt (AWS `eu-central-1`; region verified in the Neon console on 2026-12-06) |
 | Cloudflare, Inc. | DNS, encrypted connections (TLS), attack protection, and a bot check when a new account is created (Turnstile) `[[LAWYER: processor or independent controller; DPA]]` | global network |
 | PostHog Inc. (PostHog Cloud EU) | usage analytics – **only with your consent** | EU – Frankfurt |
 | Brevo (a company based in France) `[[TODO: exact name and registered office of the contracting entity under the Brevo agreement]]` | sending transactional e-mails from your account (e-mail verification, password reset, password-changed notice, account-deletion notice, and a security e-mail about a sign-in from a new device or country, which contains the device type, the country and the time of the sign-in). Brevo receives the recipient's e-mail address and the content of the message (including a link and the date and time of the event); links in the e-mails go through Brevo's tracking domain. If sending through the Brevo API fails, the verification or reset e-mail is sent by Firebase Authentication, which also goes through Brevo | `[[VERIFY: processing location, DPA and transfers outside the EEA]]` |
@@ -183,7 +183,7 @@ what safeguards, data may be processed outside the European Economic Area.
 | Erasure record | only random identifiers and the time of erasure and, until we have deleted your customer record at Stripe, also your Stripe customer identifier; 30 days, longer only until the record at Stripe is deleted; it lets us repeat the erasure after a restore from a backup and prove it |
 | Operational logs | 30 days; they contain no portfolio content or passwords |
 | Session records (including the browser, system and country shown in your device list) | a session ends after 30 days, or after 14 days without use, or when you sign out; the record is then deleted after 30 days |
-| Record of acceptance of the terms | while your account exists; deleted with it. **Unfinished registration:** a record created before your e-mail is verified is removed after 30 days at the latest. A Firebase sign-in account that was neither verified nor completed is removed automatically after 30 days `[[VERIFY: after the clean-up job is deployed]]` |
+| Record of acceptance of the terms | while your account exists; deleted with it. **Unfinished registration:** a record created before your e-mail is verified is removed after 30 days at the latest. A Firebase sign-in account that was neither verified nor completed is removed automatically after 30 days `[[VERIFY: once the automatic clean-up is switched on (dry run first), confirm it in production]]` |
 | Request rate-limit counters (a keyed digest, not the IP address itself) | until the relevant time window ends (minutes); expired records are removed hourly |
 | Feature-usage records (plan-limit reservations) | 90 days after they are completed or released; at the latest when your account is deleted |
 | Notification delivery records (e.g. to Discord) | sent or finally failed records 90 days; at the latest when your account is deleted |
@@ -192,8 +192,8 @@ what safeguards, data may be processed outside the European Economic Area.
 | Transactional e-mails (Brevo) | we do not store copies of sent e-mails; Brevo's retention of delivery records `[[VERIFY: retention at Brevo]]` |
 | Security records (audit log) | while your account exists; deleted with it |
 | Broker requests (the broker names you ask us to support) | while your account exists; deleted together with your account |
-| Closed-beta invitations (e-mail address, status and times of the invitation) | not part of the workspace and not deleted when an account is deleted; retention `[[DECIDE: period]]` |
-| Trial records: hashes of e-mail address and broker data | 12 months, and they are kept after account deletion so the same person cannot repeat the trial `[[LAWYER: Art. 17 erasure vs. keeping the hash after deletion]]` |
+| Closed-beta invitations (e-mail address, status and times of the invitation) | not part of the workspace; we delete the e-mail address 90 days after the invitation is accepted, revoked or expires, and immediately when your account is deleted |
+| Trial records: hashes of e-mail address and broker data | 90 days, and they are kept after account deletion so the same person cannot repeat the trial `[[LAWYER: Art. 17 erasure vs. keeping the hash after deletion]]` |
 | Trial record: hash of the IP address | 30 days |
 | Trial record of the workspace (start, end, reason, withheld marker) | deleted with the account |
 | Referral program records (code, link between referrer and invited user, referral status, reward) | `[[TODO: retention and what happens when the referrer's or the invited user's account is deleted; to be filled in from the W3-a1 report and the RLS decision]]` |
@@ -219,7 +219,7 @@ not refunded (the terms, Sections 6 and 8.3).
 **What remains after deletion (exceptions to immediate erasure):**
 
 - **Trial abuse-prevention records** – keyed hashes of the e-mail address and
-  of the broker data for 12 months, the hash of the IP address for 30 days.
+  of the broker data for 90 days, the hash of the IP address for 30 days.
   They are not your raw data but (because we hold the key) pseudonymised
   personal data; we keep them on the basis of legitimate interest so that the
   same person cannot repeat the trial. We handle an objection or an erasure
@@ -236,8 +236,6 @@ not refunded (the terms, Sections 6 and 8.3).
 - **E-mails at Brevo** – delivery records for as long as Brevo keeps them.
 - **The analytics profile in PostHog**, if you gave consent to analytics: it
   may remain for up to 1 year.
-- **Closed-beta invitation** – the e-mail address and the status of the
-  invitation; retention see the table above.
 - **Support communication** – 1 year after resolution.
 - **Operational logs** – 30 days.
 

@@ -49,9 +49,9 @@ Klíčované otisky (HMAC-SHA256, tajný klíč v Secret Manageru, nikdy syrová
 
 | Otisk | Čeho | Tabulka | Uchování |
 |---|---|---|---|
-| e-mail | kanonický e-mail (malá písmena, bez `+tagu`, Gmail bez teček) | `trial_identities` | 365 dní od přiznání |
+| e-mail | kanonický e-mail (malá písmena, bez `+tagu`, Gmail bez teček) | `trial_identities` | 90 dní od přiznání (rozhodnuto 2026-12-06; kód dosud 365) |
 | síť | IP klienta (IPv6 zkrácená na /64) | `trial_ip_marks` | 30 dní; 4. období z jedné IP za 30 dní se nepřizná |
-| broker | číslo účtu u brokera, nebo identifikátory 5 nejstarších importovaných transakcí (k ukončení období se musí shodovat 3 z 5) | `trial_broker_marks` | 365 dní od prvního zaznamenání |
+| broker | číslo účtu u brokera, nebo identifikátory 5 nejstarších importovaných transakcí (k ukončení období se musí shodovat 3 z 5) | `trial_broker_marks` | 90 dní od prvního zaznamenání (rozhodnuto 2026-12-06; kód dosud 365) |
 
 Otisky přežívají smazání účtu záměrně. **Jsou to pseudonymizované osobní údaje, nikoli
 anonymní**: správce drží klíč a z hodnoty, kterou mu někdo dodá, dokáže otisk přepočítat
@@ -70,7 +70,7 @@ doklad, hodnoty se neukládají a klíč je oddělen od databáze. Zvažoval jse
 | **Jen otisk e-mailu** (bez IP a brokera) | nízká | Nová schránka je zdarma, takže kdo chce, období zopakuje. Samotný e-mail nestačí, proto je přidána IP (slabá, 30 dní, 3 období) a broker (stejný účet u brokera je stejná osoba i s novou schránkou) |
 | **Pouze ověřený e-mail a Turnstile** | nízká | Už se používá, ale zastaví skripty, ne člověka s novou schránkou |
 | **Ruční posouzení každé registrace** | vysoká | Pro jediného provozovatele neudržitelné a vyžaduje čtení více údajů o člověku |
-| **Kratší retence** (90 dní místo 365) | stále použitelná | Slabší ochrana jen proti opakování po více než 90 dnech. Řeší krok 3 (oddíl 6) |
+| **Kratší retence** (90 dní místo 365) | stále použitelná | Slabší ochrana jen proti opakování po více než 90 dnech. **Zvoleno** (oddíl 6, rozhodnutí 2026-12-06) |
 
 ### 3.1 Otisky historie transakcí a účtu u brokera: samostatné zdůvodnění
 
@@ -110,11 +110,11 @@ chybného odmítnutí (sdílená síť, změněný broker).
   zneužití, ale jsou kombinovány a používány pro dva účely. Obojí musí být zmíněno v zásadách.
 - **Dopad je nízký:** žádný právní ani obdobně významný účinek (čl. 22 se neuplatní). Odmítnutí
   znamená jen, že účet začne na plánu Free; placený plán lze koupit kdykoli, data zůstanou.
-- **Dopad není nulový:** otisky e-mailu a brokera přežijí účet o 12 měsíců, což je vůči
-  10denní zkoušce dlouho. IP otisk je držen jen 30 dní.
+- **Dopad není nulový:** otisky e-mailu a brokera přežijí účet o 90 dní (rozhodnuto 2026-12-06; dříve
+  se uvažovalo o 12 měsících), což je vůči 10denní zkoušce přiměřené. IP otisk je držen jen 30 dní.
 
 **Závěr (předběžný):** zpracování je pro uvedený účel zdůvoditelné podle čl. 6 odst. 1
-písm. f) při dodržení záruk níže. **Nejslabším místem je 12měsíční lhůta** (oddíl 6) a
+písm. f) při dodržení záruk níže. Lhůta uchování byla zkrácena na **90 dní** (oddíl 6); **nejslabším místem zůstává**
 dosud nedoložený rozsah zneužívání (krok 1).
 
 ### 4a. Druhý účel: kontrola zneužití doporučovacího programu
@@ -165,13 +165,14 @@ zásadách (CS ř. 33 a 241 až 242, EN ř. 35) jsou nepřesné a mají být nah
 „pseudonymizovaný“ / „klíčovaný“. Zásady jsou v `docs/legal/`, které tento dokument
 neupravuje; oprava je úkol pro jejich vlastníka.
 
-## 6. Retence: OTEVŘENÉ rozhodnutí vlastníka
+## 6. Retence: rozhodnuto vlastníkem (2026-12-06)
 
-Dnes: **365 dní** pro e-mailové a brokerské otisky, 30 dní pro IP otisky.
+**Rozhodnuto: 90 dní** pro e-mailové a brokerské otisky, 30 dní pro IP otisky (dříve 365 dní).
+Zásady ochrany osobních údajů (CS a EN) už uvádějí 90 dní. **Kód zatím drží 365 dní**
+(`IDENTITY_RETENTION` a `BROKER_MARK_RETENTION` v `backend/trials.py`); do změny konstant
+se v provozu nedodržuje to, co zásady slibují.
 
-`[[ROZHODNOUT: 90 vs 365 dní]]`
-
-**Doporučení: 90 dní.** Odůvodnění:
+Odůvodnění:
 
 - Zkouška trvá 10 dní; 365 dní je 36násobek a čl. 5 odst. 1 písm. e) i EDPB žádají lhůtu
   úměrnou účelu.
@@ -183,10 +184,11 @@ Dnes: **365 dní** pro e-mailové a brokerské otisky, 30 dní pro IP otisky.
 - 365 dní dává smysl jen tehdy, když data z kroku 1 ukážou systematické zneužívání po delším
   odstupu. Pak je třeba lhůtu písemně zdůvodnit.
 
-Pokud padne 90 dní: změnit `IDENTITY_RETENTION` a `BROKER_MARK_RETENTION` v
-`backend/trials.py` a stejným rozhodnutím lhůtu pro `referral_codes.email_fingerprint`;
-aktualizovat zásady oddíl 6 (CS a EN), poznámky pro právníka a inventář a zvýšit
-`LEGAL_PRIVACY_VERSION`. Žádná konstanta zatím změněna není.
+Zbývá udělat (mimo tento dokument): změnit `IDENTITY_RETENTION` a `BROKER_MARK_RETENTION` v
+`backend/trials.py` na 90 dní a rozhodnout lhůtu pro `referral_codes.email_fingerprint` (ta
+nemá věkový purge a vlastník o ní dosud nerozhodl); po změně zvýšit `LEGAL_PRIVACY_VERSION`.
+Zásady (CS a EN), poznámky pro právníka a inventář jsou podle rozhodnutí už upraveny. Žádná
+konstanta zatím změněna není.
 
 ## 7. Revize a vlastník
 

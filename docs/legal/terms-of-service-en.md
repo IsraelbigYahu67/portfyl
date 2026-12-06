@@ -17,9 +17,8 @@ The Portfyl service available at `portfyl.com` and `app.portfyl.com` (the
 **Jakub Zoubek**, a sole trader under the Czech Trade Licensing Act \
 Registered business address: Brusinková 1983, 252 28 Černošice, Czech Republic \
 Company ID (IČO): 67772366 \
-`[[TODO: VAT registered / not VAT registered, VAT ID if any]]` \
-E-mail: **support@portfyl.com** \
-`[[TODO: telephone number if the Operator has one (the model withdrawal notice lists it); otherwise delete this line]]`
+The Operator is a VAT payer (value added tax, DPH). \
+E-mail: **support@portfyl.com**
 
 (the "**Operator**", "**we**", "**us**").
 
