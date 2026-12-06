@@ -26,4 +26,5 @@ Delete the Stripe customer of an erased workspace.
 
 ## Mentioned in docs
 - [[compliance/data-processing-inventory]]
+- [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]

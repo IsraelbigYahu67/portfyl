@@ -364,7 +364,7 @@ class TrialGrant(Base):
 class TrialIdentity(Base):
     """Global, non-tenant: HMAC of a canonical e-mail that already had a trial.
     Survives account deletion on purpose (one trial per mailbox, ever); purged
-    after 12 months. Never holds a raw e-mail."""
+    after 90 days. Never holds a raw e-mail."""
 
     __tablename__ = "trial_identities"
 
@@ -386,7 +386,7 @@ class TrialIpMark(Base):
 class TrialBrokerMark(Base):
     """Global, non-tenant: a broker account (or imported-history) fingerprint
     seen during a trial. `workspace_id` becomes NULL when that workspace is
-    deleted. Written by the broker check; purged after 12 months."""
+    deleted. Written by the broker check; purged after 90 days."""
 
     __tablename__ = "trial_broker_marks"
 

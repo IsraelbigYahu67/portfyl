@@ -25,7 +25,7 @@ Pravidlo seznamu: DPIA je povinná při **dvou a více červených** charakteris
 |---|---|---|---|
 | Údaje vysoce osobní povahy (kritická data, výslovně finanční údaje: majetek, dluhy) | červená | **splněno** | Portfolia, transakce, držby, zůstatky a hotovost uživatelů (`transactions`, `broker_positions`, `broker_balances`). Nejde o zvláštní kategorie podle čl. 9 |
 | Rozsah zpracování | červená od 10 001 | **nesplněno dnes** | Uzavřená beta s pozvánkami (`beta_invites`). Počet subjektů `[[DOPLNIT: aktuální počet uživatelů]]`; musí zůstat pod 5 000 pro zelenou |
-| Omezený vliv subjektu na zpracování | žlutá | **splněno** | Otisky proti zneužití zkušebního období přežívají smazání účtu 90 dní (e-mail, broker; rozhodnuto 2026-12-06, kód zatím drží 365 dní) a 30 dní (IP), záznam o doporučení přežije smazání pozvaného. Subjekt je neovlivní, jen může vznést námitku |
+| Omezený vliv subjektu na zpracování | žlutá | **splněno** | Otisky proti zneužití zkušebního období přežívají smazání účtu 90 dní (e-mail, broker; rozhodnuto a v kódu od 2026-12-06) a 30 dní (IP), záznam o doporučení přežije smazání pozvaného. Subjekt je neovlivní, jen může vznést námitku |
 | Propojování s jinými zpracováními nebo údaji z jiných zdrojů | žlutá | **splněno** | Importy a API od brokerů; hlídání zkušebního období kombinuje e-mail, IP, účet u brokera a historii transakcí; doporučovací program tytéž otisky znovu používá |
 | Napojení na specifikované zpracovatele | žlutá | **částečně, OVĚŘIT** | Významní zpracovatelé v USA (Firebase Auth jen USA, Google, Cloudflare, Stripe). Co přesně seznam ÚOOÚ pod touto položkou míní, je třeba ověřit v plném znění |
 | Nové technologické nebo organizační řešení | žlutá | **částečně, OVĚŘIT** | Použity jsou běžné technologie (PostgreSQL, HMAC, Firebase). Novost je spíš organizační (jediný provozovatel, automatické hlídání zkušebního období). Výklad je třeba ověřit |
@@ -77,7 +77,7 @@ Rizika, která se v plné DPIA musí posoudit (a z nichž část je dnes otevře
 
 - předávání do USA (Firebase jen USA, Latombe C-703/25 P) a chybějící doklady o DPA;
 - uchování otisků po smazání účtu (rozhodnuto 2026-12-06: 90 dní; kód je třeba upravit);
-- osiřelé účty ve Firebase (automatické odstranění po 30 dnech je v denní úloze, nejdřív ve zkušebním režimu), Stripe zákazník a `beta_invites` (e-mail se smaže 90 dní po přijetí, zrušení nebo vypršení a ihned při smazání účtu; věkový purge zatím není v kódu);
+- osiřelé účty ve Firebase (automatické odstranění po 30 dnech je v denní úloze, nejdřív ve zkušebním režimu), Stripe zákazník a `beta_invites` (e-mail se smaže 90 dní po vypršení nebo zrušení, přijatá pozvánka ihned se smazáním účtu; obojí je v kódu);
 - plný User-Agent v audit logu bez lhůty;
 - chyba nebo útok na izolaci tenantů (finanční data jednoho uživatele u druhého);
 - únik šifrovaných klíčů brokerů (API klíče s právem čtení účtu).

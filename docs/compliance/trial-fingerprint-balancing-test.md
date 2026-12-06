@@ -49,9 +49,9 @@ Klíčované otisky (HMAC-SHA256, tajný klíč v Secret Manageru, nikdy syrová
 
 | Otisk | Čeho | Tabulka | Uchování |
 |---|---|---|---|
-| e-mail | kanonický e-mail (malá písmena, bez `+tagu`, Gmail bez teček) | `trial_identities` | 90 dní od přiznání (rozhodnuto 2026-12-06; kód dosud 365) |
+| e-mail | kanonický e-mail (malá písmena, bez `+tagu`, Gmail bez teček) | `trial_identities` | 90 dní od přiznání (rozhodnuto 2026-12-06, v kódu) |
 | síť | IP klienta (IPv6 zkrácená na /64) | `trial_ip_marks` | 30 dní; 4. období z jedné IP za 30 dní se nepřizná |
-| broker | číslo účtu u brokera, nebo identifikátory 5 nejstarších importovaných transakcí (k ukončení období se musí shodovat 3 z 5) | `trial_broker_marks` | 90 dní od prvního zaznamenání (rozhodnuto 2026-12-06; kód dosud 365) |
+| broker | číslo účtu u brokera, nebo identifikátory 5 nejstarších importovaných transakcí (k ukončení období se musí shodovat 3 z 5) | `trial_broker_marks` | 90 dní od prvního zaznamenání (rozhodnuto 2026-12-06, v kódu) |
 
 Otisky přežívají smazání účtu záměrně. **Jsou to pseudonymizované osobní údaje, nikoli
 anonymní**: správce drží klíč a z hodnoty, kterou mu někdo dodá, dokáže otisk přepočítat
@@ -168,9 +168,8 @@ neupravuje; oprava je úkol pro jejich vlastníka.
 ## 6. Retence: rozhodnuto vlastníkem (2026-12-06)
 
 **Rozhodnuto: 90 dní** pro e-mailové a brokerské otisky, 30 dní pro IP otisky (dříve 365 dní).
-Zásady ochrany osobních údajů (CS a EN) už uvádějí 90 dní. **Kód zatím drží 365 dní**
-(`IDENTITY_RETENTION` a `BROKER_MARK_RETENTION` v `backend/trials.py`); do změny konstant
-se v provozu nedodržuje to, co zásady slibují.
+Zásady ochrany osobních údajů (CS a EN) uvádějí 90 dní a kód to od 2026-12-06 dodržuje
+(`IDENTITY_RETENTION` a `BROKER_MARK_RETENTION` v `backend/trials.py`).
 
 Odůvodnění:
 

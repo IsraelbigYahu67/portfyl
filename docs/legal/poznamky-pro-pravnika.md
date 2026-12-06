@@ -30,8 +30,9 @@ Odpovědi provozovatele na otevřené body; texty jsou podle nich upraveny.
 - **Otisky proti zneužití zkušebního období** (e-mail a účet u brokera,
   historie transakcí): uchování **90 dní** (dříve 12 měsíců); otisk IP adresy
   zůstává 30 dní.
-- **Pozvánky do uzavřené bety:** e-mailová adresa se smaže **90 dní** po přijetí,
-  zrušení nebo vypršení pozvánky a **ihned** při smazání účtu.
+- **Pozvánky do uzavřené bety:** e-mailová adresa se smaže **90 dní** po vypršení
+  nebo zrušení pozvánky; přijatá pozvánka zůstává, dokud má člověk účet (bez ní se
+  během bety nepřihlásí), a smaže se **ihned** při smazání účtu.
 - **Neon:** databáze běží v AWS Europe Central 1 (Frankfurt), `aws-eu-central-1`;
   region ověřil provozovatel v konzoli 2026-12-06.
 - **Neověřené účty Firebase:** automatické odstranění po 30 dnech je

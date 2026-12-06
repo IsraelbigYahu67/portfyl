@@ -192,7 +192,7 @@ what safeguards, data may be processed outside the European Economic Area.
 | Transactional e-mails (Brevo) | we do not store copies of sent e-mails; Brevo's retention of delivery records `[[VERIFY: retention at Brevo]]` |
 | Security records (audit log) | while your account exists; deleted with it |
 | Broker requests (the broker names you ask us to support) | while your account exists; deleted together with your account |
-| Closed-beta invitations (e-mail address, status and times of the invitation) | not part of the workspace; we delete the e-mail address 90 days after the invitation is accepted, revoked or expires, and immediately when your account is deleted |
+| Closed-beta invitations (e-mail address, status and times of the invitation) | not part of the workspace; we delete the e-mail address 90 days after the invitation expires or is revoked; an accepted invitation is kept while you have an account (during the closed beta it is what lets you sign in) and is deleted immediately when your account is deleted |
 | Trial records: hashes of e-mail address and broker data | 90 days, and they are kept after account deletion so the same person cannot repeat the trial `[[LAWYER: Art. 17 erasure vs. keeping the hash after deletion]]` |
 | Trial record: hash of the IP address | 30 days |
 | Trial record of the workspace (start, end, reason, withheld marker) | deleted with the account |

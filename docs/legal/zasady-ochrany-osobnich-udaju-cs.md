@@ -191,7 +191,7 @@ zpracovávány mimo Evropský hospodářský prostor.
 | Transakční e-maily (Brevo) | my kopie odeslaných e-mailů neukládáme; doba uchování záznamů o doručení u Brevo `[[OVĚŘIT: doba uchování u Brevo]]` |
 | Bezpečnostní záznamy (audit log) | po dobu existence účtu, smažou se spolu s ním |
 | Požadavky na brokery (názvy brokerů, které nás požádáte podporovat) | po dobu existence účtu, smažou se spolu s ním |
-| Pozvánky do uzavřené bety (e-mailová adresa, stav a časy pozvánky) | nejsou součástí pracovního prostoru; e-mailovou adresu smažeme 90 dní poté, co je pozvánka přijata, zrušena nebo vyprší, a ihned při smazání vašeho účtu |
+| Pozvánky do uzavřené bety (e-mailová adresa, stav a časy pozvánky) | nejsou součástí pracovního prostoru; e-mailovou adresu smažeme 90 dní poté, co pozvánka vyprší nebo je zrušena; přijatou pozvánku držíme, dokud máte účet (během uzavřené bety vám umožňuje přihlášení), a smažeme ji ihned při smazání vašeho účtu |
 | Záznamy o zkušebním období: otisky e-mailu a údajů o brokerovi | 90 dní; zůstávají i po smazání účtu, aby stejná osoba nemohla zkušební období opakovat `[[PRÁVNÍK: výmaz podle čl. 17 vs. uchování otisku po smazání]]` |
 | Záznam o zkušebním období: otisk IP adresy | 30 dní |
 | Záznam o zkušebním období pracovního prostoru (začátek, konec, důvod, značka odepření) | smaže se spolu s účtem |
