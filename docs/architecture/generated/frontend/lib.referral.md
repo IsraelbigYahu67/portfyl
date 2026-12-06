@@ -16,3 +16,9 @@ The referral code a visitor arrived with (growth plan G5): a link such as https:
 **Hub:** [[Frontend structure]]
 **Source:** `frontend/src/lib/referral.js` (113 lines)
 **Exports:** `REFERRAL_STORAGE_KEY`, `REFERRAL_PARAM`, `REFERRAL_TTL_MS`, `normalizeReferralCode`, `rememberReferralCode`, `readReferralCode`, `clearReferralCode`, `referralFromSearch`, `captureReferralFromLocation`, `initReferralCapture`
+
+## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/03-compliance]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
+- [[compliance/2026-12-06-legal-review/05-marketing]]

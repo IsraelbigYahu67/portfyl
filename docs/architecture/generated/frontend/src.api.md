@@ -47,6 +47,8 @@ Axios client: injects `portfolio_id`, `X-Workspace-ID` and `X-CSRF-Token` (see P
 - [[routers.watchlists]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
+- [[compliance/2026-12-06-legal-review/README]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/metodika-vypoctu]]

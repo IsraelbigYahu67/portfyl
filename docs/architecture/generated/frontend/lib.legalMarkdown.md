@@ -16,3 +16,6 @@ A small Markdown reader for the legal texts in docs/legal/ (the public /terms an
 **Hub:** [[Frontend structure]]
 **Source:** `frontend/src/lib/legalMarkdown.js` (176 lines)
 **Exports:** `resolveLegalHref`, `parseInline`, `slugifyHeading`, `parseLegalMarkdown`, `splitLegalDocument`
+
+## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]

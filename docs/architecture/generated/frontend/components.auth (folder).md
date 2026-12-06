@@ -28,4 +28,5 @@ generated: true
 - [[lib.routes]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]

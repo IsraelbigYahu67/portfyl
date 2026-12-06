@@ -16,4 +16,5 @@ generated: true
 **Exports:** `DEFAULT_LABELS`, `youtubeWatchUrl`, `videoDescriptionLink`
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]

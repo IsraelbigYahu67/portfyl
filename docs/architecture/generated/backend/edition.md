@@ -17,6 +17,8 @@ Edition and capability classification for the shared Portfyl codebase.
 **Source:** `backend/edition.py` (103 lines)
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[finished]]
 - [[operations/neon-backup-restore]]
 - [[operations/press-fact-sheet]]

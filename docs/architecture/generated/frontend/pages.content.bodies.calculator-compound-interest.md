@@ -22,3 +22,6 @@ generated: true
 - [[pages.content.calculators.ui]]
 - [[pages.content.calculators.uiEn]]
 - [[pages.content.calculators.useCalculatorUsed]]
+
+## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/05-marketing]]

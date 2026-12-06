@@ -20,4 +20,5 @@ Minimal Stripe REST boundary for cloud billing.
 - [[provider_health]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[compliance/data-processing-inventory]]

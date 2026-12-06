@@ -41,6 +41,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[src.Root]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[finished]]
 - [[ideas]]
 - [[operations/landing-minidemo-check]]

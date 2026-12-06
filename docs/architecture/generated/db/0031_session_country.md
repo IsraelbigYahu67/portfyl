@@ -23,5 +23,6 @@ Add auth_sessions.country (two-letter code of the sign-in country).
 - [[auth_sessions (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[operations/sqlite-to-neon-migration]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]

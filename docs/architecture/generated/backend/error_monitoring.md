@@ -20,6 +20,7 @@ Sentry error monitoring -- opt-in via SENTRY_DSN, a no-op without it.
 - [[logging_setup]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[compliance/data-processing-inventory]]
 - [[operations/free-tier-limits]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]

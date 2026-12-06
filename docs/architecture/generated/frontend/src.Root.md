@@ -25,6 +25,7 @@ generated: true
 - [[src.TrackerBootstrap]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[ideas]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-11-09-portfyl-seo]]

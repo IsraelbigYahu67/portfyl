@@ -49,6 +49,8 @@ Background job passes, driven by the periodic pollers in main.py.
 - [[workspaces (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[finished]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[operations/scheduler-monitoring]]

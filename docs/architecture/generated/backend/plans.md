@@ -17,6 +17,7 @@ Provider-neutral cloud plan capabilities and resource limits.
 **Source:** `backend/plans.py` (102 lines)
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/05-marketing]]
 - [[operations/press-fact-sheet]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/comparison-notes]]

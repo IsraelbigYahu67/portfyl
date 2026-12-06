@@ -36,5 +36,7 @@ generated: true
 - [[portfolios (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]

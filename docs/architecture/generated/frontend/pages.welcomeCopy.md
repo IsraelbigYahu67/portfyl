@@ -16,6 +16,7 @@ generated: true
 **Exports:** `LANGUAGE_KEY`, `LANGUAGES`, `COPY`
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/README]]
 - [[ideas]]
 - [[operations/press-fact-sheet]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]

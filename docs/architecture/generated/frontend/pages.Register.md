@@ -29,6 +29,9 @@ generated: true
 - [[routers.auth]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
+- [[compliance/2026-12-06-legal-review/05-marketing]]
 - [[compliance/data-processing-inventory]]
 - [[ideas]]
 - [[operations/posthog-activation-analytics]]

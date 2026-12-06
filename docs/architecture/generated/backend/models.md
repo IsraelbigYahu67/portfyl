@@ -19,6 +19,8 @@ generated: true
 - [[secrets_crypto]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[operations/billing-verification-2026-09-05]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

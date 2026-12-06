@@ -15,3 +15,6 @@ Body of /en/dividend-tracker/ (see seo/pages/en-dividend-tracker.js). English ve
 
 **Hub:** [[Frontend structure]]
 **Source:** `frontend/src/pages/content/bodies/en-dividend-tracker.jsx` (181 lines)
+
+## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/05-marketing]]

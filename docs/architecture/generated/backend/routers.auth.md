@@ -51,6 +51,9 @@ generated: true
 - [[workspaces (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/03-compliance]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]

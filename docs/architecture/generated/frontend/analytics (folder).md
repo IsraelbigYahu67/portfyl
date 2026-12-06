@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/analytics/` (896 lines)
+**Source:** `frontend/src/analytics/` (898 lines)
 
 ## Files
 - `frontend/src/analytics/activationState.js`
@@ -35,6 +35,7 @@ generated: true
 
 ## Mentioned in docs
 - [[compliance/2026-11-06-privacy-notice-review]]
+- [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[compliance/data-processing-inventory]]
 - [[operations/free-tier-limits]]
 - [[operations/onboarding-funnel]]

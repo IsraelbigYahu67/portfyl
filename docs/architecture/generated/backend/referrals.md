@@ -28,3 +28,9 @@ The referral program (cloud edition, behind `PORTFYL_REFERRALS_ENABLED`).
 - [[referral_codes (table)]]
 - [[referral_rewards (table)]]
 - [[referrals (table)]]
+
+## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/01-podminky]]
+- [[compliance/2026-12-06-legal-review/02-zasady-oou]]
+- [[compliance/2026-12-06-legal-review/03-compliance]]
+- [[compliance/2026-12-06-legal-review/05-marketing]]

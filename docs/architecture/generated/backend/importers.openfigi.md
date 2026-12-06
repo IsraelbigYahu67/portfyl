@@ -20,5 +20,6 @@ Minimal sync OpenFIGI v3 /mapping client.
 - [[provider_budget]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
