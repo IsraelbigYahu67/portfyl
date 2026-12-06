@@ -4,7 +4,7 @@ title: "Combined Portfolio View (\"Všechna portfolia\") Implementation Plan"
 status: in-progress
 created: 2026-12-01
 approved: 2026-12-03
-updated: 2026-12-04
+updated: 2026-12-06
 spec: ../specs/2026-12-01-portfyl-combined-portfolio-view-design.md
 branch: integrate/combined-view
 phases:
@@ -17,8 +17,7 @@ phases:
   - name: "Wave 4: Task 9 (docs, help article, final verification)"
     status: in-progress
 needs_user:
-  - "Task 8: jsou v kombinovaném režimu hotové i stránky Dividends a Analytics? V gitu je commit jen pro Dashboard a Allocation (48de93f) a pro Transactions a Cash (a9c1ca5)."
-  - "Task 9 Step 4: proběhlo finální ověření po re-integraci main (backend rychlá sada na 3.12, tests/postgres/, npm test, test:cloud, oba buildy)? Není zaznamenáno. Checkboxy v plánu jsou neodškrtnuté."
+  - "Ověřit v prohlížeči se 2 portfolii (Task 7 Step 5, Task 8 Step 5): součty Dashboardu, Alokace, Dividend a Analytics; nespouštěno agentem."
 ---
 # Combined Portfolio View ("Všechna portfolia") Implementation Plan
 
@@ -282,18 +281,18 @@ Starts only after Task 7 has merged and the other session's Dashboard changes ar
 **Interfaces:**
 - Consumes: Task 6 (`isCombined`, `CombinedViewNotice`); wave 2 endpoints.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `dashboard hides tax card when combined`
   - `allocation hides targets when combined`
   - `analytics hides benchmark editing when combined`
   - `import shows notice when combined`
   - `stock position section shows notice when combined`
   - The existing single-portfolio tests of each page stay green unchanged.
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test`, `npm run test:cloud` and both builds. Expected: PASS.
-- [ ] **Step 5: Verify in the browser** with 2 portfolios: Dashboard totals equal the sum of the two single views; Allocation and Dividends are combined; the Analytics % is between the two portfolios' own %. Screenshot each.
-- [ ] **Step 6: Commit** `feat(frontend): combined Dashboard, Allocation, Dividends and Analytics`.
+- [x] **Step 2: Run.** Expected: FAIL.
+- [x] **Step 3: Implement.** (Dividends, Analytics, Search, StartupPrefetch, ShareYearCard needed no code change: they read through the backend scope and have no benchmark editing UI; covered by `Dividends.combined.test.jsx` and `Analytics.combined.test.jsx`.)
+- [x] **Step 4: Run** `npm test`, `npm run test:cloud` and both builds. Expected: PASS.
+- [ ] **Step 5: Verify in the browser** with 2 portfolios: Dashboard totals equal the sum of the two single views; Allocation and Dividends are combined; the Analytics % is between the two portfolios' own %. Screenshot each. (Not done by the agent: needs a browser with 2 portfolios.)
+- [x] **Step 6: Commit** `feat(frontend): combined Dashboard, Allocation, Dividends and Analytics`.
 
 ### Task 9: Docs, help article, final verification
 
@@ -302,11 +301,11 @@ Starts only after Task 7 has merged and the other session's Dashboard changes ar
 - Modify: `frontend/src/pages/content/bodies/napoveda-vice-portfolii.jsx` (and its translations if the article is localised)
 - Regenerate: `docs/architecture/generated/` via `python scripts/build_obsidian_architecture.py`
 
-- [ ] **Step 1: Update the hubs.** Tenancy: `require_portfolio_scope`, the `all` sentinel, and the write-rejection rule. Portfolio analytics: "each portfolio computed alone, then summed".
-- [ ] **Step 2: Add a short "Všechna portfolia" section to the help article:** what is summed, that sells stay in their portfolio, and that cash is labelled by source.
-- [ ] **Step 3: Run** `python scripts/build_obsidian_architecture.py`, then `python scripts/build_obsidian_architecture.py --verify`. Expected: exit 0.
-- [ ] **Step 4: Re-integrate** `main`, then run everything: backend fast suite on 3.12, `tests/postgres/`, `npm test`, `npm run test:cloud`, `npm run build`, `npm run build:cloud`. Expected: all green.
-- [ ] **Step 5: Commit** `docs: combined portfolio view in hubs and help`.
+- [x] **Step 1: Update the hubs.** Tenancy: `require_portfolio_scope`, the `all` sentinel, and the write-rejection rule. Portfolio analytics: "each portfolio computed alone, then summed".
+- [x] **Step 2: Add a short "Všechna portfolia" section to the help article:** what is summed, that sells stay in their portfolio, and that cash is labelled by source.
+- [x] **Step 3: Run** `python scripts/build_obsidian_architecture.py`, then `python scripts/build_obsidian_architecture.py --verify`. Expected: exit 0.
+- [ ] **Step 4: Re-integrate** `main`, then run everything: backend fast suite on 3.12, `tests/postgres/`, `npm test`, `npm run test:cloud`, `npm run build`, `npm run build:cloud`. Expected: all green. (Partial: fast backend suite, frontend tests and both builds green on 2026-12-06; `tests/postgres/` and re-integration of main pending.)
+- [x] **Step 5: Commit** `docs: combined portfolio view in hubs and help`.
 
 ## Related
 
