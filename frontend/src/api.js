@@ -253,18 +253,25 @@ export const deleteWorkspaceNow = (payload) =>
 export const cancelWorkspaceDeletion = () =>
   api.delete("/settings/account/deletion").then((r) => r.data);
 
-export function exportFilename(contentDisposition) {
+export function exportFilename(contentDisposition, fallback = "portfyl-workspace-export.json") {
   const match = String(contentDisposition || "").match(/filename="([^"]+)"/i);
-  return match?.[1] || "portfyl-workspace-export.json";
+  return match?.[1] || fallback;
 }
 
-export async function downloadWorkspaceExport() {
+// `format` is "json" (the complete, versioned record) or "csv" (a ZIP of CSV
+// files for spreadsheets).
+export async function downloadWorkspaceExport(format = "json") {
+  const csv = format === "csv";
   const response = await api.get("/settings/account/export", {
     responseType: "blob",
+    ...(csv ? { params: { format: "csv" } } : {}),
   });
   return {
     blob: response.data,
-    filename: exportFilename(response.headers?.["content-disposition"]),
+    filename: exportFilename(
+      response.headers?.["content-disposition"],
+      csv ? "portfyl-workspace-export.zip" : "portfyl-workspace-export.json",
+    ),
   };
 }
 
