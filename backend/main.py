@@ -10,7 +10,6 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
-from fastapi.staticfiles import StaticFiles
 
 from logging_setup import configure_logging, correlation_id_var
 
@@ -552,7 +551,8 @@ def _spa_file_response(full_path: str, dist: str, *, host: str = "", query: str 
 
 
 if os.path.isdir(_ASSETS):
-    app.mount("/assets", StaticFiles(directory=_ASSETS), name="assets")
+    # Hashed file names: cached for a year, immutable (spa_serving.py).
+    app.mount("/assets", spa_serving.ImmutableStaticFiles(directory=_ASSETS), name="assets")
 
 if os.path.isdir(_DIST):
     # HEAD too: link checkers and some crawlers probe pages with it.

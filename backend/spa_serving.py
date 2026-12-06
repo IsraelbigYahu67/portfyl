@@ -19,6 +19,9 @@ request to one of:
   ``dist/app-routes.json``, written by the build) still gets the shell, so the
   SPA draws its "page not found" screen, but with HTTP status 404.
 
+``/assets/*`` (hashed Vite files) is mounted in ``main.py`` with
+``ImmutableStaticFiles``: ``Cache-Control: public, max-age=31536000, immutable``.
+
 Every response on a host other than the public one (the private tracker
 ``app.portfyl.com``, the raw ``*.run.app`` URL, localhost) is ``noindex``, and
 its robots.txt disallows everything, so the site never competes with itself.
@@ -32,6 +35,8 @@ import os
 from functools import lru_cache
 from dataclasses import dataclass, field
 
+from fastapi.staticfiles import StaticFiles
+
 PUBLIC_HOST = "portfyl.com"
 TRACKER_HOST = "app.portfyl.com"
 PRERENDERED_DIR = "prerendered"
@@ -40,10 +45,26 @@ NOINDEX = "noindex, nofollow"
 _PRIVATE_BUILD_PREFIXES = (f"{PRERENDERED_DIR}/", ".vite/")
 DISALLOW_ALL_ROBOTS = "User-agent: *\nDisallow: /\n"
 _NO_CACHE = "no-cache"
+# Hashed Vite bundles under /assets (see ImmutableStaticFiles).
+ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable"
 # The public demo is gone; its old URLs are redirected, never served.
 RETIRED_DEMO_PREFIX = "demo"
 # The paths the built SPA serves (frontend/src/routes/appPaths.js).
 APP_ROUTES_FILE = "app-routes.json"
+
+
+class ImmutableStaticFiles(StaticFiles):
+    """``/assets``: Vite writes a content hash into every file name there, so a
+    URL's bytes never change and browsers/Cloudflare may keep them for a year.
+    Only a served file (200, or 304 on revalidation) gets the header: a 404 for a
+    stale hash must not be remembered. Everything outside /assets (index.html,
+    prerendered pages, logo.png) stays ``no-cache`` via ``resolve``."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code in (200, 304):
+            response.headers["Cache-Control"] = ASSET_CACHE_CONTROL
+        return response
 
 
 @dataclass(frozen=True)

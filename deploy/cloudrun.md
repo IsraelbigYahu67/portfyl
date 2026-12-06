@@ -1521,6 +1521,64 @@ itself. It does not need the Worker diff.
 Approve **Option A**: free, review plus `npm run deploy`. Option B costs a Pro
 plan and is only worth it as a second, independent layer.
 
+## Public /pricing on portfyl.com (Cloudflare Access path list)
+
+Roadmap W9, item 177. The Access application `Portfyl testing`
+(`035de1d7-6186-4ba5-b240-4602b54d264d`, account
+`3916fe593a206440d1e59cc339abff7f`, policy `Only me`) protects `portfyl.com`
+path by path, and `/pricing` is one of its destinations. Anonymous visitors
+and search bots therefore get a `302` to `portfyl.cloudflareaccess.com`
+(measured 2026-11-22, `docs/operations/2026-11-22-seo-baseline.md` finding 2).
+The path list lives **only in the Cloudflare dashboard**, not in this repo
+(`docs/operations/portfyl-access-before-public-home.json` is a
+pre-2026-09-11 snapshot, not the live list), so this is a manual step. Nothing
+in the code or Worker adds Access to `/pricing`; the app serves it as the
+`noindex` SPA shell (`backend/spa_serving.py`).
+
+Do it **when payments go live or the pricing page is meant to be public**, not
+before: until then Access hides an unfinished page. The page itself needs
+`/api` for plans and the signed-in state, and `/api` stays behind Access, so
+check first that an anonymous visitor sees a usable page (and make the page
+degrade for signed-out users) before removing the path.
+
+1. Save the application as it is now, for rollback:
+   `GET /accounts/3916fe593a206440d1e59cc339abff7f/access/apps/035de1d7-6186-4ba5-b240-4602b54d264d`
+   (dashboard: Zero Trust, Access, Applications, `Portfyl testing`, Edit).
+2. Remove only the `portfyl.com/pricing` destination (dashboard: Edit,
+   Application domain, delete that row, Save). By API, `PUT` the same URL with
+   the saved body minus the `{"type": "public", "uri": "portfyl.com/pricing"}`
+   entry in `destinations` (and the `portfyl.com/pricing` entry in
+   `self_hosted_domains` if present); keep policies, IdP and session fields as
+   saved. Do **not** add a wildcard or apex bypass: a path inherits to its
+   descendants, so everything else in the list must stay as it is.
+3. Check anonymously (no cookies):
+   `curl -sI https://portfyl.com/pricing` must answer `200` with
+   `x-robots-tag: noindex, nofollow` (still not indexable until the page is
+   added to `frontend/src/seo/publicPages.js`), while `/dashboard`, `/login`,
+   `/api/auth/me` and `/settings` still answer `302` to Access.
+4. Roll back by putting the destination back (dashboard row, or `PUT` the
+   saved body).
+
+## Static asset caching
+
+`/assets/*` is served by `spa_serving.ImmutableStaticFiles` with
+`Cache-Control: public, max-age=31536000, immutable` (Vite hashes every file
+name there). `index.html`, prerendered pages and other root files stay
+`no-cache` and revalidate through their ETag. Cloudflare's "Browser Cache TTL:
+4 h" zone setting should only raise a TTL that the origin sets lower, not
+shorten this header (unverified); after a deploy confirm with
+`curl -sI https://portfyl.com/assets/<a hashed file>` (a hashed file name is in
+`view-source:https://portfyl.com/`).
+
+## Unknown URLs answer 404
+
+`dist/app-routes.json`, written by the build from
+`frontend/src/routes/appPaths.js`, is the list of paths the SPA serves. Any
+other path gets the app shell (`noindex`) with a real HTTP `404`
+(`spa_serving.is_unknown_app_path`). When a new page is added, `appPaths.js`
+must list it (`appPaths.test.jsx` fails otherwise); an older build without the
+file keeps answering `200`.
+
 ## Ongoing rules
 
 - Scheduler schedules, retry limits, and JSON health matching are versioned
