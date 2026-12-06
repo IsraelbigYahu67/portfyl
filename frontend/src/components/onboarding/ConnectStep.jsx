@@ -88,10 +88,10 @@ function UpgradeBlock({ connect, disabled }) {
           className="mt-0.5 h-4 w-4 accent-brand"
         />
         <span className="text-sm text-ink">
-          {t("I want my subscription to start immediately. I can withdraw from the contract within 14 days of ordering and I will get the full amount back.")}
+          {t("I want my subscription to start immediately. Starting immediately does not take away my right to withdraw from the contract within 14 days of ordering: if I withdraw in that period, Portfyl refunds the full amount.")}
         </span>
       </label>
-      <button type="button" onClick={onUpgrade} disabled={disabled || !consented} className="btn-primary w-full min-h-[44px]">
+      <button type="button" onClick={() => onUpgrade({ acceptImmediateStart: consented })} disabled={disabled || !consented} className="btn-primary w-full min-h-[44px]">
         {t("Upgrade to Investor")}
       </button>
     </div>

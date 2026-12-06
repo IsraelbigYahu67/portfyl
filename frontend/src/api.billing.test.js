@@ -25,11 +25,24 @@ describe("billing calls", () => {
   it("startCheckout sends the app language when given and stays compatible without it", async () => {
     const post = vi.spyOn(api, "post").mockResolvedValue({ data: { url: "https://x" } });
 
-    await startCheckout("pro", "cs");
+    await startCheckout("pro", "cs", true);
     expect(post).toHaveBeenLastCalledWith("/billing/checkout", { plan: "pro", accept_immediate_start: true, lang: "cs" });
 
-    await startCheckout("investor");
+    await startCheckout("investor", undefined, true);
     expect(post).toHaveBeenLastCalledWith("/billing/checkout", { plan: "investor", accept_immediate_start: true });
+  });
+
+  it("startCheckout sends the checkbox value as it is and never assumes consent", async () => {
+    const post = vi.spyOn(api, "post").mockResolvedValue({ data: { url: "https://x" } });
+
+    await startCheckout("pro", "en", false);
+    expect(post).toHaveBeenLastCalledWith("/billing/checkout", { plan: "pro", accept_immediate_start: false, lang: "en" });
+
+    // No value at all counts as no consent, and so does anything but a real `true`.
+    await startCheckout("pro", "en");
+    expect(post).toHaveBeenLastCalledWith("/billing/checkout", { plan: "pro", accept_immediate_start: false, lang: "en" });
+    await startCheckout("pro", "en", "yes");
+    expect(post).toHaveBeenLastCalledWith("/billing/checkout", { plan: "pro", accept_immediate_start: false, lang: "en" });
   });
 
   it("withdrawFromContract posts the language and returns the body", async () => {
@@ -40,6 +53,20 @@ describe("billing calls", () => {
 
     await withdrawFromContract();
     expect(post).toHaveBeenLastCalledWith("/billing/withdraw", {});
+  });
+
+  it("withdrawFromContract sends the form's name and e-mail, trimmed, and leaves empty ones out", async () => {
+    const post = vi.spyOn(api, "post").mockResolvedValue({ data: {} });
+
+    await withdrawFromContract("cs", { fullName: "  Jana Nováková ", contactEmail: " jana@example.com " });
+    expect(post).toHaveBeenLastCalledWith("/billing/withdraw", {
+      lang: "cs",
+      full_name: "Jana Nováková",
+      contact_email: "jana@example.com",
+    });
+
+    await withdrawFromContract("cs", { fullName: "   ", contactEmail: "" });
+    expect(post).toHaveBeenLastCalledWith("/billing/withdraw", { lang: "cs" });
   });
 
   it("cancelSubscription sends only what the person gave", async () => {

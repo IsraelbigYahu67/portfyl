@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Broker importers and sync]] · [[Onboarding and CSV import]] · [[Frontend structure]]
-**Source:** `frontend/src/hooks/useOnboardingConnect.js` (297 lines)
+**Source:** `frontend/src/hooks/useOnboardingConnect.js` (299 lines)
 **Exports:** `useOnboardingConnect`
 
 ## Imports

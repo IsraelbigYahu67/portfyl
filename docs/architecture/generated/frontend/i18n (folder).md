@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/i18n/` (14288 lines)
+**Source:** `frontend/src/i18n/` (14384 lines)
 
 ## Files
 - `frontend/src/i18n/I18nProvider.jsx`
@@ -45,4 +45,5 @@ generated: true
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

@@ -151,9 +151,9 @@ describe("useOnboardingConnect", () => {
     const { result } = renderConnect();
     await waitFor(() => expect(result.current.phase).toBe("gated"));
 
-    await act(() => result.current.upgrade());
+    await act(() => result.current.upgrade({ acceptImmediateStart: true }));
 
-    expect(startCheckout).toHaveBeenCalledWith("investor");
+    expect(startCheckout).toHaveBeenCalledWith("investor", undefined, true);
     expect(assign).toHaveBeenCalledWith("https://checkout.example/c1");
     expect(connectStepBroker()).toBe("trading212");
     expect(intendedBroker()).toBe("trading212");

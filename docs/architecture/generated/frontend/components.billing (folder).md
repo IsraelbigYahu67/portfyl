@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `frontend/src/components/billing/` (607 lines)
+**Source:** `frontend/src/components/billing/` (715 lines)
 
 ## Files
 - `frontend/src/components/billing/CloudShell.jsx`
@@ -21,11 +21,13 @@ generated: true
 - `frontend/src/components/billing/PastDueBanner.jsx`
 - `frontend/src/components/billing/TrialBanner.jsx`
 - `frontend/src/components/billing/useEntitlementRefresh.js`
+- `frontend/src/components/billing/withdrawalFormat.js`: Date formatting for the right of withdrawal.
 - `frontend/src/components/billing/WithdrawDialog.jsx`
 
 ## Imports
 - [[auth.AuthProvider]]
 - [[components.UpgradePrompt]]
+- [[components.auth (folder)]]
 - [[components.ui (folder)]]
 - [[i18n (folder)]]
 - [[lib.billingDowngrade]]
@@ -40,3 +42,4 @@ generated: true
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
+- [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
