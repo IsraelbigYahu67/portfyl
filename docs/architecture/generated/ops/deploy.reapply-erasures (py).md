@@ -15,5 +15,6 @@ generated: true
 **Source:** `deploy/reapply-erasures.py` (178 lines)
 
 ## Mentioned in docs
+- [[compliance/data-processing-inventory]]
 - [[operations/neon-backup-restore]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
