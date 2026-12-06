@@ -179,7 +179,10 @@ def _daily_boundary(local_now: datetime, daily_time: str) -> datetime:
     UTC) — callers must not treat that boundary as already passed without
     checking the actual UTC instant (see sync_due's `<= now` guard)."""
     hh, mm = (int(p) for p in daily_time.split(":"))
-    boundary = local_now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+    # fold=0: on a fall-back day the wall time "02:30" happens twice. `local_now`
+    # carries fold=1 during the repeated hour and replace() would keep it, which
+    # made the boundary jump to the second 02:30 and the sync fire a second time.
+    boundary = local_now.replace(hour=hh, minute=mm, second=0, microsecond=0, fold=0)
     if boundary > local_now:
         boundary -= timedelta(days=1)
     return boundary

@@ -301,7 +301,9 @@ mockup) and does not override it.
   212 sync (`t212_sync`), and manually added transactions and cash entries.
   A row still without a rate is valued at today's rate when read
   (`portfolio._DisplayFx`). Preserve this when touching valuation/performance
-  code.
+  code. The rules themselves (rounding places, fill-on-write, the T212
+  exchange-rate conventions, `DisplayFx`) live in one module, `backend/money.py`;
+  add new rounding/FX rules there, not inline.
 - **Valuation uses the 5-year average P/E, not the current P/E.** This is a
   deliberate methodology choice for fair-value / valuation calcs.
 - **yfinance is noisy.** "possibly delisted" / "no earnings dates" errors are
