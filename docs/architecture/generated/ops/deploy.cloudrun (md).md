@@ -103,6 +103,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
+- [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]
 - [[superpowers/specs/2026-09-05-portfyl-rate-limiting-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/App.jsx` (492 lines)
+**Source:** `frontend/src/App.jsx` (502 lines)
 **Exports:** `usePalette`, `resolveDark`, `useCurrency`, `usePortfolio`
 
 ## Imports
@@ -25,6 +25,7 @@ generated: true
 - [[editions.filter]]
 - [[i18n (folder)]]
 - [[lib.displayCurrency]]
+- [[lib.postLoginRedirect]]
 - [[lib.routes]]
 - [[lib.themeTokens]]
 - [[pages.AuthAction]]
@@ -50,6 +51,7 @@ generated: true
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]
 - [[superpowers/plans/ux-08-assistant-performance-verification]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]

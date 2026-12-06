@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/pages/Transactions.jsx` (406 lines)
+**Source:** `frontend/src/pages/Transactions.jsx` (455 lines)
 
 ## Imports
 - [[components.PortfolioTag]]
@@ -33,3 +33,4 @@ generated: true
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]

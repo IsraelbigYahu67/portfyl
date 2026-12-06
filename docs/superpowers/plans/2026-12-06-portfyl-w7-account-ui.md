@@ -10,19 +10,19 @@ branch: wave/w7-account-ui
 spec: 2026-12-03-portfyl-vibe-gaps-roadmap.md
 phases:
   - name: "F1 Heslo: zobrazit heslo (155) a chyby u pole + aria-invalid (149)"
-    status: todo
+    status: done
   - name: "F2 Návrat na původní stránku po přihlášení (154)"
-    status: todo
+    status: done
   - name: "F3 Změna hesla a e-mailu v Nastavení s re-autentizací (153)"
-    status: todo
+    status: done
   - name: "F4 Dialog smazání: zálohy a zpracovatelé (187)"
-    status: todo
+    status: done
   - name: "F5 Export účtu: billing, sessions, e-mail a CSV (96, 186)"
-    status: todo
+    status: done
   - name: "F6 Ochrana proti souběžné úpravě poznámky (152)"
-    status: todo
+    status: done
   - name: "F7 Undo smazání transakce bez migrace (150)"
-    status: todo
+    status: done
 needs_user:
   - "Ověřit v reálném prostředí (Firebase test účet): změna hesla a e-mailu končí funkčním přihlášením; odkaz verifyAndChangeEmail musí vést na /auth/action (nastavení akční URL už existuje)."
   - "Spustit backend/tests/postgres (integrátor): tato větev ho nespouští."
@@ -95,3 +95,23 @@ Po každé fázi: příslušné testy; na konci celé sady (backend bez postgres
 
 `backend/alembic/versions/`, `EXPECTED_ALEMBIC_HEAD`, `requirements*`,
 `frontend/package.json`, `ci.yml`, `deploy/cloudrun.md`.
+
+## Výsledek (2026-12-06)
+
+Hotovo v kódu a testech (větev `wave/w7-account-ui`): 155, 149, 154, 153,
+187, 96/186, 152, 150. Plán zůstává `in-progress`, dokud integrátor
+nespustí `backend/tests/postgres` a někdo neověří změnu hesla a e-mailu na
+skutečném Firebase účtu (viz `needs_user`).
+
+Odchylky od původního návrhu:
+
+- 152 chrání jen poznámky k transakcím (jediný editovatelný záznam s
+  existujícím `updated_at`); ostatní editace (transakce, portfolia,
+  watchlisty) `updated_at` nemají, takže by chtěly migraci.
+- 150 vrací smazanou transakci novým vytvořením (nové id) i s poznámkou;
+  smazat jde jen ruční transakce.
+- Dialog smazání uvádí zálohy "až 7 dní" podle zásad ochrany osobních
+  údajů (`docs/legal/zasady-ochrany-osobnich-udaju-cs.md`, tabulka
+  uchování); ověřená retence Neonu v ops dokumentu je kratší (6 h), takže text
+  je konzervativní horní mez.
+- Změna e-mailu nepřepisuje e-mail zákazníka ve Stripe ani otisky triálu.

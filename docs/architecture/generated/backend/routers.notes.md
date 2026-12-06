@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Alerts and integrations]]
-**Source:** `backend/routers/notes.py` (138 lines)
+**Source:** `backend/routers/notes.py` (179 lines)
 **API prefix:** `/api/notes`
 
 ## Endpoints
@@ -35,4 +35,5 @@ generated: true
 ## Mentioned in docs
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]

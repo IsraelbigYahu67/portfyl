@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Alerts and integrations]]
-**Source:** `frontend/src/components/TradeNoteModal.jsx` (140 lines)
+**Source:** `frontend/src/components/TradeNoteModal.jsx` (195 lines)
 
 ## Imports
 - [[i18n (folder)]]
