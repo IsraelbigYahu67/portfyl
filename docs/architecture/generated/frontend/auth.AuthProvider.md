@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `frontend/src/auth/AuthProvider.jsx` (336 lines)
+**Source:** `frontend/src/auth/AuthProvider.jsx` (337 lines)
 **Exports:** `useAuth`, `isServerUnreachable`, `AuthProvider`
 
 ## Imports

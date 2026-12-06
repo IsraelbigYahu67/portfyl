@@ -6,7 +6,7 @@ import ForgotPassword from "./ForgotPassword";
 import { TRACKER_HOME } from "../lib/routes";
 import AnalyticsProvider from "../analytics/AnalyticsProvider";
 import { createMemoryAdapter } from "../analytics/analyticsClient";
-import { readReferralCode, rememberReferralCode } from "../lib/referral";
+import { clearReferralCode, readReferralCode, rememberReferralCode } from "../lib/referral";
 
 const authMocks = vi.hoisted(() => ({
   loginWithIdToken: vi.fn(() => Promise.resolve({})),
@@ -43,7 +43,11 @@ const authEmailMocks = vi.hoisted(() => ({
 }));
 vi.mock("../auth/authEmail", () => authEmailMocks);
 
-afterEach(() => localStorage.clear());
+afterEach(() => {
+  clearReferralCode();
+  localStorage.clear();
+  sessionStorage.clear();
+});
 
 function renderAt(path, { initialConsent = "accepted" } = {}) {
   const adapter = createMemoryAdapter();
@@ -234,16 +238,18 @@ describe("Register", () => {
     expect(Object.keys(properties).sort()).toEqual(["language", "source_surface"]);
   });
 
-  it("attributes a registration that came with ?ref= to the referral, remembers the code and never sends it to analytics", async () => {
+  it("attributes a registration that came with ?ref= to the referral, holds the code in memory only and never sends it to analytics", async () => {
     const { adapter } = renderAt("/register?source=landing_broker_check&ref=Ab3-xY_9");
     await waitFor(() =>
       expect(adapter.events).toContainEqual(["signup_started", { source_surface: "referral", language: "en" }])
     );
     expect(readReferralCode()).toBe("Ab3-xY_9");
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
     expect(JSON.stringify(adapter.events)).not.toContain("Ab3-xY_9");
   });
 
-  it("uses a code remembered from the first page for the signup events", async () => {
+  it("uses a code held in memory from the first page for the signup events", async () => {
     rememberReferralCode("abc123");
     const { adapter } = renderAt("/register");
     await waitFor(() =>
