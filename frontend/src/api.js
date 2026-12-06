@@ -229,14 +229,30 @@ export const updateTestPlan = (plan) => api.put("/test-plans", { plan }).then((r
 // Stripe Managed Payments (cloud). Checkout and the portal answer with a
 // Stripe-hosted URL the browser navigates to.
 export const fetchBillingStatus = () => api.get("/billing/status").then((r) => r.data);
-export const startCheckout = (plan) =>
-  api.post("/billing/checkout", { plan, accept_immediate_start: true }).then((r) => r.data);
+// `lang` (the app language) lets the backend write later billing e-mails in it.
+export const startCheckout = (plan, lang) =>
+  api.post("/billing/checkout", { plan, accept_immediate_start: true, ...(lang ? { lang } : {}) }).then((r) => r.data);
 export const confirmCheckout = (sessionId) =>
   api.post("/billing/checkout/confirm", { session_id: sessionId }).then((r) => r.data);
 export const openBillingPortal = () => api.post("/billing/portal").then((r) => r.data);
 // Books a switch between paid plans for the end of the paid period (no
 // proration); choosing the current plan again withdraws a booked switch.
 export const changePlan = (plan) => api.post("/billing/change-plan", { plan }).then((r) => r.data);
+// Withdrawal within 14 days of the first paid order: cancels at once and
+// refunds in full. Answers with the billing status plus `withdrawal`.
+export const withdrawFromContract = (lang) =>
+  api.post("/billing/withdraw", lang ? { lang } : {}).then((r) => r.data);
+// Cancels at the end of the paid period (no refund). `reason` is one of the
+// fixed codes or omitted when the person skips the question.
+export const cancelSubscription = ({ reason, comment, lang } = {}) =>
+  api.post("/billing/cancel", {
+    ...(reason ? { reason } : {}),
+    ...(reason && comment ? { comment } : {}),
+    ...(lang ? { lang } : {}),
+  }).then((r) => r.data);
+// What a move to `plan` ("free" or "investor") would make unavailable or read-only.
+export const fetchDowngradePreview = (plan) =>
+  api.get("/billing/downgrade-preview", { params: { plan } }).then((r) => r.data);
 
 // "Notify me when my broker is supported": the name is free text the user typed;
 // 201 = stored, 200 = already requested (case-insensitive), 422/429 = rejected.

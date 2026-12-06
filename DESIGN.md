@@ -283,6 +283,11 @@ cards and tiles still (Allocation does this: its data/text blocks do not move).
   `.dialog-panel` (`index.css`): fully opaque, the translucent
   `--surface-card-elevated` laid over the solid `--bg`, so page text never
   shows through. Any hand-built dialog panel must use the same class.
+- Billing notices: `PastDueBanner` (beside `TrialBanner`, in `CloudShell`) is a
+  `.card` strip with a `loss` `Badge` and a `btn-primary` action; it can be
+  hidden for the session only. The pricing page marks the recommended plan with
+  an `info` `Badge` and lists plan limits in a `<dl>` on each card. Plan-change
+  and cancel confirmations use `Modal` (`components/billing/DowngradeDialog.jsx`).
 - Keyboard focus: 3px brand outline with 2px offset (Clay), 2px elsewhere.
 - Touch targets at least 44px on mobile; right-align numbers in tables.
 - **Phone shell (below `lg`)**: a sticky top bar, flush with the top edge of the
