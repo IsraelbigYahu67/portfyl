@@ -4,7 +4,7 @@ title: "Broker integrace, fáze 1: implementační plán"
 status: in-progress
 created: 2026-10-16
 approved: 2026-10-16
-updated: 2026-12-04
+updated: 2026-12-06
 spec: ../../research/2026-10-16-broker-integrations.md
 phases:
   - name: "Task 0: vzorky exportů a otevřené otázky (founder)"
@@ -24,10 +24,10 @@ phases:
   - name: "Task 11: frontend (návody, formáty, eToro)"
     status: done
   - name: "Task 12: integrace, PostgreSQL gate, dokumentace"
-    status: todo
+    status: in-progress
 needs_user:
   - "Task 0: byly staženy a anonymizovány reálné exporty (IBKR, Degiro, XTB, eToro) a zapsány odpovědi do backend/tests/fixtures/brokers/README.md? Položky v plánu jsou neodškrtnuté, ale Degiro/XTB opravy podle reálných layoutů přišly 2026-10-29 (10bb108)."
-  - "Task 12: proběhl integrační gate (rebase, PostgreSQL suite, ruční test v prohlížeči pro každý broker, aktualizace dokumentace)? Mám plán uzavřít jako done?"
+  - "Task 12 Step 5: ruční end-to-end test v prohlížeči s reálnými exporty (IBKR XML, Degiro oba soubory, XTB, eToro): pozice s cenami, čisté dividendy, druhý import stejného souboru přidá 0 řádků, undo vrátí stav. Závisí na Task 0 (reálné exporty); Schwab a Fidelity se netestují. Ostatní kroky Tasku 12 jsou hotové (brána prošla 2026-12-06)."
   - "Schwab a Fidelity byly 2026-11-15 vědomě odstraněny (a0c33ea); potvrdit, že Tasks 6 a 7 se již nemají provádět."
 ---
 # Broker integrace, fáze 1: implementační plán
@@ -3544,17 +3544,19 @@ git commit -m "feat(frontend): broker export guides, multi-format import preview
 **Files:**
 - Modify: `CLAUDE.md` (sekce Architecture: `backend/importers/`, nové `source` hodnoty, eToro router v seznamu routerů), `docs/research/2026-10-16-broker-integrations.md` (nahoře řádek „Fáze 1 implementována podle plánu `docs/superpowers/plans/2026-10-16-portfyl-broker-integrations.md`“)
 
-- [ ] **Step 1:** Rebase na `main`, vyřešit konflikty.
-- [ ] **Step 2:** `cd backend && python -m pytest tests/ -v` (fast suite + `tests/postgres/` proti disposable DB `portfyl_test_integration`).
-- [ ] **Step 3:** `alembic heads` == `EXPECTED_ALEMBIC_HEAD` (`0023_allocation_targets`; fáze 1 migraci nepřidává).
-- [ ] **Step 4:** Frontend: `npm test && npm run test:cloud && npm run build && npm run build:cloud`.
+- [x] **Step 1:** Rebase na `main`, vyřešit konflikty.
+- [x] **Step 2:** `cd backend && python -m pytest tests/ -v` (fast suite + `tests/postgres/` proti disposable DB `portfyl_test_integration`).
+- [x] **Step 3:** `alembic heads` == `EXPECTED_ALEMBIC_HEAD` (`0023_allocation_targets`; fáze 1 migraci nepřidává).
+- [x] **Step 4:** Frontend: `npm test && npm run test:cloud && npm run build && npm run build:cloud`.
 - [ ] **Step 5:** End-to-end v prohlížeči: jedno portfolio na broker (IBKR XML, Degiro oba soubory, XTB, Schwab, Fidelity). Dashboard ukazuje pozice s cenami (tickery se našly na Yahoo), Dividends ukazuje čisté dividendy, druhý import stejného souboru přidá 0 řádků, undo vrátí stav.
-- [ ] **Step 6:** Aktualizovat dokumentaci a commit.
+- [x] **Step 6:** Aktualizovat dokumentaci a commit.
 
 ```bash
 git add CLAUDE.md docs/research/2026-10-16-broker-integrations.md
 git commit -m "docs: document broker import architecture"
 ```
+
+**Výsledek brány (2026-12-06, main 8d822ee, Python 3.12.13, disposable PostgreSQL 16):** fast suite 3002 passed, 0 failed; `tests/postgres/` 535 passed, 0 failed; `npm test` 230 souborů passed / 1 skipped (2462 testů passed / 6 skipped); `npm run test:cloud` 231 souborů / 2467 testů passed; `npm run build` a `npm run build:cloud` exit 0; `alembic heads` = `0031_session_country` = `EXPECTED_ALEMBIC_HEAD` (Step 3 výše uvádí starý head `0023_allocation_targets`, fáze 1 migraci nepřidala, platí aktuální). Dokumentace ověřena: sekce importérů v `CLAUDE.md` odpovídá kódu (`backend/importers/formats/`: ibkr_flex, degiro_account, degiro_transactions, xtb; Schwab/Fidelity odstraněny 2026-11-15), eToro router i `source` hodnoty sedí; stav ve výzkumném dokumentu opraven (Schwab/Fidelity odstraněny). Step 5 (ruční E2E s reálnými exporty) zůstává otevřený.
 
 ---
 
