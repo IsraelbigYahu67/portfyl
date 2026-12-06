@@ -26,3 +26,6 @@ Best-effort billing e-mails and the data they need (cloud only).
 ## Tables used
 - [[billing_customers (table)]]
 - [[subscriptions (table)]]
+
+## Mentioned in docs
+- [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]

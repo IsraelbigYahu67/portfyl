@@ -26,3 +26,4 @@ Minimal Stripe REST boundary for cloud billing.
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/data-processing-inventory]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
+- [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
