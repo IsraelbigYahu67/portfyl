@@ -14,15 +14,18 @@ generated: true
 Background job passes, driven by the periodic pollers in main.py.
 
 **Hub:** [[Jobs and Cloud Scheduler]]
-**Source:** `backend/jobs.py` (1345 lines)
+**Source:** `backend/jobs.py` (1375 lines)
 
 ## Imports
 - [[account_deletion]]
 - [[app_settings]]
 - [[backfill_trigger]]
+- [[billing_config]]
+- [[billing_sync]]
 - [[data_retention]]
 - [[edition]]
 - [[entitlements]]
+- [[erasure_records]]
 - [[firebase_identity]]
 - [[legal_acceptance]]
 - [[models]]
@@ -32,6 +35,7 @@ Background job passes, driven by the periodic pollers in main.py.
 - [[routers.etoro]]
 - [[routers.ibkr]]
 - [[routers.portfolio]]
+- [[stripe_erasure]]
 - [[t212_sync]]
 - [[ticker_map]]
 - [[trials]]
