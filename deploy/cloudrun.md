@@ -514,9 +514,9 @@ and never touches a row linked to a user. The Firebase identity of such an
 unverified registration is removed by a separate step of the same daily job,
 described next.
 
-#### Three retention steps in the daily job (migration 0034)
+#### Four retention steps in the daily job (migration 0034)
 
-The same `account_deletion_cleanup` job now also does three small clean-ups.
+The same `account_deletion_cleanup` job now also does four small clean-ups.
 Each runs on its own, so one failing never stops the others or fails the job;
 a failure shows in the log by error class only.
 
@@ -525,7 +525,12 @@ a failure shows in the log by error class only.
    ones are never touched.
 2. **Audit User-Agent.** The browser/OS label is removed from audit-log rows
    older than 90 days. The audit event itself (who, what, when) stays.
-3. **Unverified Firebase accounts.** Firebase accounts whose e-mail was never
+3. **Beta invites.** A finished invitation (`beta_invites` revoked, expired
+   unused, or accepted by someone whose account no longer exists) is deleted
+   90 days after it ended. An open invitation, and the accepted invitation of
+   someone who still has an account, is never deleted, because the cloud login
+   checks it on every sign-in.
+4. **Unverified Firebase accounts.** Firebase accounts whose e-mail was never
    confirmed, that are older than 30 days, have not signed in during those 30
    days and have no Portfyl user are deleted (cloud edition only). This step
    obeys `PORTFYL_FIREBASE_UNVERIFIED_CLEANUP`:
@@ -1250,14 +1255,14 @@ Set the secret **before** deploying the image that contains this feature.
 
 Rules the code applies (the withheld cases still create a normal Free
 account, so a false positive costs a real user only the trial): one trial per
-mailbox ever (the canonical e-mail drops `+tags` and, for Gmail, dots and
+mailbox within 90 days (the canonical e-mail drops `+tags` and, for Gmail, dots and
 `googlemail.com`); no trial for a domain on `backend/data/disposable_domains.txt`
 (CC0 list from `disposable-email-domains`, refreshed by hand); no trial when 3
 trials were already granted from the same client IP (`CF-Connecting-IP`, IPv6
 by /64) within 30 days. Every withheld trial writes a `trial.withheld` audit
 event with only the reason (`email_reused`, `disposable_domain`, `ip_limit`);
 count them to decide whether a card-required trial is ever needed.
-`trial_identities` and `trial_broker_marks` rows are purged after 12 months and
+`trial_identities` and `trial_broker_marks` rows are purged after 90 days and
 `trial_ip_marks` after 30 days by the daily `account_deletion_cleanup` job.
 `/api/billing/status` and `/api/test-plans` carry `trial_ended_reason`:
 `null` (running, or never had one), `"expired"`, `"broker_account_reused"` and

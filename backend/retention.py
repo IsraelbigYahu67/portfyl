@@ -1,4 +1,4 @@
-"""Time limits for two kinds of rows that used to live forever.
+"""Time limits for three kinds of rows that used to live forever.
 
 * `stripe_events`: the webhook receipt log. It only has to outlive Stripe's own
   redelivery window (3 days live, 30 days by CLI resend), so finished rows go
@@ -8,14 +8,18 @@
   "Chrome 131 / Windows" (`session_devices.audit_user_agent`); this pass removes
   that field from rows older than 90 days, which also takes care of the full
   header that rows written before the change still carry.
+* `beta_invites`: a finished invitation (revoked, expired unused, or accepted by
+  a person whose account no longer exists) is deleted 90 days after it ended.
+  An open invitation, and the invitation of a person who still has an account,
+  is never touched: the cloud login checks it on every sign-in.
 
-Both functions are plain synchronous code, stage their changes and never
-commit: the caller (a job pass) owns the transaction. Both are bounded by
+All functions are plain synchronous code, stage their changes and never
+commit: the caller (a job pass) owns the transaction. All are bounded by
 `max_rows` so one run cannot lock a table for long; a backlog is worked off over
 successive runs.
 
-Database grants (the runtime role has neither today, see the wiring notes in
-the plan): `DELETE` on `stripe_events` and `UPDATE` on `audit_logs`.
+Database grants (migrations 0013 and 0034): `DELETE` on `stripe_events` and
+`beta_invites`, and column-level `UPDATE` on `audit_logs`.
 """
 
 from __future__ import annotations
@@ -25,16 +29,17 @@ from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, func, or_, select, text, true
+from sqlalchemy import and_, case, delete, exists, func, or_, select, text, true
 from sqlalchemy.orm import Session
 
 from account_deletion import _active_workspace_ids, _rls_enforced
-from models import AuditLog, StripeEvent, User
+from models import AuditLog, BetaInvite, StripeEvent, User
 
 logger = logging.getLogger(__name__)
 
 STRIPE_EVENT_RETENTION = timedelta(days=180)
 AUDIT_USER_AGENT_RETENTION = timedelta(days=90)
+BETA_INVITE_RETENTION = timedelta(days=90)
 DEFAULT_MAX_ROWS = 10_000
 
 # Only finished events are ever purged.
@@ -206,3 +211,74 @@ def purge_audit_user_agents(
     if changed:
         logger.info("audit_user_agent_purge changed=%d", changed)
     return changed
+
+
+def purge_beta_invites(
+    db: Session,
+    *,
+    now: datetime,
+    older_than: timedelta = BETA_INVITE_RETENTION,
+    max_rows: int = DEFAULT_MAX_ROWS,
+) -> int:
+    """Delete `beta_invites` rows that ended more than `older_than` ago.
+
+    When an invitation "ended" is read from the columns that already exist, so
+    no migration is needed:
+
+    * revoked (`status = 'revoked'` or `revoked_at` set, which the login treats
+      the same): `revoked_at`, else `updated_at`;
+    * expired unused (`status = 'invited'` with `expires_at` set): `expires_at`
+      itself, the moment it stopped admitting anyone;
+    * accepted (`status = 'accepted'`): `accepted_at`, else `updated_at`, and
+      only when no user with that e-mail exists any more.
+
+    An `invited` row that has not expired (or never expires) is never deleted.
+    The accepted case has the extra condition because the cloud login
+    (`beta_access.require_active_invite`) looks the invitation up on every
+    sign-in: deleting the row of a person who still has an account would lock
+    them out 90 days after their first login. Deleting a revoked or expired row
+    changes nothing for the login, which denies a missing invitation too. An
+    account deletion removes the invitation with the last workspace anyway
+    (`account_deletion`), so this only sweeps rows that path did not reach.
+
+    Oldest first, at most `max_rows` per call. Returns the number staged for
+    deletion; the caller commits. `beta_invites` is a global table without RLS.
+    """
+    _check_bounds(max_rows)
+    cutoff = now - older_than
+    revoked = or_(BetaInvite.status == "revoked", BetaInvite.revoked_at.is_not(None))
+    not_revoked = and_(BetaInvite.status != "revoked", BetaInvite.revoked_at.is_(None))
+    has_account = exists().where(User.email == BetaInvite.email)
+
+    age = case(
+        (revoked, func.coalesce(BetaInvite.revoked_at, BetaInvite.updated_at)),
+        (
+            BetaInvite.status == "accepted",
+            func.coalesce(BetaInvite.accepted_at, BetaInvite.updated_at),
+        ),
+        (
+            and_(BetaInvite.status == "invited", BetaInvite.expires_at.is_not(None)),
+            BetaInvite.expires_at,
+        ),
+        else_=None,
+    )
+    ended = or_(
+        revoked,
+        and_(not_revoked, BetaInvite.status == "accepted", ~has_account),
+        and_(
+            not_revoked,
+            BetaInvite.status == "invited",
+            BetaInvite.expires_at.is_not(None),
+        ),
+    )
+    ids = list(db.scalars(
+        select(BetaInvite.id)
+        .where(ended, age < cutoff)
+        .order_by(age, BetaInvite.id)
+        .limit(max_rows)
+    ).all())
+    if not ids:
+        return 0
+    db.execute(delete(BetaInvite).where(BetaInvite.id.in_(ids)))
+    logger.info("beta_invites_purge deleted=%d", len(ids))
+    return len(ids)

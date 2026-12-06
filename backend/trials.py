@@ -7,7 +7,8 @@ without a card, unless a guard says no. Nothing else in the codebase knows the
 Abuse guards, in the order `trial_block_reason` applies them:
 
 * the e-mail domain is on the disposable-domain list (`disposable_domain`);
-* the canonical e-mail already had a trial, ever (`email_reused`);
+* the canonical e-mail had a trial within the last 90 days (`email_reused`;
+  the fingerprint is purged after `IDENTITY_RETENTION`);
 * 3 trials were already granted from the same client IP in 30 days
   (`ip_limit`).
 
@@ -54,8 +55,11 @@ FINGERPRINT_KEY_ENV = "PORTFYL_TRIAL_FINGERPRINT_KEY"
 DEFAULT_TRIAL_DAYS = 10
 MIN_KEY_LENGTH = 32
 
-IDENTITY_RETENTION = timedelta(days=365)
-BROKER_MARK_RETENTION = timedelta(days=365)
+# How long a guard fingerprint is kept, and so also how long it bars a repeat
+# trial: once the row is purged the same mailbox / broker account can start a
+# new trial. Owner decision 2026-12-06: 90 days (was 365).
+IDENTITY_RETENTION = timedelta(days=90)
+BROKER_MARK_RETENTION = timedelta(days=90)
 IP_WINDOW = timedelta(days=30)
 IP_TRIAL_LIMIT = 3  # the 4th trial from one IP within IP_WINDOW is withheld
 
@@ -355,7 +359,7 @@ def trial_state(
 
 
 def purge_old_identities(db: Session, now: datetime) -> int:
-    """Delete `trial_identities` rows granted more than 365 days ago."""
+    """Delete `trial_identities` rows granted more than `IDENTITY_RETENTION` (90 days) ago."""
     result = db.execute(
         delete(TrialIdentity).where(TrialIdentity.granted_at < now - IDENTITY_RETENTION)
     )
@@ -363,8 +367,8 @@ def purge_old_identities(db: Session, now: datetime) -> int:
 
 
 def purge_trial_records(db: Session, now: datetime) -> dict[str, int]:
-    """All time-limited trial guard rows: identities and broker marks after 12
-    months, IP marks after 30 days. The caller commits."""
+    """All time-limited trial guard rows: identities and broker marks after 90
+    days, IP marks after 30 days. The caller commits."""
     identities = purge_old_identities(db, now)
     ip_marks = db.execute(
         delete(TrialIpMark).where(TrialIpMark.granted_at < now - IP_WINDOW)

@@ -1,4 +1,4 @@
-"""Retention passes: stripe_events purge and audit-log User-Agent purge."""
+"""Retention passes: stripe_events, audit-log User-Agent and beta_invites purges."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
@@ -6,8 +6,8 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from audit import record_audit_event
-from models import AuditLog, StripeEvent, User
-from retention import purge_audit_user_agents, purge_stripe_events
+from models import AuditLog, BetaInvite, StripeEvent, User
+from retention import purge_audit_user_agents, purge_beta_invites, purge_stripe_events
 
 NOW = datetime(2026, 12, 6, 12, 0, tzinfo=timezone.utc)
 DAYS = lambda n: timedelta(days=n)  # noqa: E731
@@ -209,3 +209,116 @@ def test_audit_purge_does_not_commit(db_session, actor):
     assert purge_audit_user_agents(db_session, now=NOW) == 1
     db_session.rollback()
     assert "user_agent" in _metadata(db_session, row)
+
+
+# --- purge_beta_invites ------------------------------------------------------
+
+
+def _invite(db, email, status, *, accepted=None, revoked=None, expires=None, updated=None):
+    row = BetaInvite(
+        email=email,
+        status=status,
+        accepted_at=None if accepted is None else NOW - DAYS(accepted),
+        revoked_at=None if revoked is None else NOW - DAYS(revoked),
+        expires_at=None if expires is None else NOW - DAYS(expires),
+    )
+    if updated is not None:
+        row.updated_at = NOW - DAYS(updated)
+    db.add(row)
+    db.flush()
+    return row
+
+
+def _emails(db):
+    return {r.email for r in db.query(BetaInvite).all()}
+
+
+def _user(db, email):
+    db.add(User(email=email, firebase_uid=f"uid-{email}"))
+    db.flush()
+
+
+def test_revoked_invite_is_deleted_after_90_days_only(db_session):
+    _invite(db_session, "old@x.test", "revoked", revoked=91)
+    _invite(db_session, "edge@x.test", "revoked", revoked=90)
+    _invite(db_session, "new@x.test", "revoked", revoked=89)
+
+    assert purge_beta_invites(db_session, now=NOW) == 1
+    assert _emails(db_session) == {"edge@x.test", "new@x.test"}
+
+
+def test_expired_unused_invite_is_deleted_90_days_after_expiry(db_session):
+    _invite(db_session, "old@x.test", "invited", expires=91)
+    _invite(db_session, "recent@x.test", "invited", expires=10)
+
+    assert purge_beta_invites(db_session, now=NOW) == 1
+    assert _emails(db_session) == {"recent@x.test"}
+
+
+def test_an_active_invite_is_never_deleted(db_session):
+    _invite(db_session, "forever@x.test", "invited", expires=None, updated=500)
+    row = _invite(db_session, "future@x.test", "invited")
+    row.expires_at = NOW + DAYS(5)
+    row.updated_at = NOW - DAYS(500)
+    db_session.flush()
+
+    assert purge_beta_invites(db_session, now=NOW) == 0
+    assert _emails(db_session) == {"forever@x.test", "future@x.test"}
+
+
+def test_accepted_invite_without_an_account_is_deleted_after_90_days(db_session):
+    _invite(db_session, "gone@x.test", "accepted", accepted=120)
+    _invite(db_session, "fresh@x.test", "accepted", accepted=30)
+
+    assert purge_beta_invites(db_session, now=NOW) == 1
+    assert _emails(db_session) == {"fresh@x.test"}
+
+
+def test_accepted_invite_of_a_person_with_an_account_is_kept(db_session):
+    """The cloud login needs it on every sign-in; deleting it would lock them out."""
+    _invite(db_session, "member@x.test", "accepted", accepted=400)
+    _user(db_session, "member@x.test")
+
+    assert purge_beta_invites(db_session, now=NOW) == 0
+    assert _emails(db_session) == {"member@x.test"}
+
+
+def test_revoked_invite_is_deleted_even_when_the_account_exists(db_session):
+    _invite(db_session, "banned@x.test", "revoked", accepted=300, revoked=100)
+    _user(db_session, "banned@x.test")
+
+    assert purge_beta_invites(db_session, now=NOW) == 1
+
+
+def test_revoked_at_wins_over_a_stale_accepted_status(db_session):
+    _invite(db_session, "odd@x.test", "accepted", accepted=300, revoked=10)
+
+    assert purge_beta_invites(db_session, now=NOW) == 0
+
+
+def test_missing_timestamp_falls_back_to_updated_at(db_session):
+    _invite(db_session, "r@x.test", "revoked", updated=100)
+    _invite(db_session, "a@x.test", "accepted", updated=100)
+    _invite(db_session, "fresh@x.test", "revoked", updated=5)
+
+    assert purge_beta_invites(db_session, now=NOW) == 2
+    assert _emails(db_session) == {"fresh@x.test"}
+
+
+def test_beta_invite_purge_honours_max_rows_oldest_first(db_session):
+    for i, days in enumerate((200, 150, 100)):
+        _invite(db_session, f"r{i}@x.test", "revoked", revoked=days)
+
+    assert purge_beta_invites(db_session, now=NOW, max_rows=2) == 2
+    assert _emails(db_session) == {"r2@x.test"}
+    assert purge_beta_invites(db_session, now=NOW, max_rows=2) == 1
+    assert _emails(db_session) == set()
+
+
+def test_beta_invite_purge_custom_window_and_bad_max_rows(db_session):
+    _invite(db_session, "r@x.test", "revoked", revoked=40)
+
+    assert purge_beta_invites(db_session, now=NOW) == 0
+    assert purge_beta_invites(db_session, now=NOW, older_than=DAYS(30)) == 1
+    with pytest.raises(ValueError):
+        purge_beta_invites(db_session, now=NOW, max_rows=0)

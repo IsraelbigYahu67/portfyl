@@ -1321,13 +1321,15 @@ def _is_cloud_edition() -> bool:
 def _run_retention_expiry_steps(
     db: Session, *, now: datetime, firebase_user_admin=None
 ) -> dict[str, int]:
-    """Three independent daily clean-ups. Each has its own try/except, so one
+    """Four independent daily clean-ups. Each has its own try/except, so one
     failing never stops the others, and none of them raises: a failure is
     logged by exception class only (never a message that could carry a row
     value, uid or e-mail) and counted as 0.
 
     * finished `stripe_events` rows older than 180 days are deleted;
     * the User-Agent is removed from `audit_logs` rows older than 90 days;
+    * finished `beta_invites` rows (revoked, expired, or accepted by a person
+      with no account) are deleted 90 days after they ended;
     * stale unverified Firebase accounts are removed (cloud only; honours
       ``PORTFYL_FIREBASE_UNVERIFIED_CLEANUP``, default a counting-only dry run).
     """
@@ -1336,6 +1338,7 @@ def _run_retention_expiry_steps(
     counts = {
         "stripe_events_purged": 0,
         "audit_user_agents_stripped": 0,
+        "beta_invites_purged": 0,
         "firebase_unverified_eligible": 0,
         "firebase_unverified_deleted": 0,
         "firebase_unverified_errors": 0,
@@ -1354,6 +1357,12 @@ def _run_retention_expiry_steps(
     except Exception as exc:  # noqa: BLE001
         db.rollback()
         log.warning("audit user-agent purge failed error=%s", type(exc).__name__)
+    try:
+        counts["beta_invites_purged"] = retention.purge_beta_invites(db, now=now)
+        db.commit()
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        log.warning("beta invites purge failed error=%s", type(exc).__name__)
 
     mode = _firebase_unverified_cleanup_mode()
     if mode != "off" and _is_cloud_edition():
@@ -1373,10 +1382,11 @@ def _run_retention_expiry_steps(
             )
     log.info(
         "retention_expiry stripe_events=%d audit_user_agents=%d "
-        "firebase_unverified_mode=%s firebase_unverified_eligible=%d "
+        "beta_invites=%d firebase_unverified_mode=%s firebase_unverified_eligible=%d "
         "firebase_unverified_deleted=%d firebase_unverified_errors=%d",
         counts["stripe_events_purged"],
         counts["audit_user_agents_stripped"],
+        counts["beta_invites_purged"],
         mode if _is_cloud_edition() else "not_cloud",
         counts["firebase_unverified_eligible"],
         counts["firebase_unverified_deleted"],
@@ -1400,9 +1410,9 @@ async def account_deletion_cleanup_pass(
     recurring job's heartbeat stale so monitoring and Scheduler retries expose
     the incomplete pass.
 
-    It also runs the three time-limit clean-ups of
+    It also runs the four time-limit clean-ups of
     :func:`_run_retention_expiry_steps` (Stripe receipts, audit User-Agents,
-    unverified Firebase accounts), which never fail the pass.
+    beta invites, unverified Firebase accounts), which never fail the pass.
     """
     from account_deletion import purge_due_workspace_deletions
     from data_retention import cleanup_retained_operational_data

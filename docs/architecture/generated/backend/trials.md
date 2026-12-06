@@ -14,7 +14,7 @@ generated: true
 The free Pro trial: grant, abuse guards, lookup and purge.
 
 **Hub:** [[Free trial]]
-**Source:** `backend/trials.py` (648 lines)
+**Source:** `backend/trials.py` (652 lines)
 
 ## Imports
 - [[account_identity]]

@@ -309,10 +309,11 @@ def test_expired_trial_keeps_overflow_rows_read_only(
     assert db_session.scalar(select(func.count()).select_from(BrokerConnection)) == 3
 
 
-def test_purge_removes_only_identities_older_than_365_days(db_session):
+def test_purge_removes_only_identities_older_than_90_days(db_session):
+    assert trials.IDENTITY_RETENTION == timedelta(days=90)
     db_session.add_all([
-        TrialIdentity(fingerprint="a" * 64, granted_at=T - timedelta(days=366)),
-        TrialIdentity(fingerprint="b" * 64, granted_at=T - timedelta(days=364)),
+        TrialIdentity(fingerprint="a" * 64, granted_at=T - timedelta(days=91)),
+        TrialIdentity(fingerprint="b" * 64, granted_at=T - timedelta(days=89)),
     ])
     db_session.commit()
     assert trials.purge_old_identities(db_session, T) == 1
@@ -320,11 +321,13 @@ def test_purge_removes_only_identities_older_than_365_days(db_session):
 
 
 def test_purge_trial_records_covers_ip_marks_and_broker_marks(db_session):
+    assert trials.BROKER_MARK_RETENTION == timedelta(days=90)
+    assert trials.IP_WINDOW == timedelta(days=30)
     db_session.add_all([
         TrialIpMark(ip_fingerprint="i" * 64, granted_at=T - timedelta(days=31)),
         TrialIpMark(ip_fingerprint="j" * 64, granted_at=T - timedelta(days=29)),
-        TrialBrokerMark(fingerprint="x" * 64, kind="account", first_seen_at=T - timedelta(days=400)),
-        TrialBrokerMark(fingerprint="y" * 64, kind="account", first_seen_at=T - timedelta(days=100)),
+        TrialBrokerMark(fingerprint="x" * 64, kind="account", first_seen_at=T - timedelta(days=91)),
+        TrialBrokerMark(fingerprint="y" * 64, kind="account", first_seen_at=T - timedelta(days=89)),
         TrialIdentity(fingerprint="z" * 64, granted_at=T - timedelta(days=400)),
     ])
     db_session.commit()
