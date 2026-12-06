@@ -16,6 +16,35 @@ Technická kontrola zásad proti kódu a GDPR/ZEK (2026-11-06), včetně rozpor�
 které je nutné opravit před zveřejněním:
 [../compliance/2026-11-06-privacy-notice-review.md](../compliance/2026-11-06-privacy-notice-review.md).
 
+## Rozhodnutí provozovatele (2026-12-06)
+
+Odpovědi provozovatele na otevřené body; texty jsou podle nich upraveny.
+
+- **Kontakt:** jen e-mail **support@portfyl.com**; telefonní číslo provozovatel
+  nemá a řádek byl z podmínek (CS i EN) vypuštěn. Poučení o odstoupení i
+  vzorový formulář používají e-mail.
+- **DPH:** provozovatel **je plátcem DPH**; podmínky (čl. 1) to uvádějí. DIČ se
+  v podmínkách neuvádí (u fyzické osoby se odvozuje od rodného čísla a pro
+  spotřebitele ho zákon v podmínkách nevyžaduje). Daňové otázky viz bod 2 a
+  otázka 33.
+- **Otisky proti zneužití zkušebního období** (e-mail a účet u brokera,
+  historie transakcí): uchování **90 dní** (dříve 12 měsíců); otisk IP adresy
+  zůstává 30 dní.
+- **Pozvánky do uzavřené bety:** e-mailová adresa se smaže **90 dní** po přijetí,
+  zrušení nebo vypršení pozvánky a **ihned** při smazání účtu.
+- **Neon:** databáze běží v AWS Europe Central 1 (Frankfurt), `aws-eu-central-1`;
+  region ověřil provozovatel v konzoli 2026-12-06.
+- **Neověřené účty Firebase:** automatické odstranění po 30 dnech je
+  implementováno v denní úloze; nejdřív běží asi týden ve zkušebním režimu
+  (dry run), pak se zapne. Text zásad zůstává „odstraníme automaticky po 30
+  dnech“; v provozu se ověří po zapnutí (značka v zásadách zůstává).
+- **PostHog:** analytika zůstává vypnutá; provozovatel ji chce později zapnout.
+  Před zapnutím musí být (1) podepsána DPA, (2) implementováno smazání osoby v
+  PostHogu při smazání účtu a (3) znovu provedeno DPIA screening. Text zásad o
+  PostHogu se nemění.
+- **DPA u dodavatelů:** provozovatel se domnívá, že byly přijaty, ale není si
+  jistý; značky OVĚŘIT zůstávají.
+
 ## Rozhodnutí provozovatele (2026-10-18)
 
 - Provozovatel a správce: **Jakub Zoubek**, OSVČ, místo podnikání
@@ -153,7 +182,7 @@ dostupné). **Všechno níže je k ověření právníkem.**
 - Google jako příjemce a samostatný správce při přihlášení; skript Google se
   načte už při zobrazení stránky (IP před kliknutím).
 - Nový podklad: [../compliance/trial-fingerprint-balancing-test.md](../compliance/trial-fingerprint-balancing-test.md)
-  (test vyváženosti; **otevřené rozhodnutí o zkrácení 12 měsíců**, např. na 90 dní).
+  (test vyváženosti; zkrácení z 12 měsíců na **90 dní** rozhodnuto 2026-12-06).
 - `data-processing-inventory.md`: číslo schématu exportu 9 (dříve 8).
 
 ## Změny 2026-11-29 (doporučovací program, návrh za vypínačem)
@@ -270,6 +299,12 @@ hlášení, započítání do obratu pro plátcovství, identifikovaná osoba kv
 přijímaným zahraničním službám) je **otevřená otázka pro daňového poradce**;
 žádné z dřívějších tvrzení se nepovažuje za ověřené.
 
+**Doplnění 2026-12-06:** provozovatel **je plátcem DPH**. Otevřená otázka pro
+daňového poradce (otázka 33): jak se plátcovství provozovatele snoubí s tím, že
+prodej spotřebiteli zpracovává Link jako merchant of record, tedy kdo vykazuje
+DPH z prodeje spotřebitelům a co Portfyl fakturuje společnosti Link (například
+zda a jak se fakturuje plnění vůči Link, v jakém režimu a s jakým výkazem).
+
 ### 3. Odstoupení od smlouvy a vracení peněz
 
 **Stav k 2026-11-24** (nahrazuje dřívější návrh s poměrnou náhradou): čl. 6
@@ -323,9 +358,8 @@ smazaná data mohou zůstat v záloze.
 
 ### 6. Identifikační údaje provozovatele
 
-IČO je **67772366** (doplněno 2026-10-18). Chybí ještě informace, zda je
-provozovatel **plátcem DPH**. Bez ní nelze
-podmínky ani zásady zveřejnit. Ověřit také, že živnostenské oprávnění pokrývá
+IČO je **67772366** (doplněno 2026-10-18). Provozovatel **je plátcem DPH**
+(doplněno 2026-12-06); DIČ se v podmínkách neuvádí. Ověřit také, že živnostenské oprávnění pokrývá
 poskytování softwaru (volná živnost, obor „Poskytování software, poradenství
 v oblasti informačních technologií…“).
 
@@ -384,8 +418,8 @@ Co kód dělá (podklad: [../compliance/data-processing-inventory.md](../complia
 nové pracovní prostory dostanou 10 dní tarifu Pro bez karty. Aby šlo zkušební
 období využít jen jednou na osobu, ukládáme jen klíčované otisky (HMAC-SHA256),
 nikdy surový e-mail, IP adresu ani číslo účtu u brokera: kanonický e-mail
-(12 měsíců, zůstává i po smazání účtu), IP adresu (30 dní), čísla účtů u
-brokerů a identifikátory 5 nejstarších transakcí (12 měsíců). Při shodě se
+(90 dní, zůstává i po smazání účtu), IP adresu (30 dní), čísla účtů u
+brokerů a identifikátory 5 nejstarších transakcí (90 dní). Při shodě se
 zkušební období nepřizná, nebo se předčasně ukončí; účet zůstává na Free. Při
 vytvoření nového účtu navíc běží kontrola Cloudflare Turnstile.
 
@@ -504,7 +538,7 @@ bodech 3, 9 a 10 výše a nejsou zde opakovány.
    doplněk z pokynu č. 4 nařízení č. 29/2023 Sb. ve znění č. 66/2026 Sb.?
 7. **NOVÉ** Je tvrzení „každý nový účet dostane 10 dní“ klamavé, když lze
    zkušební období nepřiznat (antiabuzivní ochrany)? (Navazuje na bod 10.5.)
-8. **NOVÉ** Je klíčovaný HMAC otisk osobním údajem a je 12 měsíců po smazání
+8. **NOVÉ** Je klíčovaný HMAC otisk osobním údajem a je 90 dní po smazání
    přiměřených (čl. 6 odst. 1 písm. f), recitál 47)? Jak vyřídit námitku/výmaz
    jednoho otisku? Viz
    [../compliance/trial-fingerprint-balancing-test.md](../compliance/trial-fingerprint-balancing-test.md).
@@ -591,9 +625,17 @@ record; ověřit právníkem, zda to platí i vůči spotřebiteli):
     údaj předávaný mimo EHP na pokyn uživatele (použitím funkce). Je to
     dostatečný základ, když Polymarket není v DPF? Je veřejná adresa
     peněženky osobním údajem?
-32. **NOVÉ (2026-12-06)** Jak dlouho smí zůstat pozvánky do uzavřené bety
-    (e-mailová adresa, stav) a je legitimní zájem správným základem?
-    Provozovatel musí rozhodnout lhůtu.
+32. **NOVÉ (2026-12-06)** Pozvánky do uzavřené bety: provozovatel rozhodl,
+    že se e-mailová adresa smaže 90 dní po přijetí, zrušení nebo vypršení
+    pozvánky a ihned při smazání účtu. Je tato lhůta přiměřená a je legitimní
+    zájem správným základem?
+33. **NOVÉ (2026-12-06, daňový poradce)** Provozovatel je plátcem DPH a platby
+    za předplatné zpracovává Stripe Managed Payments (Sold through Link, LLC je
+    merchant of record). Jak se plátcovství provozovatele promítne do tohoto
+    uspořádání: kdo vykazuje a odvádí DPH z prodeje spotřebitelům, co a v jakém
+    režimu (OSS, místo plnění) Portfyl fakturuje společnosti Link a jak se tyto
+    příjmy zahrnou do přiznání a obratu? Do vyjasnění se v textech nic dalšího
+    o DPH netvrdí.
 
 ## Co musí doplnit provozovatel
 
@@ -607,8 +649,7 @@ body označené BLOKUJE a texty nezkontroluje právník.
 | Soubor (CS / EN) | Článek | Co je potřeba |
 |---|---|---|
 | podmínky, zásady | hlavička | datum účinnosti (zveřejnění); po zveřejnění zvýšit verzi na „1.0“ a upravit hlavičku |
-| podmínky | 1 | zda je provozovatel plátcem DPH, popřípadě DIČ (**BLOKUJE**) |
-| podmínky | 1 | telefonní číslo, pokud ho provozovatel má (vyžaduje je vzorové poučení o odstoupení); jinak řádek vypustit |
+| podmínky | 1 | ~~plátcovství DPH a telefon~~ **vyřešeno 2026-12-06** (plátce DPH, DIČ se neuvádí, telefon není) |
 | podmínky | 3.5 | právník: zda kontrola Turnstile nevyžaduje souhlas |
 | podmínky | 4.1 | adresa stránky s ceníkem po jejím zveřejnění |
 | podmínky | 4.3 | rozhodnutí: zkušební období zůstává bez karty (jinak přepsat) |
@@ -618,8 +659,7 @@ body označené BLOKUJE a texty nezkontroluje právník.
 | podmínky | 6.6 | právník: zakládá změna tarifu novou lhůtu pro odstoupení (otázka 25) |
 | zásady | 4 | rozhodnout region pro provozní záznamy (Cloud Logging) a pro Secret Manager (dnes globální umístění, dvě značky v řádku Google) |
 | zásady | 4 | právník: základ předání adresy peněženky Polymarketu mimo EHP (otázka 31) |
-| zásady | 6 | po nasazení úklidu ověřit automatické odstranění neověřených účtů Firebase po 30 dnech |
-| zásady | 6 | rozhodnout dobu uchování pozvánek do uzavřené bety (otázka 32) |
+| zásady | 6 | po zapnutí úklidu (po týdnu ve zkušebním režimu) ověřit v provozu automatické odstranění neověřených účtů Firebase po 30 dnech |
 | podmínky | 4a | právník: celý nový čl. 4a (doporučovací program); rozhodnout: odměna při vrácení první platby (4a.3), kalendářní nebo klouzavý rok limitu (4a.5, doplní W3-a1), jak se program mění a ukončuje (4a.8); body 11 a–e |
 | podmínky | 6 | právník: otázky (a)–(e); ověřit znění poučení a formuláře a § 1832 OZ |
 | podmínky | 11 | právník: ustanovení o licenci (§ 2358 a násl. OZ) a § 66 autorského zákona |
@@ -627,12 +667,12 @@ body označené BLOKUJE a texty nezkontroluje právník.
 | podmínky | 17.3 | právník: rovnocennost jazykových verzí |
 | zásady | 1 | právník: že není nutný pověřenec |
 | zásady | 3 | právník: právní základ záznamu o přijetí podmínek; test vyváženosti u otisků |
-| zásady | 4 | Neon: potvrdit region v konzoli (v dokumentaci ověřeno 2026-09-09: AWS `eu-central-1`) |
+| zásady | 4 | ~~Neon: region~~ **vyřešeno 2026-12-06** (AWS `eu-central-1`, ověřil provozovatel) |
 | zásady | 4 | Cloudflare: zpracovatel, nebo samostatný správce; DPA |
 | zásady | 4 | Brevo: název a sídlo smluvní strany, umístění zpracování, DPA, předání mimo EHP (**BLOKUJE**) |
 | zásady | 5 | DPA a certifikace DPF u každého dodavatele (Google, Cloudflare, Neon, PostHog, Brevo, Stripe/Link) |
 | zásady | 6 | doba uchování záznamů o doručení u Brevo |
-| zásady | 6 | právník: výmaz podle čl. 17 vs. uchování otisku po smazání (a rozhodnutí o zkrácení z 12 měsíců, viz B) |
+| zásady | 6 | právník: výmaz podle čl. 17 vs. uchování otisku po smazání (doba uchování 90 dní, rozhodnuto 2026-12-06) |
 | zásady | 6 | doba uchování `stripe_events` (kód dnes nemaže); rozhodnutí provozovatele |
 | zásady | 6 | lhůta pro naše účetní a daňové záznamy a co vedeme mimo aplikaci (daňový poradce) |
 | zásady | 2, 3 | právník: doporučovací program (kategorie údajů, dva účely, právní základy, automatické tiché odmítnutí; bod 11 c, e); doplnit podle zprávy W3-a1, zda se ukládají nové otisky |
@@ -660,13 +700,14 @@ body označené BLOKUJE a texty nezkontroluje právník.
   API v Managed Payments, plný refund včetně daně, chování při opakování
   (podrobně v [../operations/withdrawal-refund.md](../operations/withdrawal-refund.md),
   píše jiná část práce).
-- **PostHog:** postup a ověření smazání profilu po smazání účtu (profil může
-  zůstat až 1 rok); dnes je analytika v produkci vypnutá.
+- **PostHog:** dnes je analytika v produkci vypnutá. Před zapnutím musí být
+  podepsána DPA, implementováno smazání osoby v PostHogu při smazání účtu
+  (dnes může profil zůstat až 1 rok) a znovu provedeno DPIA screening.
 - **Skript Google pro přihlášení** se načítá hned při zobrazení přihlašovací
   stránky (záměrně, aby okno Google nebylo zablokováno): rozhodnout, zda tak
   zůstane (otázka 13), a popis v zásadách držet v souladu s kódem.
-- **Zkrácení uchování otisků proti zneužití zkušební doby** z 12 měsíců
-  (otevřené rozhodnutí provozovatele, např. na 90 dní; viz test vyváženosti).
+- **Uchování otisků proti zneužití zkušební doby** je 90 dní (rozhodnuto
+  2026-12-06; viz test vyváženosti).
 - **Stránka `/.well-known/security.txt`:** po nasazení ověřit, že se podává
   jako `text/plain`; obnovit před 2027-10-22.
 - **Úklid nedokončených registrací:** po nasazení ověřit, že denní úloha

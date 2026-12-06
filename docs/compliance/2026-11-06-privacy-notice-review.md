@@ -261,7 +261,7 @@ o prodloužení vás předem informujeme.“
 |---|---|---|
 | čl. 1 – pověřenec `[[PRÁVNÍK: ověřit]]` | potvrzení, že DPO není povinný | Čl. 37 GDPR: Portfyl není orgán veřejné moci, nezpracovává zvláštní kategorie údajů ve velkém rozsahu a jeho hlavní činností není rozsáhlé systematické monitorování. Povinnost DPO pravděpodobně nevzniká – potvrdit advokátem. |
 | čl. 4 – Google Cloud `[[OVĚŘIT]]` | region | **Ověřeno 2026-11-06:** produkční Cloud Run služba `portfyl` běží v `europe-west1` (Belgie). Značku lze odstranit. |
-| čl. 4 – Neon `[[OVĚŘIT]]` | region | ověřit v konzoli Neonu |
+| čl. 4 – Neon `[[OVĚŘIT]]` | region | ověřit v konzoli Neonu. **Ověřeno 2026-12-06 (provozovatel):** AWS Frankfurt `aws-eu-central-1`; značka v zásadách odstraněna |
 | čl. 4 – Sentry `[[OVĚŘIT …]]`, `[[DOPLNIT]]` | zda je zapnutý, region | **Ověřeno 2026-11-06:** produkční služba nemá `SENTRY_DSN` a `frontend/.env.local` nemá `VITE_SENTRY_DSN` → Sentry v produkci **neběží**. Řádek lze ze zásad odstranit, nebo ponechat s poznámkou „pokud bude zapnut“ – lepší odstranit a doplnit až se zapnutím. |
 | čl. 4 – Platební partner `[[DOPLNIT]]` | přesný název a sídlo subjektu Stripe/Link | z podmínek pro kupující na platební stránce |
 | čl. 5 – `[[PRÁVNÍK: …]]` | DPA a certifikace DPF u každého dodavatele | Certifikaci každého dodavatele (Google, Cloudflare, Neon, PostHog) ověřit v seznamu na dataprivacyframework.gov; DPA u všech uzavřít/přijmout v konzolích. |

@@ -25,7 +25,7 @@ Pravidlo seznamu: DPIA je povinná při **dvou a více červených** charakteris
 |---|---|---|---|
 | Údaje vysoce osobní povahy (kritická data, výslovně finanční údaje: majetek, dluhy) | červená | **splněno** | Portfolia, transakce, držby, zůstatky a hotovost uživatelů (`transactions`, `broker_positions`, `broker_balances`). Nejde o zvláštní kategorie podle čl. 9 |
 | Rozsah zpracování | červená od 10 001 | **nesplněno dnes** | Uzavřená beta s pozvánkami (`beta_invites`). Počet subjektů `[[DOPLNIT: aktuální počet uživatelů]]`; musí zůstat pod 5 000 pro zelenou |
-| Omezený vliv subjektu na zpracování | žlutá | **splněno** | Otisky proti zneužití zkušebního období přežívají smazání účtu 365 dní (e-mail, broker) a 30 dní (IP), záznam o doporučení přežije smazání pozvaného. Subjekt je neovlivní, jen může vznést námitku |
+| Omezený vliv subjektu na zpracování | žlutá | **splněno** | Otisky proti zneužití zkušebního období přežívají smazání účtu 90 dní (e-mail, broker; rozhodnuto 2026-12-06, kód zatím drží 365 dní) a 30 dní (IP), záznam o doporučení přežije smazání pozvaného. Subjekt je neovlivní, jen může vznést námitku |
 | Propojování s jinými zpracováními nebo údaji z jiných zdrojů | žlutá | **splněno** | Importy a API od brokerů; hlídání zkušebního období kombinuje e-mail, IP, účet u brokera a historii transakcí; doporučovací program tytéž otisky znovu používá |
 | Napojení na specifikované zpracovatele | žlutá | **částečně, OVĚŘIT** | Významní zpracovatelé v USA (Firebase Auth jen USA, Google, Cloudflare, Stripe). Co přesně seznam ÚOOÚ pod touto položkou míní, je třeba ověřit v plném znění |
 | Nové technologické nebo organizační řešení | žlutá | **částečně, OVĚŘIT** | Použity jsou běžné technologie (PostgreSQL, HMAC, Firebase). Novost je spíš organizační (jediný provozovatel, automatické hlídání zkušebního období). Výklad je třeba ověřit |
@@ -76,8 +76,8 @@ subjektech je povinná a protože její příprava (mapování toků, rizik a op
 Rizika, která se v plné DPIA musí posoudit (a z nichž část je dnes otevřená):
 
 - předávání do USA (Firebase jen USA, Latombe C-703/25 P) a chybějící doklady o DPA;
-- uchování otisků po smazání účtu a rozhodnutí 90 vs 365 dní;
-- osiřelé účty ve Firebase, Stripe zákazník a `beta_invites` po smazání účtu;
+- uchování otisků po smazání účtu (rozhodnuto 2026-12-06: 90 dní; kód je třeba upravit);
+- osiřelé účty ve Firebase (automatické odstranění po 30 dnech je v denní úloze, nejdřív ve zkušebním režimu), Stripe zákazník a `beta_invites` (e-mail se smaže 90 dní po přijetí, zrušení nebo vypršení a ihned při smazání účtu; věkový purge zatím není v kódu);
 - plný User-Agent v audit logu bez lhůty;
 - chyba nebo útok na izolaci tenantů (finanční data jednoho uživatele u druhého);
 - únik šifrovaných klíčů brokerů (API klíče s právem čtení účtu).
@@ -91,11 +91,19 @@ z těchto událostí, co nastane dříve:
 |---|---|
 | Přibližně **10 000 subjektů údajů** (podle seznamu ÚOOÚ 10 001), prakticky už od 5 000 | rozsah se mění ze zelené na žlutou, pak červenou; druhá červená znamená povinnou DPIA |
 | **Před veřejným spuštěním** (`VITE_PUBLIC_SIGNUP=true`, zrušení pozvánek) | kritérium 5 přestane být splněno jen sporně, vzniká neomezený okruh subjektů |
-| **Zapnutí PostHogu** (`VITE_POSTHOG_KEY`) | systematické sledování (kritérium 3); data o chování propojená s ID uživatele |
+| **Zapnutí PostHogu** (`VITE_POSTHOG_KEY`) | systematické sledování (kritérium 3); data o chování propojená s ID uživatele. Vlastník chce analytiku zapnout později (dnes je vypnutá); před zapnutím musí být splněny tři podmínky, viz níže |
 | Zapnutí plateb, doporučovacího programu nebo Stripe kreditu | nové údaje, nová kombinace otisků, vliv na nárok na odměnu |
 | Nová kategorie dat nebo nový dodavatel (nové AI funkce, nový broker s vlastní adresou účtu) | nové riziko; AI asistent byl odstraněn a vyžadoval by nové DPA a revizi předání |
 | Změna role zpracovatele nebo ztráta DPF (rozsudek C-703/25 P) | mění se základ pro předání do USA |
 | Závažný incident s osobními údaji | nové informace o rizicích |
+
+### Podmínky před zapnutím PostHogu
+
+Rozhodnutí vlastníka 2026-12-06. Před zapnutím analytiky musí být splněny právě tyto tři podmínky:
+
+1. podepsaná DPA s PostHogem;
+2. implementované smazání osoby v PostHogu při smazání účtu;
+3. znovu provedené toto DPIA screening.
 
 ## 5. Vlastník a další revize
 

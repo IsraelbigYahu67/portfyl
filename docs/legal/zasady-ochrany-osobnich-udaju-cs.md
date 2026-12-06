@@ -107,7 +107,7 @@ základě smlouvy o zpracování osobních údajů:
 |---|---|---|
 | Google Cloud (Google Cloud EMEA Ltd. / Google LLC) | hosting aplikace (Cloud Run), šifrovací klíče (KMS), tajná nastavení aplikace (Secret Manager), provozní záznamy (logy Cloud Run, uchovávané 30 dní a uložené u Googlu), plánované úlohy | aplikace: EU – Belgie (`europe-west1`); šifrovací klíče: EU – Frankfurt (`europe-west3`); provozní záznamy: region `[[ROZHODNOUT: EU region pro logy; dnes výchozí globální umístění, nutno přesunout do regionu EU, nebo to výslovně přiznat]]`; tajná nastavení: region `[[ROZHODNOUT: EU region pro Secret Manager; dnes automatická (globální) replikace]]`; podpora může přistupovat z USA |
 | Google Firebase Authentication | registrace, přihlášení, ověření e-mailu, přihlášení přes Google (e-mail, identifikátor účtu, hash hesla, jméno z účtu Google) | **pouze USA** (Firebase Authentication zpracovává data výhradně v USA); předání se opírá o EU-U.S. Data Privacy Framework (Google LLC) a záložně o standardní smluvní doložky (čl. 5) |
-| Neon, LLC (společnost skupiny Databricks, Inc.) | databáze (PostgreSQL) a zálohy | EU – Frankfurt (AWS `eu-central-1`) `[[OVĚŘIT: před zveřejněním potvrdit region v konzoli Neonu; naposledy ověřeno 2026-09-09]]` |
+| Neon, LLC (společnost skupiny Databricks, Inc.) | databáze (PostgreSQL) a zálohy | EU – Frankfurt (AWS `eu-central-1`; region ověřen v konzoli Neonu 2026-12-06) |
 | Cloudflare, Inc. | DNS, šifrované spojení (TLS), ochrana proti útokům a kontrola proti robotům při vytvoření nového účtu (Turnstile) `[[PRÁVNÍK: zpracovatel, nebo samostatný správce; DPA]]` | globální síť |
 | PostHog Inc. (PostHog Cloud EU) | analytika používání – **jen pokud udělíte souhlas** | EU – Frankfurt |
 | Brevo (společnost se sídlem ve Francii) `[[DOPLNIT: přesný název a sídlo smluvní strany podle smlouvy s Brevo]]` | odesílání transakčních e-mailů z účtu (ověření e-mailu, obnovení hesla, upozornění na změnu hesla, oznámení o smazání účtu a bezpečnostní e-mail o přihlášení z nového zařízení nebo země, který obsahuje typ zařízení, zemi a čas přihlášení). Brevo dostává e-mailovou adresu příjemce a obsah zprávy (včetně odkazu, data a času události); odkazy v e-mailech vedou přes sledovací doménu Brevo. Pokud odeslání přes Brevo API selže, pošle ověřovací nebo resetovací e-mail Firebase Authentication, který jde rovněž přes Brevo | `[[OVĚŘIT: umístění zpracování, DPA a předání mimo EHP]]` |
@@ -182,7 +182,7 @@ zpracovávány mimo Evropský hospodářský prostor.
 | Záznam o výmazu | jen náhodné identifikátory a čas výmazu a, dokud nesmažeme váš záznam zákazníka u Stripe, i identifikátor zákazníka u Stripe; 30 dní, déle jen do smazání záznamu u Stripe; slouží k tomu, abychom výmaz mohli zopakovat po obnově ze zálohy a doložit ho |
 | Provozní záznamy (logy) | 30 dní; neobsahují obsah portfolia ani hesla |
 | Záznamy o přihlašovacích relacích (včetně prohlížeče, systému a země ze seznamu vašich zařízení) | relace končí po 30 dnech, po 14 dnech bez použití nebo odhlášením; záznam se pak smaže po 30 dnech |
-| Záznam o přijetí podmínek | po dobu existence účtu, smaže se s ním. **Nedokončená registrace:** záznam vytvořený před ověřením e-mailu odstraníme nejpozději po 30 dnech. Účet v přihlašovací službě Firebase, který nebyl ověřen ani dokončen, odstraníme automaticky po 30 dnech `[[OVĚŘIT: po nasazení úklidového jobu]]` |
+| Záznam o přijetí podmínek | po dobu existence účtu, smaže se s ním. **Nedokončená registrace:** záznam vytvořený před ověřením e-mailu odstraníme nejpozději po 30 dnech. Účet v přihlašovací službě Firebase, který nebyl ověřen ani dokončen, odstraníme automaticky po 30 dnech `[[OVĚŘIT: po zapnutí automatického úklidu (nejdřív zkušební běh) ověřit v provozu]]` |
 | Čítače omezení počtu požadavků (klíčovaný otisk, ne samotná IP adresa) | do uplynutí příslušného časového okna (řádově minuty); prošlé záznamy se mažou každou hodinu |
 | Záznamy o využití funkcí (rezervace limitů tarifu) | 90 dní po dokončení nebo uvolnění rezervace; nejpozději se smazáním účtu |
 | Záznamy o doručení upozornění (např. do Discordu) | odeslané nebo definitivně neúspěšné záznamy 90 dní; nejpozději se smazáním účtu |
@@ -191,8 +191,8 @@ zpracovávány mimo Evropský hospodářský prostor.
 | Transakční e-maily (Brevo) | my kopie odeslaných e-mailů neukládáme; doba uchování záznamů o doručení u Brevo `[[OVĚŘIT: doba uchování u Brevo]]` |
 | Bezpečnostní záznamy (audit log) | po dobu existence účtu, smažou se spolu s ním |
 | Požadavky na brokery (názvy brokerů, které nás požádáte podporovat) | po dobu existence účtu, smažou se spolu s ním |
-| Pozvánky do uzavřené bety (e-mailová adresa, stav a časy pozvánky) | nejsou součástí pracovního prostoru a smazáním účtu se nemažou; doba uložení `[[ROZHODNOUT: lhůta]]` |
-| Záznamy o zkušebním období: otisky e-mailu a údajů o brokerovi | 12 měsíců; zůstávají i po smazání účtu, aby stejná osoba nemohla zkušební období opakovat `[[PRÁVNÍK: výmaz podle čl. 17 vs. uchování otisku po smazání]]` |
+| Pozvánky do uzavřené bety (e-mailová adresa, stav a časy pozvánky) | nejsou součástí pracovního prostoru; e-mailovou adresu smažeme 90 dní poté, co je pozvánka přijata, zrušena nebo vyprší, a ihned při smazání vašeho účtu |
+| Záznamy o zkušebním období: otisky e-mailu a údajů o brokerovi | 90 dní; zůstávají i po smazání účtu, aby stejná osoba nemohla zkušební období opakovat `[[PRÁVNÍK: výmaz podle čl. 17 vs. uchování otisku po smazání]]` |
 | Záznam o zkušebním období: otisk IP adresy | 30 dní |
 | Záznam o zkušebním období pracovního prostoru (začátek, konec, důvod, značka odepření) | smaže se spolu s účtem |
 | Záznamy doporučovacího programu (kód, propojení doporučovatele a pozvaného, stav doporučení, odměna) | `[[DOPLNIT: doba uchování a chování při smazání účtu doporučovatele i pozvaného; doplní se podle zprávy W3-a1 a rozhodnutí o RLS]]` |
@@ -217,7 +217,7 @@ Máte-li aktivní předplatné, smazáním se ihned ukončí; ve lhůtě pro ods
 **Co po smazání zůstává (výjimky z okamžitého výmazu):**
 
 - **Záznamy proti zneužití zkušebního období** – klíčované otisky e-mailu a
-  údajů o brokerovi 12 měsíců, otisk IP adresy 30 dní. Nejde o vaše surové
+  údajů o brokerovi 90 dní, otisk IP adresy 30 dní. Nejde o vaše surové
   údaje, ale (protože je klíč u nás) o pseudonymizované osobní údaje; uchováváme
   je na základě oprávněného zájmu, aby stejná osoba nemohla zkušební období
   opakovat. Námitku nebo žádost o výmaz tohoto záznamu vyřídíme podle čl. 7.
@@ -232,8 +232,6 @@ Máte-li aktivní předplatné, smazáním se ihned ukončí; ve lhůtě pro ods
 - **E-maily u Brevo** – záznamy o doručení podle jeho doby uchování.
 - **Analytický profil v PostHogu**, pokud jste udělili souhlas s analytikou:
   může zůstat až 1 rok.
-- **Pozvánka do uzavřené bety** – e-mailová adresa a stav pozvánky; doba
-  uložení viz tabulka výše.
 - **Komunikace s podporou** – 1 rok od vyřízení.
 - **Provozní záznamy** – 30 dní.
 

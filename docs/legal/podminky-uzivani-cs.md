@@ -16,9 +16,8 @@ Službu Portfyl dostupnou na `portfyl.com` a `app.portfyl.com` (dále jen
 **Jakub Zoubek**, fyzická osoba podnikající podle živnostenského zákona \
 místo podnikání: Brusinková 1983, 252 28 Černošice, Česká republika \
 IČO: 67772366 \
-`[[DOPLNIT: plátce / neplátce DPH, popřípadě DIČ]]` \
-e-mail: **support@portfyl.com** \
-`[[DOPLNIT: telefonní číslo, pokud ho Provozovatel má (uvádí je vzorové poučení o odstoupení); jinak řádek vypustit]]`
+Provozovatel je plátcem daně z přidané hodnoty (DPH). \
+e-mail: **support@portfyl.com**
 
 (dále jen „**Provozovatel**“, „**my**“).
 

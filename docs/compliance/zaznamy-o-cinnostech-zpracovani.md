@@ -82,8 +82,8 @@ architektury.
 | Subjekty údajů | Uživatelé a zájemci s nedokončenou registrací |
 | Kategorie údajů | E-mail, jméno z účtu Google (jen při přihlášení přes Google), Firebase UID, časy ověření a vytvoření, user agent, dvoupísmenný kód země z hlavičky `CF-IPCountry` (IP se s relací neukládá), digesty tokenů relace a CSRF, verze podmínek a zásad, potvrzení 18+, čas a způsob registrace. Heslo ukládá jen Firebase. Turnstile: token a IP klienta jdou jednorázově ke Cloudflare, Portfyl je neukládá |
 | Příjemci a zpracovatelé | Google Firebase Authentication (zpracovatel), Google Cloud Run a Neon (zpracovatelé), Cloudflare (zpracovatel; u signálů Turnstile též samostatný správce podle účelu), Brevo (e-maily, viz 2.8). **Google Identity Services**: skript se načte už při zobrazení přihlašovací stránky, takže Google může dostat IP a údaje prohlížeče před kliknutím; po kliknutí je Google samostatný správce |
-| Třetí země | Firebase Authentication zpracovává data **výhradně v USA** (zásady chybně uvádějí „EU/USA“). Záruka: EU-U.S. DPF, Google LLC je aktivní do 13. 9. 2027, záložně SCC v DPA. Cloudflare, Inc.: DPF do 15. 9. 2027, SCC záloha. Cloud Run `europe-west1` (Belgie), Neon `aws-eu-central-1` (**OVĚŘIT** region v konzoli, naposledy 2026-09-09) |
-| Lhůty výmazu | Účet: po dobu existence, smazání je okamžité a nevratné včetně identity ve Firebase (při posledním workspace). Relace: platnost nejvýše 30 dní, záznam se maže 30 dní po konci platnosti. Nedokončená registrace (`terms_acceptances` bez uživatele): 30 dní. **Účet ve Firebase, který nebyl ověřen, se dnes nikdy nemaže** `[[ROZHODNOUT: denní úloha (list_users, neověřené starší 30 dní), nebo ruční mazání a text v zásadách]]` |
+| Třetí země | Firebase Authentication zpracovává data **výhradně v USA** (zásady chybně uvádějí „EU/USA“). Záruka: EU-U.S. DPF, Google LLC je aktivní do 13. 9. 2027, záložně SCC v DPA. Cloudflare, Inc.: DPF do 15. 9. 2027, SCC záloha. Cloud Run `europe-west1` (Belgie), Neon `aws-eu-central-1` (Frankfurt; region ověřil provozovatel v konzoli 2026-12-06) |
+| Lhůty výmazu | Účet: po dobu existence, smazání je okamžité a nevratné včetně identity ve Firebase (při posledním workspace). Relace: platnost nejvýše 30 dní, záznam se maže 30 dní po konci platnosti. Nedokončená registrace (`terms_acceptances` bez uživatele): 30 dní. Neověřený účet ve Firebase se maže automaticky po 30 dnech dalším krokem denní úlohy (`PORTFYL_FIREBASE_UNVERIFIED_CLEANUP`: nejdřív asi týden `dry_run`, pak `on`); **OVĚŘIT** v provozu po zapnutí. Zásady uvádějí „odstraníme automaticky po 30 dnech“. |
 | Bezpečnostní opatření | TOM-1, TOM-3, TOM-4, TOM-7 |
 | Zdroje | Tabulky `users`, `memberships`, `workspaces`, `auth_sessions`, `terms_acceptances`, `user_settings`. Moduly `auth.py`, `routers/auth.py`, `firebase_identity.py`, `legal_acceptance.py`, `session_devices.py`, `turnstile.py`, `account_deletion.py` |
 
@@ -145,7 +145,7 @@ v inventáři zatím chybí.
 | Kategorie údajů | Klíčované HMAC otisky: kanonický e-mail (`trial_identities`), IP klienta, IPv6 zkrácená na /64 (`trial_ip_marks`), číslo účtu u brokera nebo identifikátory 5 nejstarších importovaných transakcí (`trial_broker_marks`). Dále `trial_grants` (začátek, konec, důvod ukončení) a příznak `trial_withheld`. Klíč je u nás, proto jde o **pseudonymizované osobní údaje**, ne o anonymní (C-413/23 P) |
 | Příjemci a zpracovatelé | Neon a Cloud Run (zpracovatelé); klíč v Secret Manageru. Žádný jiný příjemce |
 | Třetí země | Přímo žádné; infrastruktura viz 2.1 |
-| Lhůty výmazu | E-mail a broker 365 dní, IP 30 dní, denní úloha `account_deletion_cleanup`. Přežívají smazání účtu záměrně. `[[ROZHODNOUT: 90 vs 365 dní; doporučení 90]]` (viz balancing test, krok 3) |
+| Lhůty výmazu | **Rozhodnuto 2026-12-06:** e-mail a broker **90 dní**, IP 30 dní, denní úloha `account_deletion_cleanup`. Přežívají smazání účtu záměrně. Zásady CS a EN už uvádějí 90 dní; konstanty `IDENTITY_RETENTION` a `BROKER_MARK_RETENTION` v `trials.py` jsou v kódu stále 365 dní a je třeba je změnit (viz balancing test, oddíl 6) |
 | Bezpečnostní opatření | TOM-1 (tabulka `trial_grants`), TOM-6, TOM-7. Globální tabulky jsou mimo RLS (viz [tenant-isolation-matrix](../security/tenant-isolation-matrix.md)) |
 | Zdroje | Tabulky `trial_grants`, `trial_identities`, `trial_ip_marks`, `trial_broker_marks`. Moduly `trials.py`, `account_identity.py`, `routers/auth.py`, `jobs.py`. Hub [[Free trial]] |
 
@@ -174,16 +174,16 @@ testu na tento účel a po opětovném screeningu DPIA ([dpia-screening.md](dpia
 | Položka | Obsah |
 |---|---|
 | Účel | Omezit vznik účtu v uzavřené betě na předem pozvané e-maily |
-| Právní základ | **OVĚŘIT**: oprávněný zájem na řízeném přístupu (čl. 6 odst. 1 písm. f), nebo opatření před uzavřením smlouvy na žádost subjektu (písm. b). Zásady tuto činnost nezmiňují |
+| Právní základ | **OVĚŘIT**: oprávněný zájem na řízeném přístupu (čl. 6 odst. 1 písm. f), nebo opatření před uzavřením smlouvy na žádost subjektu (písm. b). Zásady CS a EN uvádějí oprávněný zájem (čl. 6 odst. 1 písm. f) |
 | Subjekty údajů | Pozvaní testeři |
 | Kategorie údajů | Normalizovaný e-mail, stav (`invited`, `accepted`, `revoked`), `expires_at`, `accepted_at`, `revoked_at`, časy. Cloudflare Access navíc drží seznam povolených e-mailů pro jednorázový PIN (**OVĚŘIT**, zda je stále použit) |
 | Příjemci a zpracovatelé | Neon (zpracovatel), Cloudflare Access (zpracovatel). Provozovatel přes `manage_beta.py` |
 | Třetí země | Cloudflare viz 2.1 |
-| Lhůty výmazu | **Žádná.** Řádek `beta_invites` není vázán na uživatele, smazání účtu ho nemaže a drží e-mail i po odchodu. `[[ROZHODNOUT: (a) smazat řádek při smazání účtu, nebo (b) TTL 90 dní po accepted_at/revoked_at, nebo (c) tabulku zrušit při veřejném spuštění; doporučení (c) a do té doby (a)]]` |
+| Lhůty výmazu | **Rozhodnuto 2026-12-06:** e-mailová adresa se smaže **90 dní** poté, co je pozvánka přijata, zrušena nebo vyprší, a **ihned** při smazání účtu. Smazání s posledním workspace uživatele je implementováno (`account_deletion.py`); **věkový purge po 90 dnech zatím v kódu není** a je třeba ho doplnit. Zásady CS a EN tuto lhůtu uvádějí |
 | Bezpečnostní opatření | TOM-4 (Cloudflare Access), TOM-9. Tabulka je globální |
 | Zdroje | Tabulka `beta_invites`. Moduly `beta_access.py`, `manage_beta.py`, `routers/auth.py` |
 
-V inventáři ani v zásadách tato tabulka dnes není.
+Tabulka je nyní v inventáři (`data-processing-inventory.md`) i v zásadách.
 
 ### 2.8 Transakční a bezpečnostní e-maily (Brevo)
 
@@ -242,9 +242,13 @@ V inventáři ani v zásadách tato tabulka dnes není.
 | Bezpečnostní opatření | Seznam povolených událostí vynucuje `sanitizeEvent()` v `eventContract.js`; session replay, ankety a exception-autocapture jsou vypnuté |
 | Zdroje | `frontend/src/analytics/` (`eventContract.js`, `analyticsClient.js`, `AnalyticsProvider.jsx`), `backend/error_monitoring.py`, `frontend/src/errorMonitoring.js`; runbook `docs/operations/posthog-activation-analytics.md` |
 
-**Brány před zapnutím:** DPA podepsaná; IP capture vypnuto v projektu; mazací cesta pro
-osobu (PostHog API, `delete_events=true`, přesný endpoint **OVĚŘIT**); opravené zásady CS a
-EN; nové DPIA screening ([dpia-screening.md](dpia-screening.md)); aktualizace tohoto záznamu.
+**Podmínky před zapnutím (rozhodnutí vlastníka 2026-12-06: analytiku chce zapnout později,
+dnes je vypnutá).** Musí být splněny právě tyto tři:
+
+1. podepsaná DPA s PostHogem;
+2. implementované smazání osoby v PostHogu při smazání účtu (PostHog API,
+   `delete_events=true`, přesný endpoint **OVĚŘIT**);
+3. znovu provedené DPIA screening ([dpia-screening.md](dpia-screening.md)).
 
 ### 2.12 Dotazy na tržní data
 
@@ -302,7 +306,7 @@ seznam DPF byl procházen 2026-12-06.
 |---|---|---|---|---|
 | Google Cloud (Run, Logging, KMS, Secret Manager, Scheduler, Tasks) | zpracovatel | Run `europe-west1`; logy **global**; tajemství **automatic**; KMS `europe-west3` | DPF Google LLC do 13. 9. 2027, záložně SCC | **OVĚŘIT** datum přijetí pro oba projekty (`portfyl-prod-f6shqb`, `portfyl-cloud-fstxby`) |
 | Firebase Authentication | zpracovatel | **jen USA** | DPF, záložně SCC | **OVĚŘIT** v konzoli |
-| Neon (Databricks, Inc. a Neon, LLC) | zpracovatel | AWS Frankfurt (**OVĚŘIT**) | DPF do 10. 8. 2027, SCC v DPA (**OVĚŘIT**) | **OVĚŘIT**, stáhnout z `neon.com/dpa` |
+| Neon (Databricks, Inc. a Neon, LLC) | zpracovatel | AWS Frankfurt `aws-eu-central-1` (ověřil provozovatel 2026-12-06) | DPF do 10. 8. 2027, SCC v DPA (**OVĚŘIT**) | **OVĚŘIT**, stáhnout z `neon.com/dpa` |
 | Cloudflare, Inc. | zpracovatel; Turnstile též správce | globálně | DPF do 15. 9. 2027, SCC záloha | **OVĚŘIT**, DPA je součástí smlouvy |
 | Brevo SAS | zpracovatel | OVH Francie, GCP Belgie; podzpracovatelé USA, Indie | SCC a DPF (Brevo, Inc.) | DPA je Příloha 3 podmínek, uložit verzi |
 | Stripe, LLC a Sold through Link, LLC | zpracovatel i samostatný správce | USA, irské entity | DPF (Stripe, LLC), DTA/SCC; **Link, LLC mimo seznam DPF** | automaticky přes Stripe Services Agreement, **OVĚŘIT** akceptaci |
