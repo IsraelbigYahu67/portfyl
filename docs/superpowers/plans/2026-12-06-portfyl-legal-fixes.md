@@ -22,12 +22,10 @@ phases:
   - name: "Vlna 3 – sloučení, testy, buildy, architektura"
     status: done
 needs_user:
-  - "Doplnit údaje o provozovateli (jméno, IČO, sídlo, rejstřík, kontakt) a s daňovým poradcem rozhodnout o DPH; do té doby zůstávají [[značky]] a build guard blokuje veřejnou registraci."
-  - "V dashboardech Google Cloud/Firebase, Neon, Cloudflare, Brevo a Stripe přijmout DPA a uložit PDF; DPA s PostHogem před zapnutím analytiky."
-  - "Potvrdit region Neonu a rozhodnout o regionálním log bucketu a replikaci tajemství v Secret Manageru."
-  - "Pořídit snímky Stripe Checkout z test režimu (tlačítko, obnova, prodávající, potvrzovací e-mail) a v Dashboardu nastavit odkaz na podmínky."
-  - "Rozhodnout: otisky trialu 90, nebo 365 dní; lhůta uchování beta_invites."
-  - "Advokát projde upravené texty v docs/legal a otázky z dílčích zpráv revize."
+  - "Ověřit nebo přijmout DPA v dashboardech Google Cloud/Firebase, Cloudflare, Brevo, Neon a Stripe a uložit PDF (projdeme spolu); DPA s PostHogem před zapnutím analytiky."
+  - "Pořídit snímky Stripe Checkout z test režimu (tlačítko, obnova, prodávající, potvrzovací e-mail) a v Dashboardu nastavit odkaz na podmínky (domluveno na 2026-12-07)."
+  - "Schválit přesun Cloud Run logů do EU log bucketu."
+  - "Dodat texty zákonů pro hloubkovou kontrolu podmínek a zásad; sporná místa nechat ověřit u advokáta nebo daňového poradce (DPH vs. Link jako merchant of record)."
 ---
 
 # Opravy z ověřené právní revize – implementační plán
@@ -81,3 +79,12 @@ Všechny tři vlny jsou v lokálním `main` (68a0f98), nic není pushnuté ani n
 Ověřeno: backend 3309 testů (vlna 1) a 3328 + 542 PostgreSQL testů (vlna 2), frontend
 2519 local / 2524 cloud testů, oba buildy. Před nasazením spustit migraci 0034 přes
 migrační Job; `PORTFYL_FIREBASE_UNVERIFIED_CLEANUP` začíná na `dry_run`.
+
+## Nasazení (2026-12-06)
+
+Vlastník odpověděl na otázky (kontakt support@portfyl.com bez telefonu, plátce DPH, otisky trialu
+90 dní, beta pozvánky 90 dní, Neon Frankfurt). Zapracováno v 452a5a7, c87a05e, 013e38a; pushnuto
+a nasazeno: revize `portfyl-00037-gfj` (obraz 013e38a), migrace 0031 → 0034 proběhly.
+`PORTFYL_FIREBASE_UNVERIFIED_CLEANUP` běží ve výchozím `dry_run`; po týdnu zkontrolovat počty
+v logu `account_deletion_cleanup` a přepnout na `on`.
+
