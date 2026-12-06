@@ -25,6 +25,7 @@ import { I18nProvider, useI18n, useT } from "./i18n/I18nProvider";
 import { initialDisplayCurrency, isDisplayCurrency, saveCurrency } from "./lib/displayCurrency";
 import { EDITION_NAVIGATION, EDITION_ROUTES, EditionShell } from "@edition-manifest";
 import { enabledEditionEntries } from "./editions/filter";
+import { syncThemeColor } from "./lib/themeColor";
 import { PALETTES, DARK_SURFACES, LIGHT_TOKENS, NEU_TOKENS, CLAY_TOKENS, GLASS_CHART, SEMANTIC_THEME_TOKENS } from "./lib/themeTokens";
 
 export { NEU_TOKENS } from "./lib/themeTokens";
@@ -306,7 +307,10 @@ function PaletteProvider({ children }) {
   };
 
   useEffect(() => {
-    const apply = () => applyAppearance(palette, resolveDark(theme), themeStyle);
+    const apply = () => {
+      applyAppearance(palette, resolveDark(theme), themeStyle);
+      syncThemeColor();
+    };
     apply();
     // Follow OS changes only while on "system" AND on Classic glass --
     // Premium and Clay ignore Light/Dark/System entirely.

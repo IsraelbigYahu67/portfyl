@@ -23,6 +23,16 @@ describe("index.html", () => {
     expect(inline).toEqual([]);
   });
 
+  it("declares the home-screen icon, manifest and theme color before the theme script", async () => {
+    const doc = parseIndexHtml(await readSource("../index.html"));
+    const order = (selector) => [...doc.head.children].indexOf(doc.head.querySelector(selector));
+    expect(doc.head.querySelector('link[rel="apple-touch-icon"]').getAttribute("href")).toBe("/apple-touch-icon.png");
+    expect(doc.head.querySelector('link[rel="manifest"]').getAttribute("href")).toBe("/manifest.webmanifest");
+    expect(doc.head.querySelector('meta[name="theme-color"]')).not.toBeNull();
+    // theme-init.js swaps the theme-color for dark, so the tag must exist first.
+    expect(order('meta[name="theme-color"]')).toBeLessThan(order('script[src="/theme-init.js"]'));
+  });
+
   it("loads theme-init.js synchronously in <head>, before the app module", async () => {
     const doc = parseIndexHtml(await readSource("../index.html"));
     const themeInit = doc.head.querySelector('script[src="/theme-init.js"]');
@@ -64,6 +74,17 @@ describe("theme-init.js", () => {
     run();
     expect(isDark()).toBe(true);
     expect(document.documentElement.style.getPropertyValue("--bg")).toBe("#020617");
+  });
+
+  it("paints the browser bar dark too", () => {
+    document.head.insertAdjacentHTML("beforeend", '<meta name="theme-color" content="#F3E8DA" />');
+    try {
+      localStorage.setItem("sb_theme", "dark");
+      run();
+      expect(document.head.querySelector('meta[name="theme-color"]').getAttribute("content")).toBe("#020617");
+    } finally {
+      document.head.querySelector('meta[name="theme-color"]').remove();
+    }
   });
 
   it("stays light for a saved sb_theme=light even if the OS prefers dark", () => {

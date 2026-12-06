@@ -5,6 +5,7 @@ import { contentPageFor, isTrackerHost, landingLanguage } from "./lib/routes";
 import { initErrorMonitoring } from "./errorMonitoring";
 import { initReferralCapture } from "./lib/referral";
 import { reloadOnceForNewVersion } from "./lib/staleBuild";
+import { registerOfflineFallback } from "./lib/offlineFallback";
 import "./index.css";
 
 initErrorMonitoring();
@@ -16,6 +17,9 @@ window.addEventListener("vite:preloadError", (event) => {
 });
 // Remembers a ?ref=<code> (cloud only) until the account exists; see lib/referral.js.
 initReferralCapture();
+// Shows /offline.html instead of the browser's error page when a page cannot be
+// opened without a connection (cloud production build only).
+registerOfflineFallback();
 
 const container = document.getElementById("root");
 const app = (

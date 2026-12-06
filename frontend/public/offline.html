@@ -1,0 +1,106 @@
+<!doctype html>
+<!--
+  Portfyl offline page. public/sw.js caches it when the service worker installs
+  and shows it instead of the browser's own "no internet" screen when a page
+  navigation fails because the device has no connection. Standalone on purpose:
+  it must work with no network, so nothing is loaded from anywhere else, and it
+  has no script (the CSP in backend/security_headers.py blocks inline scripts).
+  Both languages are shown, as in public/errors/outage.html. "Try again" is a
+  plain link to the address the visitor asked for, which the browser reloads.
+  Raw hex colors are allowed in this file only: it lives outside the app and
+  cannot read the theme tokens. They copy DESIGN.md section 3 (Premium palette).
+  Guarded by frontend/src/offlinePage.test.js.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F3E8DA">
+<title>You're offline | Jste offline | Portfyl</title>
+<style>
+  :root {
+    --bg: #F3E8DA;
+    --card: #FAF5ED;
+    --ink: #3A352C;
+    --muted: #6B6353;
+    --brand: #6D7048;
+    --brand-hover: #5C5F3C;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    width: 100%;
+    max-width: 460px;
+    padding: 40px 32px 32px;
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 12px 32px rgba(58, 53, 44, 0.14), 0 2px 6px rgba(58, 53, 44, 0.08);
+    text-align: center;
+  }
+  .mark { display: block; width: 56px; height: 56px; margin: 0 auto 20px; }
+  h1 { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 0.9375rem; }
+  .lang + .lang { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(107, 99, 83, 0.25); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    margin: 20px 0 4px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--card);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 6px 14px rgba(109, 112, 72, 0.35), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+    transition: background-color 150ms ease;
+  }
+  .btn:hover { background: var(--brand-hover); }
+  .btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  @media (max-width: 400px) { main { padding: 32px 20px 24px; } }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <svg class="mark" viewBox="0 0 70 70" role="img" aria-label="Portfyl" xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id="c"><rect width="70" height="70" rx="20"/></clipPath></defs>
+    <g clip-path="url(#c)"><rect width="70" height="70" fill="#282119"/><path d="M0 0H70L0 70Z" fill="#6D7048"/></g>
+    <rect x="18" y="14" width="10" height="44" rx="5" fill="#F3E8DA"/>
+    <circle cx="36" cy="32" r="18" fill="#F3E8DA"/>
+    <path d="M38 30V12A18 18 0 0 1 56 30Z" fill="#B08623"/>
+  </svg>
+
+  <section class="lang" lang="cs">
+    <h1>Jste offline</h1>
+    <p class="muted">Portfyl se nemůže připojit k internetu. Ve vašem účtu se nic nezměnilo. Zkontrolujte připojení a zkuste to znovu.</p>
+  </section>
+
+  <section class="lang" lang="en">
+    <h1>You're offline</h1>
+    <p class="muted">Portfyl can't reach the internet. Nothing in your account has changed. Check your connection and try again.</p>
+  </section>
+
+  <a class="btn" href="">Zkusit znovu / Try again</a>
+</main>
+</body>
+</html>

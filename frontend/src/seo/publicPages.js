@@ -157,6 +157,7 @@ export function headTags(page, pages = PUBLIC_PAGES) {
     ...otherLocales.map((locale) => `<meta property="og:locale:alternate" content="${locale}" />`),
     ...(article ? [`<meta property="article:modified_time" content="${page.lastmod}" />`] : []),
     `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:image" content="${image}" />`,
     `<script type="application/ld+json">${jsonForHtml(structuredData(page))}</script>`,
   ].join("\n    ");
 }

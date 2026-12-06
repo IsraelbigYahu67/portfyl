@@ -4,13 +4,14 @@ title: "W8 Frontend: vzhled, přístupnost, rychlost"
 project: portfyl
 status: in-progress
 created: 2026-12-06
+approved: 2026-12-06
 updated: 2026-12-06
 branch: wave/w8-frontend
 phases:
   - name: "1. Ikony, manifest, theme-color, twitter:image (142, 143)"
-    status: todo
+    status: done
   - name: "2. Offline stránka přes minimální service worker (146)"
-    status: todo
+    status: done
   - name: "3. inputMode u čísel a hlídací test (162)"
     status: todo
   - name: "4. Datum podle jazyka aplikace (193)"

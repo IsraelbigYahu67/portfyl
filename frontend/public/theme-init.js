@@ -10,6 +10,8 @@
       el.classList.add("dark");
       el.style.setProperty("--bg", "#020617");
       el.style.background = "#020617";
+      var bar = document.querySelector('meta[name="theme-color"]');
+      if (bar) bar.setAttribute("content", "#020617");
     }
   } catch (e) {}
 })();
