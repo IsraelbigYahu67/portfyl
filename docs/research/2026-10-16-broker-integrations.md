@@ -1,9 +1,13 @@
 # Broker integrace před public launchem: research
 
-> **Stav (2026-10-17):** Fáze 1 implementována podle plánu
+> **Stav (2026-12-06):** Fáze 1 implementována podle plánu
 > `docs/superpowers/plans/2026-10-16-portfyl-broker-integrations.md` (IBKR Flex
-> sync + XML, Degiro, XTB, Schwab, Fidelity, eToro Public API). Otevřené: Task 0
-> (reálné vzorky exportů, eToro app key a mapování hotovosti/dividend).
+> sync + XML, Degiro, XTB, eToro Public API). Schwab a Fidelity (Tasks 6-7) byly
+> 2026-11-15 odstraněny (a0c33ea), importéry jsou v git historii; zůstávají v
+> onboardingovém seznamu `UNSUPPORTED_BROKERS`. Otevřené: Task 0 (reálné vzorky
+> exportů, eToro app key a mapování hotovosti/dividend) a ruční test v prohlížeči
+> s reálnými exporty. Brána Tasku 12 (fast suite, `tests/postgres/`, frontend
+> testy a oba buildy, `alembic heads`) prošla 2026-12-06.
 
 Datum: 2026-10-16. Stav kódu, ze kterého jsem vycházel: Trading 212 má vlastní API
 sync (`backend/t212_sync.py`, `backend/routers/broker.py`) a import T212 CSV. IBKR

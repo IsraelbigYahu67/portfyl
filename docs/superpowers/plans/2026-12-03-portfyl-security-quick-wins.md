@@ -4,7 +4,7 @@ title: "Security Quick Wins (wave 1) Implementation Plan"
 status: in-progress
 created: 2026-12-03
 approved: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-06
 spec: 2026-12-03-portfyl-vibe-gaps-roadmap.md
 phases:
   - name: "Task 1: cloud hides API docs and dev CORS"
@@ -24,12 +24,11 @@ phases:
   - name: "Task 8: alerts for Stripe webhook failures"
     status: done
   - name: "Task 9: integrate, document, verify"
-    status: in-progress
+    status: done
 needs_user:
   - "V cloudu aplikovat dvě nové alert policies (Stripe webhook, billing quarantine; ops(billing) 765ca9b)."
   - "Nastavit v branch protection jako povinné kontroly pip-audit, npm-audit a gitleaks."
   - "Po nasazení ověřit hlavičky (curl -I https://portfyl.com/: HSTS, X-Frame-Options, Permissions-Policy) a že v cloudu nejsou /docs a /openapi.json."
-  - "Task 9 Step 2: potvrdit výsledek kompletní testovací sady po integraci (backend rychlá sada, tests/postgres/, frontend, oba buildy)."
 ---
 # Security Quick Wins (wave 1) Implementation Plan
 
@@ -669,23 +668,25 @@ git commit -m "ops(billing): alert on Stripe webhook rejections and billing quar
 - Modify: `docs/architecture/hubs/Secrets and security.md`, `docs/architecture/hubs/Billing and Stripe.md`, `docs/architecture/hubs/Edition boundary.md`, `docs/research/2026-12-03-portfyl-audit-vibe-gaps.md`
 - Regenerate: `docs/architecture/generated/` (script only)
 
-- [ ] **Step 1: Merge the eight branches** into one integration branch `integrate/sec-wave1` (from current `main`), resolving conflicts locally.
+- [x] **Step 1: Merge the eight branches** into one integration branch `integrate/sec-wave1` (from current `main`), resolving conflicts locally.
 
-- [ ] **Step 2: Run everything**
+- [x] **Step 2: Run everything**
 
 Run: `cd backend && python -m pytest tests/ -q --ignore=tests/postgres` (Python 3.12; 3.14 too if available), then `docker compose -f deploy/docker-compose.postgres-test.yml up -d --wait` and `python -m pytest tests/postgres/ -q` (Tasks 5 and 6 touch audit/auth paths the matrix covers). The frontend is unchanged, so no frontend run is needed.
 Expected: all PASS. Stop the test container afterwards.
 
-- [ ] **Step 3: Update hubs and the audit**
+**Result (2026-12-06, on main 8d822ee, Python 3.12.13, disposable PostgreSQL 16 container, torn down afterwards):** backend fast suite 3002 passed, 0 failed; `tests/postgres/` 535 passed, 0 failed; frontend (run although unchanged by this wave): `npm test` 230 files passed / 1 skipped (2462 tests passed / 6 skipped), `npm run test:cloud` 231 files / 2467 tests passed, `npm run build` and `npm run build:cloud` both exit 0. Python 3.14 was not run. `alembic heads` = `0031_session_country` = `EXPECTED_ALEMBIC_HEAD`; `build_obsidian_architecture.py --verify` exit 0; `--report` shows no orphan or broken link caused by this wave.
+
+- [x] **Step 3: Update hubs and the audit**
 
 Hubs, one line each: Secrets and security (safe XML helper, archive limits, HSTS/XFO/Permissions-Policy, auth-coverage test, security workflow, dependency policy); Billing and Stripe (the two alerts); Edition boundary (cloud has no API docs and no dev CORS origins). Audit doc: a dated "Opraveno ve vlně 1" note under items 12, 26, 29, 36, 3/31/80, plus the three planning corrections from the roadmap (broker connections already audited, Flex importer already guarded, Capacitor origins required).
 
-- [ ] **Step 4: Regenerate and verify the architecture map**
+- [x] **Step 4: Regenerate and verify the architecture map**
 
 Run: `python scripts/build_obsidian_architecture.py && python scripts/build_obsidian_architecture.py --verify && python scripts/build_obsidian_architecture.py --report`
 Expected: `--verify` exits 0; the report shows no new broken links or orphans.
 
-- [ ] **Step 5: Commit, then report**
+- [x] **Step 5: Commit, then report**
 
 ```bash
 git add docs/
