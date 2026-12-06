@@ -101,8 +101,9 @@ describe.each(LANGUAGES)("$name landing page", ({ code }) => {
     const { container } = renderWelcome({ language: code, signupOpen: true });
     const primary = screen.getByRole("link", { name: copy.trialCta });
     expect(primary).toHaveAttribute("href", registerUrl({ source: "landing_hero", lang: code }));
-    expect(primary.textContent).toContain("10");
-    expect(screen.getByText(copy.trialNote)).toBeInTheDocument();
+    // The button stays short; the trial length lives in the note beside it, with its one-per-person rule.
+    expect(primary.textContent).not.toMatch(/\d/);
+    expect(screen.getByText(copy.trialNote)).toHaveTextContent("10");
     expect(screen.queryByText(copy.status[0])).not.toBeInTheDocument();
     const secondary = within(container.querySelector(".welcome-hero")).getByRole("link", { name: copy.examplesCta });
     expect(secondary).toHaveAttribute("href", "#funkce");
@@ -190,13 +191,16 @@ describe.each(LANGUAGES)("$name landing page", ({ code }) => {
   });
 });
 
-it("shows the hero and the two feature screenshots, and no figure for pictures that are not shot yet", () => {
+it("shows only the hero screenshot, and no figure for pictures that are not shot yet or were withdrawn", () => {
   const { container } = renderWelcome({ language: "en" });
   const hero = container.querySelector(".welcome-hero img");
   expect(hero).toHaveAttribute("src", LANDING_IMAGES.hero.src);
   expect(hero).toHaveAttribute("width", String(LANDING_IMAGES.hero.width));
-  const featureImages = [...container.querySelectorAll("#funkce img")].map((img) => img.getAttribute("src"));
-  expect(featureImages).toEqual([LANDING_IMAGES.allocation.src, LANDING_IMAGES.stock.src]);
+  // Screenshots with real tickers and live quotes (allocation, stock, dashboard) are off the public page.
+  expect(container.querySelectorAll("#funkce img")).toHaveLength(0);
+  const shown = Object.entries(LANDING_IMAGES).filter(([, image]) => image).map(([key]) => key);
+  expect(shown).toEqual(["hero"]);
+  expect(LANDING_IMAGES.hero.src).not.toMatch(/stock|allocation|dashboard/);
   expect(container.querySelectorAll("#funkce h3")).toHaveLength(COPY.en.features.length);
   expect(container.querySelectorAll(".welcome-steps img")).toHaveLength(0);
 });
@@ -365,5 +369,33 @@ describe("mini demo copy", () => {
       expect(frame).toHaveTextContent(COPY[code].miniDemo.disclaimer);
     }
     expect(container.querySelector(".welcome-more")).toBeNull();
+  });
+});
+
+describe("the free-trial claim stays true in every landing language", () => {
+  const claims = (copy) => [copy.trialNote, copy.pricing.trial, copy.questions[0].aOpen];
+
+  it.each(Object.keys(COPY))("%s: never promises the trial to every new account and names the one-per-person rule", (code) => {
+    const copy = COPY[code];
+    const unqualified = /every new account|each new account|every account|jede[sm]? neue[nm]? (konto|account)|každý nový účet|každému novému účtu|všechny nové účty|bez výjimky|ausnahmslos|without exception/i;
+    const onePerPerson = {
+      cs: /jedno na osobu/i,
+      en: /one trial per person/i,
+      de: /eine testphase pro person/i,
+    }[code];
+    expect(onePerPerson, `no one-per-person pattern for ${code}`).toBeDefined();
+    for (const text of claims(copy)) {
+      expect(text).not.toMatch(unqualified);
+      expect(text).toMatch(onePerPerson);
+    }
+    // No sentence anywhere in the language may state the trial for "every" account.
+    expect(JSON.stringify(copy)).not.toMatch(unqualified);
+  });
+
+  it("keeps the call-to-action buttons free of a bare trial length", () => {
+    for (const copy of Object.values(COPY)) {
+      expect(copy.trialCta).not.toMatch(/\d/);
+      expect(copy.trialCtaShort).not.toMatch(/\d/);
+    }
   });
 });
