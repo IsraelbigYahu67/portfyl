@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from account_deletion import (
     cancel_workspace_deletion,
@@ -17,7 +17,15 @@ from account_deletion import (
     purge_due_workspace_deletions,
 )
 from firebase_identity import VerifiedIdentity
-from models import Membership, Subscription, User, Workspace, WorkspaceSetting
+from models import (
+    BillingCustomer,
+    ErasureRecord,
+    Membership,
+    Subscription,
+    User,
+    Workspace,
+    WorkspaceSetting,
+)
 from routers.account import (
     DeletionRequestPayload,
     cancel_deletion,
@@ -365,6 +373,41 @@ def test_delete_keeps_account_when_another_workspace_remains(db_session, request
     assert admin.deleted_uids == []
 
 
+def test_deletion_writes_erasure_record_with_user_and_stripe_customer(
+    db_session, request_context,
+):
+    workspace_id = request_context.workspace.id
+    user_id = request_context.user.id
+    db_session.add(BillingCustomer(workspace_id=workspace_id, stripe_customer_id="cus_x"))
+    db_session.commit()
+
+    result = _delete_now(db_session, request_context)
+    db_session.commit()
+
+    rec = db_session.get(ErasureRecord, result.erasure_record_id)
+    assert rec.workspace_id == workspace_id and rec.user_id == user_id
+    assert rec.stripe_customer_id == "cus_x" and rec.stripe_customer_deleted_at is None
+    assert rec.erased_at is not None
+
+
+def test_deletion_record_keeps_user_id_null_when_account_stays(db_session, request_context):
+    deleting_id = request_context.workspace.id
+    kept = Workspace(id=uuid4(), name="Kept workspace")
+    db_session.add(kept)
+    db_session.flush()
+    db_session.add(Membership(
+        user_id=request_context.user.id, workspace_id=kept.id, role="owner", status="active",
+    ))
+    db_session.commit()
+
+    result = _delete_now(db_session, request_context)
+    db_session.commit()
+
+    rec = db_session.get(ErasureRecord, result.erasure_record_id)
+    assert rec.workspace_id == deleting_id
+    assert rec.user_id is None and rec.stripe_customer_id is None
+
+
 @pytest.mark.parametrize(
     ("identity_overrides", "confirmation", "code"),
     [
@@ -431,6 +474,7 @@ def test_failed_identity_deletion_leaves_everything_for_a_rollback(db_session, r
 
     assert db_session.get(Workspace, request_context.workspace.id) is not None
     assert db_session.get(User, request_context.user.id) is not None
+    assert db_session.scalar(select(func.count()).select_from(ErasureRecord)) == 0
 
 
 def test_cancel_removes_only_current_workspace_request_and_audits(db_session, request_context):
@@ -626,6 +670,8 @@ def test_cleanup_purges_due_last_workspace_and_firebase_identity(
     assert db_session.get(Workspace, workspace_id) is None
     assert db_session.get(type(request_context.user), user_id) is None
     assert identity_admin.deleted_uids == [firebase_uid]
+    assert db_session.scalar(select(ErasureRecord.user_id)) == user_id
+    assert db_session.scalar(select(ErasureRecord.workspace_id)) == workspace_id
 
     repeated = purge_due_workspace_deletions(
         db_session,

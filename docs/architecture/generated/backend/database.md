@@ -13,10 +13,10 @@ generated: true
 
 **Hub:** [[Backend]] · [[Database and migrations]]
 **Source:** `backend/database.py` (229 lines)
-`EXPECTED_ALEMBIC_HEAD` = `0032_billing_notice_state`
+`EXPECTED_ALEMBIC_HEAD` = `0033_erasure_records`
 
 ## Expected Alembic head
-- [[0032_billing_notice_state]]
+- [[0033_erasure_records]]
 
 ## Mentioned in docs
 - [[operations/sqlite-to-neon-migration]]
@@ -35,6 +35,7 @@ generated: true
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
+- [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-09-07-portfyl-onboarding-import-safety-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]

@@ -679,6 +679,27 @@ class StripeEvent(Base):
     processed_at = Column(DateTime(timezone=True), nullable=True)
 
 
+class ErasureRecord(Base):
+    """Global, non-tenant record that a workspace was erased. Holds only random
+    UUIDs and a Stripe customer id, never an e-mail or portfolio data, and sits
+    outside RLS like stripe_events (see docs/security/tenant-isolation-matrix.md).
+    It survives the erasure so a backup restore can repeat the deletion, and so
+    the Stripe customer can still be deleted after the workspace is gone. No
+    foreign key: the workspace row it describes no longer exists."""
+
+    __tablename__ = "erasure_records"
+
+    id = _uuid_primary_key()
+    workspace_id = Column(Uuid(as_uuid=True), nullable=False, index=True)
+    user_id = Column(Uuid(as_uuid=True), nullable=True)
+    stripe_customer_id = Column(String, nullable=True)
+    stripe_customer_deleted_at = Column(DateTime(timezone=True), nullable=True)
+    stripe_attempts = Column(Integer, nullable=False, default=0, server_default="0")
+    erased_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), index=True,
+    )
+
+
 # Transitional import compatibility until Task 7 replaces key-only settings
 # callers with explicit user/workspace-scoped helpers. No app_settings table is
 # mapped or created.

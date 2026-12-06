@@ -25,3 +25,4 @@ Add billing_customers.notice_lang / notice_email and subscriptions.past_due_noti
 
 ## Mentioned in docs
 - [[operations/sqlite-to-neon-migration]]
+- [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
