@@ -1,6 +1,6 @@
 # Právní dokumenty Portfyl – otevřené body a poznámky pro právníka
 
-Stav k 2026-11-29. Návrhy v této složce jsou **pracovní verze 0.1** a nesmí se
+Stav k 2026-12-06. Návrhy v této složce jsou **pracovní verze 0.1** a nesmí se
 zveřejnit, dokud nejsou vyřešeny body označené **BLOKUJE** a texty
 nezkontroluje český advokát (viz brána ve
 [../compliance/private-test-legal-status.md](../compliance/private-test-legal-status.md)).
@@ -185,6 +185,46 @@ právníkem ani nasazeno.**
   při vrácení první platby, jak se program mění a ukončuje, doba uchování
   záznamů.
 
+## Změny 2026-12-06 (oprava po právní revizi: prodávající, odstoupení, zásady)
+
+Pozadí: [../compliance/2026-12-06-legal-review/](../compliance/2026-12-06-legal-review/)
+(revize a ověřovací zprávy 01 až 05). Texty zůstávají **nerevidovanými
+návrhy**; hlavička (datum a verze) i `LEGAL_TERMS_VERSION` /
+`LEGAL_PRIVACY_VERSION` se **nezměnily**.
+
+- **Podmínky (CS i EN), čl. 5:** prodávajícím je **provozovatel**. „Sold
+  through Link, LLC“ je jen *merchant of record* a platební partner (vybírá
+  platbu, řeší daň, vystavuje doklady o platbě); podle podmínek Stripe Managed
+  Payments (§ 2.1(a), § 10) není prodávajícím. Za službu, vady i odstoupení
+  odpovídá provozovatel; odstoupení lze poslat provozovateli i přes podporu
+  Link. Automatické obnovení je řečeno výslovně (měsíčně, do zrušení, účinek ke
+  konci období).
+- **Podmínky, čl. 6 (odstoupení):** lhůta 14 dnů končí koncem 14. dne po
+  objednávce (Europe/Prague) a při víkendu či svátku se posouvá na nejbližší
+  pracovní den; souhlas s okamžitým zahájením právo u měsíčního předplatného
+  neodstraňuje a Portfyl vrací celou cenu. Od 1. 1. 2027 tlačítko „Odstoupit od
+  smlouvy“, formulář, tlačítko „Potvrdit odstoupení od smlouvy“ a potvrzení
+  e-mailem s obsahem, datem a časem (§ 1830a OZ, zák. č. 159/2026 Sb.).
+  Věta „jen jednou“ je pryč; nový čl. 6.6 (změna tarifu, nová objednávka po
+  ukončení).
+- **Podmínky, čl. 4:** zkušební období 10 dní Pro bez karty, jedno na osobu;
+  srozumitelně uvedeno, kdy se nepřizná (jednorázové e-mailové domény, stejná
+  schránka v kanonickém tvaru, více než 3 zkušební období z jedné sítě za 30
+  dnů, shoda účtu u brokera či historie) s odkazem na zásady. Aplikace
+  nesděluje, která kontrola zasáhla.
+- **Zásady (CS i EN):** Firebase Authentication zpracovává údaje **jen v USA**
+  (DPF + SCC); „Neon, LLC (společnost skupiny Databricks)“; noví příjemci s
+  účelem a údaji (Brevo: e-mail o novém přihlášení; Polymarket: adresa
+  peněženky; Alpha Vantage, OpenFIGI, Shibui: tickery a ISIN); „pseudonymizovaný“
+  místo „anonymizovaný“ (SDEU C-413/23 P); provozní záznamy 30 dní u Googlu v
+  regionu k rozhodnutí; úložiště tajných hodnot (Secret Manager) region k
+  rozhodnutí; neověřené účty Firebase se mají automaticky odstraňovat po 30
+  dnech (po nasazení úklidu ověřit); pozvánky do uzavřené bety s dobou uchování
+  k rozhodnutí.
+- **Neměněno záměrně:** řádky o zálohách, o záznamu o výmazu a odrážku o
+  dokladech u platebního partnera mění jiná větev (`fix/erasure-t4`); soubory
+  `security-*.md` také ne.
+
 ## Otevřené body
 
 ### 1. Vyřešeno – AI asistent odstraněn
@@ -197,9 +237,13 @@ nebo v rámci Data Privacy Framework a dokumenty doplnit.
 
 ### 2. Vyřešeno – Stripe Managed Payments (Merchant of Record)
 
-Provozovatel zvolil **Stripe Managed Payments**. Prodávajícím vůči zákazníkovi
-je společnost ze skupiny Stripe pod značkou **Link** (zákazník vidí „Sold
-through Link“, na výpisu `LINK.COM* PORTFYL`). Stripe podle své dokumentace:
+Provozovatel zvolil **Stripe Managed Payments**. **Oprava 2026-12-06:**
+dřívější verze tohoto bodu a podmínek tvrdila, že prodávajícím je Stripe/Link.
+To neplatí: podle podmínek Stripe Managed Payments (§ 2.1(a), § 10) je
+prodávajícím **provozovatel (Portfyl)** a společnost **Sold through Link,
+LLC** je *merchant of record* a platební partner, který vybírá platbu, řeší
+daň a vystavuje doklady o platbě (zákazník vidí „Sold through Link“, na
+výpisu `LINK.COM* PORTFYL`). Stripe podle své dokumentace:
 
 - odvádí DPH ve všech státech, vystavuje doklady a posílá potvrzení;
 - vyřizuje platební podporu, spory (chargebacky) a správu předplatného na
@@ -211,17 +255,20 @@ through Link“, na výpisu `LINK.COM* PORTFYL`). Stripe podle své dokumentace:
 Poplatek: 1,5 % (EEA karta) + 3,5 % za Managed Payments + 6,50 Kč za platbu.
 
 Podmínky (čl. 5 a 6) a zásady (část 4) jsou na tuto variantu přepsané.
-**K doplnění:** přesný název a sídlo prodávajícího subjektu Stripe/Link –
-uvádějí ho podmínky pro kupující na platební stránce.
+**K doplnění:** sídlo společnosti Sold through Link, LLC – uvádějí ho
+podmínky pro kupující na platební stránce.
 
 Zdroje: [How Managed Payments works](https://docs.stripe.com/payments/managed-payments/how-it-works),
 [Managed Payments eligibility](https://docs.stripe.com/payments/managed-payments/eligibility).
 
-**Daňová stránka:** provozovatel neprodává spotřebitelům, ale platformě Stripe
-(služba osobě v jiném státě EU) – vykazuje se v souhrnném hlášení a do obratu
-pro plátcovství se nepočítá. Kvůli přijímaným zahraničním službám (Google
-Cloud, Neon atd.) bude provozovatel identifikovanou osobou. Ověřit s daňovým
-poradcem.
+**Daňová stránka (opraveno 2026-12-06, otázka pro daňového poradce):**
+dřívější věta „provozovatel neprodává spotřebitelům, ale platformě Stripe“
+neodpovídá podmínkám Stripe Managed Payments, podle nichž je prodávajícím
+provozovatel a Link je merchant of record. Jak se prodej spotřebitelům a
+plnění platebního partnera promítne do DPH (místo plnění, režim OSS, souhrnné
+hlášení, započítání do obratu pro plátcovství, identifikovaná osoba kvůli
+přijímaným zahraničním službám) je **otevřená otázka pro daňového poradce**;
+žádné z dřívějších tvrzení se nepovažuje za ověřené.
 
 ### 3. Odstoupení od smlouvy a vracení peněz
 
@@ -235,8 +282,12 @@ na odstoupení neukončuje. Text zaškrtávacího pole v pokladně (`Pricing.jsx
 (2026-11-24); v pokladně má být výslovný souhlas s okamžitým zahájením a odkaz na
 podmínky odstoupení. Doplněno:
 
-- Lhůta běží k jedné smlouvě **jen jednou**; měsíční obnovení novou lhůtu
-  nezakládá. Podle rozsudku SDEU C-565/22 (Sofatutor, 5. 10. 2023) to platí
+- **Stav 2026-12-06:** čl. 6 už nepoužívá formulaci „jen jednou“; 14denní
+  lhůta končí koncem 14. dne po objednávce (Europe/Prague) a při víkendu či
+  svátku se posouvá na nejbližší pracovní den (posun je právně nejistý, viz
+  otázka 24). Nová objednávka po ukončení předplatného je nová smlouva s novou
+  lhůtou; u změny tarifu je to otevřené (otázka 25).
+- Měsíční obnovení novou lhůtu nezakládá. Podle rozsudku SDEU C-565/22 (Sofatutor, 5. 10. 2023) to platí
   i po bezplatném zkušebním období, je-li spotřebitel předem jasně informován
   o ceně a o tom, že po zkušebním období začne platit
   ([shrnutí](https://pravniprostor.cz/clanky/obcanske-pravo/dobra-zprava-pro-podnikatele-spatna-pro-spotrebitele-v-pripade-online-predplatnych-bezi-jen-jedna-lhuta-pro-odstoupeni-od-smlouvy)).
@@ -493,6 +544,57 @@ bodech 3, 9 a 10 výše a nejsou zde opakovány.
 22. **NOVÉ (2026-11-29)** Tiché odmítnutí podezřelých doporučení bez
     upozornění: transparentnost a čl. 22 GDPR. (Bod 11 e.)
 
+Doplnění 2026-12-06 (otázka 1 je tím z větší části zodpovězena podle podmínek
+Stripe Managed Payments: podnikatelem je provozovatel, Link je merchant of
+record; ověřit právníkem, zda to platí i vůči spotřebiteli):
+
+23. **NOVÉ (2026-12-06)** Prodávající a merchant of record: stačí, že podmínky
+    jmenují provozovatele jako prodávajícího a Sold through Link, LLC jako
+    platebního partnera? Jak se to projeví v předsmluvních informacích, na
+    dokladu o platbě (podle podmínek Stripe faktura „ve jménu prodávajícího“,
+    § 4.1(b)) a u odpovědnosti za vady? A je v pořádku, že odstoupení lze poslat
+    i podpoře Link a že ji Link předá provozovateli (předpoklad, neověřeno)?
+24. **NOVÉ (2026-12-06)** Výpočet lhůty pro odstoupení: konec 14. dne po
+    objednávce o 24:00 (Europe/Prague) a posun na nejbližší pracovní den při
+    víkendu či svátku (§ 1829, § 605, § 607 OZ, nařízení č. 1182/71). Je posun
+    ve prospěch spotřebitele správně, a smí být pro spotřebitele takto
+    zjednodušen?
+25. **NOVÉ (2026-12-06)** Zakládá změna tarifu (Investor na Pro a zpět) novou
+    lhůtu pro odstoupení, nebo je to změna jedné smlouvy (C-565/22 Sofatutor
+    nechává otevřené)? Nová objednávka po ukončení předplatného je podle textu
+    nová smlouva s novou lhůtou.
+26. **NOVÉ (2026-12-06)** Tlačítko pro odstoupení od 1. 1. 2027 (§ 1830a OZ,
+    zák. č. 159/2026 Sb.): musí být tlačítko „Odstoupit od smlouvy“, formulář a
+    „Potvrdit odstoupení od smlouvy“ i v angličtině a ostatních jazycích
+    aplikace, a stačí potvrzení e-mailem s obsahem, datem a časem? Aplikace
+    tlačítko a e-mail zatím nemá (viz oddíl B).
+27. **NOVÉ (2026-12-06)** Automatické obnovení měsíčního předplatného: je
+    sdělení v čl. 5 (měsíčně, do zrušení, účinek ke konci období) a na platební
+    stránce dostatečné? Stripe podle § 3.2 vyžaduje, aby prodávající sdělil
+    podmínky předplatného; stránka s ceníkem to musí ukázat před platbou
+    (mimo tyto soubory).
+28. **NOVÉ (2026-12-06)** Odepření zkušebního období: je výčet v čl. 4.5
+    (jednorázové e-mailové domény, stejná schránka, 3 zkušební období z jedné
+    sítě za 30 dnů, shoda účtu u brokera a historie) dostatečně srozumitelný a
+    odkaz na zásady přiměřený? Aplikace záměrně neříká, která kontrola
+    zasáhla. (Navazuje na otázky 7 a 16.)
+29. **NOVÉ (2026-12-06)** Pseudonymizace otisků podle SDEU C-413/23 P: je
+    klíčovaný HMAC otisk pro držitele klíče osobním údajem (zásady to nyní
+    říkají) a má to dopad na dobu uchování a vyřízení námitky? (Navazuje na
+    otázku 8.)
+30. **NOVÉ (2026-12-06)** Firebase Authentication zpracovává údaje jen v USA:
+    stačí DPF (Google LLC) se SCC jako záložním základem, a to i s ohledem na
+    odvolání Latombe (C-703/25 P)? Dodavatel „Sold through Link, LLC“ na
+    seznamu DPF není; Brevo Inc., Stripe LLC, PostHog, Cloudflare a Databricks
+    ano (stav z ověření 2026-12-06).
+31. **NOVÉ (2026-12-06)** Polymarket: zásady uvádějí adresu peněženky jako
+    údaj předávaný mimo EHP na pokyn uživatele (použitím funkce). Je to
+    dostatečný základ, když Polymarket není v DPF? Je veřejná adresa
+    peněženky osobním údajem?
+32. **NOVÉ (2026-12-06)** Jak dlouho smí zůstat pozvánky do uzavřené bety
+    (e-mailová adresa, stav) a je legitimní zájem správným základem?
+    Provozovatel musí rozhodnout lhůtu.
+
 ## Co musí doplnit provozovatel
 
 Jediný kontrolní seznam. Zástupné značky `[[...]]` v textech se na webu
@@ -511,7 +613,13 @@ body označené BLOKUJE a texty nezkontroluje právník.
 | podmínky | 4.1 | adresa stránky s ceníkem po jejím zveřejnění |
 | podmínky | 4.3 | rozhodnutí: zkušební období zůstává bez karty (jinak přepsat) |
 | podmínky | 4.5 | právník: antiabuzivní odepření zkušebního období |
-| podmínky, zásady | 5.1; zásady 4 | přesný název a sídlo prodávajícího subjektu Stripe/Link (z podmínek pro kupující na platební stránce) (**BLOKUJE**) |
+| podmínky, zásady | 5.1; zásady 4 | sídlo společnosti Sold through Link, LLC (z podmínek pro kupující na platební stránce); název už je doplněn (**BLOKUJE**) |
+| podmínky | 6.2 | ověřit, že tlačítko „Odstoupit od smlouvy“ a potvrzovací e-mail jsou nasazeny (od 1. 1. 2027); do té doby text neplatí |
+| podmínky | 6.6 | právník: zakládá změna tarifu novou lhůtu pro odstoupení (otázka 25) |
+| zásady | 4 | rozhodnout region pro provozní záznamy (Cloud Logging) a pro Secret Manager (dnes globální umístění, dvě značky v řádku Google) |
+| zásady | 4 | právník: základ předání adresy peněženky Polymarketu mimo EHP (otázka 31) |
+| zásady | 6 | po nasazení úklidu ověřit automatické odstranění neověřených účtů Firebase po 30 dnech |
+| zásady | 6 | rozhodnout dobu uchování pozvánek do uzavřené bety (otázka 32) |
 | podmínky | 4a | právník: celý nový čl. 4a (doporučovací program); rozhodnout: odměna při vrácení první platby (4a.3), kalendářní nebo klouzavý rok limitu (4a.5, doplní W3-a1), jak se program mění a ukončuje (4a.8); body 11 a–e |
 | podmínky | 6 | právník: otázky (a)–(e); ověřit znění poučení a formuláře a § 1832 OZ |
 | podmínky | 11 | právník: ustanovení o licenci (§ 2358 a násl. OZ) a § 66 autorského zákona |
@@ -535,9 +643,13 @@ body označené BLOKUJE a texty nezkontroluje právník.
 
 ### B. Další otevřené položky (mimo značky)
 
-- **Tlačítko pro odstoupení (čl. 11a směrnice 2011/83/EU).** Zatím
-  nepostaveno; později. Ověřit s právníkem datum závaznosti (otázka 6) a pak ho
-  doplnit do aplikace a do poučení.
+- **Tlačítko pro odstoupení (čl. 11a směrnice 2011/83/EU, § 1830a OZ, od 1. 1.
+  2027).** Texty ho od 2026-12-06 slibují (tlačítko „Odstoupit od smlouvy“,
+  formulář, „Potvrdit odstoupení od smlouvy“, potvrzení e-mailem s obsahem,
+  datem a časem), **aplikace ho ale zatím nemá**; musí být nasazeno nejpozději
+  1. 1. 2027, jinak se sliby v čl. 6.2 musí zmírnit (značka v textu). Také
+  ceník musí před platbou ukázat automatické obnovení a podmínky (mimo tyto
+  soubory).
 - **Identifikace provozovatele v patičce webu.** Dnes je v patičce jen e-mail;
   jméno, IČO a adresa jsou jen v podmínkách. Změna UI později.
 - **Označení tlačítka závazné objednávky** na platební stránce Stripe

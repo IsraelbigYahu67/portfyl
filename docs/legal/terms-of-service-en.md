@@ -28,9 +28,13 @@ creates an account in the Service (the "**User**", "**you**"). By
 registering, you confirm that you have read and accept them.
 
 You conclude the contract for the Service, including the paid plans, with the
-Operator. Payments for paid plans are accepted, and receipts for them issued,
-by the Payment Partner (Section 5.1). You can exercise your right of
-withdrawal under Section 6 towards the Operator.
+Operator; the Operator is your seller. Payments for paid plans are collected,
+tax is handled and receipts for them are issued by the Payment Partner
+(Section 5.1), which acts only as payment partner and *merchant of record*,
+**not as the seller**. The Operator is responsible for the Service, for
+defects, and for withdrawal under Section 6; you can exercise your right of
+withdrawal towards the Operator and also through the Payment Partner's
+support.
 
 ## 2. What the Service is – and what it is not
 
@@ -107,9 +111,10 @@ where applicable.
 
 4.2 Paid plans are paid **monthly**.
 
-4.3 A new account may try the **Pro** plan once **free of charge**. The
-length of the trial is shown at registration (currently 10 days). No payment
-card is needed and nothing is charged automatically. When the trial ends, the
+4.3 A new account gets a **free** trial of the **Pro** plan; there is one
+trial per person (Section 4.5). The length of the trial is shown at
+registration (currently 10 days). No payment card is needed and nothing is
+charged automatically. When the trial ends, the
 account **switches to the Free plan** unless you explicitly order a
 subscription. A trial never turns into a paid subscription by itself, and your
 data is not deleted when it ends.
@@ -120,13 +125,29 @@ charge.]]`
 4.4 When you move to a lower plan or to Free, your data is kept; features
 beyond the new plan simply become unavailable.
 
-4.5 **One trial per person.** The trial may be withheld at registration, or
-ended early, when the same e-mail mailbox, network address, broker account or
-transaction history already had a trial in another Portfyl account. The
-account itself is not affected: it stays on the Free plan and you can order a
-paid plan at any time. We do not say which of these signals applied.
-`[[LAWYER: is withholding or ending a trial on these signals compatible with
-consumer law and with the landing claim "every new account gets 10 days"?]]`
+4.5 **One trial per person.** We withhold the trial, or end it early, only in
+these cases:
+
+- (a) **at registration:** the same e-mail mailbox already had a trial (e-mail
+  addresses are compared without upper/lower case, without a `+tag` part and,
+  for Gmail, without dots); the e-mail domain is on a list of disposable
+  e-mail domains; or three accounts with a trial have already been registered
+  from the same network (IP) address in the last 30 days;
+- (b) **after a broker import or sync:** the same broker account or the same
+  transaction history was already used for a trial by another Portfyl account;
+  the trial then ends early.
+
+Deleting an account and registering again does not renew the trial. The
+account itself is not affected: it stays on the Free plan, your data is kept
+and you can order a paid plan at any time. The Service shows that the trial
+was withheld or ended early; in case (b) it also shows the reason, in case (a)
+we do not say which reason applied. We compare keyed (pseudonymised)
+fingerprints, not the raw data; details, retention and how to object or ask
+for erasure are in the [Privacy Policy](privacy-policy-en.md), Sections 2, 6
+and 7. If you think this is a mistake (for example a shared network), write to
+support@portfyl.com. `[[LAWYER: is withholding or ending a trial on these
+signals compatible with consumer law and with the landing claim "every new
+account gets 10 days"?]]`
 
 4.6 After the trial, or on the Free plan, your data is kept. Items beyond the
 Free limits become read-only (as in 4.4) until you subscribe or remove them.
@@ -189,19 +210,26 @@ already arisen; not decided yet.]]`
 
 ## 5. Payments and subscriptions
 
-5.1 Payments for paid plans are processed and accepted, as the seller
-(*Merchant of Record*), by a Stripe group company trading under the **Link**
-brand (the Stripe Managed Payments service), `[[TODO: exact name and address
-of the selling Stripe/Link entity as shown in the buyer terms at checkout]]`
-(the "**Payment Partner**"). The Payment Partner issues receipts, handles
-VAT, payment support and payment disputes under its buyer terms, which you
-will see at checkout; it may also carry out refunds (Section 6.4). The
-Operator provides the content and delivery of the Service. The charge appears
-on your statement as `LINK.COM* PORTFYL`. The Operator never sees your card
-details.
+5.1 **Who is the seller and who takes the payment.** The seller and your
+contracting party is the Operator (Section 1). Payments for paid plans are
+processed and collected, as payment partner and *merchant of record*, by
+**Sold through Link, LLC**, an affiliate of Stripe that provides the service
+under the **Link** brand (Stripe Managed Payments) `[[TODO: address / seat of
+Sold through Link, LLC and contact as shown in the buyer terms at checkout]]`
+(the "**Payment Partner**"). The Payment Partner collects the payment, handles
+tax and issues receipts for the payment. It is **not the seller** and does not
+become a party to the contract for the Service. It handles payment questions
+and payment disputes under its buyer terms, which you will see at checkout; it
+may also carry out refunds (Section 6.4). **The Operator is responsible for the
+Service, its content, defects and withdrawal.** The charge appears on your
+statement as `LINK.COM* PORTFYL`. The Operator never sees your card details.
 
-5.2 Subscriptions **renew automatically** for another month until
-cancelled. The price for the next month is charged at its start.
+5.2 **Automatic renewal.** A paid subscription is concluded for an indefinite
+period with a **monthly** billing period and **renews automatically** for
+another month at the same price (Section 5.4) until you cancel it. The price
+for the next month is charged at its start. You can cancel at any time
+(Section 5.3); cancellation takes effect at the end of the month already paid
+for, and nothing is charged after that.
 
 5.3 You can cancel at any time in your account settings or on the Link
 website (link.com), where you manage your orders; the link is also in your
@@ -232,23 +260,48 @@ you can subscribe again at any time.
 
 ## 6. Right of withdrawal (consumers)
 
-6.1 **Right of withdrawal.** You have the right to withdraw from this contract
-within 14 days without giving any reason. The withdrawal period expires 14
-days after the day following the day the contract is concluded. The contract
-is concluded by your **first order of a paid subscription**; the period does not
-start at registration or during the free trial. You have this right **only
-once** per subscription contract; an automatic monthly renewal does not start
-a new withdrawal period.
+6.1 **Right of withdrawal.** If you are a consumer, you have the right to
+withdraw from the contract for a paid subscription within 14 days without
+giving any reason. The period runs from the day the contract is concluded,
+that is the day of your first paid order (confirmed by payment); registration
+or the free trial does not start it. The period **ends at the end of the 14th
+day after the day the contract was concluded, at 24:00 Europe/Prague time**. If
+that day is a Saturday, Sunday or public holiday, the period ends at the end of
+the next working day.
 
-6.2 **How to withdraw.** You may withdraw from this contract by any clear
-statement addressed to the Operator (Jakub Zoubek, Brusinková 1983, 252 28
-Černošice, Czech Republic, support@portfyl.com), for example by letter or
-e-mail. You may use the model withdrawal form attached to these terms, but it
-is not obligatory. You may also withdraw by **deleting your workspace** in
-your account settings within the 14 days (Section 8.3); such deletion counts as
-withdrawal from the contract. To meet the withdrawal deadline, it is
-sufficient that you send your withdrawal before the period expires. We will
-confirm receipt of your withdrawal by e-mail.
+**Consent to an immediate start does not remove the right.** When you order,
+we ask for your express consent for the Service to start at once (we provide
+the paid service before the period ends only at your express request,
+Section 1824a(3) of the Czech Civil Code). This consent does **not** remove the
+right to withdraw from a monthly subscription: the right would be lost only
+once the service has been fully performed (Section 1837(a) of the Civil Code),
+which does not happen within 14 days for a subscription of indefinite duration.
+
+6.2 **How to withdraw.** You may withdraw in any of these ways:
+
+- **with the button in the Service:** from **1 January 2027** the Service has,
+  throughout the period, a button **"Withdraw from contract"**
+  ("Odstoupit od smlouvy"). After using it you fill in (or confirm the
+  pre-filled) name, contract details and e-mail address for the confirmation,
+  and send the withdrawal with the button **"Confirm withdrawal from
+  contract"** ("Potvrdit odstoupení od smlouvy"). Without undue delay we send
+  a confirmation of receipt to that e-mail address, including the content of
+  the withdrawal and the date and time it was sent (Section 1830a of the Civil
+  Code, Act No. 159/2026 Coll.). `[[VERIFY: the button and the confirmation
+  e-mail are being built; before publication check that this text matches what
+  is deployed]]`
+- **by any clear statement addressed to the Operator** (Jakub Zoubek,
+  Brusinková 1983, 252 28 Černošice, Czech Republic, support@portfyl.com), for
+  example by letter or e-mail; you may use the model withdrawal form attached
+  to these terms, but it is not obligatory;
+- **through the Payment Partner's customer support** (link.com); the period is
+  preserved even if you submit the withdrawal there (Section 6.4);
+- **by deleting your workspace** in your account settings (Section 8.3) within
+  the period in Section 6.1; such deletion counts as withdrawal from the
+  contract.
+
+To meet the deadline, it is sufficient that you send your withdrawal before the
+period expires. We will confirm receipt of your withdrawal by e-mail.
 
 6.3 **Effects of withdrawal: full refund.** If you withdraw from this contract,
 we will reimburse to you without undue delay, and at the latest within 14 days
@@ -263,11 +316,15 @@ will not incur any fees as a result. On withdrawal the subscription ends and
 the account moves to the Free plan (your data is kept, as in Section 4.4),
 unless you deleted the workspace.
 
-6.4 **Who pays the refund.** The payment was accepted through the Payment
-Partner, so the Operator makes the refund through the Payment Partner, or the
-Payment Partner makes it directly; you may also ask the Payment Partner's
-support (link.com). This does not affect your right of withdrawal under this
-Section or your rights for defects under Section 7. The Payment Partner's
+6.4 **Whom to address the withdrawal to and who pays the refund.** The seller
+is the Operator, which is therefore responsible for handling the withdrawal;
+you can send it to the Operator, or also submit it through the Payment
+Partner's support (link.com). The Operator accepts the withdrawal even when
+the Payment Partner records it first, and the period is preserved by sending
+it to either of them. The payment was accepted through the Payment Partner, so
+the Operator makes the refund through the Payment Partner, or the Payment
+Partner makes it directly. This does not affect your right of withdrawal under
+this Section or your rights for defects under Section 7. The Payment Partner's
 terms on refunds may be more favourable to you than this Section.
 
 6.5 **After the 14 days.** After the period in Section 6.1 has expired, when you
@@ -277,21 +334,30 @@ is not refunded; you can cancel the subscription so that it runs to the end of
 the paid period. This does not affect your rights for defects (Section 7) or
 other statutory consumer rights.
 
-`[[LAWYER: open questions (not to be resolved without a lawyer): (a) who is
-the "trader" towards the consumer under the Merchant of Record model – the
-Payment Partner or the Operator – and therefore against whom withdrawal is
-exercised, who meets the information duties under Directive 2011/83/EU and who
-confirms the withdrawal on a durable medium; (b) whether the paid subscription
-is a "service" (Article 16(a) of the Directive, proportionate payment) or
-"digital content" (Article 16(m)); the press release in case C-234/25 Sky
-Österreich (9 July 2026) speaks of a service, the full judgment has not been
-read; (c) whether an in-app tick box before the redirect to Stripe is enough
-for the express request for immediate start (Article 8(8) of the Directive);
-(d) whether deleting the workspace is a withdrawal and whether a record of the
-withdrawal and payment must be kept; (e) whether the withdrawal function
-(button) under Article 11a of Directive 2011/83/EU (inserted by Directive (EU)
-2023/2673; Section 1830a of the Civil Code, in the Czech Republic reportedly
-from 1 January 2027) is already mandatory; see notes.]]`
+6.6 **Renewal and a new order.** An automatic monthly renewal of the same
+subscription does not start a new withdrawal period. If you order a paid plan
+again after the previous subscription has ended, that is a new contract and the
+period in Section 6.1 runs again. A scheduled plan change at the end of a
+period (for example from Investor to Pro)
+`[[LAWYER: does a plan change, especially a price increase, create a new
+contract and a new period? Until decided it is assumed not.]]`
+
+`[[LAWYER: open questions (not to be resolved without a lawyer): (a) confirm
+that under the Stripe Managed Payments terms (Link is merchant of record, not
+the seller) the Operator is the seller towards the consumer and that the
+consumer gets the identity of both; who sends the confirmation of the contract
+on a durable medium (Article 8(7) of Directive 2011/83/EU) and how Link
+support passes withdrawals on to the Operator; (b) whether the paid
+subscription is a "service" (Article 16(a) of the Directive, proportionate
+payment) or "digital content" (Article 16(m)); the press release in case
+C-234/25 Sky Österreich (9 July 2026) speaks of a service, the full judgment
+has not been read; (c) whether an in-app tick box before the redirect to
+Stripe is enough for the express request for immediate start (Article 8(8) of
+the Directive); (d) whether deleting the workspace is a withdrawal and whether
+a record of the withdrawal and payment must be kept; (e) shifting the end of
+the period over a weekend or holiday (Section 607 of the Civil Code,
+Regulation 1182/71) and the time zone for consumers outside the Czech
+Republic.]]`
 `[[VERIFY: wording of the notice and form against the current Government
 Regulation No. 29/2023 Coll. as amended by No. 66/2026 Coll., and Section 1832
 of the Civil Code (refund period).]]`
@@ -344,9 +410,9 @@ settings. **Deletion is immediate and irreversible:** once confirmed (by
 typing the workspace name and re-authenticating), your data is removed and
 cannot be restored. **Please export your data first (Section 8.2).** Deleting a
 workspace with an active subscription ends the subscription immediately. If
-you are within 14 days of the order, the deletion counts as withdrawal from
-the contract and we will refund the full price paid (Section 6). After 14 days
-the remaining part of the paid period is not refunded, because you are ending
+you are within the withdrawal period (Section 6.1), the deletion counts as
+withdrawal from the contract and we will refund the full price paid
+(Section 6). After that period the remaining part of the paid period is not refunded, because you are ending
 the contract yourself; this does not affect your rights for defects. If you
 want to use the paid features until the end of the period, cancel the
 subscription first (Section 5.3) and delete the workspace only after it has
@@ -499,7 +565,7 @@ Closing the account means deleting the account and data, which is
 **immediate and irreversible** (Section 8.3); we recommend exporting your
 data first (Section 8.2). If you have a paid subscription, it ends at once
 on deletion; whether the price paid is refunded is governed by Section 8.3
-(within 14 days of the order in full, afterwards not) and Section 6.
+(within the period in Section 6.1 in full, afterwards not) and Section 6.
 
 15.2 We may suspend or close your account if you materially breach these
 terms (especially Section 10) or where security or the law requires it.
@@ -530,8 +596,13 @@ Regulation (EU) 2022/2065 (Digital Services Act), is handled at
 another EU country, you keep the protection of the mandatory laws of your
 country.
 
-17.3 The contract is concluded in Czech or English at your choice. Both
-language versions are equally valid. `[[LAWYER: confirm]]`
+17.3 The contract is concluded in Czech or English at your choice. For
+consumers in the Czech Republic the **Czech version** is binding; in all other
+cases the version you accepted at registration prevails. The app is translated
+into further languages, but these terms exist only in Czech and English: links
+to the terms on the other language versions of the website (for example the
+German one) lead to this English text, and the translation of the interface is
+not a binding version of the terms. `[[LAWYER: confirm]]`
 
 17.4 If any provision of these terms is or becomes invalid or unenforceable,
 the validity of the other provisions is not affected (Section 576 of the Civil

@@ -30,14 +30,15 @@ nejmenovali, protože nám tato povinnost nevzniká. `[[PRÁVNÍK: ověřit]]`
 |---|---|---|
 | **Údaje o účtu** | e-mail, jméno (pokud se přihlásíte přes Google), interní identifikátor účtu, datum ověření e-mailu | od vás při registraci, případně od Googlu při přihlášení přes Google |
 | **Údaje o portfoliu** | názvy portfolií, transakce, tickery, počty kusů, ceny, měny, data, hotovost, dividendy, opce, poznámky | od vás (ruční zadání, import souboru) nebo od vašeho brokera, pokud ho připojíte |
-| **Připojení k brokerům a službám** | šifrované API klíče, stav synchronizace, anonymizovaný otisk čísla účtu u brokera, šifrovaná adresa Discord webhooku | od vás |
+| **Připojení k brokerům a službám** | šifrované API klíče, stav synchronizace, pseudonymizovaný (klíčovaný) otisk čísla účtu u brokera, šifrovaná adresa Discord webhooku | od vás |
 | **Požadavky na brokery** | brokeři, které nás požádáte podporovat (název, který jste napsali), propojení s vaším účtem | od vás |
 | **Údaje o předplatném** | tarif, stav a konec zaplaceného období, příznak zrušení ke konci období, případná naplánovaná změna tarifu, identifikátory zákazníka, předplatného a ceny u Platebního partnera; technické záznamy o oznámeních od Stripe (jen identifikátor a typ události a související objekt, bez jména a e-mailu) | od Platebního partnera; **číslo karty nikdy nedostáváme** a platební doklady sami neukládáme |
 | **Technické a bezpečnostní údaje** | IP adresa, typ prohlížeče, otisky (hashe) přihlašovacích relací, čas posledního přihlášení, bezpečnostní záznamy (audit log), počty použití funkcí | automaticky při používání Služby |
 | **Přihlášená zařízení** | u každé přihlášené relace: typ prohlížeče a operačního systému (z textu user-agent prohlížeče), země (určuje Cloudflare podle vaší IP adresy; **samotnou IP adresu s relací neukládáme**) a čas vytvoření a posledního použití. Používáme je jen k tomu, abychom vám v Nastavení ukázali přihlášená zařízení a e-mailem vás upozornili na přihlášení z neznámého zařízení nebo země | automaticky při přihlášení |
-| **Záznamy proti zneužití zkušebního období** | klíčované otisky (HMAC-SHA256 s tajným klíčem) kanonického e-mailu (malá písmena, bez `+tagu`, u Gmailu bez teček), IP adresy (IPv6 zkrácená na /64), čísel účtů u brokerů a identifikátorů 5 nejstarších importovaných transakcí; značka, že zkušební období nebylo přiznáno. Samotné hodnoty neukládáme | vytváříme je my při registraci a při importu či synchronizaci dat od brokera |
+| **Záznamy proti zneužití zkušebního období** | klíčované otisky (HMAC-SHA256 s tajným klíčem) kanonického e-mailu (malá písmena, bez `+tagu`, u Gmailu bez teček), IP adresy (IPv6 zkrácená na /64), čísel účtů u brokerů a identifikátorů 5 nejstarších importovaných transakcí; značka, že zkušební období nebylo přiznáno. Samotné hodnoty neukládáme; protože klíč držíme my, jde o **pseudonymizované osobní údaje** | vytváříme je my při registraci a při importu či synchronizaci dat od brokera |
 | **Doporučovací program** (návrh, program je vypnutý, dokud ho nezapneme; viz čl. 4a podmínek) | váš osobní doporučovací kód (náhodný řetězec, není odvozen z e-mailu ani z jména); doporučovací kód z odkazu, přes který se zaregistrujete; propojení doporučovatele a pozvaného uživatele (interní identifikátory účtů); stav doporučení a zaznamenaná odměna. Doporučovatel vidí jen souhrnné počty, nikdy identitu pozvaných; pozvaný se o doporučovateli nedozví. `[[PRÁVNÍK: nová kategorie je nerevidovaný návrh; viz poznámky, bod 11.]]` | vytváříme my; doporučovací kód přebíráme z odkazu při registraci |
 | **Záznam o přijetí podmínek** | potvrzení věku alespoň 18 let, verze obchodních podmínek a těchto zásad, které byly při registraci zobrazeny, čas a způsob registrace (e-mailem, nebo přes Google); před ověřením e-mailu je záznam veden pod identifikátorem Firebase (nedokončená registrace, viz čl. 6) | vytváří server při registraci |
+| **Pozvánky do uzavřené bety** | e-mailová adresa pozvaného, stav pozvánky (pozváno, přijato, zrušeno) a časy vytvoření, přijetí a vypršení | vytváříme my při pozvání do uzavřené bety |
 | **Komunikace s podporou** | obsah e-mailů, které nám pošlete | od vás |
 | **Analytika (jen se souhlasem)** | pseudonymní události o používání aplikace – po přihlášení je spojujeme s interním identifikátorem účtu, nikoli s e-mailem ani jménem; viz čl. 8 | automaticky, pouze pokud souhlasíte |
 
@@ -72,8 +73,10 @@ nemá vliv.
 | Správa předplatného a komunikace o něm; přijímání a zpracování oznámení od Stripe o platbách a předplatném | **plnění smlouvy** – čl. 6 odst. 1 písm. b) |
 | Doložení, že jste při registraci potvrdili věk alespoň 18 let a přijali podmínky a že vám byly tyto zásady zpřístupněny | **oprávněný zájem** na prokázání uzavření smlouvy a splnění informační povinnosti – čl. 6 odst. 1 písm. f) `[[PRÁVNÍK: ověřit právní základ]]` |
 | Zasílání transakčních e-mailů k účtu: ověření e-mailu, obnovení hesla, upozornění na změnu hesla a oznámení o smazání účtu (odesíláme je přes dodavatele Brevo, viz čl. 4) | **plnění smlouvy** – čl. 6 odst. 1 písm. b) |
+| Zaslání bezpečnostního e-mailu, když se přihlásíte z nového zařízení nebo z nové země (obsahuje typ zařízení, zemi a čas přihlášení; odesíláme ho přes dodavatele Brevo, viz čl. 4) | **oprávněný zájem** na zabezpečení účtu – čl. 6 odst. 1 písm. f) |
+| Evidence pozvaných e-mailových adres a řízení přístupu do uzavřené bety | **oprávněný zájem** na řízení přístupu do uzavřené bety – čl. 6 odst. 1 písm. f) |
 | Zabezpečení Služby, prevence zneužití, ochrana oddělení dat uživatelů, řešení incidentů, chybové záznamy | **oprávněný zájem** na bezpečném provozu – čl. 6 odst. 1 písm. f) |
-| Nabídnutí jednoho zkušebního období na osobu (rozpoznání, že stejná schránka, síť, účet u brokera nebo historie transakcí už zkušební období měly) | **oprávněný zájem** na ochraně zkušebního období před zneužitím – čl. 6 odst. 1 písm. f) Test vyváženosti máme zpracován a jeho shrnutí vám na požádání poskytneme. `[[PRÁVNÍK: ověřit test vyváženosti; jsou klíčované otisky zde pseudonymizovanými osobními údaji?]]` |
+| Nabídnutí jednoho zkušebního období na osobu (rozpoznání, že stejná schránka, síť, účet u brokera nebo historie transakcí už zkušební období měly) | **oprávněný zájem** na ochraně zkušebního období před zneužitím – čl. 6 odst. 1 písm. f) Test vyváženosti máme zpracován a jeho shrnutí vám na požádání poskytneme. Klíčované otisky považujeme za pseudonymizované osobní údaje (klíč i e-mail držíme my). `[[PRÁVNÍK: ověřit test vyváženosti]]` |
 | Provoz doporučovacího programu: přiřazení doporučovatele, vznik a evidence odměny, souhrnné počty pro doporučovatele | **plnění smlouvy** (podmínky, čl. 4a) – čl. 6 odst. 1 písm. b) `[[PRÁVNÍK: ověřit právní základ, zejména vůči pozvanému, který program sám nevyužívá]]` |
 | Kontrola zneužití doporučovacího programu (doporučení sebe sama, duplicitní účty); používáme k tomu klíčované otisky jako u zkušebního období | **oprávněný zájem** na ochraně programu před zneužitím – čl. 6 odst. 1 písm. f) `[[PRÁVNÍK: rozšířit test vyváženosti na tento účel; OVĚŘIT podle zprávy W3-a1, zda se ukládají nové otisky]]` |
 | Vyřizování reklamací, dotazů a uplatňování práv | **plnění smlouvy** / **právní povinnost** – čl. 6 odst. 1 písm. b) a c) |
@@ -102,21 +105,22 @@ základě smlouvy o zpracování osobních údajů:
 
 | Dodavatel | Co dělá | Kde se data zpracovávají |
 |---|---|---|
-| Google Cloud (Google Cloud EMEA Ltd. / Google LLC) | hosting aplikace (Cloud Run), šifrovací klíče, provozní záznamy, plánované úlohy | EU – Belgie (`europe-west1`); podpora může přistupovat z USA |
-| Google Firebase Authentication | registrace, přihlášení, ověření e-mailu, přihlášení přes Google | EU/USA |
-| Neon Inc. | databáze (PostgreSQL) a zálohy | EU – Frankfurt (AWS `eu-central-1`) `[[OVĚŘIT: před zveřejněním potvrdit region v konzoli Neonu; naposledy ověřeno 2026-09-09]]` |
+| Google Cloud (Google Cloud EMEA Ltd. / Google LLC) | hosting aplikace (Cloud Run), šifrovací klíče (KMS), tajná nastavení aplikace (Secret Manager), provozní záznamy (logy Cloud Run, uchovávané 30 dní a uložené u Googlu), plánované úlohy | aplikace: EU – Belgie (`europe-west1`); šifrovací klíče: EU – Frankfurt (`europe-west3`); provozní záznamy: region `[[ROZHODNOUT: EU region pro logy; dnes výchozí globální umístění, nutno přesunout do regionu EU, nebo to výslovně přiznat]]`; tajná nastavení: region `[[ROZHODNOUT: EU region pro Secret Manager; dnes automatická (globální) replikace]]`; podpora může přistupovat z USA |
+| Google Firebase Authentication | registrace, přihlášení, ověření e-mailu, přihlášení přes Google (e-mail, identifikátor účtu, hash hesla, jméno z účtu Google) | **pouze USA** (Firebase Authentication zpracovává data výhradně v USA); předání se opírá o EU-U.S. Data Privacy Framework (Google LLC) a záložně o standardní smluvní doložky (čl. 5) |
+| Neon, LLC (společnost skupiny Databricks, Inc.) | databáze (PostgreSQL) a zálohy | EU – Frankfurt (AWS `eu-central-1`) `[[OVĚŘIT: před zveřejněním potvrdit region v konzoli Neonu; naposledy ověřeno 2026-09-09]]` |
 | Cloudflare, Inc. | DNS, šifrované spojení (TLS), ochrana proti útokům a kontrola proti robotům při vytvoření nového účtu (Turnstile) `[[PRÁVNÍK: zpracovatel, nebo samostatný správce; DPA]]` | globální síť |
 | PostHog Inc. (PostHog Cloud EU) | analytika používání – **jen pokud udělíte souhlas** | EU – Frankfurt |
-| Brevo (společnost se sídlem ve Francii) `[[DOPLNIT: přesný název a sídlo smluvní strany podle smlouvy s Brevo]]` | odesílání transakčních e-mailů z účtu (ověření e-mailu, obnovení hesla, upozornění na změnu hesla, oznámení o smazání účtu). Brevo dostává e-mailovou adresu příjemce a obsah zprávy (včetně odkazu, data a času události); odkazy v e-mailech vedou přes sledovací doménu Brevo. Pokud odeslání přes Brevo API selže, pošle ověřovací nebo resetovací e-mail Firebase Authentication, který jde rovněž přes Brevo | `[[OVĚŘIT: umístění zpracování, DPA a předání mimo EHP]]` |
+| Brevo (společnost se sídlem ve Francii) `[[DOPLNIT: přesný název a sídlo smluvní strany podle smlouvy s Brevo]]` | odesílání transakčních e-mailů z účtu (ověření e-mailu, obnovení hesla, upozornění na změnu hesla, oznámení o smazání účtu a bezpečnostní e-mail o přihlášení z nového zařízení nebo země, který obsahuje typ zařízení, zemi a čas přihlášení). Brevo dostává e-mailovou adresu příjemce a obsah zprávy (včetně odkazu, data a času události); odkazy v e-mailech vedou přes sledovací doménu Brevo. Pokud odeslání přes Brevo API selže, pošle ověřovací nebo resetovací e-mail Firebase Authentication, který jde rovněž přes Brevo | `[[OVĚŘIT: umístění zpracování, DPA a předání mimo EHP]]` |
 
 **Samostatní správci** – tyto subjekty zpracovávají údaje podle vlastních
 zásad:
 
-- **Platební partner** – společnost ze skupiny Stripe vystupující pod značkou
-  Link (Stripe Managed Payments) `[[DOPLNIT: přesný název a sídlo
-  prodávajícího subjektu]]` – přijímá platby jako prodejce, vystavuje doklady,
-  odvádí DPH a vyřizuje dotazy k platbám, vracení peněz a správu předplatného
-  na webu link.com. **Platebnímu partnerovi (Stripe) předáváme** při zahájení
+- **Platební partner** – Sold through Link, LLC, společnost ze skupiny Stripe
+  vystupující pod značkou Link (Stripe Managed Payments) `[[DOPLNIT: sídlo
+  Sold through Link, LLC]]` – přijímá platby jako *merchant of record* a
+  platební partner (prodávajícím je Provozovatel, ne Platební partner),
+  vystavuje doklady o platbě, řeší daň a vyřizuje dotazy k platbám, vracení
+  peněz a správu předplatného na webu link.com. **Platebnímu partnerovi (Stripe) předáváme** při zahájení
   platby e-mailovou adresu vašeho účtu, identifikátor vašeho pracovního
   prostoru v Portfyl (náhodné UUID, podle kterého platbu přiřadíme k vašemu
   účtu) a zvolený tarif. Údaje o platební kartě zadáváte přímo u něj a my je
@@ -134,17 +138,31 @@ zásad:
   ho sami připojíte; posíláme mu vaše API přihlášení a dostáváme od něj
   údaje o účtu.
 - **Discord** – jen pokud si nastavíte upozornění do Discordu.
-- **Poskytovatelé tržních dat** (např. Yahoo Finance, SEC EDGAR) – dostávají
-  pouze tickery a časová období, ne vaše osobní údaje ani obsah portfolia.
+- **Polymarket** – jen pokud použijete funkci pozic na Polymarketu: jeho
+  veřejnému rozhraní posíláme adresu vaší peněženky (veřejný identifikátor
+  v blockchainu), abychom načetli vaše pozice. Polymarket není na seznamu
+  EU-U.S. Data Privacy Framework; adresu mu posíláme na váš pokyn (použitím
+  funkce). `[[PRÁVNÍK: ověřit základ předání adresy peněženky mimo EHP]]`
+- **Poskytovatelé tržních a instrumentových dat** (např. Yahoo Finance, SEC
+  EDGAR, Alpha Vantage, Shibui Finance a OpenFIGI, které převádí ISIN a burzu na
+  ticker) – dostávají pouze tickery, ISIN nebo označení burzy a časová období;
+  neposíláme jim vaše jméno, e-mail, identifikátor účtu, množství ani ceny,
+  takže jim nepředáváme údaje, které by vás přímo identifikovaly, ani obsah
+  portfolia. Vidí jen IP adresu našeho serveru, ne vaši.
 
 Údaje můžeme předat také orgánům veřejné moci, pokud nám to ukládá zákon.
 
 ## 5. Předávání mimo EU
 
 Někteří dodavatelé (Google, Cloudflare, Neon, PostHog) jsou
-společnosti z USA nebo mají podporu mimo EU. Předávání do USA se opírá o
+společnosti z USA nebo mají podporu mimo EU. **Google Firebase Authentication
+zpracovává údaje o přihlášení (e-mail, identifikátor účtu, hash hesla)
+výhradně v USA**, takže každá registrace a přihlášení je předáním do USA.
+Předávání do USA se opírá o
 rozhodnutí Evropské komise o odpovídající ochraně (**EU-U.S. Data Privacy
-Framework**), pokud je dodavatel certifikován, jinak o **standardní smluvní
+Framework**), pokud je dodavatel certifikován (podle seznamu Google LLC
+včetně Firebase, Cloudflare, Inc., Databricks, Inc. včetně Neon, LLC, PostHog
+Inc., Stripe, LLC a Brevo, Inc.), a záložně nebo jinak o **standardní smluvní
 doložky** schválené Evropskou komisí. `[[PRÁVNÍK: ověřit certifikace a DPA
 každého dodavatele]]` Kopii standardních smluvních doložek vám na žádost
 poskytneme na support@portfyl.com; seznam certifikovaných společností
@@ -163,7 +181,7 @@ zpracovávány mimo Evropský hospodářský prostor.
 | Zálohy databáze | zálohy sloužící k obnovení databáze uchovávají smazaná data nejvýše 7 dní, poté jsou nenávratně přepsána |
 | Provozní záznamy (logy) | 30 dní; neobsahují obsah portfolia ani hesla |
 | Záznamy o přihlašovacích relacích (včetně prohlížeče, systému a země ze seznamu vašich zařízení) | relace končí po 30 dnech, po 14 dnech bez použití nebo odhlášením; záznam se pak smaže po 30 dnech |
-| Záznam o přijetí podmínek | po dobu existence účtu, smaže se s ním. **Nedokončená registrace:** záznam vytvořený před ověřením e-mailu odstraníme nejpozději po 30 dnech. Účet v přihlašovací službě Firebase, který nebyl ověřen ani dokončen, zatím automaticky nemažeme `[[ROZHODNOUT: zavést automatické mazání, nebo do té doby mazat ručně v konzoli Firebase nejpozději po 30 dnech, a text upravit]]` |
+| Záznam o přijetí podmínek | po dobu existence účtu, smaže se s ním. **Nedokončená registrace:** záznam vytvořený před ověřením e-mailu odstraníme nejpozději po 30 dnech. Účet v přihlašovací službě Firebase, který nebyl ověřen ani dokončen, odstraníme automaticky po 30 dnech `[[OVĚŘIT: po nasazení úklidového jobu]]` |
 | Čítače omezení počtu požadavků (klíčovaný otisk, ne samotná IP adresa) | do uplynutí příslušného časového okna (řádově minuty); prošlé záznamy se mažou každou hodinu |
 | Záznamy o využití funkcí (rezervace limitů tarifu) | 90 dní po dokončení nebo uvolnění rezervace; nejpozději se smazáním účtu |
 | Záznamy o doručení upozornění (např. do Discordu) | odeslané nebo definitivně neúspěšné záznamy 90 dní; nejpozději se smazáním účtu |
@@ -172,6 +190,7 @@ zpracovávány mimo Evropský hospodářský prostor.
 | Transakční e-maily (Brevo) | my kopie odeslaných e-mailů neukládáme; doba uchování záznamů o doručení u Brevo `[[OVĚŘIT: doba uchování u Brevo]]` |
 | Bezpečnostní záznamy (audit log) | po dobu existence účtu, smažou se spolu s ním |
 | Požadavky na brokery (názvy brokerů, které nás požádáte podporovat) | po dobu existence účtu, smažou se spolu s ním |
+| Pozvánky do uzavřené bety (e-mailová adresa, stav a časy pozvánky) | nejsou součástí pracovního prostoru a smazáním účtu se nemažou; doba uložení `[[ROZHODNOUT: lhůta]]` |
 | Záznamy o zkušebním období: otisky e-mailu a údajů o brokerovi | 12 měsíců; zůstávají i po smazání účtu, aby stejná osoba nemohla zkušební období opakovat `[[PRÁVNÍK: výmaz podle čl. 17 vs. uchování otisku po smazání]]` |
 | Záznam o zkušebním období: otisk IP adresy | 30 dní |
 | Záznam o zkušebním období pracovního prostoru (začátek, konec, důvod, značka odepření) | smaže se spolu s účtem |
@@ -190,8 +209,8 @@ se odstraní data vašeho pracovního prostoru z databáze (portfolia, transakce
 poznámky, připojení k brokerům, záznam o přijetí podmínek, naše záznamy o
 předplatném, relace a bezpečnostní záznamy) i vaše přihlašovací identita ve
 Firebase. Ze záloh databáze zmizí nejpozději po uplynutí doby uvedené výše.
-Máte-li aktivní předplatné, smazáním se ihned ukončí; v prvních 14 dnech od
-objednávky vám vrátíme celou cenu, později se zbývající část období nevrací
+Máte-li aktivní předplatné, smazáním se ihned ukončí; ve lhůtě pro odstoupení
+(14 dnů, podmínky čl. 6.1) vám vrátíme celou cenu, později se zbývající část období nevrací
 (podmínky, čl. 6 a 8.3).
 
 **Co po smazání zůstává (výjimky z okamžitého výmazu):**
@@ -207,6 +226,8 @@ objednávky vám vrátíme celou cenu, později se zbývající část období n
 - **E-maily u Brevo** – záznamy o doručení podle jeho doby uchování.
 - **Analytický profil v PostHogu**, pokud jste udělili souhlas s analytikou:
   může zůstat až 1 rok.
+- **Pozvánka do uzavřené bety** – e-mailová adresa a stav pozvánky; doba
+  uložení viz tabulka výše.
 - **Komunikace s podporou** – 1 rok od vyřízení.
 - **Provozní záznamy** – 30 dní.
 
@@ -239,7 +260,8 @@ vznést námitku na support@portfyl.com. Zpracování ukončíme, pokud
 neprokážeme závažné oprávněné důvody, které převažují nad vašimi zájmy.
 
 **Otisky proti zneužití zkušebního období.** Otisk je jednosměrný (klíčovaný)
-a z databáze nepoznáme, komu patří. Chcete-li, aby byl váš otisk odstraněn
+a pseudonymizovaný: klíč i e-mail účtu držíme my, takže jde o osobní údaj a
+vztahují se na něj vaše práva. Chcete-li, aby byl váš otisk odstraněn
 (námitka nebo výmaz), napište z e-mailu, kterého se týká (u otisků brokera
 uveďte také daného brokera nebo účet): otisk z uvedeného údaje znovu
 vypočítáme a odpovídající záznam odstraníme. Po odstranění se může stát, že

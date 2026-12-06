@@ -32,14 +32,15 @@ have not appointed a Data Protection Officer because we are not required to.
 |---|---|---|
 | **Account data** | e-mail, name (if you sign in with Google), internal account ID, e-mail verification date | you at registration, or Google if you sign in with Google |
 | **Portfolio data** | portfolio names, transactions, tickers, quantities, prices, currencies, dates, cash, dividends, options, notes | you (manual entry, file import) or your broker if you connect it |
-| **Broker and service connections** | encrypted API keys, sync status, an anonymised fingerprint of your broker account number, encrypted Discord webhook URL | you |
+| **Broker and service connections** | encrypted API keys, sync status, a pseudonymised (keyed) fingerprint of your broker account number, encrypted Discord webhook URL | you |
 | **Broker requests** | brokers you ask us to support (the name you typed), linked to your account | you |
 | **Subscription data** | plan, status and end of the paid period, a flag that the subscription is cancelled at period end, a scheduled plan change if any, customer, subscription and price identifiers at the Payment Partner; technical records of notices from Stripe (only the event identifier and type and the related object, no name or e-mail) | the Payment Partner; **we never receive your card number** and we do not store payment receipts ourselves |
 | **Technical and security data** | IP address, browser type, hashed session tokens, last sign-in time, security records (audit log), feature usage counts | automatically when you use the Service |
 | **Signed-in devices** | for each signed-in session: the browser and operating-system type (from the browser's user-agent text), the country (derived by Cloudflare from your IP address; **the IP address itself is not stored with the session**), and the creation and last-use time. Used only to show you your signed-in devices in Settings and to warn you by e-mail about a sign-in from a device or country we have not seen for your account | automatically when you sign in |
-| **Trial abuse-prevention records** | keyed hashes (HMAC-SHA256 with a secret key) of your canonical e-mail address (lower-case, without a `+tag`, Gmail dots folded), of your IP address (IPv6 reduced to its /64), of your broker account numbers and of the identifiers of your 5 oldest imported transactions; a marker that a trial was withheld. The raw values are not stored | derived by us at registration and when you import or sync broker data |
+| **Trial abuse-prevention records** | keyed hashes (HMAC-SHA256 with a secret key) of your canonical e-mail address (lower-case, without a `+tag`, Gmail dots folded), of your IP address (IPv6 reduced to its /64), of your broker account numbers and of the identifiers of your 5 oldest imported transactions; a marker that a trial was withheld. The raw values are not stored; because we hold the key, these are **pseudonymised personal data** | derived by us at registration and when you import or sync broker data |
 | **Referral program** (draft; the program is off until we switch it on; see Section 4a of the terms) | your personal referral code (a random string, not derived from your e-mail or name); the referral code from the link through which you register; the link between the referrer and the invited user (internal account identifiers); the status of the referral and the recorded reward. The referrer sees only summary counts, never the identity of the invited users; the invited user does not learn who referred them. `[[LAWYER: this new category is an unreviewed draft; see notes, point 11.]]` | created by us; we take the referral code from the link at registration |
 | **Record of acceptance of the terms** | confirmation that you are at least 18, the versions of the terms and of this policy that were shown at registration, the time and the way you registered (by e-mail or with Google); before your e-mail is verified the record is kept under your Firebase identifier (unfinished registration, see Section 6) | created by our server at registration |
+| **Closed-beta invitations** | the invited person's e-mail address, the invitation status (invited, accepted, revoked) and the times of creation, acceptance and expiry | created by us when someone is invited to the closed beta |
 | **Support communication** | the content of e-mails you send us | you |
 | **Analytics (consent only)** | pseudonymous app-usage events – after sign-in we link them to an internal account identifier, not to your e-mail or name; see Section 8 | automatically, only if you consent |
 
@@ -74,8 +75,10 @@ how the Service works.
 | Managing your subscription and communicating about it; receiving and processing Stripe's notices about payments and subscriptions | **performance of a contract** – Art. 6(1)(b) |
 | Proving that at registration you confirmed you are at least 18 and accepted the terms, and that this policy was made available to you | **legitimate interest** in proving that the contract was concluded and the information duty was met – Art. 6(1)(f) `[[LAWYER: verify legal basis]]` |
 | Sending transactional e-mails about your account: e-mail verification, password reset, a notice that your password changed and a notice that your account was deleted (sent through our supplier Brevo, see Section 4) | **performance of a contract** – Art. 6(1)(b) |
+| Sending a security e-mail when you sign in from a new device or country (it contains the device type, the country and the time of the sign-in; sent through our supplier Brevo, see Section 4) | **legitimate interest** in securing your account – Art. 6(1)(f) |
+| Keeping a record of invited e-mail addresses and controlling access to the closed beta | **legitimate interest** in controlling access to the closed beta – Art. 6(1)(f) |
 | Securing the Service, preventing abuse, protecting the separation of users' data, handling incidents, error records | **legitimate interest** in secure operation – Art. 6(1)(f) |
-| Offering one free trial per person (recognising that the same mailbox, network, broker account or transaction history already had one) | **legitimate interest** in protecting the free trial from abuse – Art. 6(1)(f) We have documented a balancing test and will give you a summary on request. `[[LAWYER: verify the balancing test; are keyed hashes pseudonymous personal data here?]]` |
+| Offering one free trial per person (recognising that the same mailbox, network, broker account or transaction history already had one) | **legitimate interest** in protecting the free trial from abuse – Art. 6(1)(f) We have documented a balancing test and will give you a summary on request. We treat the keyed hashes as pseudonymised personal data (we hold both the key and the e-mail). `[[LAWYER: verify the balancing test]]` |
 | Running the referral program: assigning the referrer, the arising and recording of the reward, summary counts for the referrer | **performance of a contract** (terms, Section 4a) – Art. 6(1)(b) `[[LAWYER: verify the legal basis, especially towards the invited user, who does not use the program actively]]` |
 | Checking the referral program for abuse (referring yourself, duplicate accounts); we use keyed hashes as for the trial | **legitimate interest** in protecting the program from abuse – Art. 6(1)(f) `[[LAWYER: extend the balancing test to this purpose; VERIFY from the W3-a1 report whether any new hashes are stored]]` |
 | Handling complaints, questions and requests to exercise your rights | **contract** / **legal obligation** – Art. 6(1)(b) and (c) |
@@ -104,20 +107,21 @@ data processing agreement:
 
 | Supplier | Role | Where data is processed |
 |---|---|---|
-| Google Cloud (Google Cloud EMEA Ltd. / Google LLC) | application hosting (Cloud Run), encryption keys, operational logs, scheduled jobs | EU – Belgium (`europe-west1`); support may access from the US |
-| Google Firebase Authentication | registration, sign-in, e-mail verification, Google sign-in | EU/US |
-| Neon Inc. | database (PostgreSQL) and backups | EU – Frankfurt (AWS `eu-central-1`) `[[VERIFY: confirm the region in the Neon console before publication; last verified 2026-09-09]]` |
+| Google Cloud (Google Cloud EMEA Ltd. / Google LLC) | application hosting (Cloud Run), encryption keys (KMS), application secrets (Secret Manager), operational logs (Cloud Run logs, kept 30 days and stored by Google), scheduled jobs | application: EU – Belgium (`europe-west1`); encryption keys: EU – Frankfurt (`europe-west3`); operational logs: region `[[DECIDE: EU region for logs; today the default global location, either move to an EU region or state it openly]]`; application secrets: region `[[DECIDE: EU region for Secret Manager; today automatic (global) replication]]`; support may access from the US |
+| Google Firebase Authentication | registration, sign-in, e-mail verification, Google sign-in (e-mail, account identifier, password hash, name from the Google account) | **US only** (Firebase Authentication processes data exclusively in the United States); the transfer relies on the EU-U.S. Data Privacy Framework (Google LLC) and, as a fallback, on Standard Contractual Clauses (Section 5) |
+| Neon, LLC (a Databricks, Inc. company) | database (PostgreSQL) and backups | EU – Frankfurt (AWS `eu-central-1`) `[[VERIFY: confirm the region in the Neon console before publication; last verified 2026-09-09]]` |
 | Cloudflare, Inc. | DNS, encrypted connections (TLS), attack protection, and a bot check when a new account is created (Turnstile) `[[LAWYER: processor or independent controller; DPA]]` | global network |
 | PostHog Inc. (PostHog Cloud EU) | usage analytics – **only with your consent** | EU – Frankfurt |
-| Brevo (a company based in France) `[[TODO: exact name and registered office of the contracting entity under the Brevo agreement]]` | sending transactional e-mails from your account (e-mail verification, password reset, password-changed notice, account-deletion notice). Brevo receives the recipient's e-mail address and the content of the message (including a link and the date and time of the event); links in the e-mails go through Brevo's tracking domain. If sending through the Brevo API fails, the verification or reset e-mail is sent by Firebase Authentication, which also goes through Brevo | `[[VERIFY: processing location, DPA and transfers outside the EEA]]` |
+| Brevo (a company based in France) `[[TODO: exact name and registered office of the contracting entity under the Brevo agreement]]` | sending transactional e-mails from your account (e-mail verification, password reset, password-changed notice, account-deletion notice, and a security e-mail about a sign-in from a new device or country, which contains the device type, the country and the time of the sign-in). Brevo receives the recipient's e-mail address and the content of the message (including a link and the date and time of the event); links in the e-mails go through Brevo's tracking domain. If sending through the Brevo API fails, the verification or reset e-mail is sent by Firebase Authentication, which also goes through Brevo | `[[VERIFY: processing location, DPA and transfers outside the EEA]]` |
 
 **Independent controllers** – these process data under their own policies:
 
-- **Payment Partner** – a Stripe group company trading under the Link brand
-  (Stripe Managed Payments) `[[TODO: exact name and address of the selling
-  entity]]` – accepts payments as the seller, issues receipts, handles VAT and
-  deals with payment support, refunds and subscription management on
-  link.com. **We send the Payment Partner (Stripe)**, when a payment is
+- **Payment Partner** – Sold through Link, LLC, a Stripe group company trading
+  under the Link brand (Stripe Managed Payments) `[[TODO: address of Sold
+  through Link, LLC]]` – accepts payments as *merchant of record* and payment
+  partner (the seller is the Operator, not the Payment Partner), issues
+  receipts for the payment, handles tax and deals with payment questions,
+  refunds and subscription management on link.com. **We send the Payment Partner (Stripe)**, when a payment is
   started, the e-mail address of your account, the identifier of your
   workspace in Portfyl (a random UUID we use to match the payment to your
   account) and the plan you chose. You enter your card details directly with
@@ -134,18 +138,33 @@ data processing agreement:
 - **Your broker** (e.g. Trading 212, Interactive Brokers, eToro) – only if you
   connect it; we send it your API credentials and receive your account data.
 - **Discord** – only if you set up Discord notifications.
-- **Market-data providers** (e.g. Yahoo Finance, SEC EDGAR) – receive only
-  tickers and date ranges, never your personal data or portfolio contents.
+- **Polymarket** – only if you use the Polymarket positions feature: we send
+  its public interface the address of your wallet (a public blockchain
+  identifier) to load your positions. Polymarket is not on the EU-U.S. Data
+  Privacy Framework list; we send it the address on your instruction (by using
+  the feature). `[[LAWYER: verify the basis for transferring the wallet address
+  outside the EEA]]`
+- **Market and instrument data providers** (e.g. Yahoo Finance, SEC EDGAR,
+  Alpha Vantage, Shibui Finance and OpenFIGI, which converts an ISIN and
+  exchange into a ticker) – receive only tickers, ISINs or exchange
+  identifiers and date ranges; we do not send them your name, e-mail, account
+  identifier, quantities or prices, so we pass on nothing that identifies you
+  directly and no portfolio contents. They see only the IP address of our
+  server, not yours.
 
 We may also disclose data to public authorities where the law requires it.
 
 ## 5. Transfers outside the EU
 
 Some suppliers (Google, Cloudflare, Neon, PostHog) are US companies or
-provide support from outside the EU. Transfers to the US rely on the European
-Commission's adequacy decision (**EU-U.S. Data Privacy Framework**) where the
-supplier is certified, and otherwise on the Commission's **Standard
-Contractual Clauses**. `[[LAWYER: verify each supplier's certification and
+provide support from outside the EU. **Google Firebase Authentication
+processes sign-in data (e-mail, account identifier, password hash) exclusively
+in the United States**, so every registration and sign-in is a transfer to the
+US. Transfers to the US rely on the European Commission's adequacy decision
+(**EU-U.S. Data Privacy Framework**) where the supplier is certified (per the
+list: Google LLC including Firebase, Cloudflare, Inc., Databricks, Inc.
+including Neon, LLC, PostHog Inc., Stripe, LLC and Brevo, Inc.), and as a
+fallback or otherwise on the Commission's **Standard Contractual Clauses**. `[[LAWYER: verify each supplier's certification and
 DPA]]` We will provide a copy of the Standard Contractual Clauses on request
 at support@portfyl.com; the list of EU-U.S. Data Privacy Framework certified
 companies is at https://www.dataprivacyframework.gov.
@@ -163,7 +182,7 @@ what safeguards, data may be processed outside the European Economic Area.
 | Database backups | the backups used to recover the database keep deleted data for at most 7 days, after which it is irreversibly overwritten |
 | Operational logs | 30 days; they contain no portfolio content or passwords |
 | Session records (including the browser, system and country shown in your device list) | a session ends after 30 days, or after 14 days without use, or when you sign out; the record is then deleted after 30 days |
-| Record of acceptance of the terms | while your account exists; deleted with it. **Unfinished registration:** a record created before your e-mail is verified is removed after 30 days at the latest. A Firebase sign-in account that was neither verified nor completed is not yet removed automatically `[[DECIDE: introduce automatic removal, or until then delete manually in the Firebase console within 30 days, and adjust this text]]` |
+| Record of acceptance of the terms | while your account exists; deleted with it. **Unfinished registration:** a record created before your e-mail is verified is removed after 30 days at the latest. A Firebase sign-in account that was neither verified nor completed is removed automatically after 30 days `[[VERIFY: after the clean-up job is deployed]]` |
 | Request rate-limit counters (a keyed digest, not the IP address itself) | until the relevant time window ends (minutes); expired records are removed hourly |
 | Feature-usage records (plan-limit reservations) | 90 days after they are completed or released; at the latest when your account is deleted |
 | Notification delivery records (e.g. to Discord) | sent or finally failed records 90 days; at the latest when your account is deleted |
@@ -172,6 +191,7 @@ what safeguards, data may be processed outside the European Economic Area.
 | Transactional e-mails (Brevo) | we do not store copies of sent e-mails; Brevo's retention of delivery records `[[VERIFY: retention at Brevo]]` |
 | Security records (audit log) | while your account exists; deleted with it |
 | Broker requests (the broker names you ask us to support) | while your account exists; deleted together with your account |
+| Closed-beta invitations (e-mail address, status and times of the invitation) | not part of the workspace and not deleted when an account is deleted; retention `[[DECIDE: period]]` |
 | Trial records: hashes of e-mail address and broker data | 12 months, and they are kept after account deletion so the same person cannot repeat the trial `[[LAWYER: Art. 17 erasure vs. keeping the hash after deletion]]` |
 | Trial record: hash of the IP address | 30 days |
 | Trial record of the workspace (start, end, reason, withheld marker) | deleted with the account |
@@ -191,8 +211,9 @@ notes, broker connections, the record of acceptance of the terms, our
 subscription records, sessions and security records), and so is your sign-in
 identity in Firebase. It disappears from backups no later than the period
 stated above. If you have an active subscription, deletion ends it at once;
-within the first 14 days of the order we refund the full price, later the
-remaining part of the period is not refunded (the terms, Sections 6 and 8.3).
+within the withdrawal period (14 days, conditions in Section 6.1 of the
+terms) we refund the full price, later the remaining part of the period is
+not refunded (the terms, Sections 6 and 8.3).
 
 **What remains after deletion (exceptions to immediate erasure):**
 
@@ -208,6 +229,8 @@ remaining part of the period is not refunded (the terms, Sections 6 and 8.3).
 - **E-mails at Brevo** – delivery records for as long as Brevo keeps them.
 - **The analytics profile in PostHog**, if you gave consent to analytics: it
   may remain for up to 1 year.
+- **Closed-beta invitation** – the e-mail address and the status of the
+  invitation; retention see the table above.
 - **Support communication** – 1 year after resolution.
 - **Operational logs** – 30 days.
 
@@ -239,8 +262,10 @@ protection of legal claims, the trial abuse-prevention records above and the
 abuse checks of the referral program). We will stop that processing unless we show
 compelling legitimate grounds that override your interests.
 
-**Trial abuse-prevention records.** A hash is one-way (keyed) and we cannot tell
-from the database whom it belongs to. If you want your hash removed (objection
+**Trial abuse-prevention records.** A hash is one-way (keyed), so it does not
+show whom it belongs to by itself; because we hold the key and the e-mail
+address, we can recompute it, and it therefore remains pseudonymised personal
+data. If you want your hash removed (objection
 or erasure), write from the e-mail address concerned (for broker hashes also
 name the broker or account): we will recompute the hash from that value and
 remove the matching record. After removal, a repeated trial may no longer be
