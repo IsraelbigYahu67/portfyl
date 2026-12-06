@@ -27,9 +27,12 @@ založí účet (dále jen „**Uživatel**“, „**vy**“). Registrací potvr
 jste si podmínky přečetli a souhlasíte s nimi.
 
 Smlouvu o užívání Služby, včetně placených tarifů, uzavíráte s
-Provozovatelem. Platby za placené tarify přijímá a doklady k nim vystavuje
-Platební partner (čl. 5.1). Odstoupení od smlouvy podle čl. 6 můžete uplatnit
-vůči Provozovateli.
+Provozovatelem; Provozovatel je vůči vám prodávajícím. Platby za placené
+tarify vybírá, daň řeší a doklady k nim vystavuje Platební partner (čl. 5.1),
+který je jen platebním partnerem a *merchant of record*, **nikoli
+prodávajícím**. Za Službu, její vady a za odstoupení od smlouvy podle čl. 6
+odpovídá Provozovatel; odstoupení můžete uplatnit vůči Provozovateli i přes
+podporu Platebního partnera.
 
 ## 2. Co Služba je – a co není
 
@@ -104,9 +107,10 @@ včetně DPH, pokud se uplatní.
 
 4.2 Placené tarify se platí **měsíčně**.
 
-4.3 Nový účet může tarif **Pro** jednou vyzkoušet **zdarma**. Délka
-zkušebního období se zobrazí při registraci (nyní 10 dní). Platební karta není
-potřeba a nic se automaticky neúčtuje. Po skončení zkušebního období se účet
+4.3 Nový účet dostane **zdarma** zkušební období s tarifem **Pro**; jedno
+zkušební období je na jednu osobu (čl. 4.5). Délka zkušebního období se zobrazí
+při registraci (nyní 10 dní). Platební karta není potřeba a nic se automaticky
+neúčtuje. Po skončení zkušebního období se účet
 **přepne na tarif Free**, pokud si předplatné výslovně neobjednáte. Zkušební
 období se samo nemění v placené předplatné a vaše data se jeho skončením
 nemažou.
@@ -117,12 +121,28 @@ Uživatele před prvním stržením upozornit.]]`
 4.4 Při přechodu na nižší tarif nebo Free zůstanou vaše data zachována; funkce
 nad rámec nového tarifu pouze přestanou být dostupné.
 
-4.5 **Jedno zkušební období na osobu.** Zkušební období nemusíme při
-registraci přiznat, nebo ho můžeme předčasně ukončit, pokud už stejnou
-e-mailovou schránku, síťovou adresu, účet u brokera nebo stejnou historii
-transakcí použil jiný účet Portfyl. Samotný účet tím není dotčen: zůstává na
-tarifu Free a placený tarif si můžete objednat kdykoli. Neuvádíme, který z
-těchto signálů se uplatnil. `[[PRÁVNÍK: je odepření nebo ukončení zkušebního
+4.5 **Jedno zkušební období na osobu.** Zkušební období nepřiznáme, nebo ho
+předčasně ukončíme, jen v těchto případech:
+
+- (a) **při registraci:** stejná e-mailová schránka už zkušební období měla
+  (e-mail se porovnává bez rozlišení velkých a malých písmen, bez části
+  `+tag` a u Gmailu bez teček); e-mailová adresa patří do seznamu
+  jednorázových e-mailových domén; nebo se ze stejné síťové (IP) adresy v
+  posledních 30 dnech už zaregistrovaly tři účty se zkušebním obdobím;
+- (b) **po importu nebo synchronizaci dat od brokera:** stejný účet u brokera
+  nebo stejnou historii transakcí už využil jiný účet Portfyl; zkušební
+  období pak skončí dříve.
+
+Zkušební období se neobnoví ani smazáním účtu a novou registrací. Samotný účet
+tím není dotčen: zůstává na tarifu Free, data zůstanou zachována a placený
+tarif si můžete objednat kdykoli. Ve Službě se zobrazí, že zkušební období
+nebylo přiznáno nebo skončilo dříve; u případu (b) uvedeme i důvod, u případu
+(a) neuvádíme, který z důvodů se uplatnil. Porovnáváme klíčované
+(pseudonymizované) otisky, ne samotné údaje; podrobnosti, doba uložení a
+postup pro námitku nebo výmaz jsou v
+[Zásadách ochrany osobních údajů](zasady-ochrany-osobnich-udaju-cs.md), čl. 2,
+6 a 7. Pokud se domníváte, že jde o omyl (např. sdílená síť), napište na
+support@portfyl.com. `[[PRÁVNÍK: je odepření nebo ukončení zkušebního
 období na základě těchto signálů v souladu se spotřebitelským právem a s tvrzením
 na úvodní stránce „každý nový účet dostane 10 dní“?]]`
 
@@ -186,19 +206,26 @@ nebo ukončit. `[[PRÁVNÍK: jak se změna programu oznamuje, zda se na ni vztah
 
 ## 5. Platby a předplatné
 
-5.1 Platby za placené tarify zpracovává a jako prodejce (tzv. *Merchant of
-Record*) je přijímá společnost ze skupiny Stripe, která vystupuje pod značkou
-**Link** (služba Stripe Managed Payments), `[[DOPLNIT: přesný název a sídlo
-prodávajícího subjektu Stripe/Link podle podmínek zobrazených na platební
-stránce]]` (dále jen „**Platební partner**“). Platební partner vystavuje
-doklady, odvádí DPH a vyřizuje dotazy k platbám a reklamace plateb podle
-svých podmínek pro kupující, se kterými se seznámíte při platbě; vracení
-peněz může provést i on (čl. 6.4). Obsah a poskytování Služby zajišťuje
-Provozovatel. Na výpisu z účtu se platba zobrazí jako `LINK.COM* PORTFYL`.
-Údaje o vaší platební kartě Provozovatel nikdy nevidí.
+5.1 **Kdo je prodávající a kdo přijímá platbu.** Prodávajícím a vaším
+smluvním partnerem je Provozovatel (čl. 1). Platby za placené tarify
+zpracovává a přijímá jako platební partner a tzv. *merchant of record*
+společnost **Sold through Link, LLC**, přidružená společnost Stripe, která
+službu poskytuje pod značkou **Link** (Stripe Managed Payments)
+`[[DOPLNIT: sídlo / adresa Sold through Link, LLC a kontakt podle podmínek pro
+kupující zobrazených na platební stránce]]` (dále jen „**Platební partner**“).
+Platební partner platbu vybírá, zajišťuje daňové náležitosti a vystavuje
+doklady o platbě. **Není prodávajícím** a smluvní stranou smlouvy o užívání
+Služby se nestává. Dotazy k platbám a platební spory vyřizuje podle svých
+podmínek pro kupující, se kterými se seznámíte při platbě; vrácení peněz může
+provést i on (čl. 6.4). **Za Službu, její obsah, vady a za odstoupení od
+smlouvy odpovídá Provozovatel.** Na výpisu z účtu se platba zobrazí jako
+`LINK.COM* PORTFYL`. Údaje o vaší platební kartě Provozovatel nikdy nevidí.
 
-5.2 Předplatné se **automaticky obnovuje** na další měsíc, dokud ho
-nezrušíte. Cena za další měsíc se strhne na jeho začátku.
+5.2 **Automatické obnovení.** Placené předplatné se sjednává na dobu neurčitou
+s **měsíčním** zúčtovacím obdobím a **automaticky se obnovuje** na další měsíc
+za stejnou cenu (čl. 5.4), dokud ho nezrušíte. Cena za další měsíc se strhne na
+jeho začátku. Předplatné můžete kdykoli zrušit (čl. 5.3); zrušení se projeví ke
+konci již zaplaceného měsíce a poté se už nic neúčtuje.
 
 5.3 Předplatné můžete kdykoli zrušit v nastavení účtu nebo na webu Link
 (link.com), kde spravujete své objednávky; odkaz najdete i v potvrzení o
@@ -228,23 +255,43 @@ můžete kdykoli objednat znovu.
 
 ## 6. Odstoupení od smlouvy (pro spotřebitele)
 
-6.1 **Právo odstoupit od smlouvy.** Do 14 dnů máte právo odstoupit od této
-smlouvy bez udání důvodu. Lhůta pro odstoupení od smlouvy končí uplynutím 14
-dnů ode dne následujícího po dni uzavření smlouvy. Smlouvou se rozumí vaše
-**první objednávka placeného předplatného**; lhůta nezačíná běžet registrací
-ani zkušebním obdobím zdarma. Toto právo máte k jedné smlouvě o předplatném
-**jen jednou**; automatické obnovení předplatného na další měsíc novou lhůtu
-nezakládá.
+6.1 **Právo odstoupit od smlouvy.** Jste-li spotřebitel, máte právo odstoupit
+od smlouvy o placeném předplatném do 14 dnů bez udání důvodu. Lhůta běží ode
+dne uzavření smlouvy, tedy ode dne vaší první placené objednávky (potvrzené
+zaplacením); registrace ani zkušební období zdarma ji nespouštějí. Lhůta
+**končí uplynutím 14. dne po dni, kdy byla smlouva uzavřena, ve 24:00 času
+Europe/Prague**. Připadne-li tento den na sobotu, neděli nebo státní svátek,
+končí lhůta uplynutím nejbližšího následujícího pracovního dne.
 
-6.2 **Jak odstoupit.** Odstoupit od této smlouvy můžete jakýmkoli
-jednoznačným prohlášením adresovaným Provozovateli (Jakub Zoubek, Brusinková
-1983, 252 28 Černošice, support@portfyl.com), například dopisem nebo
-e-mailem. Můžete použít přiložený vzorový formulář pro odstoupení od
-smlouvy, není to však vaší povinností. Odstoupit můžete také tak, že ve lhůtě
-14 dnů **smažete pracovní prostor** v nastavení účtu (čl. 8.3); takové
-smazání se považuje za odstoupení od smlouvy. Aby byla dodržena lhůta pro
-odstoupení od smlouvy, postačuje odeslat odstoupení před uplynutím příslušné
-lhůty. Přijetí odstoupení vám potvrdíme e-mailem.
+**Souhlas s okamžitým zahájením právo neruší.** Při objednávce vás požádáme o
+výslovný souhlas, aby Služba začala ihned (placenou službu před koncem lhůty
+poskytujeme jen na vaši výslovnou žádost, § 1824a odst. 3 občanského
+zákoníku). Tento souhlas právo odstoupit od měsíčního předplatného
+**neodstraňuje**: právo by zaniklo až poskytnutím služby v plném rozsahu
+(§ 1837 písm. a) občanského zákoníku), což u předplatného na dobu neurčitou
+během 14 dnů nenastane.
+
+6.2 **Jak odstoupit.** Odstoupit od smlouvy můžete kterýmkoli z těchto způsobů:
+
+- **tlačítkem ve Službě:** od **1. ledna 2027** je ve Službě po celou dobu lhůty
+  tlačítko **„Odstoupit od smlouvy“**. Po jeho použití vyplníte (nebo potvrdíte
+  předvyplněné) jméno, údaje o smlouvě a e-mail pro potvrzení a odstoupení
+  odešlete tlačítkem **„Potvrdit odstoupení od smlouvy“**. Bez zbytečného
+  odkladu vám na tento e-mail zašleme potvrzení o přijetí odstoupení včetně
+  jeho obsahu a data a času odeslání (§ 1830a občanského zákoníku, zákon
+  č. 159/2026 Sb.). `[[OVĚŘIT: tlačítko a e-mail s potvrzením jsou v
+  přípravě; před zveřejněním ověřit, že text odpovídá nasazené podobě]]`
+- **jakýmkoli jednoznačným prohlášením adresovaným Provozovateli** (Jakub
+  Zoubek, Brusinková 1983, 252 28 Černošice, support@portfyl.com), například
+  dopisem nebo e-mailem; můžete použít přiložený vzorový formulář, není to však
+  vaší povinností;
+- **přes zákaznickou podporu Platebního partnera** (link.com); lhůta je
+  zachována, i když odstoupení uplatníte tam (čl. 6.4);
+- **smazáním pracovního prostoru** v nastavení účtu (čl. 8.3) ve lhůtě podle
+  čl. 6.1; takové smazání se považuje za odstoupení od smlouvy.
+
+Aby byla lhůta dodržena, postačuje odstoupení odeslat před jejím uplynutím.
+Přijetí odstoupení vám potvrdíme e-mailem.
 
 6.3 **Důsledky odstoupení: plné vrácení ceny.** Pokud odstoupíte od této
 smlouvy, vrátíme vám bez zbytečného odkladu, nejpozději do 14 dnů ode dne,
@@ -259,12 +306,16 @@ který jste použil(a) při platbě, pokud jste výslovně neurčil(a) jinak; v
 končí a účet se přepne na tarif Free (vaše data zůstanou, jako v čl. 4.4),
 ledaže jste smazali pracovní prostor.
 
-6.4 **Kdo peníze vrací.** Platba byla přijata přes Platebního partnera, proto
-vrácení provádí Provozovatel prostřednictvím Platebního partnera, případně
-přímo Platební partner; o vrácení se můžete obrátit i na jeho podporu
-(link.com). Tím nejsou dotčena vaše práva na odstoupení podle tohoto článku
-ani práva z vadného plnění podle čl. 7. Podmínky Platebního partnera pro
-vracení plateb mohou být pro vás příznivější než tento článek.
+6.4 **Komu odstoupení adresovat a kdo peníze vrací.** Prodávajícím je
+Provozovatel, odpovídá proto za vyřízení odstoupení; odstoupení můžete poslat
+jemu, nebo ho uplatnit i přes podporu Platebního partnera (link.com). Provozovatel
+odstoupení přijme i tehdy, když ho zaznamená nejdřív Platební partner, a lhůta je
+zachována odesláním kterémukoli z nich. Platba byla přijata přes Platebního
+partnera, proto vrácení provádí Provozovatel prostřednictvím Platebního
+partnera, případně přímo Platební partner. Tím nejsou dotčena vaše práva na
+odstoupení podle tohoto článku ani práva z vadného plnění podle čl. 7.
+Podmínky Platebního partnera pro vracení plateb mohou být pro vás příznivější
+než tento článek.
 
 6.5 **Po uplynutí 14 dnů.** Po uplynutí lhůty podle čl. 6.1 se při ukončení
 smlouvy z vaší strany (zrušení předplatného podle čl. 5.3 nebo smazání
@@ -273,20 +324,27 @@ nevrací; předplatné můžete zrušit tak, aby trvalo do konce zaplaceného
 období. Tím nejsou dotčena práva z vadného plnění (čl. 7) a další zákonná
 práva spotřebitele.
 
-`[[PRÁVNÍK: otevřené otázky (nerozhodovat bez právníka): (a) kdo je vůči
-spotřebiteli „podnikatelem“ (prodávajícím) při modelu Merchant of Record –
-Platební partner, nebo Provozovatel – a vůči komu se tedy odstoupení uplatňuje
-a kdo plní informační povinnosti podle směrnice 2011/83/EU a potvrzuje
-odstoupení na trvalém nosiči; (b) zda je placené předplatné „službou“ (čl. 16
-písm. a) směrnice, poměrná platba) nebo „digitálním obsahem“ (čl. 16 písm. m));
-tisková zpráva k věci C-234/25 Sky Österreich (9. 7. 2026) hovoří o službě,
-plný rozsudek nebyl čten; (c) zda stačí výslovná žádost o okamžité zahájení
+6.6 **Obnovení a nová objednávka.** Automatické měsíční obnovení stejného
+předplatného novou lhůtu pro odstoupení nezakládá. Objednáte-li placený tarif
+znovu poté, co předchozí předplatné skončilo, jde o novou smlouvu a lhůta podle
+čl. 6.1 běží znovu. Naplánovaná změna tarifu na konci období (např. z Investor
+na Pro) `[[PRÁVNÍK: zakládá změna tarifu, zejména zvýšení ceny, novou smlouvu a
+novou lhůtu? Do rozhodnutí se předpokládá, že ne.]]`
+
+`[[PRÁVNÍK: otevřené otázky (nerozhodovat bez právníka): (a) potvrdit, že
+podle podmínek Stripe Managed Payments (Link je merchant of record, ne
+prodávající) je vůči spotřebiteli prodávajícím Provozovatel, a že spotřebitel
+dostane identitu obou; kdo a čím posílá potvrzení smlouvy na trvalém nosiči
+(čl. 8 odst. 7 směrnice 2011/83/EU) a jak podpora Link předává odstoupení
+Provozovateli; (b) zda je placené předplatné „službou“ (čl. 16 písm. a)
+směrnice, poměrná platba) nebo „digitálním obsahem“ (čl. 16 písm. m)); tisková
+zpráva k věci C-234/25 Sky Österreich (9. 7. 2026) hovoří o službě, plný
+rozsudek nebyl čten; (c) zda stačí výslovná žádost o okamžité zahájení
 potvrzená zaškrtnutím v aplikaci před přesměrováním na Stripe (čl. 8 odst. 8
 směrnice); (d) zda je smazání pracovního prostoru odstoupením a zda se musí
-uchovat záznam o odstoupení a platbě; (e) zda je již nyní povinná funkce
-(tlačítko) pro odstoupení podle čl. 11a směrnice 2011/83/EU (vložen směrnicí
-(EU) 2023/2673; § 1830a občanského zákoníku, v ČR podle dostupných zdrojů od
-1. 1. 2027); viz poznámky.]]`
+uchovat záznam o odstoupení a platbě; (e) posun konce lhůty o víkend a svátek
+(§ 607 občanského zákoníku, nařízení 1182/71) a časové pásmo pro spotřebitele
+mimo ČR.]]`
 `[[OVĚŘIT: znění poučení a formuláře proti aktuálnímu nařízení vlády
 č. 29/2023 Sb. ve znění č. 66/2026 Sb. a § 1832 občanského zákoníku (lhůta
 pro vrácení plnění).]]`
@@ -336,8 +394,8 @@ je z exportovaných dat znovu vypočítat. Podrobnosti jsou v
 prostoru a nové ověření přihlášení) se vaše data odstraní a nelze je
 obnovit. **Před smazáním si proto data vyexportujte (čl. 8.2).** Smazáním
 pracovního prostoru s aktivním předplatným se předplatné ihned ukončí. Jste-li
-ve lhůtě 14 dnů od objednávky, považuje se smazání za odstoupení od smlouvy a
-vrátíme vám celou zaplacenou cenu (čl. 6). Po uplynutí 14 dnů se zbývající
+ve lhůtě pro odstoupení podle čl. 6.1, považuje se smazání za odstoupení od
+smlouvy a vrátíme vám celou zaplacenou cenu (čl. 6). Po uplynutí této lhůty se zbývající
 část zaplaceného období nevrací, protože smlouvu ukončujete sami; tím není
 dotčeno právo z vadného plnění. Chcete-li placené funkce využít do konce
 období, zrušte nejprve předplatné (čl. 5.3) a pracovní prostor smažte až po
@@ -484,7 +542,7 @@ pouze zákon.]]`
 15.1 Účet můžete kdykoli zrušit v nastavení účtu. Zrušení účtu je smazáním
 účtu a dat, které je **okamžité a nevratné** (čl. 8.3); před ním doporučujeme
 data vyexportovat (čl. 8.2). Máte-li placené předplatné, smazáním se ihned
-ukončí; zda se vrací zaplacená cena, určuje čl. 8.3 (do 14 dnů od objednávky
+ukončí; zda se vrací zaplacená cena, určuje čl. 8.3 (ve lhůtě podle čl. 6.1
 celá, později ne) a čl. 6.
 
 15.2 Účet můžeme zablokovat nebo zrušit, pokud podstatně porušíte tyto
@@ -516,8 +574,13 @@ v češtině nebo angličtině.
 státě EU, nepřicházíte o ochranu, kterou vám poskytují kogentní předpisy
 vašeho státu.
 
-17.3 Smlouva se uzavírá v českém nebo anglickém jazyce podle vaší volby.
-Obě jazykové verze jsou rovnocenné. `[[PRÁVNÍK: ověřit]]`
+17.3 Smlouva se uzavírá v českém nebo anglickém jazyce podle vaší volby. Pro
+spotřebitele z České republiky je závazná **česká verze**; v ostatních
+případech rozhoduje verze, kterou jste při registraci přijali. Aplikace je
+přeložena i do dalších jazyků, podmínky však existují jen česky a anglicky:
+odkazy na podmínky v ostatních jazykových verzích webu (např. německé) vedou
+na anglické znění a překlad rozhraní není závazným zněním podmínek.
+`[[PRÁVNÍK: ověřit]]`
 
 17.4 Bude-li některé ustanovení těchto podmínek neplatné nebo nevymahatelné,
 nemá to vliv na platnost ostatních ustanovení (§ 576 občanského zákoníku).
