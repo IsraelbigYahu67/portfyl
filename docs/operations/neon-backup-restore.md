@@ -13,6 +13,19 @@ tenant table still has forced row-level security with a policy attached, that
 table counts / transaction control totals match a `--control-file` captured
 earlier from the source of truth.
 
+## Retention cap
+
+The PITR history must stay **7 days or less**. The privacy policy (article 6),
+the terms and the account-deletion dialog all promise that erased data
+disappears from backups within that time. Today the history is **6 hours**,
+confirmed by the founder in the Neon console on 2026-12-06. Before moving to a
+plan with a longer history, first set the retention manually to 7 days or less.
+
+A restore also brings back accounts that were erased after the restore point.
+Every erasure leaves a row in `erasure_records` (UUIDs and a Stripe customer id
+only, no e-mail), and `deploy/reapply-erasures.py` uses it to delete those
+accounts again in the recovery branch (stage 6a).
+
 ## 0. Keep a current control file
 
 Before you ever need this runbook, you need a baseline to validate against.
@@ -71,6 +84,29 @@ using the template at the bottom of this file.
    the transaction control totals) and exits non-zero — treat any non-zero
    exit as a failed drill; do not proceed to stage 7.
 
+6a. **Re-apply erasures from the old production branch.** The recovery
+   branch contains workspaces and users that were erased after its restore
+   point. `deploy/reapply-erasures.py` reads `erasure_records` from the old
+   production branch (source, read only) and, in the recovery branch (target),
+   copies the missing records and deletes those workspaces and users by UUID.
+   Both URLs must use the owner role (it needs `BYPASSRLS`, like stage 4).
+   `--since` is the time of the restore point chosen in stage 2, with a time
+   zone. Run a dry run first, check the counts, then apply:
+
+   ```powershell
+   $env:OLD_PROD_URL = "<old production branch, owner role>"
+   $env:RESTORE_DATABASE_URL = "<the recovery branch, owner role>"
+   python deploy/reapply-erasures.py --source-url-env OLD_PROD_URL --target-url-env RESTORE_DATABASE_URL --since 2026-12-06T10:00:00+00:00
+   python deploy/reapply-erasures.py --source-url-env OLD_PROD_URL --target-url-env RESTORE_DATABASE_URL --since 2026-12-06T10:00:00+00:00 --apply
+   ```
+
+   Each run prints one JSON line (`apply`, `records`, `workspaces_deleted`,
+   `users_deleted`; counts only, no personal data) and exits 0; exit 2 means a
+   bad argument (for example `--since` without a time zone). The script is
+   idempotent. Copy the output into the drill record. Run it after the
+   validation in stages 5-6, because the erased rows make the table counts
+   differ from the control file.
+
 7. **Run a smoke test against the recovery branch.** Point a local backend
    at the branch's `portfyl_runtime` connection string and boot the real app
    against it, then hit it:
@@ -114,6 +150,10 @@ using the template at the bottom of this file.
    pointing the live service's `portfyl-database-url` / `portfyl-migration-database-url`
    secrets at the new branch.
 
+   Run `reapply-erasures.py --apply` (stage 6a) again right before switching
+   `DATABASE_URL`, and once more immediately after it (the old branch still
+   exists, see stage 9), so that erasures made in the meantime are not lost.
+
 9. **Retain the old branch until post-restore verification** is complete —
    don't delete the pre-incident production branch immediately after
    cutting over; keep it until you've confirmed the new branch is healthy
@@ -134,6 +174,7 @@ Neon branch name/ID:
 Control file used:
 validate-restore.py exit code:
 validate-restore.py output (or a hash of it, e.g. `Get-FileHash` on captured output):
+reapply-erasures.py output:
 Smoke test result (pass/fail, what was checked):
 Promoted to production? (yes/no; if yes, approver):
 Notes:
