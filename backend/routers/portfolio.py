@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
-from typing import List
+from typing import Annotated, List
 from dataclasses import dataclass, field
 import yfinance as yf
 import pandas as pd
@@ -848,8 +848,20 @@ class _DisplayFx:
         return src_to_czk / self._display_to_czk_on(on)
 
 
+# `GET /transactions` returns a plain list, so it cannot grow without bound:
+# it answers with at most this many rows (newest first) unless the caller asks
+# for fewer, or pages on with `offset`. The Transactions page itself uses the
+# paged `/transactions/page`.
+TRANSACTIONS_LIST_MAX = 5000
+
+
 @router.get("/transactions", response_model=List[TransactionResponse])
-def get_transactions(db: Session = Depends(get_db), portfolio: Portfolio = Depends(require_portfolio)):
+def get_transactions(
+    db: Session = Depends(get_db),
+    portfolio: Portfolio = Depends(require_portfolio),
+    limit: Annotated[int, Query(ge=1, le=TRANSACTIONS_LIST_MAX)] = TRANSACTIONS_LIST_MAX,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
     # Trade rows only -- cash rows (deposit/withdrawal/fee/interest, ticker=None)
     # belong to the Cash ledger, not the Transactions page. Un-filtered, they leaked
     # in as blank rows and crashed the page's ticker-filter (`t.ticker.toLowerCase()`
@@ -857,7 +869,9 @@ def get_transactions(db: Session = Depends(get_db), portfolio: Portfolio = Depen
     return (
         _portfolio_txns(db, portfolio)
         .filter(Transaction.type.in_(TRADE_TYPES))
-        .order_by(Transaction.date.desc())
+        .order_by(Transaction.date.desc(), Transaction.id.desc())
+        .offset(offset)
+        .limit(limit)
         .all()
     )
 

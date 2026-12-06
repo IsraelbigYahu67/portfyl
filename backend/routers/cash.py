@@ -1,9 +1,9 @@
 from collections import defaultdict
 from datetime import date as date_type
-from typing import Literal, Optional, List
+from typing import Annotated, Literal, Optional, List
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, model_serializer
 from sqlalchemy.orm import Session
 
@@ -107,11 +107,22 @@ class CashListRow(CashRow):
         return data
 
 
+# The cash list is a plain array, so it answers with at most this many rows
+# (newest first) unless asked for fewer. Balances are computed from the whole
+# ledger, not from this list.
+CASH_LIST_MAX = 10000
+
+
 @router.get("", response_model=List[CashListRow])
-def list_cash(db: Session = Depends(get_db), scope: PortfolioScope = Depends(require_portfolio_scope)):
+def list_cash(
+    db: Session = Depends(get_db),
+    scope: PortfolioScope = Depends(require_portfolio_scope),
+    limit: Annotated[int, Query(ge=1, le=CASH_LIST_MAX)] = CASH_LIST_MAX,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
     rows = _scope_cash_rows(db, scope).order_by(
         Transaction.date.desc(), Transaction.id.desc()
-    ).all()
+    ).offset(offset).limit(limit).all()
     refs = {p.id: _ref(p) for p in scope.portfolios} if scope.is_combined else {}
     return [
         CashListRow(**_to_row(t).model_dump(), portfolio=refs.get(t.portfolio_id))

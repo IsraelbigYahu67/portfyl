@@ -1,5 +1,7 @@
 from datetime import date, timedelta
-from fastapi import APIRouter, Depends
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, case
 
@@ -43,11 +45,17 @@ def _portfolio_trades(db: Session, portfolio: Portfolio):
     )
 
 
+# The trades list is a plain array: at most this many rows unless asked for fewer.
+TRADES_LIST_MAX = 10000
+
+
 @router.get("/trades")
 def get_trades(
     source: str = None,
     db: Session = Depends(get_db),
     portfolio: Portfolio = Depends(require_portfolio),
+    limit: Annotated[int, Query(ge=1, le=TRADES_LIST_MAX)] = TRADES_LIST_MAX,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ):
     query = _portfolio_trades(db, portfolio)
 
@@ -61,7 +69,7 @@ def get_trades(
         desc(OptionsTrade.open_date),
     )
 
-    trades = query.all()
+    trades = query.offset(offset).limit(limit).all()
     return [serialize_trade(t, portfolio) for t in trades]
 
 

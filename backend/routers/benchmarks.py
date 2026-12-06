@@ -122,6 +122,26 @@ def _load_components(db: Session, benchmark: Benchmark) -> list[BenchmarkCompone
     )
 
 
+def _load_components_many(
+    db: Session, benchmarks: list[Benchmark]
+) -> dict[int, list[BenchmarkComponent]]:
+    """`_load_components` for many benchmarks in one query (no N+1).
+
+    A component only counts for a benchmark of the same workspace (presets:
+    both NULL), the same rule `_load_components` applies per benchmark.
+    """
+    by_bench: dict[int, list[BenchmarkComponent]] = {b.id: [] for b in benchmarks}
+    if not benchmarks:
+        return by_bench
+    owner = {b.id: b.workspace_id for b in benchmarks}
+    for comp in db.query(BenchmarkComponent).filter(
+        BenchmarkComponent.benchmark_id.in_(list(owner)),
+    ).all():
+        if comp.workspace_id == owner[comp.benchmark_id]:
+            by_bench[comp.benchmark_id].append(comp)
+    return by_bench
+
+
 def _own_benchmarks_query(db: Session, portfolio: Portfolio):
     return db.query(Benchmark).filter(
         Benchmark.workspace_id == portfolio.workspace_id,
@@ -159,9 +179,7 @@ def list_benchmarks(
         .order_by(Benchmark.is_preset.desc(), Benchmark.created_at.asc())
         .all()
     )
-    comps_by_bench: dict[int, list[BenchmarkComponent]] = {}
-    for r in rows:
-        comps_by_bench[r.id] = _load_components(db, r)
+    comps_by_bench = _load_components_many(db, rows)
     return [_serialize(portfolio, r, comps_by_bench.get(r.id, [])) for r in rows]
 
 

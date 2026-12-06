@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from contextlib import contextmanager
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timezone
 from uuid import UUID
+
+from sqlalchemy import event
 
 from models import BrokerConnection, Transaction
 
@@ -94,3 +97,68 @@ def make_txn(
         cash_amount=cash_amount,
         cash_currency=cash_currency,
     )
+
+
+# ---------------------------------------------------------------------------
+# SQL statement counting (N+1 guard)
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class QueryLog:
+    """The SQL statements one `count_queries` block sent to the database."""
+
+    statements: list[str] = field(default_factory=list)
+
+    @property
+    def count(self) -> int:
+        return len(self.statements)
+
+    def describe(self) -> str:
+        return "\n".join(f"{i + 1}. {s[:160]}" for i, s in enumerate(self.statements))
+
+
+@contextmanager
+def count_queries(db):
+    """Count every SQL statement a block sends through `db`'s engine.
+
+    `db` is a Session (or Engine). Use it to pin an endpoint's query count so
+    an N+1 regression (one extra query per row) fails a test::
+
+        with count_queries(db_session) as q:
+            list_cash(db_session, scope)
+        assert q.count <= 3, q.describe()
+
+    SAVEPOINT / transaction-control statements are not counted; they are not
+    queries a page load pays for.
+    """
+    engine = db.get_bind() if hasattr(db, "get_bind") else db
+    log = QueryLog()
+
+    def _record(conn, cursor, statement, parameters, context, executemany):
+        head = statement.lstrip()[:12].upper()
+        if head.startswith(("SAVEPOINT", "RELEASE", "BEGIN", "COMMIT", "ROLLBACK")):
+            return
+        log.statements.append(" ".join(statement.split()))
+
+    event.listen(engine, "before_cursor_execute", _record)
+    try:
+        yield log
+    finally:
+        event.remove(engine, "before_cursor_execute", _record)
+
+
+def query_count_growth(db, build, run, small: int = 2, large: int = 8) -> tuple[int, int]:
+    """Run `run()` over `small` and `large` rows and return both query counts.
+
+    `build(n)` seeds the database so the endpoint sees n rows (additively, so
+    it receives only the number of rows still missing). An endpoint without an
+    N+1 sends the same number of statements for both sizes.
+    """
+    build(small)
+    with count_queries(db) as first:
+        run()
+    build(large - small)
+    with count_queries(db) as second:
+        run()
+    return first.count, second.count
