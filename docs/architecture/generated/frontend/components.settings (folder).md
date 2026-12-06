@@ -12,9 +12,10 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/settings/` (1438 lines)
+**Source:** `frontend/src/components/settings/` (1698 lines)
 
 ## Files
+- `frontend/src/components/settings/AccountCredentialsCard.jsx`
 - `frontend/src/components/settings/BottomNavSetting.jsx`
 - `frontend/src/components/settings/brokerCredentialForms.jsx`: Credential fields for the three API brokers. Settings → Connections and the onboarding connect step both render these, so the markup lives here once.
 - `frontend/src/components/settings/BrokerKeyGuides.jsx`: "How to get the key" guides shown next to the broker credential forms, in Settings → Connections and in the onboarding connect step. Pure view code: it must stay importable by the onboarding view (no `api`, no `App`).
@@ -30,8 +31,11 @@ generated: true
 ## Imports
 - [[analytics (folder)]]
 - [[auth.AuthProvider]]
+- [[auth.fieldErrors]]
+- [[auth.firebase]]
 - [[components.CombinedViewNotice]]
 - [[components.HelpLink]]
+- [[components.auth (folder)]]
 - [[components.layout (folder)]]
 - [[components.ui (folder)]]
 - [[editions.cloud]]
