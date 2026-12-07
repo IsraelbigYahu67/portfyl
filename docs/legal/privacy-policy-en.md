@@ -109,10 +109,10 @@ data processing agreement:
 |---|---|---|
 | Google Cloud (Google Cloud EMEA Ltd. / Google LLC) | application hosting (Cloud Run), encryption keys (KMS), application secrets (Secret Manager), operational logs (Cloud Run logs, kept 30 days and stored by Google), scheduled jobs | application: EU – Belgium (`europe-west1`); encryption keys: EU – Frankfurt (`europe-west3`); operational logs: region `[[DECIDE: EU region for logs; today the default global location, either move to an EU region or state it openly]]`; application secrets: region `[[DECIDE: EU region for Secret Manager; today automatic (global) replication]]`; support may access from the US |
 | Google Firebase Authentication | registration, sign-in, e-mail verification, Google sign-in (e-mail, account identifier, password hash, name from the Google account) | **US only** (Firebase Authentication processes data exclusively in the United States); the transfer relies on the EU-U.S. Data Privacy Framework (Google LLC) and, as a fallback, on Standard Contractual Clauses (Section 5) |
-| Neon, LLC (a Databricks, Inc. company) | database (PostgreSQL) and backups | EU – Frankfurt (AWS `eu-central-1`; region verified in the Neon console on 2026-12-06) |
+| Neon, LLC (a Databricks, Inc. company) | database (PostgreSQL) and backups (continuous backup with point-in-time recovery, PITR; the history is currently set to 6 hours and never exceeds 7 days, see Section 6) `[[VERIFY: name of the Neon plan the database runs on; the length of the PITR history depends on the plan]]` | EU – Frankfurt (AWS `eu-central-1`; region verified in the Neon console on 2026-12-06); data is not stored in the US and can reach the US only through access by the supplier's support or its parent company |
 | Cloudflare, Inc. | DNS, encrypted connections (TLS), attack protection, and a bot check when a new account is created (Turnstile) `[[LAWYER: processor or independent controller; DPA]]` | global network |
 | PostHog Inc. (PostHog Cloud EU) | usage analytics – **only with your consent** | EU – Frankfurt |
-| Brevo (a company based in France) `[[TODO: exact name and registered office of the contracting entity under the Brevo agreement]]` | sending transactional e-mails from your account (e-mail verification, password reset, password-changed notice, account-deletion notice, and a security e-mail about a sign-in from a new device or country, which contains the device type, the country and the time of the sign-in). Brevo receives the recipient's e-mail address and the content of the message (including a link and the date and time of the event); links in the e-mails go through Brevo's tracking domain. If sending through the Brevo API fails, the verification or reset e-mail is sent by Firebase Authentication, which also goes through Brevo | `[[VERIFY: processing location, DPA and transfers outside the EEA]]` |
+| **Brevo SAS** (Paris, France; registered office 9-17 rue Salneuve, 75017 Paris; registered in the Paris Trade and Companies Register under number 498 019 298) `[[VERIFY: contracting entity and registered office against the Brevo account and invoicing]]` | sending transactional e-mails from your account (e-mail verification, password reset, password-changed notice, account-deletion notice, and a security e-mail about a sign-in from a new device or country, which contains the device type, the country and the time of the sign-in). Brevo receives the recipient's e-mail address and the content of the message (including a link and the date and time of the event); links in the e-mails go through Brevo's tracking domain. If sending through the Brevo API fails, the verification or reset e-mail is sent by Firebase Authentication, which also goes through Brevo | EU – France (OVH) and Belgium (Google Cloud); Brevo's sub-processors in the US (Brevo, Inc.), India and Germany; the data processing agreement (DPA) is part of Brevo's terms and comes into being when they are accepted `[[VERIFY: list of sub-processors, store the version of the DPA and verify transfers outside the EEA]]` |
 
 **Independent controllers** – these process data under their own policies:
 
@@ -157,7 +157,9 @@ We may also disclose data to public authorities where the law requires it.
 ## 5. Transfers outside the EU
 
 Some suppliers (Google, Cloudflare, Neon, PostHog) are US companies or
-provide support from outside the EU. **Google Firebase Authentication
+provide support from outside the EU. Neon stores our data in Frankfurt; it can
+reach the US only through access by the supplier's support or its parent
+company. **Google Firebase Authentication
 processes sign-in data (e-mail, account identifier, password hash) exclusively
 in the United States**, so every registration and sign-in is a transfer to the
 US. Transfers to the US rely on the European Commission's adequacy decision
@@ -169,17 +171,21 @@ DPA]]` We will provide a copy of the Standard Contractual Clauses on request
 at support@portfyl.com; the list of EU-U.S. Data Privacy Framework certified
 companies is at https://www.dataprivacyframework.gov.
 
-For the supplier Brevo, the Payment Partner and Google in its role as an
-independent controller at sign-in we are still verifying whether, and under
-what safeguards, data may be processed outside the European Economic Area.
-`[[VERIFY: DPA, DPF certification and transfers outside the EEA for each of them]]`
+Brevo SAS is a French company; its sub-processors in the US (Brevo, Inc.) rely
+on the EU-U.S. Data Privacy Framework and its sub-processors in India on
+Standard Contractual Clauses. For the Payment Partner (Sold through Link, LLC,
+USA, which processes data under its own policies as an independent controller)
+and for Google in its role as an independent controller at sign-in we are still
+verifying whether, and under what safeguards, data may be processed outside the
+European Economic Area. `[[VERIFY: DPA, DPF certification and transfers outside
+the EEA for Brevo, the Payment Partner and Google]]`
 
 ## 6. How long we keep data
 
 | Data | Retention |
 |---|---|
 | Account, portfolios and all in-app data | while your account exists; for deletion requests see below |
-| Database backups | the backups used to recover the database keep deleted data for at most 7 days, after which it is irreversibly overwritten. If we ever restore the database from a backup, accounts deleted after the restore point are erased again before it goes live. |
+| Database backups | the backups used to recover the database (Neon, continuous backup with point-in-time recovery, PITR) keep deleted data for at most 7 days, after which it is irreversibly overwritten; the recovery history is currently set to 6 hours `[[VERIFY: Neon plan; on a plan with a longer history it must first be set manually to 7 days or less]]`. If we ever restore the database from a backup, accounts deleted after the restore point are erased again before it goes live. |
 | Erasure record | only random identifiers and the time of erasure and, until we have deleted your customer record at Stripe, also your Stripe customer identifier; 30 days, longer only until the record at Stripe is deleted; it lets us repeat the erasure after a restore from a backup and prove it |
 | Operational logs | 30 days; they contain no portfolio content or passwords |
 | Session records (including the browser, system and country shown in your device list) | a session ends after 30 days, or after 14 days without use, or when you sign out; the record is then deleted after 30 days |
@@ -206,15 +212,20 @@ what safeguards, data may be processed outside the European Economic Area.
 
 **Deleting your account:** go to Settings → Data & privacy. For security, we
 first ask you to sign in again and to confirm the deletion after a warning.
-Deletion takes place immediately and cannot be undone. The data of your
+Deletion takes place immediately and cannot be undone. Before deleting, you can
+download your data free of charge in Settings → Data & privacy (JSON, or a ZIP
+of CSV files). The data of your
 workspace is removed from the database at once (portfolios, transactions,
 notes, broker connections, the record of acceptance of the terms, our
 subscription records, sessions and security records), and so is your sign-in
 identity in Firebase. It disappears from backups no later than the period
 stated above. If you have an active subscription, deletion ends it at once;
 within the withdrawal period (14 days, conditions in Section 6.1 of the
-terms) we refund the full price, later the remaining part of the period is
-not refunded (the terms, Sections 6 and 8.3).
+terms) we refund the price paid less a proportionate part for the time up to
+the withdrawal (the terms, Sections 6.3 and 8.3a), later the remaining part of
+the period is not refunded (the terms, Sections 6 and 8.3). This does not
+affect your statutory rights in case of defective performance of a digital
+service.
 
 **What remains after deletion (exceptions to immediate erasure):**
 
@@ -252,7 +263,11 @@ You have the right to:
   yourself in the app; records that survive account deletion (see Section 6)
   we will erase on request unless there is a reason to keep them;
 - **restrict** processing;
-- **data portability** – you can download your data as JSON in Settings;
+- **data portability and retrieval of content** – you can download the data
+  and content you entered into or created in the Service (including notes) at
+  any time, free of charge, in a commonly used machine-readable format (JSON,
+  CSV), also after cancelling a paid subscription and after withdrawing from
+  the contract;
 - **withdraw consent** (e.g. to analytics) at any time in cookie settings,
   without affecting earlier processing;
 - **lodge a complaint** with the Czech Office for Personal Data Protection
@@ -317,12 +332,11 @@ to PostHog**, and no analytics cookies or storage are created.
 
 **Sign-in with Google.** Google's sign-in script (Google Identity Services) is
 loaded **only when you hover over, focus or click the "Continue with Google"
-button**. Only then does Google receive your IP address and browser data and
+button**, and also when a user signed in with Google opens the dialog for
+deleting a workspace (to re-confirm identity before deletion). Only then does Google receive your IP address and browser data and
 may store its own data in your browser under its own policies (see Section 4).
 This is a service you explicitly request, so no consent is needed (Section
 89(3) of Czech Act No. 127/2005). Portfyl does not see this data.
-`[[LAWYER: confirm that loading the script on hover or focus of the button can
-be treated as a requested service]]`
 
 When a new account is created, the Cloudflare Turnstile bot check runs in
 your browser (Cloudflare's script and frame, `challenges.cloudflare.com`) and

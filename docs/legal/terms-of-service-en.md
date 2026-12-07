@@ -53,13 +53,17 @@ or accounting advice.
 2.3 All data, charts and calculations (such as valuations, fair value,
 dividend forecasts) are **for information only**. They are based on data from
 brokers and third parties and on estimates, so (especially third-party data)
-they may be delayed or incomplete; we tell you this in advance and it is the
-nature of such data. Analyst ratings (e.g. "Buy", "Sell") and price targets are shown as
+they may be delayed or incomplete; Section 9.3 and the Pricing page describe
+the extent of the delay and refresh, and this is an agreed characteristic of
+the Service. Analyst ratings (e.g. "Buy", "Sell") and price targets are shown as
 published by third parties, with their source and date; Portfyl does not
 create, modify or assess them, and they are not Portfyl's recommendation. You
 make every investment decision yourself and at your own risk. Past performance does not guarantee future returns. This does not
 affect your rights for defects under Section 7 where the Service itself does
-not work as we described it or as you can reasonably expect.
+not work as we described it or as you can reasonably expect. It is also a
+defect if the data in the Service falls short of the delay, accuracy or
+completeness described in Section 9.3 or of what can reasonably be expected of
+a service of this kind, whoever caused the error.
 
 2.4 **Functionality and compatibility.** The Service is a web application. You
 use it in a current version of a common web browser with JavaScript enabled,
@@ -108,8 +112,9 @@ Personal data is processed in accordance with the
 
 4.1 The Service is offered as a **Free** plan and the paid **Investor** and
 **Pro** plans. The current features, limits and prices are always shown on
-the Pricing page (`[[TODO: pricing URL once published]]`). Prices are final and include VAT
-where applicable.
+the Pricing page (`[[TODO: pricing URL once published]]`). The price of a paid
+plan is stated in EUR for one monthly billing period and is final, including
+VAT. We charge no further fees.
 
 4.2 Paid plans are paid **monthly**.
 
@@ -153,6 +158,13 @@ account gets 10 days"?]]`
 
 4.6 After the trial, or on the Free plan, your data is kept. Items beyond the
 Free limits become read-only (as in 4.4) until you subscribe or remove them.
+
+4.7 **Free plan and trial.** On the Free plan and during the trial you have the
+same rights as on a paid plan for defective performance (Section 7), for
+changes to the Service (Section 13.2) and on termination and retrieval of data
+(Section 8.6), except those that presuppose a price paid (price reduction and
+refund). On the Free plan and during the trial you may terminate the contract
+for a defect even if the defect is minor.
 
 ## 4a. Referral program
 
@@ -216,9 +228,11 @@ already arisen; not decided yet.]]`
 contracting party is the Operator (Section 1). Payments for paid plans are
 processed and collected, as payment partner and *merchant of record*, by
 **Sold through Link, LLC**, an affiliate of Stripe that provides the service
-under the **Link** brand (Stripe Managed Payments) `[[TODO: address / seat of
-Sold through Link, LLC and contact as shown in the buyer terms at checkout]]`
-(the "**Payment Partner**"). The Payment Partner collects the payment, handles
+under the **Link** brand (Stripe Managed Payments) `[[TODO: seat and contact
+of Link – address / seat of Sold through Link, LLC and contact as shown in the
+buyer terms at checkout]]` (the "**Payment Partner**"). `[[VERIFY: against the
+Link / Stripe Managed Payments terms that the statement "Link is not the
+seller" is correct]]` The Payment Partner collects the payment, handles
 tax and issues receipts for the payment. It is **not the seller** and does not
 become a party to the contract for the Service. It handles payment questions
 and payment disputes under its buyer terms, which you will see at checkout; it
@@ -229,17 +243,18 @@ statement as `LINK.COM* PORTFYL`. The Operator never sees your card details.
 5.2 **Automatic renewal.** A paid subscription is concluded for an indefinite
 period with a **monthly** billing period and **renews automatically** for
 another month at the same price (Section 5.4) until you cancel it. The price
-for the next month is charged at its start. You can cancel at any time
-(Section 5.3); cancellation takes effect at the end of the month already paid
-for, and nothing is charged after that.
+for the next month is charged at its start. The paid service is made available
+immediately after the first payment is made. There is no minimum commitment
+period; you can cancel at any time (Section 5.3) with effect from the end of
+the month already paid for, and nothing is charged after that.
 
 5.3 You can cancel at any time in your account settings or on the Link
 website (link.com), where you manage your orders; the link is also in your
 payment receipt. Cancellation takes effect at the end of the period already
 paid for; until then you keep paid features. The account then moves to the
 Free plan. Cancelling a subscription does not refund the price already paid
-for the running period (unless Section 6 on withdrawal or Section 7 on defects
-applies). You can also end a subscription at once by deleting the workspace
+for the running period (unless Section 6 on withdrawal, Section 7 on defects or
+Sections 5.4, 13.2 and 16 apply). You can also end a subscription at once by deleting the workspace
 (Section 8.3).
 
 5.4 We may change the price of a paid plan only for these reasons: (a) a
@@ -260,50 +275,67 @@ can be retried. If the payment is not made by the end of this period, the
 account **moves to the Free plan**. Your data is kept (as in 4.4 and 4.6) and
 you can subscribe again at any time.
 
-5.6 **Contract confirmation.** After your first payment we will send you by
-e-mail, without undue delay, a confirmation of the contract with the plan, the
-price, information on automatic renewal, these terms as in force at the time of
-the order (as a PDF), information on the right of withdrawal and the model
-withdrawal form. The Payment Partner sends you the payment receipt separately.
-`[[VERIFY: the confirmation e-mail has to be built (backend/emails/), or check
-that the Stripe receipt contains this information and rewrite this Section
-accordingly]]`
+5.6 **Contract confirmation.** At the latest before the paid features are made
+available to you, we will send you a confirmation of the contract by e-mail.
+It contains the plan and the price per billing period including VAT,
+information on automatic renewal and on how to cancel the subscription, these
+terms as in force at the time of the order (as a PDF), information on the right
+of withdrawal including information on the button "Withdraw from the contract
+here" and on where to find it, the model withdrawal form and a record of your
+express request for the service to start immediately (with date and time). The
+Payment Partner sends you the payment receipt separately. `[[VERIFY: the
+confirmation e-mail has to be built (backend/emails/) and the paid plan
+activated only once it has been queued for sending; or check that the Stripe
+receipt contains this information and rewrite this Section accordingly]]`
+
+5.7 **Plan not activated.** If the paid plan is not activated after you have
+paid, write to support@portfyl.com; we will activate the plan without undue
+delay, and if that does not happen you may terminate the contract and we will
+refund the full price paid under Section 7.5.
 
 ## 6. Right of withdrawal (consumers)
 
 6.1 **Right of withdrawal.** If you are a consumer, you have the right to
 withdraw from the contract for a paid subscription within 14 days without
 giving any reason. The period runs from the day the contract is concluded,
-that is the day of your first paid order (confirmed by payment); registration
-or the free trial does not start it. The period **ends at the end of the 14th
-day after the day the contract was concluded, at 24:00 Europe/Prague time**. If
-that day is a Saturday, Sunday or public holiday, the period ends at the end of
-the next working day.
+that is the day of your first paid order (confirmed by payment). Registration
+and the free trial create no obligation to pay. You may end a contract for use
+of the Service without a paid plan at any time, free of charge, by deleting
+your account (Section 8.3), including in the first 14 days after registration.
+The period **ends at the end of the 14th day after the day the contract was
+concluded, at 24:00 your local time (for consumers in the Czech Republic,
+Europe/Prague time)**. If that day is a Saturday, Sunday or a public holiday at
+your place of residence, the period ends at the end of the next working day.
 
 **Consent to an immediate start does not remove the right.** When you order,
 we ask for your express consent for the Service to start at once (we provide
 the paid service before the period ends only at your express request,
-Section 1824a(3) of the Czech Civil Code). This consent does **not** remove the
+Section 1824a(3) of the Czech Civil Code), and for your acknowledgement that
+on withdrawal you will pay a proportionate part of the price (Section 6.3).
+This consent does **not** remove the
 right to withdraw from a monthly subscription: the right would be lost only
 once the service has been fully performed (Section 1837(a) of the Civil Code),
 which does not happen within 14 days for a subscription of indefinite duration.
 
 6.2 **How to withdraw.** You may withdraw in any of these ways:
 
-- **with the button in the Service:** in `[[VERIFY: location of the button,
-  e.g. Settings → Subscription]]` a button **"Withdraw from contract"**
-  ("Odstoupit od smlouvy") is available throughout the period. After using it
-  you fill in or confirm your name, the contract details and an e-mail address
-  for the confirmation, and send the withdrawal with the button **"Confirm
-  withdrawal from contract"** ("Potvrdit odstoupení od smlouvy"). Without
-  undue delay we send a confirmation of receipt to that e-mail address,
-  including the content of the withdrawal and the date and time it was sent
-  (Section 1830a of the Civil Code, Act No. 159/2026 Coll., effective from
-  1 January 2027). `[[VERIFY: the button and the confirmation e-mail are being
-  built; before publication check that this text and the location match what is
-  deployed. Give the same information about the button and its location on the
-  pricing page before the order (Section 1820(1)(i) of the Civil Code as amended
-  by Act No. 159/2026 Coll.)]]`
+- **with the button in the Service:** on the *Plans* page, in the *Your
+  subscription* section, a visible button **"Withdraw from the contract here"**
+  is available throughout the period under Section 6.1 (even if you cancel the
+  subscription in the meantime). After using it you fill in or confirm your
+  name, the details of the contract you are withdrawing from and the e-mail
+  address to which the confirmation will be sent, and you send the withdrawal
+  with the button **"Confirm withdrawal from the contract"**. Without undue
+  delay we send a confirmation of receipt to that e-mail address, including the
+  content of the withdrawal and the date and time it was sent. The withdrawal
+  is in time if you send it in this way before the period expires.
+  `[[VERIFY: the button and the confirmation e-mail are being built (today the
+  button "Withdraw from contract" is visible only within the period on the Plans
+  page, in the Your subscription section); before publication check that the
+  button labels, availability throughout the period and after cancellation of
+  the subscription, the pre-filled form and the confirmation by e-mail match
+  this text. Give the same information about the button and its location on the
+  pricing page before the order (Article 6(1)(h) of Directive 2011/83/EU)]]`
 - **by any clear statement addressed to the Operator** (Jakub Zoubek,
   Brusinková 1983, 252 28 Černošice, Czech Republic, support@portfyl.com), for
   example by letter or e-mail; you may use the model withdrawal form attached
@@ -317,14 +349,21 @@ which does not happen within 14 days for a subscription of indefinite duration.
 To meet the deadline, it is sufficient that you send your withdrawal before the
 period expires. We will confirm receipt of your withdrawal by e-mail.
 
-6.3 **Effects of withdrawal: full refund.** If you withdraw from this contract,
-we will reimburse to you without undue delay, and at the latest within 14 days
-of the day we receive your withdrawal, **the full price paid**, even if you
-have used the paid features since ordering and even if you expressly asked for
-them to start immediately. In that case the law would allow us to charge an
-amount proportionate to what has already been provided (Section 1834 of the
-Czech Civil Code); the Operator does not charge it. This is the **Operator's
-policy, which goes beyond the legal minimum**. We will use the same means of
+6.3 **Effects of withdrawal: refund.** If you withdraw from this contract, we
+will reimburse to you without undue delay, and at the latest within 14 days of
+the day on which the Operator or the Payment Partner receives your withdrawal,
+the price paid **less a proportionate part** for the time up to the withdrawal
+(Section 1834 of the Czech Civil Code). If you requested that the provision of
+services should begin during the withdrawal period, you shall pay us an amount
+proportionate to what has been provided until the time you informed us of your
+withdrawal, in comparison with the total scope of the services for the paid
+monthly billing period. The proportionate part is the price paid
+multiplied by the share that the time from the start of the paid plan until you
+sent the withdrawal represents of the length of the paid period (rounded down
+to whole cents, in your favour); the calculation with an example is in
+Section 8.3a(a). If you did not request an immediate start, we will refund the
+full price; we will also refund the full price if we did not properly inform you
+of the right of withdrawal before the order. We will use the same means of
 payment you used for the payment, unless you expressly agree otherwise; you
 will not incur any fees as a result. On withdrawal the subscription ends and
 the account moves to the Free plan (your data is kept, as in Section 4.4),
@@ -351,10 +390,12 @@ rights.
 6.6 **Renewal and a new order.** An automatic monthly renewal of the same
 subscription does not start a new withdrawal period. If you order a paid plan
 again after the previous subscription has ended, that is a new contract and the
-period in Section 6.1 runs again. A scheduled plan change at the end of a
-period (for example from Investor to Pro)
-`[[LAWYER: does a plan change, especially a price increase, create a new
-contract and a new period? Until decided it is assumed not.]]`
+period in Section 6.1 runs again. If you order a higher plan during the
+subscription, this creates a new contract and a new 14-day period under
+Section 6.1 runs from the day of that order. `[[VERIFY owner: new period on an
+upgrade; conservative wording, the decision of the owner or a lawyer is pending
+(notes, question 25). If it applies, the calculation of the proportionate part
+under Sections 6.3 and 8.3a must also cover the payment for the upgrade.]]`
 
 `[[LAWYER: open questions (not to be resolved without a lawyer): (a) confirm
 that under the Stripe Managed Payments terms (Link is merchant of record, not
@@ -380,21 +421,40 @@ of the Civil Code (refund period).]]`
 
 7.1 The Service is a digital service. You have statutory rights for defects
 under Section 2389a et seq. of the Czech Civil Code for as long as we provide
-the Service to you. During that time we also provide the updates, including
-security updates, needed to keep the Service in conformity. If there is a
+the Service to you. During that time we inform you of the updates, including
+security updates, needed to keep the Service in conformity, and we provide
+them. If there is a
 dispute about whether the Service was in conformity, the burden of proof is on
 us.
 
 7.2 Send complaints to support@portfyl.com, describing what does not work,
 when it happened and which browser or device you used. We will confirm
 receipt by e-mail and resolve the complaint without undue delay, within
-**30 days** at the latest.
+**30 days** at the latest. Thirty days is the latest time limit for handling a
+complaint; it does not limit our duty to remedy the defect within a reasonable
+time, which depending on the nature of the defect may be considerably shorter.
 
-7.3 If we do not remedy a defect within a reasonable time, you are entitled
-to a reasonable price reduction or – unless the defect is minor – to
-terminate the contract. On termination we will refund the proportionate price
-for the period the Service was defective **and the price paid for the period
-after termination**.
+7.3 **Your rights in case of a defect.** You are entitled to have the Service
+brought into conformity with the contract free of charge, within a reasonable
+time from your notice of the defect and without significant inconvenience to
+you, unless this is impossible or would impose disproportionate costs. You are
+entitled to a proportionate reduction of the price or to terminate the
+contract if (a) bringing the Service into conformity is impossible or
+disproportionate, (b) we have not remedied the defect within a reasonable
+time, (c) the defect appears despite our attempt to remedy it, (d) the defect
+is so serious as to justify an immediate price reduction or termination, or
+(e) we have declared, or it is clear, that we will not remedy the defect
+within a reasonable time or without significant inconvenience. The price
+reduction relates to the period during which the Service was not in
+conformity. On a paid plan the contract can be terminated only for a defect
+that is not minor; we must prove that the defect is minor. On termination we
+will refund the proportionate price for the period the Service was defective
+and the price paid for the period after termination.
+
+7.3a **How to terminate.** You terminate the contract by a statement addressed
+to us (for example an e-mail to support@portfyl.com); it does not need any
+special form. Terminating the contract is not deleting your data: you can
+download your data under Section 8.6.
 
 7.4 **Out-of-court dispute resolution:** consumers may contact the Czech
 Trade Inspection Authority (Česká obchodní inspekce), Štěpánská 567/15,
@@ -408,6 +468,13 @@ Trade Inspection Authority (www.coi.cz) and, for personal data protection, by
 the Office for Personal Data Protection (www.uoou.gov.cz). The Operator has not
 adopted any code of conduct.
 
+7.5 **Refunds.** We will make refunds and price reductions under Sections 7.3,
+5.4, 13.2 and 16 without undue delay and at the latest within 14 days of the
+day you notify us that you are claiming a price reduction or terminating the
+contract, using the same means of payment you used to pay (unless you expressly
+agree otherwise) and without any fees; the payment may be made through the
+Payment Partner, and the Operator remains responsible for it.
+
 ## 8. Your data
 
 8.1 Data you upload to the Service (transactions, notes, portfolios, etc.)
@@ -415,7 +482,7 @@ adopted any code of conduct.
 Service (storage, calculation, display, backup).
 
 8.2 You can **export** your data at any time in your account settings, in a
-machine-readable format (JSON). The export contains the data of your
+machine-readable format (JSON, or a ZIP of CSV files). The export contains the data of your
 workspace, in particular portfolios, transactions, notes, watchlists, alerts,
 allocation targets, custom benchmarks, options and Polymarket positions,
 cash-interest settings and notifications, and basic data about connected
@@ -445,22 +512,34 @@ use of the trial) and for how long is described in the
 8.3a **Deleting your account or cancelling during a paid period.**
 
 (a) **Within 14 days of your order** (the period under Section 6.1), deleting
-your workspace counts as withdrawal from the contract and we refund **the full
-price you paid**, even if you used the paid features. The law would allow us to
-keep a proportionate amount (Section 1834 of the Czech Civil Code); we do not
-claim it (Section 6.3).
+your workspace counts as withdrawal from the contract. We refund the price you
+paid **less a proportionate part** for the time you used the paid plan, because
+you expressly asked for the subscription to start at once (Section 1834 of the
+Czech Civil Code; Section 6.3). The proportionate part is calculated as: price
+paid × time elapsed ÷ length of the paid period. The time elapsed is the time
+from the start of the paid plan until you sent the withdrawal (at most the
+length of the paid period); the proportionate part is rounded down to whole
+cents, that is in your favour. Example: you paid EUR 9.99 (999 cents) for a
+30-day period and withdraw after 4.5 days; the proportionate part is
+999 × 4.5 ÷ 30 = 149.85, that is 149 cents (EUR 1.49), and we refund EUR 8.50.
+If you did not request an immediate start, we refund the full price paid.
 
-(b) **After that period**, deleting your workspace or cancelling your
+(b) **After the withdrawal period** (including any extension of it under the
+law), deleting your workspace or cancelling your
 subscription **does not refund the remaining part of the paid period**. If you
 want to use paid features until the end of the period you paid for, cancel the
 subscription first (Section 5.3); your account stays active and you can delete
 it afterwards. Before you delete an account with an active subscription, the
 app warns you about this explicitly.
 
-(c) Point (b) does not apply, and we refund the proportionate price for the
-time after termination, if you end the contract because of a defect in the
-Service that we did not remedy (Section 7.3), because of a change to the
-Service, the price or these terms (Sections 5.4, 13.2 and 16), or if we close
+(c) Point (b) does not apply. If you end the contract because of a defect in
+the Service (Section 7.3), we refund the proportionate price for the period the
+Service was defective and the price paid for the period after termination. If
+you end the contract because of a change to the Service, the price or these
+terms (Sections 5.4, 13.2 and 16), we refund the proportionate price for the
+time after termination. If you end the contract because we did not make the
+paid plan available to you (Section 5.7), we refund the full price paid. We
+also refund the proportionate price for the time after termination if we close
 your account without you having materially breached these terms (Sections 15.2
 and 15.3).
 
@@ -468,27 +547,27 @@ and 15.3).
 paid period; you can exercise your right to erasure of personal data at any
 time.
 
-`[[DECIDE: within 14 days the full price is refunded (variant B, today's
-behaviour). Variant A (proportionate amount under Section 1834 of the Civil
-Code) requires code and pricing-page changes; wording is in
-docs/legal/poznamky-pro-pravnika.md, point 34.]]`
-
 8.4 You are responsible for the accuracy and completeness of the data you
-upload. We recommend keeping your original broker statements.
+upload. We recommend keeping your original broker statements. This does not
+affect your rights if the Service processes data from a supported format
+incorrectly.
 
 8.5 Personal data is processed in accordance with the
 [Privacy Policy](privacy-policy-en.md).
 
-8.6 **Switching provider and retrieving your data.** You may end the contract
-at any time and move your data to another provider or to yourself. The export
-under Section 8.2 contains all data categories listed there, in
-machine-readable JSON format. If the contract ends other than by you deleting
-your workspace (for example when the Service ends under Section 15.3 or your
-account is closed under Section 15.2), we keep your data available for export
-for at least **30 days** after the contract ends and then delete it. We charge
-nothing for export or for switching provider. `[[VERIFY: the app must allow
-export for a blocked account and retain the data for 30 days; otherwise this
-Section cannot be promised]]`
+8.6 **Retrieving your data after the contract ends.** Ending the contract is
+not deleting your data. After the contract ends (whether you or we ended it) we
+make your data available for export free of charge, without hindrance and
+without undue delay, also on the Free plan, for at least 30 days after the
+contract ends, in a machine-readable format (JSON, CSV); we then delete it. The
+export also covers data of features your plan no longer offers. We do not use
+the content you uploaded to or created in the Service after the contract ends
+for any purpose other than storing it for that period and keeping it in
+backups under Section 8.3. We charge nothing for export or for switching
+provider. `[[VERIFY: the app must allow export for a blocked account, on the
+Free plan and after the contract has ended without the account being deleted,
+retain the data for at least 30 days and also export data of features the plan
+no longer offers; otherwise this Section cannot be promised]]`
 
 ## 9. Broker connections and third-party services
 
@@ -504,10 +583,20 @@ to read data about your account and to synchronise your portfolio. Portfyl
 never places trades. Keys are stored encrypted.
 
 9.3 We obtain market data (prices, exchange rates, fundamentals) from third
-parties. Prices in the Service are updated with a delay of up to
-`[[TODO: e.g. 15 minutes]]` and are not intended for real-time trading;
-fundamentals are updated `[[TODO: e.g. daily]]`. We are liable under Section 7
-for errors we cause when obtaining or processing the data.
+parties. Prices come from Yahoo Finance and are delayed as the exchange delays
+them (usually up to 15 minutes; the delay is shown next to the price in the
+Service); the Service also caches them for at most 5 minutes. They are not
+intended for real-time trading. Exchange rates are refreshed in the Service at
+most every 10 minutes and fundamentals at most every hour; the underlying
+fundamental data changes as a rule when a company publishes its results
+(usually quarterly). These values are an agreed characteristic of the Service.
+We are liable under Section 7 for errors we cause when obtaining or processing
+the data, and for errors, delay or incompleteness of data beyond what is
+described in this Section, even where the error arose at a third party.
+`[[VERIFY: the values come from the code (backend/market_data.py,
+backend/routers/market.py); check the source delay for every supported exchange
+(a longer delay would need separate consent) and state the same values on the
+pricing page]]`
 
 9.4 **Revoking access.** You can end Portfyl's access to your broker at any
 time (a) at the broker – by revoking or deleting the API key or token in its
@@ -520,7 +609,9 @@ stays in your portfolio until you remove it or delete your account
 broker revoking, restricting or discontinuing your key; in that case
 synchronisation stops until you restore the connection. This does not affect
 your rights for defects under Section 7 where the cause is a defect of the
-Service itself.
+Service itself. If a broker changes its interface, we will adapt the
+connection within a reasonable time; if that is not possible, we proceed under
+Section 13.2.
 
 ## 10. Acceptable use
 
@@ -584,17 +675,26 @@ licence to do so; we are, however, not obliged to use them or to respond.
 13.1 We aim to keep the Service available at all times but **do not
 guarantee** any particular level of availability. The Service may be
 temporarily unavailable because of maintenance, updates or supplier outages.
-This does not affect your statutory rights for defects (Section 7).
+This does not affect your statutory rights for defects (Section 7). An
+interruption of the Service that is more than negligible or that recurs is a
+defect of the Service under Section 7.
 
 13.2 We continuously develop the Service and may change features for valid
-reasons (security, legal requirements, technical development, changes to
-third-party data or interfaces, improvement of the Service) and at no extra
-cost to you. If a change materially and negatively affects your access to or
-use of the Service, we will tell you at least 30 days in advance by e-mail. You
-may then terminate the contract without any penalty within 30 days of the
-notice or of the change, whichever is later, and we will refund the
-proportionate price for the time after termination; where technically
-possible, you may instead keep the Service unchanged.
+reasons (security, legal requirements, adaptation to a new technical
+environment or to a larger number of users, changes to third-party data or
+interfaces, other serious operational reasons) and at no extra cost to you.
+Updates needed to keep the Service in conformity with the contract, including
+security updates, are not a change under this paragraph. If a change negatively
+affects your access to or use of the Service more than minimally, we will tell
+you at least 30 days in advance by e-mail; the notice will describe what
+changes and when, and will inform you of your right to terminate the contract
+or instead keep the Service in its original form. You may then terminate the
+contract without any penalty within 30 days of the notice or of the change,
+whichever is later, and we will refund the proportionate price for the time
+after termination; where technically possible, you may **instead** keep the
+Service unchanged, in which case you do not have the right to terminate under
+this paragraph. We will announce other changes clearly in the Service or in the
+release notes.
 
 ## 14. Liability
 
@@ -602,11 +702,13 @@ possible, you may instead keep the Service unchanged.
 data in the Service, or for losses resulting from them, unless the damage
 was caused by a breach of our obligations.
 
-14.2 We are not liable for errors, outages or incompleteness of data supplied
-by brokers or market-data providers that we cannot influence; this does not
-apply where we took the data over or processed it incorrectly. This provision
-points out the nature of such data and does not exclude a consumer's rights for
-defects (Section 7).
+14.2 Data from brokers and market-data providers comes from third parties. We
+are liable to a consumer under Section 7 for their errors, delay or
+incompleteness to the extent that they exceed the level described in
+Section 9.3 or what can reasonably be expected of a service of this kind; it
+makes no difference that a third party caused the error. If you act as a
+business, we are not liable for errors in data that we cannot influence, unless
+we took the data over or processed it incorrectly.
 
 14.3 If you act as a business, our total liability for damage is limited to
 the amount you paid us in the previous 12 months, but at least
@@ -632,15 +734,20 @@ Closing the account means deleting the account and data, which is
 **immediate and irreversible** (Section 8.3); we recommend exporting your
 data first (Section 8.2). If you have a paid subscription, it ends at once
 on deletion; whether the price paid is refunded is governed by Section 8.3a
-(within the period in Section 6.1 in full, afterwards not, with the exceptions
-in Section 8.3a(c)) and Section 6.
+(within the period in Section 6.1 less a proportionate part, afterwards not,
+with the exceptions in Section 8.3a(c)) and Section 6.
 
 15.2 We may suspend or close your account if you materially breach these
 terms (especially Section 10) or where security or the law requires it.
 Except in urgent cases we will warn you first. We will refund any unused
 part of the paid period, unless we closed the account because of your material
 breach of these terms. Even then, we let you export your data under Section
-8.6, unless that would breach the law or an order of a public authority. We
+8.6, unless that would breach the law or an order of a public authority. If we
+suspend an account or restrict its features without you having materially
+breached these terms, we will reduce the price proportionately for the period
+of the suspension (by refunding it or extending the period); if the suspension
+lasts unreasonably long, you may terminate the contract and we will refund the
+price for the time after termination. We
 will inform you of any suspension or closure by e-mail with a statement of
 reasons: the facts we rely on, the provision of these terms or of law that was
 breached, and how you can contest the decision (at support@portfyl.com, or
@@ -705,7 +812,7 @@ as amended by No. 66/2026 Coll., which implements Annex I(B) of Directive
 - Ordered on: ……………
 - Name of consumer: ……………
 - Address of consumer: ……………
-- Portfyl account e-mail (to help us find the order): ……………
+- Portfyl account e-mail (optional; to help us find the order): ……………
 - Date: ……………
 - Signature of consumer (only if this form is notified on paper): ……………
 

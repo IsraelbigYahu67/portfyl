@@ -50,11 +50,14 @@ nástroje a neposkytuje daňové ani účetní poradenství.
 2.3 Veškeré údaje, grafy a výpočty (např. ocenění, fair value, odhady
 dividend) mají **pouze informativní charakter**. Vycházejí z dat brokerů a
 třetích stran a z odhadů, proto mohou být (zejména u dat třetích stran)
-zpožděné nebo neúplné; informujeme vás o tom předem a je to povaha těchto
-údajů. Hodnocení analytiků (např. „Koupit“, „Prodat“) a cílové ceny zobrazujeme tak, jak je zveřejnili třetí strany, s uvedením zdroje a data; Portfyl je nevytváří, neupravuje ani nehodnotí a nejde o jeho doporučení. Každé investiční rozhodnutí děláte sami a na vlastní odpovědnost.
+zpožděné nebo neúplné; míru zpoždění a aktualizace popisuje čl. 9.3 a
+stránka Ceník a je sjednanou vlastností Služby. Hodnocení analytiků (např. „Koupit“, „Prodat“) a cílové ceny zobrazujeme tak, jak je zveřejnili třetí strany, s uvedením zdroje a data; Portfyl je nevytváří, neupravuje ani nehodnotí a nejde o jeho doporučení. Každé investiční rozhodnutí děláte sami a na vlastní odpovědnost.
 Minulá výkonnost nezaručuje budoucí výnosy. Tím nejsou dotčena vaše práva
 z vadného plnění podle čl. 7, pokud Služba samotná nefunguje tak, jak jsme
-ji popsali nebo jak lze rozumně očekávat.
+ji popsali nebo jak lze rozumně očekávat. Vadou je i to, když data ve Službě
+zaostávají za zpožděním, přesností nebo úplností popsanými v čl. 9.3 nebo za
+tím, co lze u služby tohoto druhu rozumně očekávat, ať je původcem chyby
+kdokoli.
 
 2.4 **Funkčnost a slučitelnost.** Služba je webová aplikace. Používáte ji v
 aktuální verzi běžného webového prohlížeče s povoleným JavaScriptem, s
@@ -102,8 +105,9 @@ brokerovi. Zpracování osobních údajů se řídí
 
 4.1 Služba se nabízí v tarifu **Free** (zdarma) a v placených tarifech
 **Investor** a **Pro**. Aktuální rozsah funkcí, limity a ceny jsou vždy
-uvedeny na stránce Ceník (`[[DOPLNIT: URL ceníku po jeho zveřejnění]]`). Ceny jsou konečné,
-včetně DPH, pokud se uplatní.
+uvedeny na stránce Ceník (`[[DOPLNIT: URL ceníku po jeho zveřejnění]]`). Cena
+placeného tarifu je uvedena v EUR za jedno měsíční zúčtovací období a je
+konečná, včetně DPH. Žádné další poplatky vám neúčtujeme.
 
 4.2 Placené tarify se platí **měsíčně**.
 
@@ -149,6 +153,13 @@ na úvodní stránce „každý nový účet dostane 10 dní“?]]`
 4.6 Po skončení zkušebního období, nebo v tarifu Free, zůstanou vaše data
 zachována. Položky nad limity tarifu Free budou jen ke čtení (jako v čl. 4.4),
 dokud si nezvolíte předplatné nebo je neodstraníte.
+
+4.7 **Tarif Free a zkušební období.** Práva z vadného plnění (čl. 7), práva
+při změně Služby (čl. 13.2) a práva při ukončení smlouvy a vydání dat
+(čl. 8.6) máte u tarifu Free i ve zkušebním období stejně jako u placeného
+tarifu, s výjimkou těch, která předpokládají zaplacenou cenu (sleva a vrácení
+ceny). U tarifu Free a zkušebního období můžete smlouvu pro vadu ukončit i
+tehdy, je-li vada nepatrná.
 
 ## 4a. Doporučovací program
 
@@ -211,8 +222,10 @@ smluvním partnerem je Provozovatel (čl. 1). Platby za placené tarify
 zpracovává a přijímá jako platební partner a tzv. *merchant of record*
 společnost **Sold through Link, LLC**, přidružená společnost Stripe, která
 službu poskytuje pod značkou **Link** (Stripe Managed Payments)
-`[[DOPLNIT: sídlo / adresa Sold through Link, LLC a kontakt podle podmínek pro
-kupující zobrazených na platební stránce]]` (dále jen „**Platební partner**“).
+`[[DOPLNIT: sídlo a kontakt Link – sídlo / adresa Sold through Link, LLC a
+kontakt podle podmínek pro kupující zobrazených na platební stránce]]` (dále
+jen „**Platební partner**“). `[[OVĚŘIT: v podmínkách Link / Stripe Managed
+Payments, že tvrzení „Link není prodávajícím“ odpovídá]]`
 Platební partner platbu vybírá, zajišťuje daňové náležitosti a vystavuje
 doklady o platbě. **Není prodávajícím** a smluvní stranou smlouvy o užívání
 Služby se nestává. Dotazy k platbám a platební spory vyřizuje podle svých
@@ -224,15 +237,17 @@ smlouvy odpovídá Provozovatel.** Na výpisu z účtu se platba zobrazí jako
 5.2 **Automatické obnovení.** Placené předplatné se sjednává na dobu neurčitou
 s **měsíčním** zúčtovacím obdobím a **automaticky se obnovuje** na další měsíc
 za stejnou cenu (čl. 5.4), dokud ho nezrušíte. Cena za další měsíc se strhne na
-jeho začátku. Předplatné můžete kdykoli zrušit (čl. 5.3); zrušení se projeví ke
-konci již zaplaceného měsíce a poté se už nic neúčtuje.
+jeho začátku. Placená služba se zpřístupní ihned po zaplacení první platby.
+Neexistuje žádná minimální doba závazku; předplatné můžete zrušit kdykoli
+(čl. 5.3) s účinností ke konci zaplaceného měsíce a poté se už nic neúčtuje.
 
 5.3 Předplatné můžete kdykoli zrušit v nastavení účtu nebo na webu Link
 (link.com), kde spravujete své objednávky; odkaz najdete i v potvrzení o
 platbě. Zrušení se projeví ke konci již zaplaceného období; do té doby můžete
 placené funkce používat. Poté se účet přepne na tarif Free. Zrušením
 předplatného se již zaplacená cena za běžící období nevrací (nejde-li o
-odstoupení podle čl. 6 nebo o práva z vadného plnění podle čl. 7). Okamžité
+odstoupení podle čl. 6, o práva z vadného plnění podle čl. 7 nebo o případy
+podle čl. 5.4, 13.2 a 16). Okamžité
 ukončení předplatného je možné i smazáním pracovního prostoru (čl. 8.3).
 
 5.4 Cenu placeného tarifu můžeme změnit jen z těchto důvodů: (a) změna
@@ -253,47 +268,68 @@ Není-li platba uhrazena ani do konce této lhůty, účet se **přepne na tarif
 Free**. Vaše data zůstanou zachována (jako v čl. 4.4 a 4.6) a předplatné si
 můžete kdykoli objednat znovu.
 
-5.6 **Potvrzení smlouvy.** Po zaplacení první platby vám bez zbytečného
-odkladu pošleme e-mailem potvrzení o uzavření smlouvy s tarifem, cenou,
-informací o automatickém obnovení, těmito podmínkami ve znění platném při
-objednávce (v PDF), poučením o odstoupení od smlouvy a vzorovým formulářem.
-Doklad o platbě vám zvlášť pošle Platební partner. `[[OVĚŘIT: e-mail s
-potvrzením je třeba vytvořit (backend/emails/), nebo ověřit, že účtenka Stripe
-tyto údaje obsahuje, a tento článek podle ní přepsat]]`
+5.6 **Potvrzení smlouvy.** Nejpozději před zpřístupněním placených funkcí vám
+e-mailem pošleme potvrzení o uzavření smlouvy. Obsahuje tarif a cenu za
+zúčtovací období včetně DPH, informaci o automatickém obnovování a o tom, jak
+předplatné zrušit, tyto podmínky ve znění platném při objednávce (PDF),
+poučení o odstoupení včetně informace o tlačítku „Zde odstoupit od smlouvy“ a
+o tom, kde je najdete, vzorový formulář a záznam vaší výslovné žádosti o
+okamžité zahájení služby (s datem a časem). Doklad o platbě vám zvlášť pošle
+Platební partner. `[[OVĚŘIT: e-mail s potvrzením je třeba vytvořit
+(backend/emails/) a placený tarif aktivovat až po jeho zařazení k odeslání;
+nebo ověřit, že účtenka Stripe tyto údaje obsahuje, a tento článek podle ní
+přepsat]]`
+
+5.7 **Neaktivovaný tarif.** Nebude-li po zaplacení placený tarif aktivován,
+napište na support@portfyl.com; tarif aktivujeme bez zbytečného odkladu, a
+pokud se tak nestane, můžete smlouvu ukončit a vrátíme vám celou zaplacenou
+cenu podle čl. 7.5.
 
 ## 6. Odstoupení od smlouvy (pro spotřebitele)
 
 6.1 **Právo odstoupit od smlouvy.** Jste-li spotřebitel, máte právo odstoupit
 od smlouvy o placeném předplatném do 14 dnů bez udání důvodu. Lhůta běží ode
 dne uzavření smlouvy, tedy ode dne vaší první placené objednávky (potvrzené
-zaplacením); registrace ani zkušební období zdarma ji nespouštějí. Lhůta
-**končí uplynutím 14. dne po dni, kdy byla smlouva uzavřena, ve 24:00 času
-Europe/Prague**. Připadne-li tento den na sobotu, neděli nebo státní svátek,
-končí lhůta uplynutím nejbližšího následujícího pracovního dne.
+zaplacením). Registrace a zkušební období zdarma nezakládají povinnost
+platit. Smlouvu o užívání Služby bez placeného tarifu můžete kdykoli
+bezplatně ukončit smazáním účtu (čl. 8.3), i v prvních 14 dnech od
+registrace. Lhůta **končí uplynutím 14. dne po dni, kdy byla smlouva
+uzavřena, ve 24:00 vašeho místního času (pro spotřebitele v ČR času
+Europe/Prague)**. Připadne-li tento den na sobotu, neděli nebo svátek v místě
+vašeho bydliště, končí lhůta uplynutím nejbližšího následujícího pracovního
+dne.
 
 **Souhlas s okamžitým zahájením právo neruší.** Při objednávce vás požádáme o
 výslovný souhlas, aby Služba začala ihned (placenou službu před koncem lhůty
 poskytujeme jen na vaši výslovnou žádost, § 1824a odst. 3 občanského
-zákoníku). Tento souhlas právo odstoupit od měsíčního předplatného
+zákoníku), a o potvrzení, že berete na vědomí povinnost zaplatit při
+odstoupení poměrnou část ceny (čl. 6.3). Tento souhlas právo odstoupit od
+měsíčního předplatného
 **neodstraňuje**: právo by zaniklo až poskytnutím služby v plném rozsahu
 (§ 1837 písm. a) občanského zákoníku), což u předplatného na dobu neurčitou
 během 14 dnů nenastane.
 
 6.2 **Jak odstoupit.** Odstoupit od smlouvy můžete kterýmkoli z těchto způsobů:
 
-- **tlačítkem ve Službě:** v `[[OVĚŘIT: umístění tlačítka, např. Nastavení →
-  Předplatné]]` je po celou dobu lhůty tlačítko **„Odstoupit od smlouvy“**.
-  Po jeho použití vyplníte nebo potvrdíte jméno, údaje o smlouvě a e-mail pro
-  potvrzení a odstoupení odešlete tlačítkem **„Potvrdit odstoupení od
-  smlouvy“**. Bez zbytečného odkladu vám na tento e-mail pošleme potvrzení o
-  přijetí odstoupení s jeho obsahem a s datem a časem odeslání (§ 1830a
-  občanského zákoníku, zákon č. 159/2026 Sb., účinný od 1. ledna 2027).
-  `[[OVĚŘIT: tlačítko a e-mail s potvrzením jsou v přípravě; před zveřejněním
-  ověřit, že text a umístění odpovídají nasazené podobě. Stejnou informaci o
-  tlačítku a jeho umístění uvést i na ceníku před objednávkou (§ 1820 odst. 1
-  písm. i) občanského zákoníku ve znění zákona č. 159/2026 Sb.)]]`
+- **tlačítkem ve Službě:** na stránce *Tarify* v části *Vaše předplatné* je po
+  celou dobu lhůty podle čl. 6.1 (i když předplatné mezitím zrušíte) viditelné
+  tlačítko **„Zde odstoupit od smlouvy“**. Po jeho použití vyplníte nebo
+  potvrdíte své jméno, údaje o smlouvě, od níž odstupujete, a e-mail, na který
+  vám přijde potvrzení, a odstoupení odešlete tlačítkem **„Potvrdit
+  odstoupení od smlouvy“**. Bez zbytečného odkladu vám na tento e-mail pošleme
+  potvrzení o přijetí odstoupení s jeho obsahem a s datem a časem jeho
+  odeslání. Odstoupení je včasné, pokud ho takto odešlete před uplynutím
+  lhůty.
+  `[[OVĚŘIT: tlačítko a e-mail s potvrzením jsou v přípravě (dnes je tlačítko
+  „Odstoupit od smlouvy“ viditelné jen ve lhůtě na stránce Tarify, v části
+  Vaše předplatné); před zveřejněním ověřit, že označení tlačítek,
+  dostupnost po celou lhůtu i po zrušení předplatného, předvyplněný formulář
+  a potvrzení e-mailem odpovídají tomuto textu. Stejnou informaci o tlačítku a
+  jeho umístění uvést i na ceníku před objednávkou (čl. 6 odst. 1 písm. h)
+  směrnice 2011/83/EU)]]`
 - **jakýmkoli jednoznačným prohlášením adresovaným Provozovateli** (Jakub
-  Zoubek, Brusinková 1983, 252 28 Černošice, support@portfyl.com), například
+  Zoubek, Brusinková 1983, 252 28 Černošice, Česká republika,
+  support@portfyl.com), například
   dopisem nebo e-mailem; můžete použít přiložený vzorový formulář, není to však
   vaší povinností;
 - **přes zákaznickou podporu Platebního partnera** (link.com); lhůta je
@@ -304,14 +340,20 @@ během 14 dnů nenastane.
 Aby byla lhůta dodržena, postačuje odstoupení odeslat před jejím uplynutím.
 Přijetí odstoupení vám potvrdíme e-mailem.
 
-6.3 **Důsledky odstoupení: plné vrácení ceny.** Pokud odstoupíte od této
-smlouvy, vrátíme vám bez zbytečného odkladu, nejpozději do 14 dnů ode dne,
-kdy nám došlo vaše odstoupení od smlouvy, **celou zaplacenou cenu**, i
-kdybyste placené funkce od objednávky používali a i kdybyste výslovně
-požádali o jejich okamžité zahájení. Zákon by v takovém případě umožňoval
-požadovat částku úměrnou již poskytnutému plnění (§ 1834 občanského
-zákoníku); Provozovatel ji nepožaduje. Jde o **politiku Provozovatele nad
-rámec zákonného minima**. Pro vrácení použijeme stejný platební prostředek,
+6.3 **Důsledky odstoupení: vrácení ceny.** Pokud odstoupíte od této smlouvy,
+vrátíme vám bez zbytečného odkladu, nejpozději do 14 dnů ode dne, kdy
+odstoupení obdržel Provozovatel nebo Platební partner, zaplacenou cenu
+**sníženou o poměrnou část** za dobu do odstoupení (§ 1834 občanského
+zákoníku). Pokud jste požádal(a), aby poskytování služeb začalo během lhůty
+pro odstoupení od smlouvy, zaplatíte nám částku úměrnou rozsahu služeb
+poskytnutých do doby, kdy jste nás informoval(a) o odstoupení, a to v
+porovnání s celkovým rozsahem služeb za zaplacené měsíční zúčtovací období.
+Poměrná část je zaplacená cena krát podíl doby od zahájení placeného tarifu
+do okamžiku, kdy jste odstoupení odeslali, a délky zaplaceného období
+(zaokrouhleno ve váš prospěch na celé centy); výpočet s příkladem je v čl.
+8.3a písm. a). Nepožádali-li jste o okamžité zahájení, vrátíme celou cenu;
+celou cenu vrátíme i tehdy, když jsme vás před objednávkou o právu odstoupit
+řádně neinformovali. Pro vrácení použijeme stejný platební prostředek,
 který jste použil(a) při platbě, pokud jste výslovně neurčil(a) jinak; v
 žádném případě vám tím nevzniknou další náklady. Odstoupením předplatné
 končí a účet se přepne na tarif Free (vaše data zůstanou, jako v čl. 4.4),
@@ -337,9 +379,11 @@ konce zaplaceného období (čl. 5.3). Tím nejsou dotčena práva z vadného pl
 6.6 **Obnovení a nová objednávka.** Automatické měsíční obnovení stejného
 předplatného novou lhůtu pro odstoupení nezakládá. Objednáte-li placený tarif
 znovu poté, co předchozí předplatné skončilo, jde o novou smlouvu a lhůta podle
-čl. 6.1 běží znovu. Naplánovaná změna tarifu na konci období (např. z Investor
-na Pro) `[[PRÁVNÍK: zakládá změna tarifu, zejména zvýšení ceny, novou smlouvu a
-novou lhůtu? Do rozhodnutí se předpokládá, že ne.]]`
+čl. 6.1 běží znovu. Objednáte-li během trvání předplatného vyšší tarif, vzniká
+tím nová smlouva a nová 14denní lhůta podle čl. 6.1 vám běží ode dne této
+objednávky. `[[OVĚŘIT vlastník: nová lhůta při upgradu; konzervativní znění,
+rozhodnutí vlastníka nebo advokáta čeká (poznámky, otázka 25). Pokud platí, musí
+výpočet poměrné části podle čl. 6.3 a 8.3a počítat i platbu za upgrade.]]`
 
 `[[PRÁVNÍK: otevřené otázky (nerozhodovat bez právníka): (a) potvrdit, že
 podle podmínek Stripe Managed Payments (Link je merchant of record, ne
@@ -362,19 +406,34 @@ pro vrácení plnění).]]`
 ## 7. Vady Služby a reklamace
 
 7.1 Služba je digitální službou. Máte práva z vadného plnění podle § 2389a a
-násl. občanského zákoníku po celou dobu, po kterou vám Službu poskytujeme. Po tuto dobu vám poskytujeme
-i aktualizace, včetně bezpečnostních, potřebné k tomu, aby Služba zůstala bez
-vad. Vznikne-li spor o to, zda Služba byla bez vad, prokazujeme to my.
+násl. občanského zákoníku po celou dobu, po kterou vám Službu poskytujeme. Po tuto
+dobu vás informujeme o aktualizacích, včetně bezpečnostních, potřebných k
+tomu, aby Služba zůstala bez vad, a poskytujeme je. Vznikne-li spor o to, zda Služba byla bez vad, prokazujeme to my.
 
 7.2 Reklamaci uplatněte na support@portfyl.com. Popište prosím, co nefunguje,
 kdy se to stalo a v jakém prohlížeči nebo zařízení. Přijetí reklamace
 potvrdíme e-mailem a vyřídíme ji bez zbytečného odkladu, nejpozději do
-**30 dnů** od jejího uplatnění.
+**30 dnů** od jejího uplatnění. Třicet dnů je nejzazší lhůta pro vyřízení
+reklamace; neomezuje naši povinnost odstranit vadu v přiměřené době, která
+podle povahy vady může být výrazně kratší.
 
-7.3 Jestliže vadu neodstraníme v přiměřené době, máte právo na přiměřenou
-slevu, nebo – nejde-li o nepodstatnou vadu – smlouvu ukončit. Při ukončení
-vám vrátíme poměrnou část ceny za dobu, kdy byla Služba vadná, **a cenu
-zaplacenou za dobu po ukončení smlouvy**.
+7.3 **Vaše práva při vadě.** Máte právo, abychom Službu bezplatně, v přiměřené
+době od oznámení vady a bez značných obtíží pro vás uvedli do souladu se
+smlouvou, ledaže je to nemožné nebo by to vyžadovalo nepřiměřené náklady.
+Máte právo na přiměřenou slevu z ceny nebo na ukončení smlouvy, jestliže (a)
+uvedení do souladu je nemožné nebo nepřiměřené, (b) jsme vadu neodstranili v
+přiměřené době, (c) se vada projeví i přes naši snahu o nápravu, (d) je tak
+závažná, že odůvodňuje okamžitou slevu nebo ukončení, nebo (e) jsme
+oznámili nebo je zřejmé, že vadu neodstraníme v přiměřené době nebo bez
+značných obtíží. Sleva se týká doby, po kterou Služba nebyla bez vad. U
+placeného tarifu lze smlouvu ukončit jen pro vadu, která není nepatrná; že je
+vada nepatrná, musíme prokázat my. Při ukončení vám vrátíme poměrnou část
+ceny za dobu, kdy byla Služba vadná, a cenu zaplacenou za dobu po ukončení
+smlouvy.
+
+7.3a **Jak ukončit.** Smlouvu ukončíte prohlášením určeným nám (např. e-mail
+na support@portfyl.com); nemusí mít zvláštní formu. Ukončení smlouvy není
+smazání dat: svá data si můžete stáhnout podle čl. 8.6.
 
 7.4 **Mimosoudní řešení sporů:** Spotřebitel se může obrátit na Českou
 obchodní inspekci, Štěpánská 567/15, 120 00 Praha 2, `https://adr.coi.cz`.
@@ -387,6 +446,13 @@ Dozor nad dodržováním povinností Provozovatele vůči spotřebitelům vykon�
 ochranu osobních údajů (www.uoou.gov.cz). Provozovatel nepřijal žádný kodex
 chování.
 
+7.5 **Vrácení peněz.** Vrácení peněz a slevu podle čl. 7.3, 5.4, 13.2 a 16
+provedeme bez zbytečného odkladu, nejpozději do 14 dnů ode dne, kdy nám
+oznámíte uplatnění slevy nebo ukončení smlouvy, stejným platebním prostředkem,
+jakým jste platili (pokud výslovně nesouhlasíte s jiným), a bez jakýchkoli
+poplatků; platba může proběhnout přes Platebního partnera, odpovědnost za ni
+nese Provozovatel.
+
 ## 8. Vaše data
 
 8.1 Data, která do Služby nahrajete (transakce, poznámky, portfolia apod.),
@@ -394,7 +460,7 @@ chování.
 provozu Služby (uložení, výpočty, zobrazení, záloha).
 
 8.2 Svá data můžete kdykoli **vyexportovat** v nastavení účtu, a to ve
-strojově čitelném formátu (JSON). Export obsahuje údaje vašeho pracovního
+strojově čitelném formátu (JSON, nebo ZIP s CSV). Export obsahuje údaje vašeho pracovního
 prostoru, zejména portfolia, transakce, poznámky, sledované tituly,
 upozornění, alokační cíle, vlastní benchmarky, opce a pozice na Polymarketu,
 nastavení úroků z hotovosti a oznámení a základní údaje o připojených
@@ -424,43 +490,55 @@ značky bránící opakovanému využití zkušebního období) a jak dlouho, po
 8.3a **Smazání účtu nebo zrušení předplatného během zaplaceného období.**
 
 (a) **Do 14 dnů od objednávky** (lhůta podle čl. 6.1) se smazání pracovního
-prostoru považuje za odstoupení od smlouvy a vrátíme vám **celou zaplacenou
-cenu**, i když jste placené funkce používali. Zákon by nám umožňoval ponechat
-si poměrnou část (§ 1834 občanského zákoníku); nepožadujeme ji (čl. 6.3).
+prostoru považuje za odstoupení od smlouvy. Vrátíme vám zaplacenou cenu
+**sníženou o poměrnou část** za dobu, po kterou jste placený tarif používali,
+protože jste výslovně požádali, aby předplatné začalo hned (§ 1834
+občanského zákoníku; čl. 6.3). Poměrná část se počítá takto: zaplacená cena
+× uplynulá doba ÷ délka zaplaceného období. Uplynulá doba je doba od zahájení
+placeného tarifu do okamžiku, kdy jste odstoupení odeslali (nejvýše však
+délka zaplaceného období); poměrná část se zaokrouhluje dolů na celé centy,
+tedy ve váš prospěch. Příklad: zaplatili jste 9,99 EUR (999 centů) za období
+30 dnů a odstoupíte po 4,5 dne; poměrná část je 999 × 4,5 ÷ 30 = 149,85,
+tedy 149 centů (1,49 EUR), a vrátíme vám 8,50 EUR. Nepožádali-li jste o
+okamžité zahájení, vrátíme celou zaplacenou cenu.
 
-(b) **Po uplynutí této lhůty** se při smazání pracovního prostoru ani při
+(b) **Po uplynutí lhůty pro odstoupení** (včetně jejího případného
+prodloužení podle zákona) se při smazání pracovního prostoru ani při
 zrušení předplatného **zbývající část zaplaceného období nevrací**. Chcete-li
 placené funkce využít až do konce zaplaceného období, zrušte nejprve
 předplatné (čl. 5.3); účet zůstane aktivní a smazat ho můžete až potom. Než účet
 s aktivním předplatným smažete, aplikace vás na to výslovně upozorní.
 
-(c) Písmeno (b) neplatí a poměrnou část ceny za dobu po ukončení vám vrátíme,
-pokud smlouvu ukončujete kvůli vadě Služby, kterou jsme neodstranili (čl. 7.3),
-kvůli změně Služby, ceny nebo těchto podmínek (čl. 5.4, 13.2 a 16), nebo pokud
-účet rušíme my, aniž byste podstatně porušili tyto podmínky (čl. 15.2 a 15.3).
+(c) Písmeno (b) neplatí. Pokud smlouvu ukončujete kvůli vadě Služby (čl. 7.3),
+vrátíme vám poměrnou část ceny za dobu, kdy byla Služba vadná, a cenu
+zaplacenou za dobu po ukončení. Pokud smlouvu ukončujete kvůli změně Služby,
+ceny nebo těchto podmínek (čl. 5.4, 13.2 a 16), vrátíme vám poměrnou část
+ceny za dobu po ukončení. Pokud smlouvu ukončujete kvůli tomu, že jsme vám
+placený tarif nezpřístupnili (čl. 5.7), vrátíme vám celou zaplacenou cenu.
+Poměrnou část ceny za dobu po ukončení vám vrátíme také tehdy, když účet
+rušíme my, aniž byste podstatně porušili tyto podmínky (čl. 15.2 a 15.3).
 
 (d) Smazání účtu není podmíněno zaplacením ani uplynutím zaplaceného období;
 své právo na výmaz osobních údajů můžete uplatnit kdykoli.
 
-`[[ROZHODNOUT: do 14 dnů se nyní vrací celá cena (varianta B, dnešní stav).
-Varianta A (poměrná část podle § 1834 OZ) vyžaduje změnu kódu a textu na ceníku;
-znění je v docs/legal/poznamky-pro-pravnika.md, bod 34.]]`
-
 8.4 Za správnost a úplnost dat, která do Služby nahrajete, odpovídáte vy.
-Doporučujeme si původní výpisy od brokera uchovávat.
+Doporučujeme si původní výpisy od brokera uchovávat. Tím nejsou dotčena vaše
+práva, pokud Služba data z podporovaného formátu zpracuje chybně.
 
 8.5 Zpracování osobních údajů se řídí
 [Zásadami ochrany osobních údajů](zasady-ochrany-osobnich-udaju-cs.md).
 
-8.6 **Přechod k jinému poskytovateli a vydání dat.** Smlouvu můžete kdykoli
-ukončit a svá data převést k jinému poskytovateli nebo k sobě. Export podle
-čl. 8.2 obsahuje všechny kategorie dat, které jsou v něm uvedeny, ve strojově
-čitelném formátu JSON. Skončí-li smlouva jinak než smazáním pracovního prostoru
-z vaší vůle (např. ukončením Služby podle čl. 15.3 nebo zrušením účtu podle
-čl. 15.2), zpřístupníme vám data k exportu nejméně po dobu **30 dnů** od
-skončení smlouvy a poté je smažeme. Za export ani za přechod k jinému
-poskytovateli nic neúčtujeme. `[[OVĚŘIT: aplikace musí umožnit export i
-zablokovanému účtu a udržet data 30 dnů; jinak čl. nelze slíbit]]`
+8.6 **Vydání dat po ukončení smlouvy.** Ukončení smlouvy není smazání dat. Po
+ukončení smlouvy (ať jste ji ukončili vy, nebo my) vám data zpřístupníme k
+exportu bezplatně, bez překážek a bez zbytečného odkladu, i na tarifu Free,
+nejméně po dobu 30 dnů od skončení smlouvy, ve strojově čitelném formátu
+(JSON, CSV); poté je smažeme. Export zahrnuje i data funkcí, které váš tarif
+již nenabízí. Obsah, který jste do Služby nahráli nebo vytvořili, po skončení
+smlouvy nepoužíváme k jiným účelům než k uložení po tuto lhůtu a k záloze
+podle čl. 8.3. Za export ani přechod k jinému poskytovateli nic neúčtujeme.
+`[[OVĚŘIT: aplikace musí umožnit export i zablokovanému účtu, na tarifu Free
+a po skončení smlouvy bez smazání účtu, udržet data nejméně 30 dnů a
+exportovat i data funkcí, které tarif již nenabízí; jinak čl. nelze slíbit]]`
 
 ## 9. Připojení k brokerům a služby třetích stran
 
@@ -476,10 +554,19 @@ abychom klíč používali výhradně ke čtení údajů o vašem účtu a k syn
 portfolia. Portfyl obchody nezadává. Klíče ukládáme šifrovaně.
 
 9.3 Tržní data (ceny, kurzy, fundamentální údaje) přebíráme od třetích stran.
-Ceny se ve Službě aktualizují se zpožděním až `[[DOPLNIT: např. 15 minut]]` a
-nejsou určeny k obchodování v reálném čase; fundamentální údaje se aktualizují
-`[[DOPLNIT: např. denně]]`. Za chyby, které při převzetí nebo zpracování dat
-způsobíme my, odpovídáme podle čl. 7.
+Ceny pocházejí z Yahoo Finance a jsou zpožděné tak, jak je zpožďuje burza
+(obvykle až 15 minut; zpoždění se u ceny ve Službě zobrazuje); Služba je
+navíc uchovává v mezipaměti nejvýše 5 minut. Nejsou určeny k obchodování v
+reálném čase. Směnné kurzy se ve Službě obnovují nejvýše po 10 minutách a
+fundamentální údaje nejvýše po 1 hodině; zdrojová fundamentální data se mění
+zpravidla po zveřejnění výsledků společnosti (obvykle čtvrtletně). Tyto
+hodnoty jsou sjednanou vlastností Služby. Za chyby, které při převzetí nebo
+zpracování dat způsobíme my, i za chyby, zpoždění nebo neúplnost dat nad rámec
+popsaný v tomto článku odpovídáme podle čl. 7, a to i tehdy, když chyba vznikla
+u třetí strany. `[[OVĚŘIT: hodnoty vycházejí z kódu (backend/market_data.py,
+backend/routers/market.py); ověřit zpoždění zdroje u každé podporované burzy
+(delší než 15 minut by vyžadovalo samostatný souhlas) a stejné hodnoty uvést
+na ceníku]]`
 
 9.4 **Odvolání přístupu.** Přístup Portfylu k brokerovi můžete kdykoli ukončit
 (a) u brokera – odvoláním nebo smazáním API klíče či tokenu v jeho nastavení,
@@ -490,7 +577,9 @@ portfoliu, dokud je neodstraníte nebo nesmažete účet (čl. 8.3).
 9.5 Neodpovídáme za výpadky nebo změny API brokera ani za to, že broker váš
 klíč odvolá, omezí nebo vyřadí; synchronizace se v takovém případě zastaví,
 dokud připojení neobnovíte. Tím nejsou dotčena vaše práva z vadného plnění
-podle čl. 7, pokud je příčinou vada Služby samotné.
+podle čl. 7, pokud je příčinou vada Služby samotné. Změní-li broker své
+rozhraní, upravíme připojení v přiměřené době; není-li to možné, postupujeme
+podle čl. 13.2.
 
 ## 10. Pravidla používání
 
@@ -553,17 +642,24 @@ využití; nejsme však povinni je využít ani na ně odpovědět.
 13.1 Snažíme se, aby Služba byla dostupná nepřetržitě, konkrétní úroveň
 dostupnosti však **nezaručujeme**. Služba může být dočasně nedostupná kvůli
 údržbě, aktualizacím nebo výpadkům u dodavatelů. Tím nejsou dotčena vaše
-zákonná práva z vadného plnění (čl. 7).
+zákonná práva z vadného plnění (čl. 7). Přerušení Služby, které je více než
+zanedbatelné nebo se opakuje, je vadou Služby podle čl. 7.
 
 13.2 Službu průběžně vyvíjíme. Funkce můžeme měnit z oprávněných důvodů
-(bezpečnost, požadavky právních předpisů, technický vývoj, změny dat nebo
-rozhraní třetích stran, zlepšení Služby) a bez dalších nákladů pro vás. O
-změně, která podstatně zhorší vaši možnost Službu používat nebo k ní
-přistupovat, vás předem (nejméně 30 dní) informujeme e-mailem. V takovém
-případě můžete smlouvu bez jakékoli sankce ukončit do 30 dnů od oznámení nebo
-od změny, podle toho, co nastane později, a vrátíme vám poměrnou část ceny
-za dobu po ukončení; je-li to technicky možné, můžete také zůstat u
-původní podoby Služby bez změny.
+(bezpečnost, požadavky právních předpisů, přizpůsobení novému technickému
+prostředí nebo většímu počtu uživatelů, změny dat nebo rozhraní třetích
+stran, jiné závažné provozní důvody) a bez dalších nákladů pro vás.
+Aktualizace nutné k udržení souladu Služby se smlouvou, včetně
+bezpečnostních, nejsou změnou podle tohoto odstavce. O změně, která zhorší
+vaši možnost Službu používat nebo k ní přistupovat více než nepatrně, vás
+předem (nejméně 30 dní) informujeme e-mailem; oznámení popíše, co a kdy se
+mění, a poučí vás o právu smlouvu ukončit nebo namísto toho zůstat u původní
+podoby Služby. V takovém případě můžete smlouvu bez jakékoli sankce ukončit
+do 30 dnů od oznámení nebo od změny, podle toho, co nastane později, a
+vrátíme vám poměrnou část ceny za dobu po ukončení; je-li to technicky
+možné, můžete **namísto toho** zůstat u původní podoby Služby bez změny; v
+takovém případě právo ukončit podle tohoto odstavce nemáte. Ostatní změny
+oznámíme srozumitelně ve Službě nebo v poznámkách k verzi.
 
 ## 14. Odpovědnost
 
@@ -571,11 +667,12 @@ původní podoby Služby bez změny.
 údajů ve Službě, ani za ztráty z nich vzniklé, pokud škoda nevznikla
 porušením naší povinnosti.
 
-14.2 Neodpovídáme za chyby, výpadky či neúplnost dat od brokerů a
-poskytovatelů tržních dat, které nemůžeme ovlivnit; neplatí to, pokud jsme
-je od nich převzali nebo zpracovali chybně my. Toto ustanovení upozorňuje
-na povahu těchto dat a nevylučuje práva spotřebitele z vadného plnění
-(čl. 7).
+14.2 Data brokerů a poskytovatelů tržních dat pocházejí od třetích stran. Za
+jejich chyby, zpoždění nebo neúplnost odpovídáme spotřebiteli podle čl. 7 v
+rozsahu, v jakém přesahují míru popsanou v čl. 9.3 nebo to, co lze u služby
+tohoto druhu rozumně očekávat; na tom nic nemění, že chybu způsobila třetí
+strana. Jednáte-li jako podnikatel, neodpovídáme za chyby dat, které
+nemůžeme ovlivnit, ledaže jsme je převzali nebo zpracovali chybně my.
 
 14.3 Jednáte-li jako podnikatel, je naše celková odpovědnost za škodu
 omezena částkou, kterou jste nám zaplatili za posledních 12 měsíců, nejméně
@@ -600,7 +697,7 @@ pouze zákon.]]`
 účtu a dat, které je **okamžité a nevratné** (čl. 8.3); před ním doporučujeme
 data vyexportovat (čl. 8.2). Máte-li placené předplatné, smazáním se ihned
 ukončí; zda se vrací zaplacená cena, určuje čl. 8.3a (ve lhůtě podle čl. 6.1
-celá, později ne, s výjimkami v čl. 8.3a písm. c)) a čl. 6.
+snížená o poměrnou část, později ne, s výjimkami v čl. 8.3a písm. c)) a čl. 6.
 
 15.2 Účet můžeme zablokovat nebo zrušit, pokud podstatně porušíte tyto
 podmínky (zejména čl. 10), případně je-li to nutné kvůli bezpečnosti nebo
@@ -608,7 +705,10 @@ zákonu. Kromě naléhavých případů vás předem upozorníme. Nevyčerpanou 
 zaplaceného období vám vrátíme, ledaže jsme účet zrušili pro vaše podstatné
 porušení podmínek. I v takovém případě vám umožníme data vyexportovat podle
 čl. 8.6, ledaže by to bylo v rozporu se zákonem nebo s rozhodnutím orgánu
-veřejné moci. O zablokování nebo zrušení účtu vás informujeme e-mailem
+veřejné moci. Zablokujeme-li účet nebo omezíme jeho funkce, aniž byste
+podstatně porušili tyto podmínky, za dobu blokace cenu poměrně snížíme
+(vrátíme ji nebo prodloužíme období); trvá-li blokace nepřiměřeně dlouho,
+můžete smlouvu ukončit a vrátíme vám cenu za dobu po ukončení. O zablokování nebo zrušení účtu vás informujeme e-mailem
 s odůvodněním: uvedeme skutečnosti, ze kterých vycházíme, porušené ustanovení
 podmínek nebo zákona a jak se můžete proti rozhodnutí ohradit (na
 support@portfyl.com, případně u soudu nebo orgánu pro mimosoudní řešení sporů).
@@ -656,18 +756,19 @@ nemá to vliv na platnost ostatních ustanovení (§ 576 občanského zákoníku
 
 *(vyplňte tento formulář a pošlete jej zpět pouze v případě, že chcete od
 smlouvy odstoupit; použití formuláře není povinné. Znění odpovídá vzorovému
-formuláři z přílohy nařízení vlády č. 29/2023 Sb. ve znění č. 66/2026 Sb.)*
+formuláři z přílohy nařízení vlády č. 29/2023 Sb. ve znění č. 66/2026 Sb.,
+které provádí Přílohu I část B směrnice 2011/83/EU.)*
 
 **Odstoupení od smlouvy**
 
-- Adresát: Jakub Zoubek, Brusinková 1983, 252 28 Černošice, e-mail
-  support@portfyl.com
+- Adresát: Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Česká republika,
+  e-mail support@portfyl.com
 - Oznamuji, že tímto odstupuji od smlouvy o poskytnutí těchto služeb: placené
   předplatné služby Portfyl (tarif: ……………)
 - Datum objednání: ……………
 - Jméno a příjmení spotřebitele: ……………
 - Adresa spotřebitele: ……………
-- E-mail účtu v Portfyl (pro snazší nalezení objednávky): ……………
+- E-mail účtu v Portfyl (nepovinné; pro snazší nalezení objednávky): ……………
 - Datum: ……………
 - Podpis spotřebitele (pouze pokud je tento formulář zasílán na listině):
   ……………

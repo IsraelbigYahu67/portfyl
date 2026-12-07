@@ -5,6 +5,10 @@ uvedeno, jak jistý závěr je: **OVĚŘENO** (primární zdroj nebo kód), **PR
 (sekundární zdroj nebo moje znalost práva, zdroj jsem nečetl celý), **NEJISTÉ** (výklad,
 rozhodne advokát).
 
+**Opraveno později 7. 12. 2026** po kontrole proti textu směrnic 2011/83 a 2019/770
+(plán `2026-12-07-portfyl-legal-update-2`, fáze D): telefon (P5), zpoždění dat (P7), termín
+1. 1. 2027 u tlačítka (oddíl 1, P3), stav tlačítka v kódu (P3), datum použití směrnice 2019/770.
+
 Posuzované texty (repo `main`, commit f8cd69c):
 
 - `docs/legal/podminky-uzivani-cs.md` (+ EN) – obchodní podmínky v0.2
@@ -19,12 +23,12 @@ Posuzované texty (repo `main`, commit f8cd69c):
 | Předpis | Stav k 12/2026 | Dopad na Portfyl | Jistota |
 |---|---|---|---|
 | Občanský zákoník 89/2012 Sb., § 1810 a násl. (spotřebitelské smlouvy, distanční smlouvy) | znění od 1. 1. 2026; velká změna od **1. 1. 2027** zákonem 159/2026 Sb. | povinné předsmluvní informace (§ 1820), potvrzení smlouvy (§ 1824a), tlačítko objednávky (§ 1826a), odstoupení (§ 1829–1837) | OVĚŘENO |
-| **Zákon 159/2026 Sb.** („druhá tlačítková novela“), účinnost **1. 1. 2027** | vyhlášen | nový **§ 1830a OZ**: tlačítko „Odstoupit od smlouvy“ po celou lhůtu, formulář (jméno, smlouva, e-mail), tlačítko „Potvrdit odstoupení od smlouvy“, potvrzení v textové podobě s obsahem, datem a časem. Doplněn **§ 1820 odst. 1** o informaci o možnosti odstoupit tlačítkem a kde je. Nové přestupky v § 24 odst. 16 písm. q), r) zák. 634/1992 Sb. Zbytek novely (§ 1841 a násl.) se týká finančních služeb na dálku, na Portfyl nedopadá | OVĚŘENO (text Sbírky přes epravo.cz) |
-| Nařízení vlády 29/2023 Sb. ve znění **66/2026 Sb.** (vzorové poučení a formulář) | 66/2026 účinné od 19. 6. 2026 | mění jen pokyn č. 4 poučení (věta „Můžete rovněž odstoupit od smlouvy online na …“); **vzorový formulář se nemění**, takže příloha podmínek je v pořádku | OVĚŘENO |
+| **Zákon 159/2026 Sb.** („druhá tlačítková novela“), účinnost **1. 1. 2027** | vyhlášen | nový **§ 1830a OZ**: tlačítko „Odstoupit od smlouvy“ po celou lhůtu, formulář (jméno, smlouva, e-mail), tlačítko „Potvrdit odstoupení od smlouvy“, potvrzení v textové podobě s obsahem, datem a časem. Doplněn **§ 1820 odst. 1** o informaci o možnosti odstoupit tlačítkem a kde je. Nové přestupky v § 24 odst. 16 písm. q), r) zák. 634/1992 Sb. Zbytek novely (§ 1841 a násl.) se týká finančních služeb na dálku, na Portfyl nedopadá. **1. 1. 2027 je jen český termín transpozice.** Povinnost tlačítka obsahuje už samotná směrnice 2011/83 (čl. 11a, ve znění 2023/2673), takže nelze čekat, že do 1. 1. 2027 nic neplatí. Platby (`PORTFYL_BILLING_ENABLED`) se nesmí zapnout bez fungujícího tlačítka (plán legal-update-2, B6) | OVĚŘENO (text Sbírky přes epravo.cz; čl. 11a podle konsolidovaného znění směrnice k 27. 9. 2026) |
+| Nařízení vlády 29/2023 Sb. ve znění **66/2026 Sb.** (vzorové poučení a formulář) | 66/2026 účinné od 19. 6. 2026 | mění jen pokyn č. 4 českého poučení (věta „Můžete rovněž odstoupit od smlouvy online na …“); v příloze I A směrnice 2011/83 je tentýž pokyn **bod 3**, české číslování NV je třeba ověřit; **vzorový formulář se nemění**, takže příloha podmínek je v pořádku | OVĚŘENO (obsah), číslování pokynu k ověření |
 | Zákon o ochraně spotřebitele 634/1992 Sb. | platný, nové přestupky od 1. 1. 2027 | nekalé praktiky (trial, referral), § 11 čeština, dozor ČOI | OVĚŘENO |
-| Směrnice 2011/83/EU ve znění 2023/2673 | transponováno výše | – | OVĚŘENO |
+| Směrnice 2011/83/EU ve znění 2019/2161 a 2023/2673 | použitelná od 28. 5. 2022 (2019/2161) a od 19. 6. 2026 (2023/2673, čl. 11a); české provedení viz výše | čl. 11a (tlačítko), čl. 6 odst. 1 písm. c) (telefon i e-mail) a čl. 6 odst. 1 písm. h) (informace o tlačítku a kde je) platí jako směrnice nezávisle na českém termínu 1. 1. 2027 | OVĚŘENO (obsah ustanovení v konsolidovaném znění k 27. 9. 2026); data použití 28. 5. 2022 a 19. 6. 2026 konsolidovaný text neuvádí, jsou ze znalosti a z poznámek bod 6, ověřit v 2019/2161 a 2023/2673 |
 | **Rozsudek SDEU C-234/25 Sky Österreich (9. 7. 2026)** | rozhodnuto | streamingové předplatné, které se přizpůsobuje uživateli, je **digitální služba**, ne digitální obsah; právo odstoupit nelze vyloučit; při odstoupení po žádosti o okamžitý start platí spotřebitel přiměřenou náhradu, zpravidla podle doby užívání. Pro Portfyl (dynamická analýza vlastních dat) to podporuje závěr, že jde o **službu** a postup v čl. 6 podmínek je správný | OVĚŘENO (tisková zpráva SDEU; plný rozsudek nečten) |
-| OZ § 2389a a násl. (směrnice 2019/770 o digitálním obsahu a službách) | platné od 2023 | vady, aktualizace, změny služby, ukončení | PRAVDĚPODOBNÉ (čísla paragrafů jsem nečetl ve Sbírce) |
+| OZ § 2389a a násl. (směrnice 2019/770 o digitálním obsahu a službách) | směrnice 2019/770 se použije od **1. 1. 2022** (čl. 24 odst. 1); datum účinnosti české novely OZ: [[OVĚŘIT datum účinnosti české novely]] | vady, aktualizace, změny služby, ukončení | PRAVDĚPODOBNÉ (čísla paragrafů jsem nečetl ve Sbírce; datum směrnice OVĚŘENO z textu) |
 | GDPR 2016/679, zákon 110/2019 Sb. | beze změny | zásady OOÚ | OVĚŘENO |
 | Zákon 127/2005 Sb., § 89 odst. 3 (cookies) | **beze změny**; poslední novela 219/2026 Sb. se § 89 netýká | souhlas s analytikou, nezbytné cookies | OVĚŘENO |
 | **Digital Omnibus** (návrh 11/2025, cookies do nového čl. 88a/88b GDPR) | **jen návrh**, Rada má postoj, trialog běží; nic neplatí | zatím nic; až projde, výjimka pro vlastní agregované měření návštěvnosti může umožnit část analytiky bez souhlasu | OVĚŘENO (stav), NEJISTÉ (výsledné znění) |
@@ -41,12 +45,12 @@ Posuzované texty (repo `main`, commit f8cd69c):
 
 - **Identifikace provozovatele** (čl. 1): jméno, místo podnikání, IČO, e-mail, plátce DPH. Splňuje § 435 a § 1820 odst. 1 písm. b), c) až na telefon (viz níže).
 - **Prodávající vs. Stripe/Link** (čl. 1, 5.1, 6.4): teď správně – prodávající je Provozovatel, Link je jen merchant of record. Odpovídá Stripe Service Terms (ověřeno včera).
-- **Odstoupení** (čl. 6): lhůta do konce 14. dne v Europe/Prague, posun na pracovní den, souhlas s okamžitým zahájením právo neruší (§ 1837 písm. a) – zaniká jen u služby poskytnuté v plném rozsahu), plné vrácení ceny nad rámec zákona. Po C-234/25 je to správný i bezpečný postup. Tlačítko podle § 1830a je v aplikaci připravené (texty „Odstoupit od smlouvy“ / „Potvrdit odstoupení od smlouvy“ v `cs.js`).
+- **Odstoupení** (čl. 6): lhůta do konce 14. dne v Europe/Prague, posun na pracovní den, souhlas s okamžitým zahájením právo neruší (§ 1837 písm. a) – zaniká jen u služby poskytnuté v plném rozsahu), plné vrácení ceny nad rámec zákona. Po C-234/25 je to správný i bezpečný postup. Tlačítko podle § 1830a a čl. 11a směrnice je v aplikaci **částečně hotové** (ověřeno v kódu 7. 12. 2026, podrobně v P3): okno `WithdrawDialog.jsx`, endpoint `POST /billing/withdraw` a potvrzovací e-mail existují; chybí doslovný štítek „Zde odstoupit od smlouvy“, umístění uvedené v podmínkách, dostupnost po celou lhůtu i po ukončení předplatného a informace na ceníku před objednávkou.
 - **Vzorový formulář** (příloha): odpovídá NV 29/2023 ve znění 66/2026; formulář se novelou neměnil.
 - **Automatické obnovení a zrušení** (čl. 5.2, 5.3): jasné; ceník v aplikaci už obnovu uvádí.
 - **Změna ceny** (čl. 5.4): důvody, 30 dní předem, právo vypovědět – v souladu s přílohou směrnice 93/13 a § 1752 OZ.
 - **Vady** (čl. 7): odkaz na § 2389a a násl., ADR přes ČOI, správně bez zrušené platformy ODR.
-- **Změny služby** (čl. 13.2): odpovídá čl. 19 směrnice 2019/770.
+- **Změny služby** (čl. 13.2): **neodpovídá plně** čl. 19 směrnice 2019/770 (viz plán legal-update-2, A3): právo ukončit vzniká už při zhoršení, které „není jen nepatrné“, text ale dává práh „podstatně“; chybí obsah oznámení (co a kdy se mění, právo ukončit nebo zůstat u původní podoby, na trvalém nosiči); CS verze říká, že můžete „také“ zůstat u původní podoby, EN „instead“ (čl. 19 odst. 4 je alternativa, ne doplněk). Důvody změny („technický vývoj, zlepšení“) jsou širší než čl. 19 odst. 1 písm. a).
 - **Odpovědnost** (čl. 14): spotřebitele neomezuje, strop jen pro podnikatele.
 - **Rozhodné právo** (čl. 17.2): zachována ochrana podle práva státu spotřebitele (čl. 6 Řím I).
 
@@ -72,14 +76,30 @@ problém i podle § 2389a a násl. OZ (vrácení obsahu po ukončení).
 - čl. 17 DSA: v čl. 15.2 doplnit, že při blokaci nebo zrušení účtu pošleme **odůvodnění** (skutkový důvod, ustanovení podmínek, možnost bránit se).
 Jistota: PRAVDĚPODOBNÉ (Portfyl je hosting; obsah je soukromý, ale definice nevyžaduje veřejné šíření).
 
-### P3. Informace o tlačítku pro odstoupení (§ 1820 odst. 1 ve znění 159/2026) – od 1. 1. 2027
-Čl. 6.2 tlačítko popisuje, ale má značku `[[OVĚŘIT]]` a slovo „od 1. ledna 2027“. Upravit na trvalé znění a doplnit, **kde přesně** tlačítko je (např. „Nastavení → Předplatné“). Informace musí být i v předsmluvních informacích na ceníku, ne jen v podmínkách. Jistota: OVĚŘENO.
+### P3. Informace o tlačítku pro odstoupení (čl. 6 odst. 1 písm. h) a čl. 11a směrnice 2011/83; § 1820 odst. 1 OZ ve znění 159/2026)
+Čl. 6.2 tlačítko popisuje, ale má značku `[[OVĚŘIT]]` a slovo „od 1. ledna 2027“. Upravit na trvalé znění a doplnit, **kde přesně** tlačítko je. Informace musí být i v předsmluvních informacích na ceníku, ne jen v podmínkách. **1. 1. 2027 je jen termín české transpozice** (zákon 159/2026 Sb.); povinnost obsahuje už směrnice, takže se nelze spoléhat na to, že do 1. 1. 2027 neplatí. Platby nezapínat bez tlačítka (plán legal-update-2, B6). Jistota: OVĚŘENO.
+
+**Stav v kódu (ověřeno 7. 12. 2026, větev `claude/project-thread-68lcta`).**
+
+Existuje:
+- UI: okno `frontend/src/components/billing/WithdrawDialog.jsx` (předvyplněné jméno a e-mail účtu, údaj o smlouvě = tarif a datum objednávky, tlačítko pro odeslání „Potvrdit odstoupení od smlouvy“) a vstupní tlačítko „Odstoupit od smlouvy“ na stránce Plány (`pages/Pricing.jsx`, blok `withdrawalOpen &&`; texty „Withdraw from contract“ a „Confirm withdrawal from contract“ v `i18n/messages/*.js`, ve všech jazycích UI; čísla řádků se v `Pricing.jsx` a `cs.js` posouvají, rozpracované úpravy ceníku).
+- Backend: `POST /billing/withdraw` (`backend/routers/billing.py` ř. 527–650): server rozhoduje, zda lhůta běží, zapíše do auditu `billing.withdrawal.requested` přesný čas přijetí, vrátí platby, ukončí předplatné a pracovní prostor zůstane na tarifu Free.
+- Potvrzení na trvalém nosiči: e-mail `withdrawal_confirmed` (`backend/emails/catalog.py` ř. 164–184, `billing_notices.py` ř. 122–140) s tarifem, datem objednávky, datem a časem přijetí v čase Europe/Prague a částkou; odešle se na e-mail účtu a případně i na zadaný kontaktní e-mail (`billing.py` ř. 626–640).
+
+Chybí oproti čl. 11a a plánu (B6):
+- štítek je „Odstoupit od smlouvy“, ne „Zde odstoupit od smlouvy“ (čl. 11a odst. 1 připouští i „odpovídající jednoznačnou formulaci“; plán B6 chce doslovné znění);
+- tlačítko je na stránce **Plány** (`/pricing`), ne v „Nastavení → Předplatné“, jak slibuje čl. 6.2 podmínek; vidí ho jen vlastník pracovního prostoru (`_require_owner`);
+- není dostupné po celou lhůtu, pokud předplatné mezitím skončilo: zobrazí se jen při živém předplatném (`live_subscription`, `ended_at IS NULL`, `billing.py` ř. 551–553) a po ukončení předplatného (např. okamžitém zrušení) zmizí, i když lhůta ještě běží;
+- informace o tlačítku a o tom, kde je, není na ceníku před objednávkou (v `Pricing.jsx` je jen poznámka „You can withdraw from the contract until …“ až u existujícího předplatného); čl. 6 odst. 1 písm. h) ji žádá předem;
+- potvrzení smlouvy (čl. 5.6 podmínek, plán A4) neexistuje, takže tam odkaz není;
+- e-mail uvádí čas **přijetí** u serveru, čl. 11a odst. 4 žádá datum a čas **odeslání** (předložení) prohlášení; plán A5 bod 4 ho řeší (`withdrawal_sent_at`);
+- okno slibuje a backend vrací **celou** cenu (varianta B), nikoli poměrnou část (varianta A, rozhodnuto 7. 12. 2026).
 
 ### P4. Potvrzení smlouvy v textové podobě (§ 1824a odst. 1 OZ)
 Podmínky neříkají, kdo a čím potvrdí uzavření smlouvy. Stripe posílá účtenku, ale ta nemusí obsahovat podmínky a poučení o odstoupení. Doporučuji vlastní e-mail od Portfylu po první platbě (tarif, cena, obnova, odkaz na PDF podmínek ve verzi, poučení a formulář) a zmínit ho v čl. 5. Jistota: OVĚŘENO (povinnost), NEJISTÉ (zda stačí e-mail Stripe – nutný snímek z test režimu, který je mezi úkoly vlastníka).
 
 ### P5. Telefon (§ 1820 odst. 1 písm. c) OZ)
-České znění uvádí telefon. SDEU (C-649/17 Amazon) připouští jiný stejně účinný kontakt. Bez telefonu je to obhajitelné, ale ČOI může namítat. Levné řešení: uvést telefonní číslo, i třeba jen pro hlasovou schránku. Jistota: NEJISTÉ.
+České znění uvádí telefon a čl. 6 odst. 1 písm. c) směrnice 2011/83 ve znění 2019/2161 (použitelné od 28. 5. 2022) dnes výslovně žádá **telefonní číslo i e-mailovou adresu**; stejně příloha I A, pokyn 2 (vzorové poučení). Rozsudek SDEU C-649/17 Amazon se týkal staršího znění („je-li k dispozici“), kde šlo o to, zda musí být telefon vždy; **na dnešní znění ho nelze použít** jako důvod, že telefon být nemusí. Provoz bez telefonu proto není obhajitelný a ČOI ho může vytknout. Řešení: uvést skutečné telefonní číslo, které vede k rychlému kontaktu (ne jen nahrávka bez zpětného volání; samotná hlasová schránka nemusí stačit). Číslo musí dodat vlastník (plán legal-update-2, A1). Jistota: OVĚŘENO (text směrnice); výklad „rychlého kontaktu“ NEJISTÝ.
 
 ### P6. Orgán dozoru a kodex chování (§ 1820 odst. 1 písm. n), s))
 Čl. 7.4 uvádí ČOI jako ADR. Doplnit větu „Dozor nad dodržováním povinností vykonává Česká obchodní inspekce (a v ochraně osobních údajů ÚOOÚ)“ a „Provozovatel se nehlásí k žádnému kodexu chování“. Jistota: OVĚŘENO.
@@ -87,8 +107,8 @@ Podmínky neříkají, kdo a čím potvrdí uzavření smlouvy. Stripe posílá 
 ### P7. Vady digitální služby – doplnit aktualizace a důkazní břemeno (čl. 7)
 - povinnost poskytovat aktualizace včetně bezpečnostních po dobu smlouvy (čl. 8 odst. 2 směrnice 2019/770);
 - při průběžném plnění nese důkazní břemeno o souladu Provozovatel po celou dobu (čl. 12 odst. 3);
-- čl. 2.3, 9.3 a 14.2 („povaha dat“): formulace „informujeme vás předem“ je jako odchylka od souladu slabá; čl. 8 odst. 5 směrnice vyžaduje **zvláštní výslovné přijetí** odchylky. Bezpečnější je popsat zpoždění dat jako vlastnost služby (např. „ceny se aktualizují se zpožděním až X minut“) a nespoléhat na výluku.
-Jistota: PRAVDĚPODOBNÉ.
+- čl. 2.3, 9.3 a 14.2 („povaha dat“): formulace „informujeme vás předem“ jako odchylka od souladu nestačí. Samotný popis zpoždění dat jako „vlastnosti služby“ také **nestačí** proti objektivním požadavkům na soulad (čl. 8 odst. 1 směrnice 2019/770: služba musí mít vlastnosti a výkon obvyklé u služeb téhož druhu a odpovídat rozumnému očekávání spotřebitele). Od nich se lze odchýlit jen tak, že byl spotřebitel o konkrétní vlastnosti výslovně informován a při uzavření smlouvy ji **výslovně a samostatně přijal** (čl. 8 odst. 5, např. zaškrtávací políčko). Proto: v čl. 2.3 a 9.3 uvést skutečné hodnoty zpoždění a frekvence aktualizace (z kódu), doplnit, že za zaostávání dat za těmito hodnotami nebo za tím, co lze u služby tohoto druhu rozumně očekávat, odpovídáme bez ohledu na původce chyby, a případné větší zpoždění u konkrétního trhu uplatnit jen se samostatným souhlasem (plán legal-update-2, B7).
+Jistota: OVĚŘENO (text čl. 8 směrnice 2019/770); použití na data brokerů PRAVDĚPODOBNÉ.
 
 ### P8. Změna podmínek (čl. 16) – důvod je kruhový
 „z důvodu změny … obchodních podmínek“ nedává důvod. Nahradit výčtem: změna Služby, právních předpisů, rozhodnutí orgánu, změna podmínek dodavatelů (Stripe, Firebase, tržní data), bezpečnost. § 1752 OZ a příloha 1 písm. j) směrnice 93/13. Jistota: PRAVDĚPODOBNÉ.

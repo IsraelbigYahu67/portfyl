@@ -1,7 +1,8 @@
 ---
 plan_format: 1
 title: "Právní aktualizace 2: poměrná část při odstoupení a návrhy z posouzení 2026-12-07"
-status: draft
+status: in-progress
+approved: 2026-12-07
 created: 2026-12-07
 updated: 2026-12-07
 spec: ../../compliance/2026-12-07-posouzeni/2026-12-07-navrhy-zneni-podminek.md
@@ -10,18 +11,17 @@ phases:
   - name: "Fáze 0 – texty v0.3 (varianta B, celé vrácení): HOTOVO na větvi"
     status: done
   - name: "Fáze A – nesoulad se směrnicemi: opravit vždy (A1–A5)"
-    status: todo
+    status: in-progress
   - name: "Fáze B – riziko: doporučené úpravy textů a kódu (B1–B19)"
-    status: todo
+    status: in-progress
   - name: "Fáze C – drobnosti (C1–C8)"
-    status: todo
+    status: in-progress
   - name: "Fáze D – opravy v posouzení, návrzích a poznámkách (D1–D6)"
-    status: todo
+    status: in-progress
   - name: "Fáze E – ověření ve Stripe test režimu, testy a rozhodnutí vlastníka"
     status: todo
 needs_user:
-  - "Potvrdit variantu A (poměrná část do 14 dnů). Dosud jen předběžně ('asi bych si vybral')."
-  - "Dodat telefonní číslo do kontaktů (A1). Podle čl. 6 odst. 1 písm. c) směrnice 2011/83 je povinné; samotná hlasová schránka nemusí stačit."
+  - "Dodat telefonní číslo do kontaktů (A1); vlastník 2026-12-07: přidáme později, do té doby zůstává [[DOPLNIT]] a platby se nezapínají. Podle čl. 6 odst. 1 písm. c) směrnice 2011/83 je povinné; samotná hlasová schránka nemusí stačit."
   - "Rozhodnout o hodnocení analytiků (ponechat se zdrojem a datem, nebo skrýt v cloud edici)."
   - "Dodat snímky Stripe Checkout z test režimu: obsah účtenky (A4) a přesný text tlačítka pro zaplacení v checkoutu Link (B16)."
   - "Ověřit u Link, jak jejich podpora posuzuje žádosti o vrácení po 14 dnech (Service Terms §3.3, 60 dní)."

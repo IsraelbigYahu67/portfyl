@@ -14,7 +14,7 @@ Navazuje na [posouzení](2026-12-07-posouzeni-pravnich-dokumentu.md).
 |---|---|---|---|
 | **Smazání do 14 dnů od objednávky** | Je to odstoupení od smlouvy. Spotřebitel má právo odstoupit i po souhlasu s okamžitým zahájením, protože služba ještě nebyla poskytnuta v plném rozsahu (§ 1837 písm. a) OZ; SDEU C-234/25). Podnikatel smí podržet **jen poměrnou část ceny** za dny, kdy služba běžela (§ 1834 OZ), a jen pokud spotřebitele předem poučil (§ 1820 odst. 1 písm. k)) a spotřebitel o zahájení výslovně požádal (§ 1824a odst. 3). Ujednání „nic se nevrací“ by v této lhůtě bylo neplatné, protože od těchto ustanovení se nelze odchýlit v neprospěch spotřebitele (§ 1812 odst. 2 OZ). | OZ, ověřeno přes podnikatel.cz (znění 2026) | OVĚŘENO |
 | **Smazání po 14 dnech** | Zákon spotřebiteli nedává právo na vrácení nevyčerpané části, když smlouvu ukončí sám, bez vady a bez změny ze strany podnikatele. Ujednání „nevyčerpaná část se nevrací“ je **v zásadě platné**, pokud je **jasné a srozumitelné** a není nepřiměřené (§ 1813 OZ, směrnice 93/13). | § 1813 OZ, směrnice 93/13 | PRAVDĚPODOBNÉ |
-| Kdy se vracet **musí** i po 14 dnech | vada služby, kterou neodstraníte (§ 2389a a násl. OZ, čl. 14 směrnice 2019/770); podstatná změna služby, podmínek nebo ceny, kvůli které uživatel odchází (čl. 19 směrnice 2019/770, příloha 93/13 písm. j), l)); ukončení služby nebo účtu z vaší strany bez viny uživatele | | PRAVDĚPODOBNÉ |
+| Kdy se vracet **musí** i po 14 dnech | vada služby, kterou neodstraníte (§ 2389a a násl. OZ, čl. 14 směrnice 2019/770); zhoršení služby více než nepatrné, kvůli kterému uživatel odchází (čl. 19 směrnice 2019/770, který se týká jen změny digitální služby); změna ceny nebo podmínek, kvůli které uživatel odchází (příloha směrnice 93/13 písm. j), l), § 1752 OZ; čl. 19 směrnice 2019/770 se na ni nevztahuje); ukončení služby nebo účtu z vaší strany bez viny uživatele | | PRAVDĚPODOBNÉ |
 
 **K nápadu „napsat, že souhlasí, že se mu peníze nevrátí“:** Souhlas sám nic nezachrání. Nepřiměřené ujednání je neplatné, i když ho spotřebitel odsouhlasí. Rozhoduje, jestli je pravidlo férové a jasné. Pravidlo „po 14 dnech se zbytek měsíce nevrací“ férové je za těchto podmínek:
 
@@ -42,7 +42,7 @@ Navazuje na [posouzení](2026-12-07-posouzeni-pravnich-dokumentu.md).
 ### A3. Doporučení
 
 1. **Po 14 dnech:** nevracet. Pravidlo ponechat a sepsat do jednoho článku (níže).
-2. **Do 14 dnů: vracet poměrnou část místo celé ceny** (doporučuji). Je to zákonné (§ 1834 OZ, C-234/25) a zabrání se tím zneužití „předplatím, 13 dní používám Pro, smažu, dostanu vše zpět, a znovu“, které s novým tlačítkem pro odstoupení bude ještě snazší. Náhrada se počítá z denní sazby: cena / počet dní období × dny do odstoupení. Při 9,99 EUR a odstoupení 5. den si Portfyl ponechá asi 1,67 EUR.
+2. **Do 14 dnů: vracet poměrnou část místo celé ceny** (doporučuji). Je to zákonné (§ 1834 OZ, C-234/25) a zabrání se tím zneužití „předplatím, 13 dní používám Pro, smažu, dostanu vše zpět, a znovu“, které s novým tlačítkem pro odstoupení bude ještě snazší. Náhrada se počítá ze skutečně uplynulé doby, ne po celých dnech: zadrženo = zaplacená cena v centech × uplynulé sekundy / sekundy zaplaceného období, zaokrouhleno **dolů** na celý cent (ve prospěch zákazníka); uplynulá doba se měří od zahájení placeného tarifu do okamžiku, kdy zákazník odstoupení **odeslal** (nikoli zpracoval), nejvýše po délku období. Příklad: 9,99 EUR (999 centů), období 30 dnů, odstoupení po 4,5 dne (uprostřed 5. dne): 999 × 388 800 s / 2 592 000 s = 149,85, dolů 149 centů, tedy **zadrženo 1,49 EUR, vráceno 8,50 EUR** (850 centů). Dřívější příklad „asi 1,67 EUR“ počítal 5 celých dnů včetně dne objednávky (9,99 / 30 × 5 = 1,665) a zaokrouhloval nahoru; vzorec z této verze by u 5 plně uplynulých dnů dal 999 × 5 / 30 = 166,5, dolů **166 centů = 1,66 EUR**.
    - Vyžaduje změnu textu zaškrtávacího políčka na ceníku, čl. 6.3 podmínek a výpočtu vrácené částky v backendu (`billing.py` / `account_deletion.py`). To je změna kódu, udělám ji jen se souhlasem.
    - Pokud chcete zůstat u plného vrácení jako marketingové výhody, je to také v pořádku. Zákon to nevyžaduje, ale ani nezakazuje.
 3. **Na rozdíl od getquinu ponechat, že smazání účtu předplatné ukončí.** Opačné řešení (účet smazán, ale platba běží dál) je pro spotřebitele horší a ČOI by ho mohla považovat za nekalou praktiku.
@@ -53,7 +53,7 @@ Navazuje na [posouzení](2026-12-07-posouzeni-pravnich-dokumentu.md).
 
 > **8.3a Smazání účtu nebo zrušení předplatného během zaplaceného období.**
 >
-> (a) **Do 14 dnů od objednávky** (lhůta podle čl. 6.1) se smazání pracovního prostoru považuje za odstoupení od smlouvy. Vrátíme vám zaplacenou cenu **snížené o poměrnou část** za dny, kdy jste placený tarif používali, protože jste výslovně požádali, aby předplatné začalo hned (§ 1834 občanského zákoníku). Poměrná část se počítá jako cena za období dělená počtem dní období a vynásobená počtem dní do odstoupení včetně dne objednávky.
+> (a) **Do 14 dnů od objednávky** (lhůta podle čl. 6.1) se smazání pracovního prostoru považuje za odstoupení od smlouvy. Vrátíme vám zaplacenou cenu **snížené o poměrnou část** za dny, kdy jste placený tarif používali, protože jste výslovně požádali, aby předplatné začalo hned (§ 1834 občanského zákoníku). Poměrná část je zaplacená cena krát podíl doby od zahájení placeného tarifu do okamžiku, kdy jste odstoupení odeslali, a délky zaplaceného období (zaokrouhleno ve váš prospěch na celé centy). Nepožádali-li jste o okamžité zahájení, vrátíme celou cenu.
 >
 > (b) **Po uplynutí této lhůty** se při smazání pracovního prostoru ani při zrušení předplatného **zbývající část zaplaceného období nevrací**. Chcete-li placené funkce využít až do konce zaplaceného období, zrušte nejprve předplatné (čl. 5.3); účet zůstane aktivní a smazat ho můžete až potom. Než účet s aktivním předplatným smažete, aplikace vás na to výslovně upozorní.
 >
@@ -63,7 +63,7 @@ Navazuje na [posouzení](2026-12-07-posouzeni-pravnich-dokumentu.md).
 
 > **8.3a Deleting your account or cancelling during a paid period.**
 >
-> (a) **Within 14 days of your order** (the period under section 6.1), deleting your workspace counts as withdrawal from the contract. We refund the price you paid **less a proportionate amount** for the days on which you used the paid plan, because you expressly asked for the subscription to start immediately (Section 1834 of the Czech Civil Code). The proportionate amount is the price for the period divided by the number of days in the period and multiplied by the number of days up to the withdrawal, including the day of the order.
+> (a) **Within 14 days of your order** (the period under section 6.1), deleting your workspace counts as withdrawal from the contract. We refund the price you paid **less a proportionate amount** for the days on which you used the paid plan, because you expressly asked for the subscription to start immediately (Section 1834 of the Czech Civil Code). The proportionate amount is the price you paid multiplied by the share that the time from the start of the paid plan until the moment you sent your withdrawal makes up of the paid period (rounded in your favour to whole cents). If you did not ask for the subscription to start immediately, we refund the full price.
 >
 > (b) **After that period**, deleting your workspace or cancelling your subscription **does not refund the remaining part of the paid period**. If you want to use paid features until the end of the period you paid for, cancel the subscription first (section 5.3); your account stays active and you can delete it afterwards. Before you delete an account with an active subscription, the app warns you about this explicitly.
 >
@@ -100,13 +100,15 @@ Pozor: musí to umět i aplikace (export pro zablokovaný účet). To je úkol p
 
 Doplnění **čl. 15.2** (nová poslední věta): „O zablokování nebo zrušení účtu vás informujeme e-mailem s odůvodněním: uvedeme skutečnosti, ze kterých vycházíme, porušené ustanovení podmínek nebo zákona a jak se můžete proti rozhodnutí ohradit (na support@portfyl.com, případně u soudu nebo orgánu pro mimosoudní řešení sporů).“ / EN: „We will inform you of any suspension or closure by e-mail with a statement of reasons: the facts we rely on, the provision of these terms or of law that was breached, and how you can contest the decision (at support@portfyl.com, or before a court or an out-of-court dispute body).“
 
-### B3. Tlačítko pro odstoupení – čl. 6.2 první odrážka (trvalé znění, platí od 1. 1. 2027)
+### B3. Tlačítko pro odstoupení – čl. 6.2 první odrážka (trvalé znění)
+
+Termín 1. 1. 2027 je jen datum české transpozice (zákon 159/2026 Sb., § 1830a OZ). Povinnost tlačítka už obsahuje směrnice 2011/83 (čl. 11a, čl. 6 odst. 1 písm. h)), proto se text nesmí vázat na 1. 1. 2027. Platby (`PORTFYL_BILLING_ENABLED`) se nesmí zapnout, dokud tlačítko, potvrzení smlouvy a informace na ceníku nefungují (plán legal-update-2, B6). Konečné znění odrážky včetně štítků „Zde odstoupit od smlouvy“ / „Potvrdit odstoupení od smlouvy“ je v plánu B6; níže je původní návrh.
 
 > - **tlačítkem ve Službě:** v **Nastavení → Předplatné** je po celou dobu lhůty tlačítko **„Odstoupit od smlouvy“**. Po jeho použití vyplníte nebo potvrdíte jméno, údaje o smlouvě a e-mail pro potvrzení a odstoupení odešlete tlačítkem **„Potvrdit odstoupení od smlouvy“**. Bez zbytečného odkladu vám na tento e-mail pošleme potvrzení o přijetí odstoupení s jeho obsahem a s datem a časem odeslání (§ 1830a občanského zákoníku).
 
 > - **using the button in the Service:** in **Settings → Subscription** a **“Withdraw from contract”** button is available throughout the withdrawal period. After using it, you fill in or confirm your name, the contract details and an e-mail address for the confirmation, and send the withdrawal with the **“Confirm withdrawal from contract”** button. We will send you, without undue delay, a confirmation of receipt with its content and the date and time it was sent (Section 1830a of the Czech Civil Code).
 
-(Ověřit skutečné umístění tlačítka v aplikaci; a stejnou informaci dát na ceník vedle políčka o okamžitém zahájení.)
+**Stav v aplikaci (ověřeno v kódu 7. 12. 2026):** okno pro odstoupení (`WithdrawDialog.jsx`), endpoint `POST /billing/withdraw` a potvrzovací e-mail s datem a časem **existují**. Tlačítko je ale na stránce **Plány** (`/pricing`), ne v „Nastavení → Předplatné“; jmenuje se „Odstoupit od smlouvy“ (ne „Zde odstoupit…“); zobrazí se jen při živém předplatném (po jeho ukončení zmizí, i když lhůta běží); a informace o něm a o jeho umístění není na ceníku před objednávkou. Text výše proto musí buď popsat skutečné umístění, nebo se má umístění upravit (plán B6). Podrobně v [posouzení](2026-12-07-posouzeni-pravnich-dokumentu.md), P3.
 
 ### B4. Potvrzení smlouvy – nový čl. 5.6
 
@@ -126,13 +128,15 @@ Doplnění **čl. 15.2** (nová poslední věta): „O zablokování nebo zruše
 
 > telefon: `+420 …` (hlasová schránka; nejrychleji vás vyřídíme na support@portfyl.com)
 
+Pozor: telefonní číslo **i** e-mail jsou podle čl. 6 odst. 1 písm. c) směrnice 2011/83 ve znění 2019/2161 povinné (C-649/17 se týkalo staršího znění „je-li k dispozici“). Číslo má vést k rychlému kontaktu; samotná hlasová schránka bez zpětného volání nemusí stačit (plán legal-update-2, A1).
+
 ### B7. Vady digitální služby – doplnit čl. 7.1
 
 > 7.1 Služba je digitální službou. Máte práva z vadného plnění podle § 2389a a násl. občanského zákoníku po celou dobu, po kterou vám Službu poskytujeme. Po tuto dobu vám poskytujeme i aktualizace, včetně bezpečnostních, potřebné k tomu, aby Služba zůstala bez vad. Vznikne-li spor o to, zda Služba byla bez vad, prokazujeme to my.
 
 > 7.1 The Service is a digital service. You have rights for lack of conformity under Section 2389a et seq. of the Czech Civil Code for the whole time we provide the Service. During that time we also provide the updates, including security updates, needed to keep the Service in conformity. If there is a dispute about whether the Service was in conformity, the burden of proof is on us.
 
-A **čl. 9.3** místo „Informujeme vás, že taková data bývají zpožděná…“:
+A **čl. 9.3** místo „Informujeme vás, že taková data bývají zpožděná…“ (pozor: popis zpoždění jako vlastnosti služby sám o sobě nestačí proti objektivním požadavkům na soulad podle čl. 8 odst. 1 směrnice 2019/770; odchylka platí jen po výslovném a samostatném přijetí podle čl. 8 odst. 5; úplné znění viz plán legal-update-2, B7):
 
 > 9.3 Tržní data (ceny, kurzy, fundamentální údaje) přebíráme od třetích stran. Ceny se ve Službě aktualizují se zpožděním až `[[DOPLNIT: např. 15 minut]]` a nejsou určeny k obchodování v reálném čase; fundamentální údaje se aktualizují `[[DOPLNIT: např. denně]]`. Za chyby, které při převzetí nebo zpracování dat způsobíme my, odpovídáme podle čl. 7.
 

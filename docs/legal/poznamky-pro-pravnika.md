@@ -22,7 +22,10 @@ Odpovědi provozovatele na otevřené body; texty jsou podle nich upraveny.
 
 - **Kontakt:** jen e-mail **support@portfyl.com**; telefonní číslo provozovatel
   nemá a řádek byl z podmínek (CS i EN) vypuštěn. Poučení o odstoupení i
-  vzorový formulář používají e-mail.
+  vzorový formulář používají e-mail. **Přehodnoceno 2026-12-07:** čl. 6 odst. 1
+  písm. c) směrnice 2011/83 (ve znění 2019/2161) žádá telefonní číslo **i** e-mail;
+  rozsudek C-649/17 Amazon se týkal staršího znění. Telefon je třeba doplnit
+  (plán `2026-12-07-portfyl-legal-update-2`, A1).
 - **DPH:** provozovatel **je plátcem DPH**; podmínky (čl. 1) to uvádějí. DIČ se
   v podmínkách neuvádí (u fyzické osoby se odvozuje od rodného čísla a pro
   spotřebitele ho zákon v podmínkách nevyžaduje). Daňové otázky viz bod 2 a
@@ -155,8 +158,11 @@ dostupné). **Všechno níže je k ověření právníkem.**
   ve znění č. 66/2026 Sb. (účinné od 19. 6. 2026; ruší dřívější č. 363/2013 Sb.).
   Znění poučení a formuláře je převzato, upraveno jen o plnou refundaci. Anglický
   překlad není oficiální (vychází z přílohy I(B) směrnice 2011/83/EU).
-  Doplněk pro tlačítko (pokyn č. 4) se vkládá jen tehdy, je-li provozovatel
+  Doplněk pro tlačítko (pokyn č. 4 českého NV; v příloze I A směrnice 2011/83 je to
+  bod 3, české číslování ověřit) se vkládá jen tehdy, je-li provozovatel
   povinen tlačítko nabízet; zatím vynecháno (viz „Co musí doplnit provozovatel“).
+  **Pozn. 2026-12-07:** tlačítko nabízet povinen je (čl. 11a směrnice 2011/83), proto
+  se doplněk má vložit.
 - Čl. 7.3: vrácení ceny i za dobu po ukončení (čl. 16 odst. 1 směrnice 2019/770);
   čl. 7.4: spotřebitel se může obrátit na soud, i v místě svého bydliště
   (nařízení č. 1215/2012).
@@ -180,8 +186,9 @@ dostupné). **Všechno níže je k ověření právníkem.**
 - Smazání účtu: seznam výjimek z okamžitého výmazu (otisky proti zneužití
   zkušebního období, `stripe_events`, Stripe/Link, Brevo, PostHog až 1 rok,
   podpora 1 rok, logy 30 dní) a vyřízení námitky/výmazu otisku.
-- Google jako příjemce a samostatný správce při přihlášení; skript Google se
-  načte už při zobrazení stránky (IP před kliknutím).
+- Google jako příjemce a samostatný správce při přihlášení; popis skriptu
+  Google byl v této verzi (2026-12-06) zastaralý, od 2026-12-07 viz níže
+  (načte se až po najetí, zaměření, stisku nebo dotyku tlačítka Google).
 - Nový podklad: [../compliance/trial-fingerprint-balancing-test.md](../compliance/trial-fingerprint-balancing-test.md)
   (test vyváženosti; zkrácení z 12 měsíců na **90 dní** rozhodnuto 2026-12-06).
 - `data-processing-inventory.md`: číslo schématu exportu 9 (dříve 8).
@@ -233,10 +240,12 @@ Zabezpečení (verze 0.3).
   odůvodnění blokace.
 - **Čl. 5.6 (§ 1824a OZ):** potvrzení smlouvy e-mailem.
 - **Čl. 6.2:** trvalé znění o tlačítku podle § 1830a OZ (zákon č. 159/2026 Sb.,
-  od 1. 1. 2027), umístění označeno k ověření.
+  český termín 1. 1. 2027; směrnice 2011/83 čl. 11a povinnost obsahuje už nyní,
+  viz oddíl B), umístění označeno k ověření.
 - **Čl. 7.1 (aktualizace, důkazní břemeno), 7.4 (dozor, kodex), 9.3 (zpoždění
-  dat jako vlastnost služby), 2.3 (hodnocení analytiků), 16 (výčet důvodů
-  změn).**
+  dat jako vlastnost služby; samo o sobě nestačí, odchylka od objektivních
+  požadavků vyžaduje výslovné a samostatné přijetí, čl. 8 odst. 5 směrnice
+  2019/770), 2.3 (hodnocení analytiků), 16 (výčet důvodů změn).**
 - **Zásady:** text o skriptu Google opraven podle kódu (načte se až po najetí,
   zaměření nebo kliknutí na tlačítko).
 - Čl. 1: pole pro telefon (rozhodnutí vlastníka).
@@ -258,9 +267,10 @@ návrhy**; hlavička (datum a verze) i `LEGAL_TERMS_VERSION` /
 - **Podmínky, čl. 6 (odstoupení):** lhůta 14 dnů končí koncem 14. dne po
   objednávce (Europe/Prague) a při víkendu či svátku se posouvá na nejbližší
   pracovní den; souhlas s okamžitým zahájením právo u měsíčního předplatného
-  neodstraňuje a Portfyl vrací celou cenu. Od 1. 1. 2027 tlačítko „Odstoupit od
-  smlouvy“, formulář, tlačítko „Potvrdit odstoupení od smlouvy“ a potvrzení
-  e-mailem s obsahem, datem a časem (§ 1830a OZ, zák. č. 159/2026 Sb.).
+  neodstraňuje a Portfyl vrací celou cenu. Tlačítko „Odstoupit od smlouvy“,
+  formulář, tlačítko „Potvrdit odstoupení od smlouvy“ a potvrzení
+  e-mailem s obsahem, datem a časem (§ 1830a OZ, zák. č. 159/2026 Sb.; 1. 1. 2027
+  je jen český termín, směrnice čl. 11a to vyžaduje už nyní).
   Věta „jen jednou“ je pryč; nový čl. 6.6 (změna tarifu, nová objednávka po
   ukončení).
 - **Podmínky, čl. 4:** zkušební období 10 dní Pro bez karty, jedno na osobu;
@@ -562,7 +572,8 @@ bodech 3, 9 a 10 výše a nejsou zde opakovány.
    „zrušit ke konci období“ (podmínky ji nabízejí v čl. 5.3 a 8.3)?
 6. **NOVÉ** Stav tlačítka pro odstoupení (§ 1830a OZ, v ČR podle zdrojů od
    1. 1. 2027; směrnice od 19. 6. 2026): přímý účinek směrnice? Vložit do poučení
-   doplněk z pokynu č. 4 nařízení č. 29/2023 Sb. ve znění č. 66/2026 Sb.?
+   doplněk z pokynu č. 4 nařízení č. 29/2023 Sb. ve znění č. 66/2026 Sb. (v příloze
+   I A směrnice 2011/83 je to bod 3; české číslování ověřit)?
 7. **NOVÉ** Je tvrzení „každý nový účet dostane 10 dní“ klamavé, když lze
    zkušební období nepřiznat (antiabuzivní ochrany)? (Navazuje na bod 10.5.)
 8. **NOVÉ** Je klíčovaný HMAC otisk osobním údajem a je 90 dní po smazání
@@ -577,10 +588,16 @@ bodech 3, 9 a 10 výše a nejsou zde opakovány.
     službách (čl. 11, 12, 16)?
 12. **NOVÉ** Jaké záznamy o předplatném musí Portfyl vést, když je prodejcem
     Stripe/Link?
-13. **NOVÉ** Skript Google pro přihlášení se načte už při zobrazení přihlašovací
-    stránky (Google obdrží IP před kliknutím): je to v pořádku podle ePrivacy a
-    GDPR a je popis v zásadách (Google jako příjemce a samostatný správce)
-    dostatečný?
+13. **NOVÉ** Skript Google pro přihlášení se od 2026-12-06 nenačítá při zobrazení
+    stránky, ale až když uživatel na tlačítko Google najede, zaměří ho, stiskne
+    nebo se ho dotkne (`GoogleSignInButton.jsx`, `handleIntent`; `firebase.js`,
+    `prepareGoogleSignIn`). Google tedy obdrží IP až po tomto projevu zájmu.
+    Je to jako služba, kterou si uživatel výslovně vyžádal, v pořádku podle § 89
+    odst. 3 zákona č. 127/2005 Sb. a ePrivacy a je popis v zásadách (Google jako
+    příjemce a samostatný správce) dostatečný? Doplňující fakt: skript se
+    načte i při otevření okna „Smazat pracovní prostor“ u uživatele přihlášeného
+    přes Google, aby šlo znovu ověřit totožnost (`DataPrivacySettings.jsx`);
+    v zásadách to zatím výslovně není.
 14. **NOVÉ** Je lhůta 30 dnů pro neukončenou registraci (čekající záznam o přijetí
     podmínek, neověřený účet) přiměřená?
 15. **NOVÉ** Jak dlouho smí zůstat technické záznamy `stripe_events` (jen
@@ -624,11 +641,13 @@ record; ověřit právníkem, zda to platí i vůči spotřebiteli):
     lhůtu pro odstoupení, nebo je to změna jedné smlouvy (C-565/22 Sofatutor
     nechává otevřené)? Nová objednávka po ukončení předplatného je podle textu
     nová smlouva s novou lhůtou.
-26. **NOVÉ (2026-12-06)** Tlačítko pro odstoupení od 1. 1. 2027 (§ 1830a OZ,
-    zák. č. 159/2026 Sb.): musí být tlačítko „Odstoupit od smlouvy“, formulář a
+26. **NOVÉ (2026-12-06)** Tlačítko pro odstoupení (§ 1830a OZ, zák. č. 159/2026
+    Sb., český termín 1. 1. 2027; čl. 11a směrnice 2011/83 ho vyžaduje už nyní):
+    musí být tlačítko „Odstoupit od smlouvy“, formulář a
     „Potvrdit odstoupení od smlouvy“ i v angličtině a ostatních jazycích
     aplikace, a stačí potvrzení e-mailem s obsahem, datem a časem? Aplikace
-    tlačítko a e-mail zatím nemá (viz oddíl B).
+    má okno pro odstoupení, endpoint a potvrzovací e-mail, ale ne vše, co čl. 11a
+    žádá (ověřeno v kódu 2026-12-07, viz oddíl B).
 27. **NOVÉ (2026-12-06)** Automatické obnovení měsíčního předplatného: je
     sdělení v čl. 5 (měsíčně, do zrušení, účinek ke konci období) a na platební
     stránce dostatečné? Stripe podle § 3.2 vyžaduje, aby prodávající sdělil
@@ -664,12 +683,26 @@ record; ověřit právníkem, zda to platí i vůči spotřebiteli):
     příjmy zahrnou do přiznání a obratu? Do vyjasnění se v textech nic dalšího
     o DPH netvrdí.
 
-34. **NOVÉ (2026-12-07)** Smazání účtu uprostřed zaplaceného období (čl. 8.3a).
-    Do 14 dnů se vrací celá cena (varianta B, dnešní stav). **Varianta A**
+34. **NOVÉ (2026-12-07)** **Rozhodnuto: varianta A (poměrná část), vlastník
+    2026-12-07** (plán `2026-12-07-portfyl-legal-update-2`, A5; texty a kód se
+    teprve upravují, nasazené znění v0.3 je dosud varianta B). Smazání účtu
+    uprostřed zaplaceného období (čl. 8.3a). Do 14 dnů se dosud vrací celá
+    cena (varianta B). **Varianta A**
     (zákonné minimum, § 1834 OZ a čl. 14 odst. 3 směrnice 2011/83): vrátit
-    cenu sníženou o poměrnou část za dny užívání, počítanou jako cena za
-    období / počet dní období × dny do odstoupení včetně dne objednávky. Při
-    9,99 EUR a odstoupení 5. den by Portfyl zadržel asi 1,67 EUR. Varianta A
+    cenu sníženou o poměrnou část za dobu užívání. Opravený vzorec:
+    zadrženo = zaplacená cena v centech × uplynulé sekundy / sekundy
+    zaplaceného období, zaokrouhleno **dolů** na celý cent (ve prospěch
+    spotřebitele); uplynulá doba se měří od zahájení placeného tarifu do
+    okamžiku, kdy spotřebitel odstoupení **odeslal** (ne kdy ho zpracujeme).
+    Příklad: 9,99 EUR (999 centů), období 30 dnů, odstoupení po 4,5 dne:
+    999 × 388 800 s / 2 592 000 s = 149,85 → zadrženo 149 centů (1,49 EUR),
+    vráceno 850 centů (8,50 EUR). Dřívější příklad „asi 1,67 EUR“ počítal
+    5 celých dnů včetně dne objednávky a zaokrouhloval 166,5 nahoru (Python
+    dává 166); nový vzorec dá i pro 5 plně uplynulých dnů 166 centů (1,66 EUR).
+    **Otevřená otázka pro advokáta:** je jmenovatelem „celkového rozsahu
+    smlouvy“ (čl. 14 odst. 3) u předplatného na dobu neurčitou zaplacené
+    měsíční období? Zdá se rozumné, ale není potvrzeno (C-234/25).
+    Varianta A
     vyžaduje (a) změnu textu zaškrtávacího políčka na ceníku (`cs.js`, "I want
     my subscription to start immediately…"), (b) změnu čl. 6.3 a 8.3a písm. a),
     (c) výpočet vrácené částky v backendu (`billing.py`, `account_deletion.py`),
@@ -708,7 +741,7 @@ body označené BLOKUJE a texty nezkontroluje právník.
 | podmínky | 4.3 | rozhodnutí: zkušební období zůstává bez karty (jinak přepsat) |
 | podmínky | 4.5 | právník: antiabuzivní odepření zkušebního období |
 | podmínky, zásady | 5.1; zásady 4 | sídlo společnosti Sold through Link, LLC (z podmínek pro kupující na platební stránce); název už je doplněn (**BLOKUJE**) |
-| podmínky | 6.2 | ověřit, že tlačítko „Odstoupit od smlouvy“ a potvrzovací e-mail jsou nasazeny (od 1. 1. 2027); do té doby text neplatí |
+| podmínky | 6.2 | ověřit, že tlačítko pro odstoupení a potvrzovací e-mail odpovídají textu (umístění, štítek „Zde odstoupit od smlouvy“, dostupnost po celou lhůtu; viz oddíl B); platí už podle směrnice, ne až od českého termínu 1. 1. 2027 |
 | podmínky | 6.6 | právník: zakládá změna tarifu novou lhůtu pro odstoupení (otázka 25) |
 | zásady | 4 | rozhodnout region pro provozní záznamy (Cloud Logging) a pro Secret Manager (dnes globální umístění, dvě značky v řádku Google) |
 | zásady | 4 | právník: základ předání adresy peněženky Polymarketu mimo EHP (otázka 31) |
@@ -732,17 +765,31 @@ body označené BLOKUJE a texty nezkontroluje právník.
 | zásady | 6 | doba uchování záznamů doporučovacího programu a chování při smazání účtu doporučovatele i pozvaného (doplní se podle W3-a1 a rozhodnutí o RLS) |
 | zásady | 7 | právník: postup vyřízení námitky/výmazu otisku |
 | zásady | 8 | ověřit podle zprávy W3-a2, zda se doporučovací kód z odkazu do registrace ukládá v prohlížeči (název klíče a doba), a případně doplnit do tabulky úložiště |
-| zásady | 8 | právník: skript Google při zobrazení přihlášení; Turnstile jako „nezbytně nutný“ |
+| zásady | 8 | právník: skript Google až po najetí, zaměření nebo kliknutí na tlačítko (otázka 13); Turnstile jako „nezbytně nutný“ |
 
 ### B. Další otevřené položky (mimo značky)
 
-- **Tlačítko pro odstoupení (čl. 11a směrnice 2011/83/EU, § 1830a OZ, od 1. 1.
-  2027).** Texty ho od 2026-12-06 slibují (tlačítko „Odstoupit od smlouvy“,
-  formulář, „Potvrdit odstoupení od smlouvy“, potvrzení e-mailem s obsahem,
-  datem a časem), **aplikace ho ale zatím nemá**; musí být nasazeno nejpozději
-  1. 1. 2027, jinak se sliby v čl. 6.2 musí zmírnit (značka v textu). Také
-  ceník musí před platbou ukázat automatické obnovení a podmínky (mimo tyto
-  soubory).
+- **Tlačítko pro odstoupení (čl. 11a směrnice 2011/83/EU, § 1830a OZ).**
+  1. 1. 2027 je jen **český termín transpozice** (zákon č. 159/2026 Sb.); povinnost
+  obsahuje už samotná směrnice, takže se nedá čekat do 1. 1. 2027. **Platby
+  (`PORTFYL_BILLING_ENABLED`) se nesmí zapnout, dokud tlačítko, potvrzení smlouvy
+  a informace na ceníku nefungují** (plán `2026-12-07-portfyl-legal-update-2`, B6).
+  Texty ho od 2026-12-06 slibují (tlačítko „Odstoupit od smlouvy“, formulář,
+  „Potvrdit odstoupení od smlouvy“, potvrzení e-mailem s obsahem, datem a časem).
+  **Stav v kódu (ověřeno 2026-12-07):** aplikace je **částečně hotová**. Existují
+  okno `WithdrawDialog.jsx` (předvyplněné jméno, smlouva a e-mail, tlačítko
+  „Potvrdit odstoupení od smlouvy“), vstupní tlačítko „Odstoupit od smlouvy“ na
+  stránce Plány (`Pricing.jsx`, blok `withdrawalOpen`), endpoint `POST /billing/withdraw`
+  (`backend/routers/billing.py` ř. 527–650) a potvrzovací e-mail
+  `withdrawal_confirmed` s tarifem, datem objednávky a datem a časem přijetí
+  (`backend/emails/catalog.py` ř. 164–184). **Chybí:** štítek „Zde odstoupit od
+  smlouvy“ (dnes „Odstoupit od smlouvy“); umístění, které čl. 6.2 slibuje
+  („Nastavení → Předplatné“, ve skutečnosti stránka Plány); dostupnost po celou
+  lhůtu i po ukončení předplatného (tlačítko se zobrazí jen při živém předplatném);
+  informace o tlačítku a o tom, kde je, na ceníku před objednávkou; potvrzení
+  smlouvy (čl. 5.6) s odkazem na tlačítko; čas **odeslání** místo času přijetí
+  u serveru. Také ceník musí před platbou ukázat automatické obnovení a podmínky
+  (mimo tyto soubory).
 - **Identifikace provozovatele v patičce webu.** Dnes je v patičce jen e-mail;
   jméno, IČO a adresa jsou jen v podmínkách. Změna UI později.
 - **Označení tlačítka závazné objednávky** na platební stránce Stripe
@@ -756,9 +803,14 @@ body označené BLOKUJE a texty nezkontroluje právník.
 - **PostHog:** dnes je analytika v produkci vypnutá. Před zapnutím musí být
   podepsána DPA, implementováno smazání osoby v PostHogu při smazání účtu
   (dnes může profil zůstat až 1 rok) a znovu provedeno DPIA screening.
-- **Skript Google pro přihlášení** se načítá hned při zobrazení přihlašovací
-  stránky (záměrně, aby okno Google nebylo zablokováno): rozhodnout, zda tak
-  zůstane (otázka 13), a popis v zásadách držet v souladu s kódem.
+- **Skript Google pro přihlášení** se načítá až po najetí, zaměření, stisku nebo
+  dotyku tlačítka Google (ne při zobrazení stránky; ověřeno v kódu 2026-12-07:
+  `GoogleSignInButton.jsx` ř. 154–158, `firebase.js` `prepareGoogleSignIn`),
+  takže okno Google po kliknutí není zablokováno a IP se Googlu neodešle před
+  projevem zájmu. Zásady v0.3 to tak popisují (čl. 4 a 8). Držet popis v souladu
+  s kódem a rozhodnout, zda zásady zmíní i načtení při smazání pracovního
+  prostoru u uživatele přihlášeného přes Google (otázka 13). Komentář v
+  `firebase.js` („calls this on mount“) je zastaralý.
 - **Uchování otisků proti zneužití zkušební doby** je 90 dní (rozhodnuto
   2026-12-06; viz test vyváženosti).
 - **Stránka `/.well-known/security.txt`:** po nasazení ověřit, že se podává

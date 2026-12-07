@@ -107,10 +107,10 @@ základě smlouvy o zpracování osobních údajů:
 |---|---|---|
 | Google Cloud (Google Cloud EMEA Ltd. / Google LLC) | hosting aplikace (Cloud Run), šifrovací klíče (KMS), tajná nastavení aplikace (Secret Manager), provozní záznamy (logy Cloud Run, uchovávané 30 dní a uložené u Googlu), plánované úlohy | aplikace: EU – Belgie (`europe-west1`); šifrovací klíče: EU – Frankfurt (`europe-west3`); provozní záznamy: region `[[ROZHODNOUT: EU region pro logy; dnes výchozí globální umístění, nutno přesunout do regionu EU, nebo to výslovně přiznat]]`; tajná nastavení: region `[[ROZHODNOUT: EU region pro Secret Manager; dnes automatická (globální) replikace]]`; podpora může přistupovat z USA |
 | Google Firebase Authentication | registrace, přihlášení, ověření e-mailu, přihlášení přes Google (e-mail, identifikátor účtu, hash hesla, jméno z účtu Google) | **pouze USA** (Firebase Authentication zpracovává data výhradně v USA); předání se opírá o EU-U.S. Data Privacy Framework (Google LLC) a záložně o standardní smluvní doložky (čl. 5) |
-| Neon, LLC (společnost skupiny Databricks, Inc.) | databáze (PostgreSQL) a zálohy | EU – Frankfurt (AWS `eu-central-1`; region ověřen v konzoli Neonu 2026-12-06) |
+| Neon, LLC (společnost skupiny Databricks, Inc.) | databáze (PostgreSQL) a zálohy (průběžná záloha s možností obnovy k okamžiku v čase, PITR; historie je dnes nastavena na 6 hodin a nikdy nepřesáhne 7 dní, viz čl. 6) `[[OVĚŘIT: název tarifu Neon, na kterém databáze běží; délka historie PITR závisí na tarifu]]` | EU – Frankfurt (AWS `eu-central-1`; region ověřen v konzoli Neonu 2026-12-06); data nejsou uložena v USA, do USA se mohou dostat jen při přístupu podpory dodavatele nebo jeho mateřské společnosti |
 | Cloudflare, Inc. | DNS, šifrované spojení (TLS), ochrana proti útokům a kontrola proti robotům při vytvoření nového účtu (Turnstile) `[[PRÁVNÍK: zpracovatel, nebo samostatný správce; DPA]]` | globální síť |
 | PostHog Inc. (PostHog Cloud EU) | analytika používání – **jen pokud udělíte souhlas** | EU – Frankfurt |
-| Brevo (společnost se sídlem ve Francii) `[[DOPLNIT: přesný název a sídlo smluvní strany podle smlouvy s Brevo]]` | odesílání transakčních e-mailů z účtu (ověření e-mailu, obnovení hesla, upozornění na změnu hesla, oznámení o smazání účtu a bezpečnostní e-mail o přihlášení z nového zařízení nebo země, který obsahuje typ zařízení, zemi a čas přihlášení). Brevo dostává e-mailovou adresu příjemce a obsah zprávy (včetně odkazu, data a času události); odkazy v e-mailech vedou přes sledovací doménu Brevo. Pokud odeslání přes Brevo API selže, pošle ověřovací nebo resetovací e-mail Firebase Authentication, který jde rovněž přes Brevo | `[[OVĚŘIT: umístění zpracování, DPA a předání mimo EHP]]` |
+| **Brevo SAS** (Paříž, Francie; sídlo 9-17 rue Salneuve, 75017 Paříž; zapsaná v obchodním rejstříku v Paříži pod číslem 498 019 298) `[[OVĚŘIT: smluvní strana a sídlo podle účtu a fakturace u Brevo]]` | odesílání transakčních e-mailů z účtu (ověření e-mailu, obnovení hesla, upozornění na změnu hesla, oznámení o smazání účtu a bezpečnostní e-mail o přihlášení z nového zařízení nebo země, který obsahuje typ zařízení, zemi a čas přihlášení). Brevo dostává e-mailovou adresu příjemce a obsah zprávy (včetně odkazu, data a času události); odkazy v e-mailech vedou přes sledovací doménu Brevo. Pokud odeslání přes Brevo API selže, pošle ověřovací nebo resetovací e-mail Firebase Authentication, který jde rovněž přes Brevo | EU – Francie (OVH) a Belgie (Google Cloud); podzpracovatelé Brevo v USA (Brevo, Inc.), Indii a Německu; smlouva o zpracování (DPA) je součástí podmínek Brevo a vzniká jejich přijetím `[[OVĚŘIT: seznam podzpracovatelů, uložit verzi DPA a ověřit předání mimo EHP]]` |
 
 **Samostatní správci** – tyto subjekty zpracovávají údaje podle vlastních
 zásad:
@@ -155,7 +155,9 @@ zásad:
 ## 5. Předávání mimo EU
 
 Někteří dodavatelé (Google, Cloudflare, Neon, PostHog) jsou
-společnosti z USA nebo mají podporu mimo EU. **Google Firebase Authentication
+společnosti z USA nebo mají podporu mimo EU. Neon ukládá naše data ve
+Frankfurtu; do USA se mohou dostat jen při přístupu podpory dodavatele nebo
+jeho mateřské společnosti. **Google Firebase Authentication
 zpracovává údaje o přihlášení (e-mail, identifikátor účtu, hash hesla)
 výhradně v USA**, takže každá registrace a přihlášení je předáním do USA.
 Předávání do USA se opírá o
@@ -168,17 +170,21 @@ každého dodavatele]]` Kopii standardních smluvních doložek vám na žádost
 poskytneme na support@portfyl.com; seznam certifikovaných společností
 EU-U.S. Data Privacy Framework je na https://www.dataprivacyframework.gov.
 
-U dodavatele Brevo, u Platebního partnera a u Googlu v roli samostatného správce
-při přihlášení zatím ověřujeme, zda a na základě jakých záruk mohou být údaje
-zpracovávány mimo Evropský hospodářský prostor.
-`[[OVĚŘIT: DPA, certifikace DPF a předání mimo EHP u každého z nich]]`
+Brevo SAS je francouzská společnost; jeho podzpracovatelé v USA (Brevo, Inc.)
+se opírají o EU-U.S. Data Privacy Framework a podzpracovatelé v Indii o
+standardní smluvní doložky. U Platebního partnera (Sold through Link, LLC, USA,
+který zpracovává údaje podle vlastních zásad jako samostatný správce) a u
+Googlu v roli samostatného správce při přihlášení zatím ověřujeme, zda a na
+základě jakých záruk mohou být údaje zpracovávány mimo Evropský hospodářský
+prostor. `[[OVĚŘIT: DPA, certifikace DPF a předání mimo EHP u Brevo, Platebního
+partnera a Googlu]]`
 
 ## 6. Jak dlouho údaje uchováváme
 
 | Údaje | Doba uložení |
 |---|---|
 | Účet, portfolia a všechna data v aplikaci | po dobu existence účtu; po vaší žádosti o smazání viz níže |
-| Zálohy databáze | zálohy sloužící k obnovení databáze uchovávají smazaná data nejvýše 7 dní, poté jsou nenávratně přepsána. Kdybychom databázi obnovovali ze zálohy, účty smazané po okamžiku obnovy před spuštěním znovu vymažeme. |
+| Zálohy databáze | zálohy sloužící k obnovení databáze (Neon, průběžná záloha s obnovou k okamžiku v čase, PITR) uchovávají smazaná data nejvýše 7 dní, poté jsou nenávratně přepsána; historie obnovy je dnes nastavena na 6 hodin `[[OVĚŘIT: tarif Neon; u tarifu s delší historií ji nutno před přechodem ručně nastavit na nejvýše 7 dní]]`. Kdybychom databázi obnovovali ze zálohy, účty smazané po okamžiku obnovy před spuštěním znovu vymažeme. |
 | Záznam o výmazu | jen náhodné identifikátory a čas výmazu a, dokud nesmažeme váš záznam zákazníka u Stripe, i identifikátor zákazníka u Stripe; 30 dní, déle jen do smazání záznamu u Stripe; slouží k tomu, abychom výmaz mohli zopakovat po obnově ze zálohy a doložit ho |
 | Provozní záznamy (logy) | 30 dní; neobsahují obsah portfolia ani hesla |
 | Záznamy o přihlašovacích relacích (včetně prohlížeče, systému a země ze seznamu vašich zařízení) | relace končí po 30 dnech, po 14 dnech bez použití nebo odhlášením; záznam se pak smaže po 30 dnech |
@@ -205,14 +211,18 @@ zpracovávány mimo Evropský hospodářský prostor.
 
 **Smazání účtu:** Účet smažete v Nastavení → Data a soukromí. Z
 bezpečnostních důvodů vás nejprve požádáme o nové přihlášení a po upozornění
-o potvrzení smazání. Smazání proběhne okamžitě a nelze je vrátit zpět. Okamžitě
+o potvrzení smazání. Smazání proběhne okamžitě a nelze je vrátit zpět. Před
+smazáním si můžete data bezplatně stáhnout v Nastavení → Data a soukromí
+(JSON, nebo ZIP s CSV). Okamžitě
 se odstraní data vašeho pracovního prostoru z databáze (portfolia, transakce,
 poznámky, připojení k brokerům, záznam o přijetí podmínek, naše záznamy o
 předplatném, relace a bezpečnostní záznamy) i vaše přihlašovací identita ve
 Firebase. Ze záloh databáze zmizí nejpozději po uplynutí doby uvedené výše.
 Máte-li aktivní předplatné, smazáním se ihned ukončí; ve lhůtě pro odstoupení
-(14 dnů, podmínky čl. 6.1) vám vrátíme celou cenu, později se zbývající část období nevrací
-(podmínky, čl. 6 a 8.3).
+(14 dnů, podmínky čl. 6.1) vám vrátíme zaplacenou cenu sníženou o poměrnou část
+za dobu do odstoupení (podmínky, čl. 6.3 a 8.3a), později se zbývající část
+období nevrací (podmínky, čl. 6 a 8.3). Tím nejsou dotčena vaše zákonná práva
+při vadném plnění digitální služby.
 
 **Co po smazání zůstává (výjimky z okamžitého výmazu):**
 
@@ -247,8 +257,10 @@ Máte právo:
   záznamy, které smazání účtu přežívají (viz čl. 6), vymažeme na vaši žádost,
   pokud neexistuje důvod je uchovat;
 - **na omezení zpracování**;
-- **na přenositelnost** – data si můžete sami stáhnout ve formátu JSON
-  v Nastavení;
+- **na přenositelnost a vydání obsahu** – data a obsah, které jste do Služby
+  vložili nebo v ní vytvořili (včetně poznámek), si můžete kdykoli bezplatně
+  stáhnout v běžně používaném strojově čitelném formátu (JSON, CSV), i po
+  zrušení placeného předplatného a po odstoupení od smlouvy;
 - **odvolat souhlas** (např. s analytikou) – kdykoli v nastavení cookies,
   aniž by to ovlivnilo předchozí zpracování;
 - **podat stížnost** u Úřadu pro ochranu osobních údajů, Pplk. Sochora 27,
@@ -313,12 +325,13 @@ nerozhodnete, do PostHogu neodesíláme nic** a žádné analytické cookies ani
 
 **Přihlášení přes Google.** Skript Google pro přihlášení (Google Identity
 Services) se načte, **až když najedete na tlačítko „Pokračovat přes Google“,
-zaměříte ho nebo na něj kliknete**. Teprve tehdy Google obdrží vaši IP adresu a
+zaměříte ho nebo na něj kliknete**, a dále když jako uživatel přihlášený přes
+Google otevřete okno pro smazání pracovního prostoru (kvůli novému ověření
+totožnosti před smazáním). Teprve tehdy Google obdrží vaši IP adresu a
 údaje o prohlížeči a může ukládat vlastní údaje v prohlížeči podle svých zásad
 (viz čl. 4). Jde o službu, kterou si výslovně vyžádáte, proto k tomu
 nepotřebujeme souhlas (§ 89 odst. 3 zákona č. 127/2005 Sb.). Portfyl tyto údaje
-nevidí. `[[PRÁVNÍK: potvrdit, že načtení skriptu po najetí nebo zaměření
-tlačítka lze považovat za vyžádanou službu]]`
+nevidí.
 
 Při vytvoření nového účtu běží ve vašem prohlížeči kontrola proti robotům
 Cloudflare Turnstile (skript a rám Cloudflare, `challenges.cloudflare.com`) a
