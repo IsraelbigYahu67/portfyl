@@ -13,6 +13,7 @@ import {
   updateTestPlan,
 } from "../api";
 import DowngradeDialog from "../components/billing/DowngradeDialog";
+import ImmediateStartConsent from "../components/billing/ImmediateStartConsent";
 import WithdrawDialog from "../components/billing/WithdrawDialog";
 import { withdrawalLastDay } from "../components/billing/withdrawalFormat";
 import { Badge } from "../components/ui/Badge";
@@ -136,13 +137,13 @@ function PlanCard({ plan, price, isCurrent, badge, action }) {
 }
 
 
-function PlanButton({ primary, disabled, busy, current, onClick, children }) {
+function PlanButton({ primary, disabled, busy, current, tight, onClick, children }) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`${primary ? "btn-primary" : "btn-ghost"} mt-6 flex min-h-11 w-full items-center justify-center gap-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60`}
+      className={`${primary ? "btn-primary" : "btn-ghost"} ${tight ? "mt-3" : "mt-6"} flex min-h-11 w-full items-center justify-center gap-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60`}
     >
       {busy && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}
       {current && <Check size={16} aria-hidden="true" />}
@@ -310,16 +311,21 @@ function subscriptionSummary(subscription, t, language) {
 }
 
 
-// What the person must be told before paying (the payment provider's terms,
-// section 3.2, and the consumer rules on subscriptions): the monthly price with
-// VAT, that it renews by itself until cancelled, how to cancel, and the Terms.
-// Shown right under each plan's order button.
-function CheckoutDisclosure({ price, legalLang }) {
+// What the person must be told before paying (EU Directive 2011/83, Art. 8(2),
+// and the payment provider's terms, section 3.2): the monthly price with VAT,
+// that it renews by itself at the same price until cancelled, how to cancel,
+// that there is no minimum term, how it is paid, and the Terms. Shown right
+// above each plan's order button, so it is read before the button is pressed.
+function CheckoutDisclosure({ plan, price, legalLang }) {
   const t = useT();
   return (
-    <div className="financial-meta mt-3 space-y-1">
-      <p>{t("{price} per month, VAT included. The subscription renews automatically every month until you cancel it.", { price: euro(price) })}</p>
-      <p>{t("Cancel any time on this page; the cancellation takes effect at the end of the paid period.")}</p>
+    <div className="financial-meta mt-6 space-y-1">
+      <p>
+        {t("{plan}: {price} per month, VAT included. The subscription renews automatically every month at the same price until you cancel it (at any time on the Plans page, effective at the end of the paid month). There is no minimum commitment period. You pay by card through Link.", {
+          plan: plan.name,
+          price: euro(price),
+        })}
+      </p>
       <p>
         {rich(t("The <terms>Terms of Service</terms> apply to your order."), {
           terms: (words) => (
@@ -459,7 +465,7 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
                   disabled={busy}
                   className="btn-ghost flex min-h-11 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {t("Withdraw from contract")}
+                  {t("Withdraw from the contract here")}
                 </button>
               )}
               <button
@@ -477,17 +483,7 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
       )}
 
       {!subscription && canManage && (
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={consented}
-            onChange={(event) => setConsented(event.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-brand"
-          />
-          <span className="text-sm">
-            {t("I want my subscription to start immediately. Starting immediately does not take away my right to withdraw from the contract within 14 days of ordering: if I withdraw in that period, Portfyl refunds the full amount.")}
-          </span>
-        </label>
+        <ImmediateStartConsent checked={consented} onChange={setConsented} />
       )}
       {!canManage && (
         <p className="text-sm text-muted">{t("Only the workspace owner can change the plan or manage billing.")}</p>
@@ -552,8 +548,10 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
             // shows it to everyone else.
             action = (
               <>
+                {canManage && <CheckoutDisclosure plan={plan} price={price} legalLang={legalLang} />}
                 <PlanButton
                   primary
+                  tight={canManage}
                   disabled={!canManage || !consented || busy}
                   busy={redirecting === plan.id}
                   onClick={() => checkout(plan)}
@@ -564,7 +562,6 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
                     <span className="sr-only">{t("({plan} plan)", { plan: plan.name })}</span>
                   </span>
                 </PlanButton>
-                {canManage && <CheckoutDisclosure price={price} legalLang={legalLang} />}
               </>
             );
           }

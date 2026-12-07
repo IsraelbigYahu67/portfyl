@@ -143,15 +143,40 @@ describe("Pricing with Stripe payments", () => {
     await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("https://checkout.stripe.test/cs_1"));
   });
 
-  it("words the consent so that starting immediately keeps the withdrawal right and the full refund", async () => {
+  it("words the consent as the explicit immediate-start request with the proportionate payment and the loss of the right", async () => {
     fetchBillingStatus.mockResolvedValue(billingStatus());
     render(<Pricing />);
 
-    expect(await screen.findByRole("checkbox", {
-      name: "I want my subscription to start immediately. Starting immediately does not take away my right to withdraw from the contract within 14 days of ordering: if I withdraw in that period, Portfyl refunds the full amount.",
-    })).not.toBeChecked();
-    expect(screen.queryByText(/proportionate/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/lose my/i)).not.toBeInTheDocument();
+    const consent = await screen.findByRole("checkbox", {
+      name: "I want my subscription to start immediately after payment. I understand that if I withdraw from the contract within 14 days, I will pay a proportionate part of the price for the time I used the subscription (Article 6.3 of the Terms), and Portfyl will refund the rest. I understand that my right of withdrawal would only be lost once the service has been fully provided, which for a monthly subscription does not happen within 14 days.",
+    });
+    // Unticked by default: ordering needs a deliberate tick.
+    expect(consent).not.toBeChecked();
+    expect(screen.queryByText(/refunds the full amount/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Order with obligation to pay/ })).toHaveLength(2);
+    for (const button of screen.getAllByRole("button", { name: /Order with obligation to pay/ })) {
+      expect(button).toBeDisabled();
+    }
+
+    fireEvent.click(consent);
+    expect(consent).toBeChecked();
+    for (const button of screen.getAllByRole("button", { name: /Order with obligation to pay/ })) {
+      expect(button).toBeEnabled();
+    }
+    fireEvent.click(consent);
+    expect(screen.getByRole("button", { name: "Order with obligation to pay (Pro plan)" })).toBeDisabled();
+  });
+
+  it("tells, next to the consent, where the withdrawal button is", async () => {
+    fetchBillingStatus.mockResolvedValue(billingStatus());
+    render(<Pricing />);
+
+    const consent = await screen.findByRole("checkbox", { name: /start immediately after payment/i });
+    expect(screen.getByText(
+      "You can withdraw from the contract within 14 days using the “Withdraw from the contract here” button in the “Your subscription” overview at the top of the Plans page.",
+    )).toBeInTheDocument();
+    // It describes the checkbox without becoming part of its name.
+    expect(consent).toHaveAccessibleDescription(/Withdraw from the contract here/);
   });
 
   it("lets a trial workspace buy Pro and marks the Pro card as the trial", async () => {

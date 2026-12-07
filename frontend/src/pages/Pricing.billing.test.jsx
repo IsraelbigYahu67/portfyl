@@ -116,23 +116,27 @@ describe("order button, plan limits and terms (roadmap 112, 134)", () => {
     await waitFor(() => expect(startCheckout).toHaveBeenCalledWith("investor", "en", true));
   });
 
-  it("shows the price, the automatic renewal, how to cancel and the terms right under each order button", async () => {
+  it("shows the price, the automatic renewal, how to cancel and the terms right above each order button", async () => {
     fetchBillingStatus.mockResolvedValue(billingStatus());
     render(<Pricing />);
 
     for (const [name, price] of [["Investor", "€5.99"], ["Pro", "€9.99"]]) {
       const card = within(await screen.findByRole("region", { name }));
       const button = card.getByRole("button", { name: new RegExp(`Order with obligation to pay \\(${name} plan\\)`) });
-      const disclosure = card.getByText(`${price} per month, VAT included. The subscription renews automatically every month until you cancel it.`);
-      // The disclosure sits in the same card, after the button.
-      expect(button.compareDocumentPosition(disclosure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(card.getByText("Cancel any time on this page; the cancellation takes effect at the end of the paid period.")).toBeInTheDocument();
+      const disclosure = card.getByText(
+        `${name}: ${price} per month, VAT included. The subscription renews automatically every month at the same price until you cancel it (at any time on the Plans page, effective at the end of the paid month). There is no minimum commitment period. You pay by card through Link.`,
+      );
+      // The disclosure sits in the same card, before the button.
+      expect(button.compareDocumentPosition(disclosure) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
       const link = card.getByRole("link", { name: "Terms of Service" });
+      expect(button.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
       expect(link).toHaveAttribute("href", "/terms?lang=en");
       expect(link).toHaveAttribute("target", "_blank");
     }
     // The free plan has nothing to order, so no disclosure.
-    expect(within(screen.getByRole("region", { name: "Free" })).queryByRole("link", { name: "Terms of Service" })).not.toBeInTheDocument();
+    const free = within(screen.getByRole("region", { name: "Free" }));
+    expect(free.queryByRole("link", { name: "Terms of Service" })).not.toBeInTheDocument();
+    expect(free.queryByText(/renews automatically/)).not.toBeInTheDocument();
   });
 
   it("names Portfyl as the seller and the payment partner as merchant of record", async () => {
@@ -200,7 +204,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     fetchBillingStatus.mockResolvedValue(open());
     render(<Pricing />);
 
-    expect(await screen.findByRole("button", { name: "Withdraw from contract" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Withdraw from the contract here" })).toBeInTheDocument();
     expect(screen.getByText(/You can withdraw from the contract until December 15, 2026/)).toBeInTheDocument();
   });
 
@@ -208,10 +212,10 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     fetchBillingStatus.mockResolvedValue(open());
     render(<Pricing />);
 
-    const button = await screen.findByRole("button", { name: "Withdraw from contract" });
+    const button = await screen.findByRole("button", { name: "Withdraw from the contract here" });
     expect(button).toBeEnabled();
     expect(button.closest("[role=menu]")).toBeNull();
-    expect(button).toHaveTextContent(/^Withdraw from contract$/);
+    expect(button).toHaveTextContent(/^Withdraw from the contract here$/);
   });
 
   it.each([
@@ -223,14 +227,14 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     render(<Pricing />);
 
     await screen.findByRole("region", { name: "Free" });
-    expect(screen.queryByRole("button", { name: "Withdraw from contract" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Withdraw from the contract here" })).not.toBeInTheDocument();
   });
 
   it("explains the consequences in a labelled dialog and closes on Escape", async () => {
     fetchBillingStatus.mockResolvedValue(open());
     render(<Pricing />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Withdraw from contract" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
@@ -259,7 +263,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     render(<Pricing />);
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" }));
 
@@ -285,7 +289,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     });
     render(<Pricing />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("Your name"), { target: { value: "Petr Novák" } });
     fireEvent.change(within(dialog).getByLabelText("E-mail for the confirmation"), { target: { value: "petr@example.org" } });
@@ -299,7 +303,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     fetchBillingStatus.mockResolvedValue(open());
     render(<Pricing />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("E-mail for the confirmation"), { target: { value: "not-an-address" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" }));
@@ -313,7 +317,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     withdrawFromContract.mockResolvedValue({ ...billingStatus(), withdrawal: { refunded: true, amount_cents: 599, currency: "eur" } });
     render(<Pricing />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" }));
 
@@ -327,7 +331,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     });
     render(<Pricing />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     fetchBillingStatus.mockResolvedValue(subscribed("investor", { withdrawal_open: false }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Confirm withdrawal from contract" }));
 
@@ -335,7 +339,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("The 14-day withdrawal period has ended, so no refund applies");
     await waitFor(() => expect(fetchBillingStatus).toHaveBeenCalledTimes(2));
     expect(within(dialog).queryByRole("button", { name: "Confirm withdrawal from contract" })).not.toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Withdraw from contract" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Withdraw from the contract here" })).not.toBeInTheDocument());
   });
 
   it.each([
@@ -347,7 +351,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     withdrawFromContract.mockRejectedValue({ response: { status, data: { detail: { code } } } });
     render(<Pricing />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from contract" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Confirm withdrawal from contract" }));
 
     expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent(text);
