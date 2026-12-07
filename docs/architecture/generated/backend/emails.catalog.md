@@ -14,13 +14,15 @@ generated: true
 E-mail copy model: kinds, content shape, languages, English source copy.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/catalog.py` (294 lines)
+**Source:** `backend/emails/catalog.py` (425 lines)
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
+- [[legal/poznamky-pro-pravnika]]
 - [[operations/free-tier-limits]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]

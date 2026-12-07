@@ -15,17 +15,17 @@ generated: true
 **Source:** `frontend/src/analytics/` (898 lines)
 
 ## Files
-- `frontend/src/analytics/AnalyticsPreferences.jsx`
-- `frontend/src/analytics/AnalyticsProvider.jsx`
-- `frontend/src/analytics/ConsentBanner.jsx`
-- `frontend/src/analytics/WebVitalsReporter.jsx`
 - `frontend/src/analytics/activationState.js`
 - `frontend/src/analytics/analyticsClient.js`
 - `frontend/src/analytics/analyticsCopy.js`: Localized strings for the consent banner and analytics preferences panel. Language is read from the same localStorage key the landing page and the legal pages use -- no network localization, no IP geolocation.
+- `frontend/src/analytics/AnalyticsPreferences.jsx`
+- `frontend/src/analytics/AnalyticsProvider.jsx`
 - `frontend/src/analytics/consent.js`
+- `frontend/src/analytics/ConsentBanner.jsx`
 - `frontend/src/analytics/eventContract.js`
 - `frontend/src/analytics/useRegisteredActivation.js`
 - `frontend/src/analytics/webVitals.js`
+- `frontend/src/analytics/WebVitalsReporter.jsx`
 
 ## Imports
 - [[auth.AuthProvider]]

@@ -1,20 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { receivedAtText, withdrawalDate, withdrawalLastDay } from "./withdrawalFormat";
+import { calendarDayText, receivedAtText, withdrawalDate } from "./withdrawalFormat";
 
-describe("withdrawalLastDay", () => {
-  it("names the last open day, not the day the window ends at midnight", () => {
-    // 00:00 Europe/Prague on 21 December 2026 (CET, UTC+1) is the end of a
-    // window whose last day is 20 December.
-    expect(withdrawalLastDay("2026-12-20T23:00:00+00:00", "en")).toBe("December 20, 2026");
+describe("calendarDayText", () => {
+  it("formats the calendar day in the page language, whatever the browser time zone", () => {
+    expect(calendarDayText("2026-12-20", "en")).toBe("December 20, 2026");
+    expect(calendarDayText("2026-12-20", "cs")).toBe("20. prosince 2026");
+    expect(calendarDayText("2027-01-01", "en")).toBe("January 1, 2027");
   });
 
-  it("keeps the same day when the end is not at midnight", () => {
-    expect(withdrawalLastDay("2026-12-15T12:00:00+00:00", "en")).toBe("December 15, 2026");
-  });
-
-  it("returns null for a missing or broken value", () => {
-    expect(withdrawalLastDay(null)).toBeNull();
-    expect(withdrawalLastDay("not a date")).toBeNull();
+  it("returns null for a missing, malformed or impossible date", () => {
+    expect(calendarDayText(null)).toBeNull();
+    expect(calendarDayText("")).toBeNull();
+    expect(calendarDayText("20.12.2026")).toBeNull();
+    expect(calendarDayText("2026-12-20T23:00:00Z")).toBeNull();
+    expect(calendarDayText("2026-02-31")).toBeNull();
   });
 });
 

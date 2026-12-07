@@ -85,6 +85,20 @@ The command marks the invite revoked, disables the Portfyl user, revokes all
 Portfyl sessions, and revokes Firebase refresh tokens when a Firebase UID is
 present.
 
+**Statement of reasons (DSA art. 17, Terms 10.3 and 15.2).** A tester who has a
+Portfyl account is owed an e-mail saying what was restricted, the facts and the
+ground, and how to contest. `manage_beta.py revoke` therefore refuses to block
+an account without `--reason "<facts and grounds>"` (add `--lang cs` etc. for the
+language of the e-mail; `--no-notice` only when no notice is owed) and changes
+nothing in that case. The e-mail needs the Brevo variables
+(`PORTFYL_BREVO_API_KEY`, `PORTFYL_EMAIL_APP_URL`, `PORTFYL_EDITION=cloud`), which
+the wrapper's one-off job does not have, so for a tester with an account run the
+CLI from a workstation with the administrative `DATABASE_URL` and those
+variables set. Revoking an invitation nobody accepted needs no reason and still
+works through the wrapper. A failed send is printed as a warning and audited
+(`account.restriction_notice.failed`); the block stands, so send the reasons by
+hand from support@portfyl.com without delay.
+
 ## Public bypass for e-mail action links
 
 Firebase's verify-e-mail and reset-password links must open for someone who has

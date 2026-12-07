@@ -1,6 +1,6 @@
 """French e-mail copy (vous, "e-mail" as in the app dictionary)."""
 
-from emails.catalog import EmailContent, EmailKind, Locale
+from emails.catalog import EmailContent, EmailKind, EmailSection, Locale
 
 LOCALE = Locale(
     messages={
@@ -103,6 +103,123 @@ LOCALE = Locale(
             ),
             button="Mettre à jour le moyen de paiement",
             note="C'est déjà réglé ? Vous pouvez alors ignorer cet e-mail.",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_CONFIRMED: EmailContent(
+            subject="Portfyl {plan} : confirmation de votre contrat",
+            preheader="Prix, renouvellement, bouton de rétractation et conditions au même endroit.",
+            heading="Votre contrat est confirmé",
+            paragraphs=(
+                "Merci d'avoir souscrit Portfyl **{plan}**. Cet e-mail confirme le contrat "
+                "pour **{email}**. Nous l'envoyons avant l'activation de vos fonctionnalités payantes.",
+                "Conservez-le : il contient ce que la loi nous impose de confirmer par écrit. Le "
+                "vendeur est Jakub Zoubek, Brusinková 1983, 252 28 Černošice, République tchèque "
+                "(support@portfyl.com). Le reçu de paiement vous est envoyé séparément par notre "
+                "partenaire de paiement, Link (Stripe), qui encaisse le paiement.",
+            ),
+            facts=(
+                ("Contrat", "Portfyl {plan}"),
+                ("Prix par mois, TVA comprise", "{price}"),
+                ("Commandé le", "{datetime}"),
+                ("Renouvellement", "Chaque mois, jusqu'à votre résiliation"),
+                ("Durée minimale", "Aucune"),
+                ("Conditions d'utilisation", "Version {terms_version}"),
+            ),
+            sections=(
+                EmailSection(
+                    heading="Renouvellement et résiliation",
+                    paragraphs=(
+                        "L'abonnement est renouvelé automatiquement chaque mois au même prix "
+                        "jusqu'à ce que vous le résiliiez. Il n'y a pas de durée minimale. Vous pouvez "
+                        "le résilier à tout moment sur la page Formules avec le bouton « Résilier "
+                        "l'abonnement » ; la résiliation prend effet à la fin du mois que vous avez "
+                        "déjà payé.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Votre droit de rétractation",
+                    paragraphs=(
+                        "En tant que consommateur, vous pouvez vous rétracter de ce contrat dans un "
+                        "délai de 14 jours à compter de la commande, sans donner de motif. Le plus "
+                        "simple : ouvrez la page Formules et appuyez sur le bouton **« Se rétracter du "
+                        "contrat ici »** dans le récapitulatif « Votre abonnement », en haut de la "
+                        "page. Il y reste pendant toute la durée du délai de rétractation, même si "
+                        "vous résiliez entre-temps l'abonnement. Vous pouvez aussi vous rétracter par "
+                        "toute déclaration dénuée d'ambiguïté envoyée à support@portfyl.com, par "
+                        "exemple avec le formulaire type ci-dessous.",
+                        "Vous avez demandé que l'abonnement commence immédiatement. Si vous vous "
+                        "rétractez dans les 14 jours, vous payez la part proportionnelle du prix "
+                        "correspondant à la durée d'utilisation (article 6.3 des conditions) et nous "
+                        "remboursons le reste sur votre moyen de paiement d'origine sans retard "
+                        "excessif, au plus tard dans les 14 jours suivant la réception de votre "
+                        "rétractation.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Votre demande de commencement immédiat",
+                    paragraphs=(
+                        "Avant de payer, vous nous avez expressément demandé de commencer "
+                        "l'abonnement immédiatement et avez pris acte que, si vous vous rétractez, vous "
+                        "payez une part proportionnelle du prix pour la durée d'utilisation. Nous avons "
+                        "enregistré cette demande le **{consent_datetime}** (version du texte "
+                        "{consent_version}).",
+                    ),
+                ),
+                EmailSection(
+                    heading="Formulaire type de rétractation",
+                    paragraphs=(
+                        "Veuillez compléter et renvoyer le présent formulaire uniquement si vous "
+                        "souhaitez vous rétracter du contrat. Son utilisation n'est pas obligatoire.",
+                    ),
+                    lines=(
+                        "À l'attention de : Jakub Zoubek, Brusinková 1983, 252 28 Černošice, "
+                        "République tchèque, e-mail support@portfyl.com",
+                        "Je vous notifie par la présente ma rétractation du contrat portant sur la "
+                        "prestation du service suivant : abonnement payant au service Portfyl "
+                        "(formule : {plan})",
+                        "Commandé le : {order_date}",
+                        "Nom du consommateur : ……………",
+                        "Adresse du consommateur : ……………",
+                        "E-mail du compte Portfyl (facultatif) : {email}",
+                        "Date : ……………",
+                        "Signature du consommateur (uniquement en cas de notification du présent "
+                        "formulaire sur papier) : ……………",
+                    ),
+                    boxed=True,
+                ),
+            ),
+            button="Ouvrir la page Formules",
+            note="Les conditions d'utilisation dans la version en vigueur lors de votre commande "
+            "(version {terms_version}) s'appliquent à ce contrat. Des questions ? Écrivez à "
+            "support@portfyl.com.",
+            link="Lire les conditions d'utilisation",
+            footer_reason="account",
+        ),
+        EmailKind.ACCOUNT_RESTRICTED: EmailContent(
+            subject="Votre compte Portfyl a été restreint",
+            preheader="Pourquoi nous l'avons fait et comment vous pouvez contester.",
+            heading="Votre compte a été restreint",
+            paragraphs=(
+                "Le **{date}**, nous avons bloqué le compte Portfyl **{email}**. Vous ne pouvez "
+                "plus vous y connecter et vos sessions actives ont été fermées. Nous n'avons pas "
+                "supprimé vos données pour autant.",
+                "**Faits et motifs :** {reason}",
+                "**Fondement juridique :** article 15.2 des conditions d'utilisation, "
+                "ainsi que l'article 10 lorsque vous avez enfreint les règles d'utilisation, ou "
+                "une nécessité de sécurité ou une obligation légale. Cette décision a été prise par "
+                "une personne ; elle n'a pas été prise par des moyens automatisés.",
+            ),
+            bullets=(
+                "**Contester la décision :** écrivez à support@portfyl.com et expliquez-nous "
+                "pourquoi vous pensez qu'elle est erronée. Nous examinons chaque contestation et "
+                "répondons sans retard excessif.",
+                "**Autres recours :** vous pouvez aussi saisir un organe de règlement extrajudiciaire "
+                "des litiges ou un tribunal. Ces voies vous restent ouvertes, quelle que soit notre "
+                "décision.",
+                "**Vos données :** vous pouvez nous demander une exportation de vos données "
+                "(article 8.6 des conditions).",
+            ),
+            note="Des questions à ce sujet ? Écrivez à support@portfyl.com.",
             footer_reason="account",
         ),
     },

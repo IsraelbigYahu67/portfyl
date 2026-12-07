@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Onboarding and CSV import]]
-**Source:** `frontend/src/components/onboarding/` (777 lines)
+**Source:** `frontend/src/components/onboarding/` (772 lines)
 
 ## Files
 - `frontend/src/components/onboarding/ConnectStep.jsx`
@@ -20,12 +20,14 @@ generated: true
 - `frontend/src/components/onboarding/PreferencesChip.jsx`
 
 ## Imports
+- [[components.billing (folder)]]
 - [[components.import (folder)]]
 - [[components.settings (folder)]]
 - [[components.ui (folder)]]
 - [[i18n (folder)]]
 - [[lib.displayCurrency]]
 - [[lib.onboardingBrokers]]
+- [[lib.planPrices]]
 - [[lib.preferencesConfirmation]]
 
 ## Mentioned in docs

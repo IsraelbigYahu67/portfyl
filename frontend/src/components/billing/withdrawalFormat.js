@@ -16,15 +16,24 @@ export function withdrawalDate(iso, language = "en") {
   }).format(date);
 }
 
-// The LAST day on which the customer can still withdraw. The server sends the
-// end of the window as 00:00 Europe/Prague of the FOLLOWING day, so formatting
-// that instant would name a day one too late; step back 1 ms into the last
-// day first.
-export function withdrawalLastDay(endsAtIso, language = "en") {
-  if (!endsAtIso) return null;
-  const end = new Date(endsAtIso);
-  if (!Number.isFinite(end.getTime())) return null;
-  return withdrawalDate(new Date(end.getTime() - 1).toISOString(), language);
+// A calendar date "YYYY-MM-DD" (the server's `last_day`: the last day of the
+// 14-day period in the Czech calendar) as text in the page language. It is a
+// date, not an instant, so it is read as UTC noon and formatted in UTC: no
+// browser time zone can shift it to a neighbouring day. A missing or malformed
+// value gives null.
+export function calendarDayText(day, language = "en") {
+  const match = typeof day === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(day) : null;
+  if (!match) return null;
+  const [year, month, dayOfMonth] = match.slice(1).map(Number);
+  const date = new Date(Date.UTC(year, month - 1, dayOfMonth, 12));
+  // Rejects impossible dates such as 2026-02-31, which Date would roll over.
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== dayOfMonth) return null;
+  return new Intl.DateTimeFormat(language, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
 }
 
 // The moment a withdrawal was received, with date, time and the time zone

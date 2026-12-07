@@ -12,17 +12,21 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `frontend/src/components/billing/` (729 lines)
+**Source:** `frontend/src/components/billing/` (940 lines)
 
 ## Files
+- `frontend/src/components/billing/CheckoutDisclosure.jsx`
 - `frontend/src/components/billing/CloudShell.jsx`
 - `frontend/src/components/billing/DowngradeDialog.jsx`
 - `frontend/src/components/billing/DowngradePreview.jsx`
+- `frontend/src/components/billing/ImmediateStartConsent.jsx`
 - `frontend/src/components/billing/PastDueBanner.jsx`
 - `frontend/src/components/billing/TrialBanner.jsx`
-- `frontend/src/components/billing/WithdrawDialog.jsx`
 - `frontend/src/components/billing/useEntitlementRefresh.js`
+- `frontend/src/components/billing/useWithdrawalPreview.js`
+- `frontend/src/components/billing/WithdrawalAmounts.jsx`
 - `frontend/src/components/billing/withdrawalFormat.js`: Date formatting for the right of withdrawal.
+- `frontend/src/components/billing/WithdrawDialog.jsx`
 
 ## Imports
 - [[auth.AuthProvider]]
@@ -41,5 +45,6 @@ generated: true
 - [[routers.billing]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]

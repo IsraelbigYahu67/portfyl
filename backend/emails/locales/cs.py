@@ -1,6 +1,6 @@
 """Czech e-mail copy (the reviewed text from the design spec, formal address)."""
 
-from emails.catalog import EmailContent, EmailKind, Locale
+from emails.catalog import EmailContent, EmailKind, EmailSection, Locale
 
 LOCALE = Locale(
     messages={
@@ -100,6 +100,109 @@ LOCALE = Locale(
             ),
             button="Aktualizovat platební metodu",
             note="Už jste to opravili? Pak tento e-mail můžete ignorovat.",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_CONFIRMED: EmailContent(
+            subject="Portfyl {plan}: potvrzení smlouvy",
+            preheader="Cena, obnovování, tlačítko pro odstoupení a podmínky na jednom místě.",
+            heading="Smlouva je potvrzena",
+            paragraphs=(
+                "Děkujeme, že jste si předplatili Portfyl **{plan}**. Tento e-mail potvrzuje smlouvu "
+                "pro **{email}**. Posíláme ho dřív, než se vám zapnou placené funkce.",
+                "Uschovejte si ho: obsahuje to, co nám zákon ukládá potvrdit písemně. Prodávajícím je "
+                "Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Česká republika "
+                "(support@portfyl.com). Doklad o platbě vám zvlášť pošle náš platební partner Link "
+                "(Stripe), který platbu přijímá.",
+            ),
+            facts=(
+                ("Smlouva", "Portfyl {plan}"),
+                ("Cena za měsíc včetně DPH", "{price}"),
+                ("Objednáno", "{datetime}"),
+                ("Obnovování", "Každý měsíc, dokud nezrušíte"),
+                ("Minimální doba", "Žádná"),
+                ("Podmínky užívání", "Verze {terms_version}"),
+            ),
+            sections=(
+                EmailSection(
+                    heading="Obnovování a zrušení",
+                    paragraphs=(
+                        "Předplatné se automaticky obnovuje každý měsíc za stejnou cenu, dokud ho "
+                        "nezrušíte. Minimální doba závazku není. Zrušit ho můžete kdykoli na stránce "
+                        "Tarify tlačítkem „Zrušit předplatné“; zrušení platí ke konci měsíce, který "
+                        "už máte zaplacený.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Vaše právo odstoupit od smlouvy",
+                    paragraphs=(
+                        "Jako spotřebitel můžete od smlouvy do 14 dnů od objednávky odstoupit bez "
+                        "udání důvodu. Nejjednodušeji: na stránce Tarify stiskněte nahoře v přehledu "
+                        "„Vaše předplatné“ tlačítko **„Zde odstoupit od smlouvy“**. Zůstává tam po "
+                        "celou lhůtu, i když předplatné mezitím zrušíte. Odstoupit můžete také "
+                        "jakýmkoli jednoznačným prohlášením zaslaným na support@portfyl.com, "
+                        "například vzorovým formulářem níže.",
+                        "Požádali jste, aby předplatné začalo ihned. Odstoupíte-li do 14 dnů, "
+                        "zaplatíte poměrnou část ceny za dobu, po kterou jste předplatné používali "
+                        "(čl. 6.3 podmínek), a zbytek vám bez zbytečného odkladu, nejpozději do 14 dnů "
+                        "od obdržení odstoupení, vrátíme na původní platební metodu.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Vaše žádost o okamžité zahájení",
+                    paragraphs=(
+                        "Před zaplacením jste nás výslovně požádali, aby předplatné začalo ihned, a "
+                        "vzali jste na vědomí, že při odstoupení zaplatíte poměrnou část ceny za "
+                        "dobu užívání. Tuto žádost jsme zaznamenali **{consent_datetime}** "
+                        "(verze znění {consent_version}).",
+                    ),
+                ),
+                EmailSection(
+                    heading="Vzorový formulář pro odstoupení od smlouvy",
+                    paragraphs=(
+                        "Tento formulář vyplňte a pošlete zpět, pouze pokud chcete od smlouvy "
+                        "odstoupit. Použití formuláře není povinné.",
+                    ),
+                    lines=(
+                        "Adresát: Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Česká republika, "
+                        "e-mail support@portfyl.com",
+                        "Oznamuji, že tímto odstupuji od smlouvy o poskytnutí těchto služeb: placené "
+                        "předplatné služby Portfyl (tarif: {plan})",
+                        "Datum objednání: {order_date}",
+                        "Jméno a příjmení spotřebitele: ……………",
+                        "Adresa spotřebitele: ……………",
+                        "E-mail účtu v Portfyl (nepovinné): {email}",
+                        "Datum: ……………",
+                        "Podpis spotřebitele (pouze pokud je formulář zasílán na listině): ……………",
+                    ),
+                    boxed=True,
+                ),
+            ),
+            button="Otevřít stránku Tarify",
+            note="Pro tuto smlouvu platí obchodní podmínky ve znění platném při vaší objednávce "
+            "(verze {terms_version}). Dotazy? Napište na support@portfyl.com.",
+            link="Přečíst obchodní podmínky",
+            footer_reason="account",
+        ),
+        EmailKind.ACCOUNT_RESTRICTED: EmailContent(
+            subject="Váš účet Portfyl byl omezen",
+            preheader="Proč jsme to udělali a jak se můžete ohradit.",
+            heading="Váš účet byl omezen",
+            paragraphs=(
+                "Dne **{date}** jsme zablokovali účet Portfyl **{email}**. Už se k němu nelze "
+                "přihlásit a vaše aktivní relace jsme ukončili. Vaše data jsme kvůli tomu nesmazali.",
+                "**Skutečnosti a důvody:** {reason}",
+                "**Právní důvod:** čl. 15.2 obchodních podmínek, případně spolu s čl. 10, pokud "
+                "jste porušili pravidla používání, nebo bezpečnostní či zákonná potřeba. "
+                "Rozhodl člověk; nešlo o automatizované rozhodnutí.",
+            ),
+            bullets=(
+                "**Jak se ohradit:** napište na support@portfyl.com a vysvětlete, proč je podle vás "
+                "rozhodnutí chybné. Každou námitku posoudíme a bez zbytečného odkladu odpovíme.",
+                "**Další možnosti:** můžete se obrátit také na orgán pro mimosoudní řešení sporů "
+                "nebo na soud. Tyto cesty vám zůstávají otevřené, ať rozhodneme jakkoli.",
+                "**Vaše data:** můžete nás požádat o export svých dat (čl. 8.6 podmínek).",
+            ),
+            note="Dotazy? Napište na support@portfyl.com.",
             footer_reason="account",
         ),
     },

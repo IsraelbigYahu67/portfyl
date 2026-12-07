@@ -27,10 +27,21 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from billing_config import as_utc, withdrawal_retained_cents
-from models import AuditLog
+from billing_config import (
+    as_utc,
+    withdrawal_ends_at,
+    withdrawal_last_day,
+    withdrawal_open,
+    withdrawal_retained_cents,
+)
+from models import AuditLog, Subscription
 
 CHECKOUT_AUDIT_ACTION = "billing.checkout.created"
+WITHDRAWAL_COMPLETED_ACTION = "billing.withdrawal.completed"
+
+# A subscription row that was never paid is not an order: the row can exist
+# before the first payment succeeds (3-D Secure) or after it failed for good.
+_UNPAID_STATUSES = frozenset({"incomplete", "incomplete_expired"})
 
 
 def checkout_consent_version(
@@ -65,6 +76,88 @@ def checkout_consent_version(
         version = metadata.get("consent_version")
         return version if isinstance(version, str) and version else None
     return None
+
+
+@dataclass(frozen=True)
+class WithdrawalLookup:
+    """Which paid order a workspace can still withdraw from right now.
+
+    ``subscription`` is the newest paid order inside the 14-day period that has
+    not been withdrawn yet, whether the subscription is still running, was
+    cancelled (``cancel_at_period_end``), already ended, or the workspace is on
+    Free: the withdrawal function must stay available for the whole period
+    (Directive 2011/83 art. 11a). When there is none, ``refusal`` is the API
+    error code: ``no_active_subscription`` (never paid), ``withdrawal_window_closed``
+    (every order is older than the period) or ``withdrawal_already_done``."""
+
+    subscription: Subscription | None
+    refusal: str | None = None
+
+    @property
+    def ordered_at(self) -> datetime | None:
+        return as_utc(self.subscription.created_at) if self.subscription is not None else None
+
+    @property
+    def live(self) -> bool:
+        return self.subscription is not None and self.subscription.ended_at is None
+
+    def window_payload(self) -> dict | None:
+        """The ``withdrawal_window`` part of ``GET /billing/status``."""
+        if self.subscription is None:
+            return None
+        ordered_at = self.ordered_at
+        ends_at = withdrawal_ends_at(ordered_at)
+        last_day = withdrawal_last_day(ordered_at)
+        return {
+            "open": True,
+            "plan": self.subscription.plan,
+            "ordered_at": ordered_at.isoformat(),
+            "ends_at": ends_at.isoformat() if ends_at else None,
+            "last_day": last_day.isoformat() if last_day else None,
+            "subscription_live": self.live,
+        }
+
+
+def _already_withdrawn(db: Session, workspace_id: UUID, subscription: Subscription) -> bool:
+    """True when a completed withdrawal is on record for this order. The audit
+    event names the Stripe subscription; an older event without it counts for
+    every order placed before it."""
+    ordered = as_utc(subscription.created_at)
+    rows = db.scalars(
+        select(AuditLog)
+        .where(AuditLog.workspace_id == workspace_id, AuditLog.action == WITHDRAWAL_COMPLETED_ACTION)
+        .order_by(AuditLog.created_at.desc())
+        .limit(50)
+    ).all()
+    for row in rows:
+        named = (row.event_metadata or {}).get("subscription_id")
+        if named is not None:
+            if named == subscription.stripe_subscription_id:
+                return True
+        elif row.created_at is not None and as_utc(row.created_at) >= ordered:
+            return True
+    return False
+
+
+def find_withdrawable_order(db: Session, workspace_id: UUID, now: datetime) -> WithdrawalLookup:
+    """Newest paid order of the workspace that is still inside the withdrawal
+    period and has not been withdrawn (see ``WithdrawalLookup``). Reads only the
+    workspace's own rows (``Subscription`` is tenant-scoped)."""
+    orders = db.scalars(
+        select(Subscription)
+        .where(Subscription.workspace_id == workspace_id, Subscription.status.not_in(_UNPAID_STATUSES))
+        .order_by(Subscription.created_at.desc())
+        .limit(20)
+    ).all()
+    if not orders:
+        return WithdrawalLookup(None, "no_active_subscription")
+    in_period = [order for order in orders if withdrawal_open(as_utc(order.created_at), now)]
+    if not in_period:
+        return WithdrawalLookup(None, "withdrawal_window_closed")
+    for order in in_period:
+        if not _already_withdrawn(db, workspace_id, order):
+            return WithdrawalLookup(order)
+    return WithdrawalLookup(None, "withdrawal_already_done")
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,6 @@
 """Polish e-mail copy (informal "ty" as in the app dictionary, "e-mail")."""
 
-from emails.catalog import EmailContent, EmailKind, Locale
+from emails.catalog import EmailContent, EmailKind, EmailSection, Locale
 
 LOCALE = Locale(
     messages={
@@ -103,6 +103,112 @@ LOCALE = Locale(
             ),
             button="Zaktualizuj metodę płatności",
             note="Już naprawione? Wtedy możesz zignorować ten e-mail.",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_CONFIRMED: EmailContent(
+            subject="Portfyl {plan}: potwierdzenie umowy",
+            preheader="Cena, odnawianie, przycisk odstąpienia i regulamin w jednym miejscu.",
+            heading="Umowa została potwierdzona",
+            paragraphs=(
+                "Dziękujemy za subskrypcję Portfyl **{plan}**. Ten e-mail potwierdza umowę "
+                "dla **{email}**. Wysyłamy go, zanim włączą się Twoje płatne funkcje.",
+                "Zachowaj go: zawiera to, co prawo zobowiązuje nas potwierdzić na piśmie. Sprzedawcą jest "
+                "Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Czechy "
+                "(support@portfyl.com). Potwierdzenie płatności wyśle Ci osobno nasz partner "
+                "płatniczy Link (Stripe), który przyjmuje płatność.",
+            ),
+            facts=(
+                ("Umowa", "Portfyl {plan}"),
+                ("Cena miesięcznie, z VAT", "{price}"),
+                ("Zamówiono", "{datetime}"),
+                ("Odnawianie", "Co miesiąc, dopóki nie anulujesz"),
+                ("Minimalny okres", "Brak"),
+                ("Regulamin", "Wersja {terms_version}"),
+            ),
+            sections=(
+                EmailSection(
+                    heading="Odnawianie i anulowanie",
+                    paragraphs=(
+                        "Subskrypcja odnawia się automatycznie co miesiąc za tę samą cenę, dopóki jej "
+                        "nie anulujesz. Nie ma minimalnego okresu zobowiązania. Możesz ją anulować w "
+                        "dowolnym momencie na stronie Plany przyciskiem „Anuluj subskrypcję”; anulowanie "
+                        "obowiązuje od końca miesiąca, który już opłaciłeś(-aś).",
+                    ),
+                ),
+                EmailSection(
+                    heading="Twoje prawo do odstąpienia od umowy",
+                    paragraphs=(
+                        "Jako konsument możesz odstąpić od tej umowy w ciągu 14 dni od zamówienia, "
+                        "bez podawania przyczyny. Najprościej: otwórz stronę Plany i naciśnij u góry, w "
+                        "podsumowaniu „Twoja subskrypcja”, przycisk **„Odstąp tutaj od umowy”**. "
+                        "Pozostaje tam przez cały okres na odstąpienie, nawet jeśli w międzyczasie "
+                        "anulujesz subskrypcję. Możesz też odstąpić od umowy w drodze każdego "
+                        "jednoznacznego oświadczenia wysłanego na support@portfyl.com, na przykład "
+                        "za pomocą poniższego wzoru formularza.",
+                        "Poprosiłeś(-aś), aby subskrypcja rozpoczęła się natychmiast. Jeśli odstąpisz od "
+                        "umowy w ciągu 14 dni, zapłacisz proporcjonalną część ceny za czas, w którym "
+                        "korzystałeś(-aś) z subskrypcji (pkt 6.3 regulaminu), a resztę zwrócimy Ci "
+                        "bez zbędnej zwłoki, najpóźniej w ciągu 14 dni od otrzymania odstąpienia, na "
+                        "pierwotną metodę płatności.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Twoja prośba o natychmiastowe rozpoczęcie",
+                    paragraphs=(
+                        "Przed zapłatą wyraźnie poprosiłeś(-aś), aby subskrypcja rozpoczęła się "
+                        "natychmiast, i przyjąłeś(-aś) do wiadomości, że w razie odstąpienia zapłacisz "
+                        "proporcjonalną część ceny za czas korzystania. Tę prośbę zapisaliśmy "
+                        "**{consent_datetime}** (wersja treści {consent_version}).",
+                    ),
+                ),
+                EmailSection(
+                    heading="Wzór formularza odstąpienia od umowy",
+                    paragraphs=(
+                        "Formularz ten wypełnij i odeślij tylko wtedy, gdy chcesz odstąpić od umowy. "
+                        "Skorzystanie z formularza nie jest obowiązkowe.",
+                    ),
+                    lines=(
+                        "Adresat: Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Czechy, "
+                        "e-mail support@portfyl.com",
+                        "Ja niniejszym informuję o moim odstąpieniu od umowy o "
+                        "świadczenie następującej usługi: płatna subskrypcja usługi Portfyl "
+                        "(plan: {plan})",
+                        "Data zamówienia: {order_date}",
+                        "Imię i nazwisko konsumenta: ……………",
+                        "Adres konsumenta: ……………",
+                        "E-mail konta Portfyl (opcjonalnie): {email}",
+                        "Data: ……………",
+                        "Podpis konsumenta (tylko jeżeli formularz jest przesyłany w wersji papierowej): ……………",
+                    ),
+                    boxed=True,
+                ),
+            ),
+            button="Otwórz stronę Plany",
+            note="Do tej umowy stosuje się regulamin w wersji obowiązującej w chwili Twojego zamówienia "
+            "(wersja {terms_version}). Pytania? Napisz na support@portfyl.com.",
+            link="Przeczytaj regulamin",
+            footer_reason="account",
+        ),
+        EmailKind.ACCOUNT_RESTRICTED: EmailContent(
+            subject="Twoje konto Portfyl zostało ograniczone",
+            preheader="Dlaczego tak zrobiliśmy i jak możesz się odwołać.",
+            heading="Twoje konto zostało ograniczone",
+            paragraphs=(
+                "Dnia **{date}** zablokowaliśmy konto Portfyl **{email}**. Nie możesz się już na "
+                "nie zalogować, a Twoje aktywne sesje zostały zakończone. Z tego powodu nie usunęliśmy Twoich danych.",
+                "**Okoliczności i powody:** {reason}",
+                "**Podstawa prawna:** pkt 15.2 regulaminu, w stosownych przypadkach łącznie z pkt 10, "
+                "jeżeli naruszyłeś(-aś) zasady korzystania, albo potrzeba bezpieczeństwa lub wymóg "
+                "prawny. Decyzję podjął człowiek; nie została podjęta w sposób zautomatyzowany.",
+            ),
+            bullets=(
+                "**Jak się odwołać:** napisz na support@portfyl.com i wyjaśnij, dlaczego uważasz, że "
+                "decyzja jest błędna. Rozpatrujemy każde zastrzeżenie i odpowiadamy bez zbędnej zwłoki.",
+                "**Inne możliwości:** możesz też zwrócić się do organu pozasądowego rozstrzygania "
+                "sporów lub do sądu. Te drogi pozostają dla Ciebie otwarte, niezależnie od naszej decyzji.",
+                "**Twoje dane:** możesz poprosić nas o eksport swoich danych (pkt 8.6 regulaminu).",
+            ),
+            note="Pytania? Napisz na support@portfyl.com.",
             footer_reason="account",
         ),
     },

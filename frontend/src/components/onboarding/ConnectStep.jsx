@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { AlertCircle, FlaskConical, Info, Loader2 } from "lucide-react";
 
 import { EtoroKeyGuide, IBKRFlexGuide } from "../settings/BrokerKeyGuides";
@@ -10,6 +10,9 @@ import {
 } from "../settings/brokerCredentialForms";
 import T212ApiGuide from "../settings/T212ApiGuide";
 import { useI18n } from "../../i18n/I18nProvider";
+import { PLAN_PRICES_CENTS } from "../../lib/planPrices";
+import CheckoutDisclosure from "../billing/CheckoutDisclosure";
+import ImmediateStartConsent from "../billing/ImmediateStartConsent";
 
 // The "Connect <broker>" step of the first-run onboarding, rendered by
 // OnboardingView. Pure presentation: the useOnboardingConnect hook owns the
@@ -50,10 +53,10 @@ function Progress({ children }) {
 }
 
 // The upgrade block of the gated screen: a free test switch, the Stripe
-// checkout behind the consent sentence, or the owner-only note.
+// checkout (pre-order disclosure, the immediate-start consent, then the
+// "Order with obligation to pay" button), or the owner-only note.
 function UpgradeBlock({ connect, disabled }) {
-  const { t } = useI18n();
-  const consentId = useId();
+  const { t, language } = useI18n();
   const [consented, setConsented] = useState(false);
   const { billingEnabled, canManageBilling, onUpgrade } = connect;
 
@@ -77,22 +80,14 @@ function UpgradeBlock({ connect, disabled }) {
     return <p className="text-sm text-muted">{t("Only the workspace owner can change the plan or manage billing.")}</p>;
   }
 
+  const price = Number.isFinite(connect.investorMonthlyCents) ? connect.investorMonthlyCents : PLAN_PRICES_CENTS.investor;
+
   return (
     <div className="space-y-3">
-      <label htmlFor={consentId} className="flex cursor-pointer items-start gap-3">
-        <input
-          id={consentId}
-          type="checkbox"
-          checked={consented}
-          onChange={(event) => setConsented(event.target.checked)}
-          className="mt-0.5 h-4 w-4 accent-brand"
-        />
-        <span className="text-sm text-ink">
-          {t("I want my subscription to start immediately. Starting immediately does not take away my right to withdraw from the contract within 14 days of ordering: if I withdraw in that period, Portfyl refunds the full amount.")}
-        </span>
-      </label>
+      <ImmediateStartConsent checked={consented} onChange={setConsented} />
+      <CheckoutDisclosure planName="Investor" priceCents={price} legalLang={language === "cs" ? "cs" : "en"} />
       <button type="button" onClick={() => onUpgrade({ acceptImmediateStart: consented })} disabled={disabled || !consented} className="btn-primary w-full min-h-[44px]">
-        {t("Upgrade to Investor")}
+        {t("Order with obligation to pay")}
       </button>
     </div>
   );

@@ -9,7 +9,7 @@ two paid tiers named here.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from types import MappingProxyType
 from typing import Mapping
@@ -47,17 +47,42 @@ PRO_RATA_CONSENT_FROM = "2026-12-07"
 # subscription, deleting the workspace counts as a withdrawal (the
 # subscription is cancelled and every payment refunded, minus the proportionate
 # part for the time used: see ``withdrawal_retained_cents``). After it,
-# deletion only cancels. One rule for the status payload and the deletion.
+# deletion only cancels. One rule for the status payload, the withdrawal
+# function and the deletion.
 #
 # The period is counted in calendar days (CZ civil code s. 1829 with s. 605 and
 # s. 607): the day of the order (D) is not counted, so the window runs to the
-# END of day D+14 in Czech local time, i.e. 00:00 of day D+15 in
-# Europe/Prague. When D+14 is a Saturday, Sunday or Czech public holiday the
+# END of day D+14. When D+14 is a Saturday, Sunday or Czech public holiday the
 # last day moves to the next working day (s. 607; the safer reading for the
 # customer). The window is never shorter than 14 x 24 hours from the order.
+#
+# DELIBERATELY GENEROUS (Terms art. 6.1: the period ends at 24:00 of the
+# consumer's LOCAL time): Portfyl does not know where the consumer is, so the
+# server accepts a withdrawal until the LATEST end of that last day in any EU
+# time zone (``WITHDRAWAL_ZONES``: from Martinique, UTC-4, the westernmost, to
+# Reunion, UTC+4, the easternmost, with the Azores, whose clock change falls at
+# midnight, named on purpose). A timely withdrawal is therefore never rejected,
+# whichever EU country the consumer lives in; the cost is a few hours of extra
+# time for a Czech customer, whose own deadline (``withdrawal_last_day``, the
+# date the pages show) is the end of that day in Europe/Prague.
 WITHDRAWAL_DAYS = 14
 
 PRAGUE = ZoneInfo("Europe/Prague")
+
+# The local clocks the deadline is checked against (the order does not matter).
+WITHDRAWAL_ZONES = tuple(
+    ZoneInfo(name)
+    for name in (
+        "America/Martinique",  # UTC-4, westernmost EU (outermost region)
+        "America/Cayenne",     # UTC-3
+        "Atlantic/Azores",     # UTC-1 / UTC+0, clock change at midnight
+        "Europe/Lisbon",
+        "Europe/Prague",       # the operator's and most customers' clock
+        "Europe/Athens",
+        "Indian/Mayotte",
+        "Indian/Reunion",      # UTC+4, easternmost EU
+    )
+)
 
 # Czech public holidays with a fixed date as (month, day): New Year / Day of
 # the Restoration of the Independent Czech State, Labour Day, Liberation Day,
@@ -106,24 +131,49 @@ def is_czech_working_day(day: date) -> bool:
     return day.weekday() < 5 and day not in czech_public_holidays(day.year)
 
 
-def withdrawal_ends_at(ordered_at: datetime | None) -> datetime | None:
-    """End of the withdrawal window (UTC), or None without an order.
+def _next_working_day(day: date) -> date:
+    while not is_czech_working_day(day):
+        day += timedelta(days=1)
+    return day
 
-    00:00 Europe/Prague of the day after the last withdrawal day, where the
-    last day is D+14 (D = the local Prague date of the order) moved forward to
-    the next working day (see the comment above ``WITHDRAWAL_DAYS``)."""
+
+def withdrawal_last_day(ordered_at: datetime | None) -> date | None:
+    """The last day of the withdrawal period on the Czech calendar (the day the
+    pages and e-mails name), or None without an order: D+14 (D = the Prague
+    date of the order) moved forward to the next working day."""
+    if ordered_at is None:
+        return None
+    day = as_utc(ordered_at).astimezone(PRAGUE).date() + timedelta(days=WITHDRAWAL_DAYS)
+    return _next_working_day(day)
+
+
+def _start_of_day_utc(day: date, zone: ZoneInfo) -> datetime:
+    """The instant ``day`` begins in ``zone`` (= the previous day ends), in UTC.
+
+    A clock change at midnight makes local 00:00 ambiguous (it happens twice) or
+    nonexistent (skipped); both readings are computed and the LATER instant is
+    taken, so the day is never cut short."""
+    first = datetime(day.year, day.month, day.day, tzinfo=zone, fold=0)
+    second = datetime(day.year, day.month, day.day, tzinfo=zone, fold=1)
+    return max(first.astimezone(timezone.utc), second.astimezone(timezone.utc))
+
+
+def withdrawal_ends_at(ordered_at: datetime | None) -> datetime | None:
+    """End of the withdrawal window (UTC, exclusive), or None without an order.
+
+    For every zone in ``WITHDRAWAL_ZONES``: the local date D of the order plus
+    14 days, moved forward to the next Czech working day, ends at the start of
+    the day after it in that zone. The latest of those instants wins (see the
+    comment above ``WITHDRAWAL_DAYS``) and is never earlier than 14 x 24 h
+    after the order."""
     if ordered_at is None:
         return None
     ordered = as_utc(ordered_at)
-    last_day = ordered.astimezone(PRAGUE).date() + timedelta(days=WITHDRAWAL_DAYS)
-    while not is_czech_working_day(last_day):
-        last_day += timedelta(days=1)
-    # Midnight never falls in a Prague DST gap or overlap (shifts happen at
-    # 02:00/03:00), so combining with the zone is unambiguous.
-    end = datetime.combine(last_day + timedelta(days=1), time.min, tzinfo=PRAGUE)
-    # Across the spring DST change the calendar-day end can be up to one hour
-    # short of 14 x 24 h; the window is never shorter than that.
-    return max(end.astimezone(timezone.utc), ordered + timedelta(days=WITHDRAWAL_DAYS))
+    ends = []
+    for zone in WITHDRAWAL_ZONES:
+        last_day = _next_working_day(ordered.astimezone(zone).date() + timedelta(days=WITHDRAWAL_DAYS))
+        ends.append(_start_of_day_utc(last_day + timedelta(days=1), zone))
+    return max(max(ends), ordered + timedelta(days=WITHDRAWAL_DAYS))
 
 
 def withdrawal_open(ordered_at: datetime | None, now: datetime) -> bool:

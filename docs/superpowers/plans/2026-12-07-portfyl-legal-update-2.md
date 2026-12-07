@@ -15,12 +15,13 @@ phases:
   - name: "Fáze B – riziko: doporučené úpravy textů a kódu (B1–B19)"
     status: in-progress
   - name: "Fáze C – drobnosti (C1–C8)"
-    status: in-progress
+    status: done
   - name: "Fáze D – opravy v posouzení, návrzích a poznámkách (D1–D6)"
-    status: in-progress
+    status: done
   - name: "Fáze E – ověření ve Stripe test režimu, testy a rozhodnutí vlastníka"
     status: todo
 needs_user:
+  - "Advokát: stačí v potvrzení smlouvy (A4) hlavní obsah podmínek + odkaz, nebo přiložit PDF/plný text (trvalý nosič)?"
   - "Dodat telefonní číslo do kontaktů (A1); vlastník 2026-12-07: přidáme později, do té doby zůstává [[DOPLNIT]] a platby se nezapínají. Podle čl. 6 odst. 1 písm. c) směrnice 2011/83 je povinné; samotná hlasová schránka nemusí stačit."
   - "Rozhodnout o hodnocení analytiků (ponechat se zdrojem a datem, nebo skrýt v cloud edici)."
   - "Dodat snímky Stripe Checkout z test režimu: obsah účtenky (A4) a přesný text tlačítka pro zaplacení v checkoutu Link (B16)."
@@ -29,6 +30,32 @@ needs_user:
 ---
 
 # Právní aktualizace 2
+
+## Stav k 2026-12-07 (implementace, vlny 1–3)
+
+Hotovo na větvi (commity od `0c8c89d`):
+- **Texty** A2, A3, A4, A5, B4–B13, B17–B19, C1–C8; **podklady** D1–D6.
+- **Kód A5 + B15:** `billing_config.withdrawal_retained_cents`, `billing_withdrawal.py`,
+  částečný refund (`create_refund(amount=…)`), `GET /billing/withdrawal-preview`, částky
+  v okně odstoupení i smazání, e-mail `withdrawal_confirmed` s vrácenou a zadrženou částkou,
+  `CHECKOUT_CONSENT_VERSION = 2026-12-07` (starší objednávky = celé vrácení).
+- **Kód A4:** e-mail `subscription_confirmed` odchází v `billing_sync.apply_subscription`
+  před aktivací tarifu; značka v auditu `billing.contract_confirmation.sent`; selhání
+  neblokuje přístup, denní reconcile opakuje.
+- **Kód B6:** tlačítko „Zde odstoupit od smlouvy“ / „Potvrdit odstoupení od smlouvy“,
+  dostupné celou lhůtu i po zrušení nebo skončení předplatného (`withdrawal_window`
+  ve `/billing/status`); konec lhůty velkoryse podle nejzápadnějšího pásma EU;
+  onboarding (ConnectStep) s novým souhlasem a textem před objednávkou.
+- **Kód B1:** e-mail `account_restricted` s odůvodněním (`manage_beta.py revoke --reason`).
+- **Kód B2:** export funguje na každém tarifu; pro účet, který se nepřihlásí,
+  `manage_beta.py export` (čl. 8.6 „na požádání“).
+- **B16 + políčko A5:** ceník, text nad tlačítkem, „Objednat s povinností platby“.
+
+Otevřené: A1 (telefon, vlastník později), B3 (analytici, `needs_user`), Fáze E (Stripe test
+režim, PostgreSQL sada – Docker neběžel), `LEGAL_TERMS_VERSION` zvednout při zveřejnění v0.3,
+smazání účtu ve lhůtě vrací peníze jen u živého předplatného (u skončeného jen tlačítko),
+text úspěchu v okně odstoupení u již skončeného předplatného, e-mail ukazuje ceníkovou cenu
+(sleva/kupón se neprojeví), překlady mimo CS/EN a vzorový formulář v e-mailu ke kontrole.
 
 **Cíl:** zapracovat do textů i kódu všechny body z posouzení 2026-12-07
 (`docs/compliance/2026-12-07-posouzeni/`) a z kontroly souladu se směrnicemi ve

@@ -448,7 +448,15 @@ def test_preview_nothing_paid_and_refusals(db_session, request_context, config):
         billing_router.withdrawal_preview(db=db_session, context=request_context, client=stripe)
     assert exc.value.detail == {"code": "withdrawal_window_closed"}
 
+    # An ended order that is older than the period stays "closed"; a row that
+    # was never paid is not an order at all.
     row.ended_at = datetime.now(timezone.utc)
+    db_session.commit()
+    with pytest.raises(HTTPException) as exc:
+        billing_router.withdrawal_preview(db=db_session, context=request_context, client=stripe)
+    assert exc.value.detail == {"code": "withdrawal_window_closed"}
+
+    row.status = "incomplete_expired"
     db_session.commit()
     with pytest.raises(HTTPException) as exc:
         billing_router.withdrawal_preview(db=db_session, context=request_context, client=stripe)

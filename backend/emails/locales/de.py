@@ -1,6 +1,6 @@
 """German e-mail copy (formal address, "E-Mail" as in the app dictionary)."""
 
-from emails.catalog import EmailContent, EmailKind, Locale
+from emails.catalog import EmailContent, EmailKind, EmailSection, Locale
 
 LOCALE = Locale(
     messages={
@@ -103,6 +103,119 @@ LOCALE = Locale(
             ),
             button="Zahlungsmittel aktualisieren",
             note="Schon erledigt? Dann können Sie diese E-Mail ignorieren.",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_CONFIRMED: EmailContent(
+            subject="Portfyl {plan}: Bestätigung Ihres Vertrags",
+            preheader="Preis, Verlängerung, Widerrufsbutton und Bedingungen an einem Ort.",
+            heading="Ihr Vertrag ist bestätigt",
+            paragraphs=(
+                "Vielen Dank für Ihr Abo von Portfyl **{plan}**. Diese E-Mail bestätigt den Vertrag "
+                "für **{email}**. Wir senden sie, bevor Ihre kostenpflichtigen Funktionen freigeschaltet werden.",
+                "Bitte bewahren Sie sie auf: Sie enthält, was wir Ihnen nach dem Gesetz schriftlich "
+                "bestätigen müssen. Verkäufer ist Jakub Zoubek, Brusinková 1983, 252 28 Černošice, "
+                "Tschechische Republik (support@portfyl.com). Den Zahlungsbeleg erhalten Sie gesondert "
+                "von unserem Zahlungspartner Link (Stripe), der die Zahlung einzieht.",
+            ),
+            facts=(
+                ("Vertrag", "Portfyl {plan}"),
+                ("Preis pro Monat, inkl. MwSt.", "{price}"),
+                ("Bestellt am", "{datetime}"),
+                ("Verlängerung", "Jeden Monat, bis Sie kündigen"),
+                ("Mindestlaufzeit", "Keine"),
+                ("Nutzungsbedingungen", "Version {terms_version}"),
+            ),
+            sections=(
+                EmailSection(
+                    heading="Verlängerung und Kündigung",
+                    paragraphs=(
+                        "Das Abo verlängert sich jeden Monat automatisch zum gleichen Preis, bis Sie "
+                        "es kündigen. Es gibt keine Mindestlaufzeit. Sie können jederzeit auf der Seite "
+                        "Tarife mit der Schaltfläche „Abo kündigen“ kündigen; die Kündigung wirkt zum "
+                        "Ende des Monats, den Sie bereits bezahlt haben.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Ihr Widerrufsrecht",
+                    paragraphs=(
+                        "Als Verbraucher können Sie innerhalb von 14 Tagen nach der Bestellung ohne "
+                        "Angabe von Gründen den Vertrag widerrufen. Am einfachsten: Öffnen Sie die "
+                        "Seite Tarife und klicken Sie oben in der Übersicht „Ihr Abo“ auf die "
+                        "Schaltfläche **„Vertrag hier widerrufen“**. Sie bleibt während der "
+                        "gesamten Widerrufsfrist dort, auch wenn Sie das Abo zwischenzeitlich kündigen. "
+                        "Sie können auch mit jeder eindeutigen Erklärung an support@portfyl.com "
+                        "widerrufen, zum Beispiel mit dem untenstehenden Muster-Widerrufsformular.",
+                        "Sie haben verlangt, dass das Abo sofort beginnt. Wenn Sie innerhalb der "
+                        "14 Tage widerrufen, zahlen Sie den verhältnismäßigen Teil des Preises für den "
+                        "Zeitraum, in dem Sie es genutzt haben (Art. 6.3 der Bedingungen), und wir "
+                        "erstatten Ihnen den Rest unverzüglich, spätestens binnen 14 Tagen nach Eingang "
+                        "Ihres Widerrufs, auf das ursprüngliche Zahlungsmittel.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Ihr Verlangen nach sofortigem Beginn",
+                    paragraphs=(
+                        "Vor Ihrer Zahlung haben Sie ausdrücklich verlangt, dass das Abo sofort "
+                        "beginnt, und zur Kenntnis genommen, dass Sie im Fall eines Widerrufs einen "
+                        "verhältnismäßigen Teil des Preises für den Nutzungszeitraum zahlen. Wir haben "
+                        "dieses Verlangen am **{consent_datetime}** erfasst (Textversion "
+                        "{consent_version}).",
+                    ),
+                ),
+                EmailSection(
+                    heading="Muster-Widerrufsformular",
+                    paragraphs=(
+                        "Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular "
+                        "aus und senden Sie es zurück. Die Verwendung des Formulars ist nicht "
+                        "vorgeschrieben.",
+                    ),
+                    lines=(
+                        "An: Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Tschechische Republik, "
+                        "E-Mail support@portfyl.com",
+                        "Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über die Erbringung "
+                        "der folgenden Dienstleistung: kostenpflichtiges Abo des Dienstes Portfyl "
+                        "(Tarif: {plan})",
+                        "Bestellt am: {order_date}",
+                        "Name des Verbrauchers: ……………",
+                        "Anschrift des Verbrauchers: ……………",
+                        "E-Mail des Portfyl-Kontos (optional): {email}",
+                        "Datum: ……………",
+                        "Unterschrift des Verbrauchers (nur bei Mitteilung auf Papier): ……………",
+                    ),
+                    boxed=True,
+                ),
+            ),
+            button="Seite Tarife öffnen",
+            note="Für diesen Vertrag gelten die Nutzungsbedingungen in der bei Ihrer Bestellung gültigen "
+            "Fassung (Version {terms_version}). Fragen? Schreiben Sie an support@portfyl.com.",
+            link="Nutzungsbedingungen lesen",
+            footer_reason="account",
+        ),
+        EmailKind.ACCOUNT_RESTRICTED: EmailContent(
+            subject="Ihr Portfyl-Konto wurde eingeschränkt",
+            preheader="Warum wir das getan haben und wie Sie Einspruch einlegen können.",
+            heading="Ihr Konto wurde eingeschränkt",
+            paragraphs=(
+                "Am **{date}** haben wir das Portfyl-Konto **{email}** gesperrt. Sie können sich nicht "
+                "mehr anmelden, und Ihre aktiven Sitzungen wurden beendet. Ihre Daten haben wir deshalb "
+                "nicht gelöscht.",
+                "**Tatsachen und Gründe:** {reason}",
+                "**Rechtsgrundlage:** Art. 15.2 der Nutzungsbedingungen, gegebenenfalls zusammen mit "
+                "Art. 10, wenn Sie gegen die Nutzungsregeln verstoßen haben, oder ein Sicherheits- oder "
+                "gesetzliches Erfordernis. Die Entscheidung hat ein Mensch getroffen; sie erfolgte nicht "
+                "automatisiert.",
+            ),
+            bullets=(
+                "**Einspruch einlegen:** Schreiben Sie an support@portfyl.com und erklären Sie, warum "
+                "die Entscheidung Ihrer Meinung nach falsch ist. Wir prüfen jeden Einspruch und "
+                "antworten unverzüglich.",
+                "**Weitere Möglichkeiten:** Sie können sich auch an eine außergerichtliche "
+                "Streitbeilegungsstelle oder an ein Gericht wenden. Diese Wege stehen Ihnen offen, "
+                "wie auch immer wir entscheiden.",
+                "**Ihre Daten:** Sie können einen Export Ihrer Daten bei uns anfordern "
+                "(Art. 8.6 der Bedingungen).",
+            ),
+            note="Fragen dazu? Schreiben Sie an support@portfyl.com.",
             footer_reason="account",
         ),
     },

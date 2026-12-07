@@ -884,6 +884,20 @@ describe("DataPrivacySettings", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
+    it("shows both the refunded and the retained amount when part of the price was kept", async () => {
+      await deleteWith({ deleted: true, account_deleted: true, refunded: true, refunded_amount_cents: 450, retained_cents: 149, currency: "eur" });
+
+      expect(await screen.findByText(/we refunded .4\.50 and kept .1\.49 for the time you used the subscription\. The money returns to your original payment method/i)).toBeInTheDocument();
+      expect(screen.getByRole("dialog")).toHaveAccessibleDescription(/we refunded .4\.50 and kept .1\.49/i);
+    });
+
+    it("keeps the plain refund sentence when nothing was retained", async () => {
+      await deleteWith({ deleted: true, account_deleted: true, refunded: true, refunded_amount_cents: 599, retained_cents: 0, currency: "eur" });
+
+      expect(await screen.findByText(/we refunded .5\.99\. The money returns to your original payment method/i)).toBeInTheDocument();
+      expect(screen.queryByText(/and kept/i)).not.toBeInTheDocument();
+    });
+
     it("also hands over when the confirmation is dismissed with Escape", async () => {
       await deleteWith({ deleted: true, account_deleted: true, refunded: true, refunded_amount_cents: 1299, currency: "EUR" });
       await screen.findByText(/we refunded .12\.99/i);

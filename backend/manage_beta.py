@@ -15,6 +15,8 @@ from sqlalchemy import select, update
 
 from audit import record_audit_event
 from database import SessionLocal, set_rls_context
+from emails.catalog import EmailKind, normalize_language
+from emails.notify import send_account_notice
 from firebase_identity import FirebaseIdentityVerifier
 from models import AuthSession, BetaInvite, Membership, User, Workspace
 from tenancy import RequestContext
@@ -60,28 +62,118 @@ def invite(email: str, expires_days: int | None) -> None:
     print(f"invited {email}")
 
 
-def revoke(email: str) -> None:
+MAX_REASON_LENGTH = 2000
+
+
+def _scope_to_user(db, user_id) -> None:
+    """Personal audit rows (no workspace) are visible to their actor only, so on
+    PostgreSQL the session takes that user's identity before writing one."""
+    if db.get_bind().dialect.name == "postgresql":
+        set_rls_context(db, user_id=user_id, workspace_id=None)
+
+
+def revoke(
+    email: str,
+    *,
+    reason: str | None = None,
+    lang: str = "en",
+    notify: bool = True,
+) -> None:
+    """Block ``email``: invitation revoked, account disabled, sessions ended.
+
+    An account that is blocked or restricted is owed a statement of reasons by
+    e-mail (Digital Services Act art. 17; Terms 10.3 and 15.2): what was
+    restricted, the facts relied on, the ground, how to contest. ``reason`` is
+    that statement of facts, written by the operator in the language ``lang``
+    (the e-mail's own text is translated). When the e-mail has an account and
+    ``notify`` is true, ``reason`` is required and the command refuses to change
+    anything without it; ``notify=False`` (CLI ``--no-notice``) is for the cases
+    where no notice is owed. The e-mail goes out after the block is committed,
+    best effort: the block stands if it cannot be sent, and the command says so.
+    """
     now = _utcnow()
     firebase_uid: str | None = None
+    user_id = None
+    user_email: str | None = None
+    reason = (reason or "").strip()[:MAX_REASON_LENGTH] or None
     with SessionLocal() as db:
         row = db.scalar(select(BetaInvite).where(BetaInvite.email == email))
         if row is None:
             raise SystemExit(f"no beta invitation exists for {email}")
+        user = db.scalar(select(User).where(User.email == email))
+        if user is not None and notify and reason is None:
+            raise SystemExit(
+                f"{email} has an account, which is owed a statement of reasons "
+                "(DSA art. 17): pass --reason \"<facts and grounds>\" (and --lang), "
+                "or --no-notice if no notice is owed. Nothing was changed."
+            )
         row.status = "revoked"
         row.revoked_at = now
-        user = db.scalar(select(User).where(User.email == email))
         if user is not None:
             user.disabled_at = now
             firebase_uid = user.firebase_uid
+            user_id = user.id
+            user_email = user.email
             db.execute(
                 update(AuthSession)
                 .where(AuthSession.user_id == user.id, AuthSession.revoked_at.is_(None))
                 .values(revoked_at=now)
             )
+            _scope_to_user(db, user.id)
+            record_audit_event(
+                db,
+                actor_user_id=user.id,
+                action="account.restricted",
+                target_type="user",
+                target_id=str(user.id),
+                metadata={
+                    "via": "operator",
+                    "restriction": "account_blocked",
+                    "reason": reason,
+                    "lang": normalize_language(lang),
+                    "notice_owed": bool(notify),
+                },
+            )
         db.commit()
     if firebase_uid:
         FirebaseIdentityVerifier().revoke_refresh_tokens(firebase_uid)
     print(f"revoked {email}")
+    if user_id is not None and notify and reason is not None:
+        _send_restriction_notice(user_id, user_email or email, reason, lang, now)
+
+
+def _send_restriction_notice(user_id, email: str, reason: str, lang: str, when: datetime) -> bool:
+    """The DSA art. 17 statement of reasons. Best effort: never raises; the
+    outcome is audited and printed (the operator must act on a failure)."""
+    sent = send_account_notice(
+        EmailKind.ACCOUNT_RESTRICTED,
+        to=email,
+        lang=lang,
+        params={"email": email, "date": when, "reason": reason},
+    )
+    try:
+        with SessionLocal() as db:
+            _scope_to_user(db, user_id)
+            record_audit_event(
+                db,
+                actor_user_id=user_id,
+                action="account.restriction_notice.sent" if sent else "account.restriction_notice.failed",
+                target_type="user",
+                target_id=str(user_id),
+                metadata={"lang": normalize_language(lang)},
+            )
+            db.commit()
+    except Exception as exc:  # noqa: BLE001 - the block itself is already committed
+        print(f"WARNING: could not audit the restriction notice ({type(exc).__name__})")
+    if sent:
+        print(f"sent the statement of reasons to {email}")
+    else:
+        print(
+            f"WARNING: the statement of reasons to {email} was NOT sent (mailer off or "
+            "provider error). The block stands; send the reasons by hand from "
+            "support@portfyl.com without delay (DSA art. 17)."
+        )
+    return sent
 
 
 def export_account(email: str, output_dir: Path) -> list[Path]:
@@ -183,8 +275,24 @@ def main() -> None:
         help="invitation never expires (default: expires after --expires-days)",
     )
 
-    revoke_parser = commands.add_parser("revoke", help="remove access and revoke Portfyl sessions")
+    revoke_parser = commands.add_parser(
+        "revoke",
+        help="block the account, revoke Portfyl sessions and e-mail the statement of reasons",
+    )
     revoke_parser.add_argument("email", type=_email)
+    revoke_parser.add_argument(
+        "--reason",
+        help="the facts and grounds for the block (the statement of reasons e-mailed to the "
+        "user, DSA art. 17); required when the e-mail has an account unless --no-notice",
+    )
+    revoke_parser.add_argument(
+        "--lang", default="en", help="language of the e-mail (cs, en, de, fr, es, it, pt, pl, nl)"
+    )
+    revoke_parser.add_argument(
+        "--no-notice",
+        action="store_true",
+        help="do not e-mail a statement of reasons (only when none is owed)",
+    )
 
     export_parser = commands.add_parser(
         "export",
@@ -204,7 +312,7 @@ def main() -> None:
                 parser.error("--expires-days must be at least 1")
             invite(args.email, args.expires_days)
     elif args.command == "revoke":
-        revoke(args.email)
+        revoke(args.email, reason=args.reason, lang=args.lang, notify=not args.no_notice)
     elif args.command == "export":
         export_account(args.email, args.output_dir)
     else:

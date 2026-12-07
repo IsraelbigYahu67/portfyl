@@ -884,11 +884,12 @@ def test_withdrawal_refunds_every_payment_and_charge_ids_use_the_charge_param(
     assert result.refund.amount_cents == 699
 
 
-# The window is counted in Czech calendar days (billing_config.withdrawal_ends_at):
-# ordered Monday 2026-08-24, D+14 = Monday 2026-09-07 (a working day), so it ends
-# 00:00 Prague (CEST) on 2026-09-08 = 22:00 UTC on 2026-09-07.
+# The window is counted in calendar days (billing_config.withdrawal_ends_at):
+# ordered Monday 2026-08-24, D+14 = Monday 2026-09-07 (a working day). Prague's
+# day ends 22:00 UTC (CEST); the window runs to the end of that day in the
+# westernmost EU zone (Martinique, UTC-4): 04:00 UTC on 2026-09-08.
 WINDOW_ORDER = datetime(2026, 8, 24, 12, 0, tzinfo=timezone.utc)
-WINDOW_END = datetime(2026, 9, 7, 22, 0, tzinfo=timezone.utc)
+WINDOW_END = datetime(2026, 9, 8, 4, 0, tzinfo=timezone.utc)
 
 
 def test_withdrawal_window_boundary_uses_the_deletion_time(db_session, request_context):

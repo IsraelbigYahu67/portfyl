@@ -19,7 +19,11 @@ from sqlalchemy.orm import Session
 
 import referrals
 from billing_config import BillingConfig
-from billing_notices import notify_past_due_if_needed
+from billing_notices import (
+    notify_past_due_if_needed,
+    retry_failed_contract_confirmations,
+    send_contract_confirmation,
+)
 from database import set_rls_context
 from models import BillingCustomer, Subscription, Workspace
 from plans import PlanTier
@@ -225,6 +229,24 @@ def apply_subscription(
         if other is not None:
             raise BillingDataError("workspace already has another live subscription")
 
+    # The first time this subscription turns entitled, the contract
+    # confirmation (Directive 2011/83/EU art. 8(7); Terms 5.6) must already be
+    # with the mail transport. It is sent here, BEFORE the row below changes, so
+    # the paid features cannot become visible (at the caller's commit) ahead of
+    # the e-mail, whichever path projects the subscription: webhook, checkout
+    # confirmation, plan change or the daily reconcile. A failing transport does
+    # not hold activation back (see ``billing_notices``); this never raises.
+    if status in ENTITLED_STATUSES and (row is None or row.status == "incomplete"):
+        send_contract_confirmation(
+            db,
+            workspace_id=workspace_id,
+            stripe_subscription_id=stripe_subscription_id,
+            plan=plan,
+            remote=remote,
+            app_url=config.app_url,
+            now=now,
+        )
+
     if row is None:
         row = Subscription(workspace_id=workspace_id, stripe_subscription_id=stripe_subscription_id)
         db.add(row)
@@ -300,8 +322,14 @@ async def billing_reconcile_pass(db: Session) -> list[dict]:
                 log.error("billing_reconcile_quarantined subscription=%s reason=%s", _value(remote, "id"), exc)
                 results.append({"subscription": _value(remote, "id"), "status": "quarantined"})
         db.commit()
+        # The commit ended the transaction-local RLS scope; both notices below
+        # query tenant tables, so scope the new transaction again.
+        _set_job_workspace_context(db, workspace_id)
         # Catches a past_due the webhook e-mail missed (best effort, own commit).
         notify_past_due_if_needed(db, workspace_id, app_url=config.app_url)
+        _set_job_workspace_context(db, workspace_id)
+        # Retries a contract confirmation that failed at activation (best effort).
+        retry_failed_contract_confirmations(db, workspace_id, app_url=config.app_url)
         results.append({"workspace": str(workspace_id), "status": "reconciled"})
     # Last, because it changes the session's workspace scope.
     _run_referral_maintenance(db)

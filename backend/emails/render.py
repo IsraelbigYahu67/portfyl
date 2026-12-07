@@ -19,6 +19,7 @@ from emails.catalog import (
     PLACEHOLDERS,
     EmailContent,
     EmailKind,
+    EmailSection,
     Locale,
     locale_for,
     normalize_language,
@@ -102,6 +103,41 @@ def _rich(template: str, params: Mapping[str, str]) -> str:
 # --- HTML -------------------------------------------------------------------
 
 
+def _section_html(section: EmailSection, params: Mapping[str, str], font: str) -> str:
+    """One titled block: heading, paragraphs, then the lines as a bulleted list
+    or, when boxed, as plain lines in a grey well."""
+    blocks = [
+        f'<p style="margin:20px 0 8px;{font}font-size:16px;line-height:1.4;'
+        f'font-weight:700;color:{INK};">{_rich(section.heading, params)}</p>'
+    ]
+    for paragraph in section.paragraphs:
+        blocks.append(
+            f'<p style="margin:0 0 12px;{font}font-size:15px;line-height:1.6;'
+            f'color:{INK};">{_rich(paragraph, params)}</p>'
+        )
+    if section.lines and section.boxed:
+        rows = "".join(
+            f'<p style="margin:0 0 8px;{font}font-size:14px;line-height:1.5;'
+            f'color:{INK};">{_rich(line, params)}</p>'
+            for line in section.lines
+        )
+        blocks.append(
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+            'border="0" style="margin:0 0 16px;"><tr>'
+            f'<td bgcolor="{WELL}" style="background:{WELL};border-radius:12px;'
+            f'padding:14px 16px 6px;">{rows}</td></tr></table>'
+        )
+    elif section.lines:
+        items = "".join(
+            f'<li style="margin:0 0 6px;">{_rich(line, params)}</li>' for line in section.lines
+        )
+        blocks.append(
+            f'<ul style="margin:0 0 16px;padding-left:20px;{font}font-size:15px;'
+            f'line-height:1.6;color:{INK};">{items}</ul>'
+        )
+    return "".join(blocks)
+
+
 def _html(
     content: EmailContent,
     locale: Locale,
@@ -151,6 +187,8 @@ def _html(
             '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
             f'border="0">{rows}</table></td></tr></table>'
         )
+    for section in content.sections:
+        blocks.append(_section_html(section, params, font))
     if content.button:
         href = escape(action_url or "", quote=True)
         blocks.append(
@@ -236,6 +274,13 @@ def _text(
                 for label, value in content.facts
             )
         )
+    for section in content.sections:
+        parts = [_plain(section.heading, params)]
+        parts.extend(_plain(paragraph, params) for paragraph in section.paragraphs)
+        if section.lines:
+            marker = "" if section.boxed else "- "
+            parts.append("\n".join(f"{marker}{_plain(line, params)}" for line in section.lines))
+        blocks.append("\n\n".join(parts))
     if content.button:
         blocks.append(f"{_plain(content.button, params)}\n{action_url}")
     if content.note:

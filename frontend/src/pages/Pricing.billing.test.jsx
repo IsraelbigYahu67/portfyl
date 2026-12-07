@@ -14,6 +14,7 @@ import {
   updateTestPlan,
   withdrawFromContract,
 } from "../api";
+import { I18nProvider } from "../i18n/I18nProvider";
 import Pricing from "./Pricing";
 
 
@@ -42,7 +43,7 @@ let queryClient;
 // amount are on screen, so wait for them before using it.
 async function confirmWithdrawalButton(dialog) {
   await within(dialog).findByText(/We refund you/);
-  return within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" });
+  return within(dialog).getByRole("button", { name: "Confirm withdrawal from the contract" });
 }
 
 function render(ui) {
@@ -59,6 +60,21 @@ function billingStatus(overrides = {}) {
     has_billing_account: false,
     prices: { currency: "eur", monthly_cents: { investor: 599, pro: 999 } },
     subscription: null,
+    withdrawal_window: null,
+    ...overrides,
+  };
+}
+
+// The server's withdrawal window: a paid order inside the 14-day period that
+// was not withdrawn yet. `last_day` is the day to show; `ends_at` is not shown.
+function withdrawalWindow(overrides = {}) {
+  return {
+    open: true,
+    plan: "investor",
+    ordered_at: "2026-12-01T12:00:00+00:00",
+    ends_at: "2026-12-16T23:00:00+00:00",
+    last_day: "2026-12-15",
+    subscription_live: true,
     ...overrides,
   };
 }
@@ -211,14 +227,68 @@ describe("order button, plan limits and terms (roadmap 112, 134)", () => {
 
 
 describe("withdrawing from the contract (roadmap 111)", () => {
-  const open = (overrides = {}) => subscribed("investor", { withdrawal_open: true }, overrides);
+  const open = (overrides = {}) => subscribed("investor", { withdrawal_open: true }, { withdrawal_window: withdrawalWindow(), ...overrides });
 
   it("offers the button to the owner while the server says the window is open", async () => {
     fetchBillingStatus.mockResolvedValue(open());
     render(<Pricing />);
 
     expect(await screen.findByRole("button", { name: "Withdraw from the contract here" })).toBeInTheDocument();
+    expect(screen.getByText(/You can withdraw from the contract until December 15, 2026\./)).toBeInTheDocument();
+    // Pro-rata model: the full amount is not promised.
+    expect(screen.getByText(/A proportionate part of the price for the time you used the subscription is deducted from the refund/)).toBeInTheDocument();
+    expect(screen.queryByText(/get the full amount back/)).not.toBeInTheDocument();
+  });
+
+  it("shows the card with the button at the top of the page, right below the Link notice", async () => {
+    fetchBillingStatus.mockResolvedValue(open());
+    render(<Pricing />);
+
+    const button = await screen.findByRole("button", { name: "Withdraw from the contract here" });
+    const notice = screen.getByText("Secure payments through Link");
+    const firstPlan = screen.getByRole("region", { name: "Free" });
+    expect(notice.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(button.compareDocumentPosition(firstPlan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("keeps the button while the subscription is cancelled at the period end", async () => {
+    fetchBillingStatus.mockResolvedValue(subscribed(
+      "investor",
+      { withdrawal_open: true, cancel_at_period_end: true },
+      { withdrawal_window: withdrawalWindow() },
+    ));
+    render(<Pricing />);
+
+    expect(await screen.findByRole("button", { name: "Withdraw from the contract here" })).toBeEnabled();
+    expect(screen.getByText(/Cancelled\. Your plan stays active until December 28, 2026/)).toBeInTheDocument();
     expect(screen.getByText(/You can withdraw from the contract until December 15, 2026/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Manage subscription" })).toBeInTheDocument();
+  });
+
+  it("keeps the button after the subscription ended and the workspace is on Free", async () => {
+    fetchBillingStatus.mockResolvedValue(billingStatus({
+      has_billing_account: true,
+      withdrawal_window: withdrawalWindow({ plan: "pro", subscription_live: false }),
+    }));
+    render(<Pricing />);
+
+    expect(await screen.findByRole("button", { name: "Withdraw from the contract here" })).toBeEnabled();
+    expect(screen.getByText("Your subscription: Pro")).toBeInTheDocument();
+    expect(screen.getByText("This subscription has ended. You can still withdraw from the contract during the 14-day period.")).toBeInTheDocument();
+    // The deadline is the server's calendar day, not a time zone dependent instant.
+    expect(screen.getByText(/You can withdraw from the contract until December 15, 2026\./)).toBeInTheDocument();
+    // A billing customer still has the portal (invoices, payment method).
+    expect(screen.getByRole("button", { name: "Manage subscription" })).toBeInTheDocument();
+    // The plan cards are unchanged: Free is the current plan.
+    expect(within(screen.getByRole("region", { name: "Free" })).getByRole("button", { name: "Current plan" })).toBeDisabled();
+  });
+
+  it("offers no portal button when there is neither a subscription nor a billing account", async () => {
+    fetchBillingStatus.mockResolvedValue(billingStatus({ withdrawal_window: withdrawalWindow({ subscription_live: false }) }));
+    render(<Pricing />);
+
+    expect(await screen.findByRole("button", { name: "Withdraw from the contract here" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Manage subscription" })).not.toBeInTheDocument();
   });
 
   it("keeps the withdrawal entry point on the billing area, outside any menu, labelled exactly", async () => {
@@ -233,14 +303,18 @@ describe("withdrawing from the contract (roadmap 111)", () => {
 
   it.each([
     ["the window is closed", subscribed("investor", { withdrawal_open: false })],
+    // The page follows `withdrawal_window`, not the subscription's own flag.
+    ["the server sends no withdrawal window", subscribed("investor", { withdrawal_open: true })],
     ["the caller is not the owner", open({ can_manage_billing: false })],
-    ["there is no subscription", billingStatus()],
+    ["the caller is not the owner and the subscription ended", billingStatus({ can_manage_billing: false, withdrawal_window: withdrawalWindow({ subscription_live: false }) })],
+    ["there is no subscription and no window", billingStatus()],
   ])("hides the button when %s", async (_name, status) => {
     fetchBillingStatus.mockResolvedValue(status);
     render(<Pricing />);
 
     await screen.findByRole("region", { name: "Free" });
     expect(screen.queryByRole("button", { name: "Withdraw from the contract here" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/You can withdraw from the contract until/)).not.toBeInTheDocument();
   });
 
   it("explains the consequences in a labelled dialog and closes on Escape", async () => {
@@ -249,7 +323,8 @@ describe("withdrawing from the contract (roadmap 111)", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
 
-    const dialog = await screen.findByRole("dialog", { name: "Withdraw from contract" });
+    // The title is the entry button's own label.
+    const dialog = await screen.findByRole("dialog", { name: "Withdraw from the contract here" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(within(dialog).getByText("Your subscription is cancelled immediately.")).toBeInTheDocument();
     expect(within(dialog).getByText(/We refund the amount you paid minus a proportionate part for the time you have used the subscription/)).toBeInTheDocument();
@@ -308,7 +383,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     const dialog = await screen.findByRole("dialog");
     await within(dialog).findByText(/Calculating your refund/);
-    expect(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" })).toBeDisabled();
+    expect(within(dialog).getByRole("button", { name: "Confirm withdrawal from the contract" })).toBeDisabled();
 
     release({ withdrawal_open: true, refund_cents: 450, retained_cents: 149, paid_cents: 599, currency: "eur", computed_at: "2026-12-05T10:00:00+00:00" });
     fireEvent.click(await confirmWithdrawalButton(dialog));
@@ -324,7 +399,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     const dialog = await screen.findByRole("dialog");
     expect(await within(dialog).findByText(/could not calculate your refund/i)).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" })).toBeDisabled();
+    expect(within(dialog).getByRole("button", { name: "Confirm withdrawal from the contract" })).toBeDisabled();
     expect(withdrawFromContract).not.toHaveBeenCalled();
   });
 
@@ -385,7 +460,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     const dialog = screen.getByRole("dialog");
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("The 14-day withdrawal period has ended, so no refund applies");
     await waitFor(() => expect(fetchBillingStatus).toHaveBeenCalledTimes(2));
-    expect(within(dialog).queryByRole("button", { name: "Confirm withdrawal from contract" })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Confirm withdrawal from the contract" })).not.toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("button", { name: "Withdraw from the contract here" })).not.toBeInTheDocument());
   });
 
@@ -403,6 +478,103 @@ describe("withdrawing from the contract (roadmap 111)", () => {
 
     expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent(text);
     expect((await confirmWithdrawalButton(screen.getByRole("dialog")))).toBeEnabled();
+  });
+
+  it("says the contract was already withdrawn on a 409 withdrawal_already_done and re-reads the status", async () => {
+    fetchBillingStatus.mockResolvedValueOnce(open());
+    withdrawFromContract.mockRejectedValue({
+      response: { status: 409, data: { detail: { code: "withdrawal_already_done" } } },
+    });
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
+    fetchBillingStatus.mockResolvedValue(billingStatus());
+    fireEvent.click((await confirmWithdrawalButton(await screen.findByRole("dialog"))));
+
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("You have already withdrawn from this contract.");
+    await waitFor(() => expect(fetchBillingStatus).toHaveBeenCalledTimes(2));
+    expect(within(dialog).queryByRole("button", { name: "Confirm withdrawal from the contract" })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Close" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Withdraw from the contract here" })).not.toBeInTheDocument());
+  });
+
+  describe("without a live subscription", () => {
+    const ended = () => billingStatus({
+      has_billing_account: true,
+      withdrawal_window: withdrawalWindow({ plan: "pro", subscription_live: false }),
+    });
+
+    it("does not claim that the subscription is cancelled or the workspace moved to Free now", async () => {
+      fetchBillingStatus.mockResolvedValue(ended());
+      render(<Pricing />);
+
+      fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
+      const dialog = await screen.findByRole("dialog", { name: "Withdraw from the contract here" });
+
+      expect(within(dialog).queryByText("Your subscription is cancelled immediately.")).not.toBeInTheDocument();
+      expect(within(dialog).queryByText(/moves to the Free plan right away/)).not.toBeInTheDocument();
+      expect(within(dialog).getByText("Your workspace and data stay.")).toBeInTheDocument();
+      expect(within(dialog).getByText(/We refund the amount you paid minus a proportionate part/)).toBeInTheDocument();
+      expect(within(dialog).getByText("You can withdraw until December 15, 2026.")).toBeInTheDocument();
+      expect(within(dialog).getByText("Pro plan, ordered on December 1, 2026")).toBeInTheDocument();
+      // Nothing to keep: the first button just closes.
+      expect(within(dialog).queryByRole("button", { name: "Keep my subscription" })).not.toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "Close" })).toHaveFocus();
+      expect(await confirmWithdrawalButton(dialog)).toBeEnabled();
+    });
+
+    it("withdraws and keeps the dialog open although the new status has no window any more", async () => {
+      fetchBillingStatus.mockResolvedValue(ended());
+      withdrawFromContract.mockResolvedValue({
+        ...billingStatus(),
+        withdrawal: { refunded: true, amount_cents: 450, retained_cents: 149, currency: "eur", received_at: "2026-12-10T09:30:15Z" },
+      });
+      render(<Pricing />);
+
+      fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
+      const dialog = await screen.findByRole("dialog");
+      fireEvent.click(await confirmWithdrawalButton(dialog));
+
+      await waitFor(() => expect(withdrawFromContract).toHaveBeenCalledTimes(1));
+      expect(await within(dialog).findByText(/Your withdrawal was received on December 10, 2026/)).toBeInTheDocument();
+      expect(screen.getByRole("dialog")).toBe(dialog);
+      // The card is gone, the dialog's outcome stays until it is closed.
+      expect(screen.queryByText("Your subscription: Pro")).not.toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "Close" })).toBeInTheDocument();
+    });
+  });
+
+  describe("labels (Directive 2011/83, Art. 11a)", () => {
+    it("uses the exact English words for the entry button, the dialog title and the confirming button", async () => {
+      fetchBillingStatus.mockResolvedValue(open());
+      render(<Pricing />);
+
+      const entry = await screen.findByRole("button", { name: "Withdraw from the contract here" });
+      expect(entry).toHaveTextContent(/^Withdraw from the contract here$/);
+      fireEvent.click(entry);
+
+      const dialog = await screen.findByRole("dialog", { name: "Withdraw from the contract here" });
+      expect(within(dialog).getByRole("heading", { level: 2 })).toHaveTextContent(/^Withdraw from the contract here$/);
+      const confirm = await confirmWithdrawalButton(dialog);
+      expect(confirm).toHaveTextContent(/^Confirm withdrawal from the contract$/);
+    });
+
+    it("uses the statutory Czech words", async () => {
+      fetchBillingStatus.mockResolvedValue(open());
+      render(<I18nProvider initial="cs"><Pricing /></I18nProvider>);
+
+      const entry = await screen.findByRole("button", { name: "Zde odstoupit od smlouvy" });
+      expect(entry).toHaveTextContent(/^Zde odstoupit od smlouvy$/);
+      fireEvent.click(entry);
+
+      const dialog = await screen.findByRole("dialog", { name: "Zde odstoupit od smlouvy" });
+      const confirm = within(dialog).getByRole("button", { name: "Potvrdit odstoupení od smlouvy" });
+      expect(confirm).toHaveTextContent(/^Potvrdit odstoupení od smlouvy$/);
+      await waitFor(() => expect(confirm).toBeEnabled());
+      // The deadline is the calendar day from the server, in Czech.
+      expect(within(dialog).getByText("Odstoupit můžete do 15. prosince 2026.")).toBeInTheDocument();
+    });
   });
 });
 

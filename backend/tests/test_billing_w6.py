@@ -438,7 +438,8 @@ def test_dunning_ignores_active_subscriptions(db_session, test_workspace, config
     )
     db_session.commit()
     assert notify_past_due_if_needed(db_session, test_workspace.id, app_url="https://x.test") is False
-    assert default_mailer.transport.sent == []
+    # Only the contract confirmation (activation) went out, no dunning notice.
+    assert [m.tag for m in default_mailer.transport.sent] == ["subscription_confirmed"]
 
 
 def test_webhook_for_a_failed_payment_sends_the_dunning_email(

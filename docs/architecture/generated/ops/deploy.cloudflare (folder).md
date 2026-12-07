@@ -17,11 +17,11 @@ Cloudflare Worker (beta proxy) and its wrangler config, deployed with wrangler.
 **Source:** `deploy/cloudflare/` (329 lines)
 
 ## Files
-- `deploy/cloudflare/README.md`
 - `deploy/cloudflare/package.json`
 - `deploy/cloudflare/portfyl-beta-proxy.js`
 - `deploy/cloudflare/proxy.js`
 - `deploy/cloudflare/proxy.test.mjs`
+- `deploy/cloudflare/README.md`
 - `deploy/cloudflare/wrangler.jsonc`
 
 ## Mentions code

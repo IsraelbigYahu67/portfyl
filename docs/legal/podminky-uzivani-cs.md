@@ -271,14 +271,14 @@ můžete kdykoli objednat znovu.
 5.6 **Potvrzení smlouvy.** Nejpozději před zpřístupněním placených funkcí vám
 e-mailem pošleme potvrzení o uzavření smlouvy. Obsahuje tarif a cenu za
 zúčtovací období včetně DPH, informaci o automatickém obnovování a o tom, jak
-předplatné zrušit, tyto podmínky ve znění platném při objednávce (PDF),
+předplatné zrušit, hlavní obsah těchto podmínek a odkaz na jejich znění platné
+při objednávce,
 poučení o odstoupení včetně informace o tlačítku „Zde odstoupit od smlouvy“ a
 o tom, kde je najdete, vzorový formulář a záznam vaší výslovné žádosti o
 okamžité zahájení služby (s datem a časem). Doklad o platbě vám zvlášť pošle
-Platební partner. `[[OVĚŘIT: e-mail s potvrzením je třeba vytvořit
-(backend/emails/) a placený tarif aktivovat až po jeho zařazení k odeslání;
-nebo ověřit, že účtenka Stripe tyto údaje obsahuje, a tento článek podle ní
-přepsat]]`
+Platební partner. `[[PRÁVNÍK: e-mail obsahuje hlavní obsah podmínek a odkaz
+na jejich znění; stačí to pro trvalý nosič (čl. 8 odst. 7 směrnice 2011/83),
+nebo podmínky přiložit jako PDF či plný text?]]`
 
 5.7 **Neaktivovaný tarif.** Nebude-li po zaplacení placený tarif aktivován,
 napište na support@portfyl.com; tarif aktivujeme bez zbytečného odkladu, a
@@ -320,13 +320,6 @@ během 14 dnů nenastane.
   potvrzení o přijetí odstoupení s jeho obsahem a s datem a časem jeho
   odeslání. Odstoupení je včasné, pokud ho takto odešlete před uplynutím
   lhůty.
-  `[[OVĚŘIT: tlačítko a e-mail s potvrzením jsou v přípravě (dnes je tlačítko
-  „Odstoupit od smlouvy“ viditelné jen ve lhůtě na stránce Tarify, v části
-  Vaše předplatné); před zveřejněním ověřit, že označení tlačítek,
-  dostupnost po celou lhůtu i po zrušení předplatného, předvyplněný formulář
-  a potvrzení e-mailem odpovídají tomuto textu. Stejnou informaci o tlačítku a
-  jeho umístění uvést i na ceníku před objednávkou (čl. 6 odst. 1 písm. h)
-  směrnice 2011/83/EU)]]`
 - **jakýmkoli jednoznačným prohlášením adresovaným Provozovateli** (Jakub
   Zoubek, Brusinková 1983, 252 28 Černošice, Česká republika,
   support@portfyl.com), například

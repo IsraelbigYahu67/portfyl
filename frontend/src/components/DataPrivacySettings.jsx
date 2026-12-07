@@ -213,10 +213,15 @@ export default function DataPrivacySettings() {
         // Show the refund before the session ends; Close does the hand-off.
         const cents = result.refunded_amount_cents;
         const currency = typeof result.currency === "string" && result.currency ? result.currency : null;
+        const keptCents = result.retained_cents;
         setOutcome({
           accountDeleted: Boolean(result.account_deleted),
           amount: typeof cents === "number" && Number.isFinite(cents) && currency
             ? formatMoney(cents / 100, currency)
+            : null,
+          // The proportionate part kept for the time used; null when nothing was kept.
+          retained: typeof keptCents === "number" && Number.isFinite(keptCents) && keptCents > 0 && currency
+            ? formatMoney(keptCents / 100, currency)
             : null,
         });
         setStep("refunded");
@@ -415,7 +420,9 @@ export default function DataPrivacySettings() {
                 </h3>
                 <p id="delete-workspace-description" className="text-sm text-muted mt-1">
                   {step === "refunded"
-                    ? (outcome?.amount
+                    ? (outcome?.amount && outcome?.retained
+                      ? t("Your workspace was deleted and we refunded {amount} and kept {retained} for the time you used the subscription. The money returns to your original payment method; the payment provider will e-mail you a confirmation.", { amount: outcome.amount, retained: outcome.retained })
+                      : outcome?.amount
                       ? t("Your workspace was deleted and we refunded {amount}. The money returns to your original payment method; the payment provider will e-mail you a confirmation.", { amount: outcome.amount })
                       : t("Your workspace was deleted and we refunded your payment. The money returns to your original payment method; the payment provider will e-mail you a confirmation."))
                     : t("This happens immediately and cannot be undone. Read the consequences before you continue.")}

@@ -14,7 +14,7 @@ generated: true
 Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and the Stripe webhook.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `backend/routers/billing.py` (762 lines)
+**Source:** `backend/routers/billing.py` (832 lines)
 **API prefix:** `/api/billing`
 
 ## Endpoints
@@ -27,6 +27,7 @@ Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and th
 - `GET /api/billing/status`
 - `POST /api/billing/webhook`
 - `POST /api/billing/withdraw`
+- `GET /api/billing/withdrawal-preview`
 
 ## Imports
 - [[account_deletion]]
@@ -35,6 +36,7 @@ Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and th
 - [[billing_notices]]
 - [[billing_preview]]
 - [[billing_sync]]
+- [[billing_withdrawal]]
 - [[database]]
 - [[emails.catalog]]
 - [[emails.notify]]
@@ -60,6 +62,7 @@ Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and th
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/2026-12-06-legal-review/overeni/README]]
 - [[compliance/2026-12-07-posouzeni/2026-12-07-navrhy-zneni-podminek]]
+- [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
 - [[compliance/data-processing-inventory]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[legal/poznamky-pro-pravnika]]

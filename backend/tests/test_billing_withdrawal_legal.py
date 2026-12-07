@@ -1,7 +1,8 @@
 """Withdrawal rules of the Czech civil code (s. 1829 with 605/607) and the
 s. 1830a withdrawal form (Act 159/2026 Sb., from 2027-01-01).
 
-* ``withdrawal_ends_at`` counts calendar days in Europe/Prague time.
+* ``withdrawal_ends_at`` counts calendar days and accepts a withdrawal until the
+  latest end of the last day in any EU time zone (deliberately generous).
 * ``POST /billing/withdraw`` takes an optional name and contact e-mail, records
   the exact receipt time and confirms by e-mail in Czech local time.
 """
@@ -14,14 +15,18 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import select
+from zoneinfo import ZoneInfo
 
 import routers.billing as billing_router
 from billing_config import (
     PRAGUE,
     WITHDRAWAL_DAYS,
+    WITHDRAWAL_ZONES,
+    _start_of_day_utc,
     czech_public_holidays,
     is_czech_working_day,
     withdrawal_ends_at,
+    withdrawal_last_day,
     withdrawal_open,
 )
 from billing_notices import withdrawal_notice_params
@@ -78,96 +83,170 @@ def test_working_day_skips_weekends_and_holidays():
 
 # ---------------------------------------------------------------------------
 # The deadline
+#
+# The server accepts a withdrawal until the LATEST end of the last day in any EU
+# time zone (billing_config.WITHDRAWAL_ZONES), so a timely withdrawal is never
+# refused whichever clock the consumer lives by. The Czech customer's own
+# deadline (the date the pages show) is `withdrawal_last_day`.
 # ---------------------------------------------------------------------------
 
-
-def test_window_ends_at_midnight_prague_after_day_d_plus_14():
-    # Wednesday 2026-03-04 12:00 UTC (13:00 CET): D+14 = Wed 2026-03-18, which
-    # is a working day, so the window ends 00:00 CET on 2026-03-19.
-    assert withdrawal_ends_at(utc(2026, 3, 4, 12)) == utc(2026, 3, 18, 23)
+AZORES = ZoneInfo("Atlantic/Azores")
+MARTINIQUE = ZoneInfo("America/Martinique")
 
 
-def test_order_at_2330_prague_time_counts_that_local_day():
-    # 23:30 CET on Wednesday 2026-03-04 is 22:30 UTC, still D = March 4.
-    ordered = utc(2026, 3, 4, 22, 30)
-    assert ordered.astimezone(PRAGUE).hour == 23
-    assert withdrawal_ends_at(ordered) == utc(2026, 3, 18, 23)
+def end_of_last_day_in(ordered: datetime, zone: ZoneInfo) -> datetime:
+    """Reference rule, written independently of the implementation: the end
+    (UTC) of day D+14 in ``zone``, D being the local date of the order, moved
+    to the next Czech working day; the later reading of an ambiguous or skipped
+    local midnight."""
+    last_day = ordered.astimezone(zone).date() + timedelta(days=14)
+    while not is_czech_working_day(last_day):
+        last_day += timedelta(days=1)
+    midnight = last_day + timedelta(days=1)
+    readings = [
+        datetime(midnight.year, midnight.month, midnight.day, tzinfo=zone, fold=fold).astimezone(timezone.utc)
+        for fold in (0, 1)
+    ]
+    return max(readings)
 
 
-def test_order_just_after_prague_midnight_counts_the_next_local_day():
-    # 23:30 UTC on March 4 is 00:30 CET on March 5: D = March 5 (Thursday), so
-    # D+14 = Thursday 2026-03-19 and the window ends 00:00 CET on March 20.
-    ordered = utc(2026, 3, 4, 23, 30)
-    assert ordered.astimezone(PRAGUE).day == 5
-    assert withdrawal_ends_at(ordered) == utc(2026, 3, 19, 23)
+def test_last_day_is_the_czech_calendar_day_d_plus_14():
+    # Wednesday 2026-03-04 12:00 UTC (13:00 CET): D+14 = Wed 2026-03-18.
+    assert withdrawal_last_day(utc(2026, 3, 4, 12)) == date(2026, 3, 18)
+    assert withdrawal_last_day(None) is None
+    # 23:30 UTC on March 4 is 00:30 CET on March 5: D = March 5 -> March 19.
+    assert withdrawal_last_day(utc(2026, 3, 4, 23, 30)) == date(2026, 3, 19)
 
 
-def test_window_across_the_spring_dst_change_ends_at_prague_midnight():
-    # Ordered in CET (UTC+1), ends in CEST (UTC+2): 00:00 CEST = 22:00 UTC.
-    # D = Tue 2026-03-17, D+14 = Tue 2026-03-31, end 00:00 CEST on April 1.
-    assert withdrawal_ends_at(utc(2026, 3, 17, 12)) == utc(2026, 3, 31, 22)
+def test_window_ends_when_the_last_day_ends_in_the_westernmost_eu_zone():
+    # D+14 = Wed 2026-03-18 is a working day. Prague's day ends 23:00 UTC; the
+    # day ends later in Martinique (UTC-4, the westernmost EU zone): 04:00 UTC.
+    ends_at = withdrawal_ends_at(utc(2026, 3, 4, 12))
+    assert ends_at == utc(2026, 3, 19, 4)
+    assert ends_at > end_of_last_day_in(utc(2026, 3, 4, 12), PRAGUE)
+    assert ends_at >= end_of_last_day_in(utc(2026, 3, 4, 12), AZORES)
 
 
-def test_window_across_the_autumn_dst_change_ends_at_prague_midnight():
-    # Ordered in CEST (UTC+2), ends in CET (UTC+1): 00:00 CET = 23:00 UTC.
-    # D = Mon 2026-10-12, D+14 = Mon 2026-10-26, end 00:00 CET on October 27.
-    ordered = utc(2026, 10, 12, 12)
-    assert withdrawal_ends_at(ordered) == utc(2026, 10, 26, 23)
+def test_window_without_an_order_has_no_end():
+    assert withdrawal_ends_at(None) is None
+    assert withdrawal_open(None, utc(2026, 3, 4)) is False
+
+
+def test_a_czech_customer_at_23_59_prague_on_the_last_day_is_still_in_time():
+    ordered = utc(2026, 3, 4, 12)
+    assert withdrawal_open(ordered, utc(2026, 3, 18, 22, 59)) is True  # 23:59 CET on March 18
+    assert withdrawal_open(ordered, utc(2026, 3, 19, 0, 30)) is True  # a few hours later: generous
+    assert withdrawal_open(ordered, utc(2026, 3, 19, 4)) is False
+
+
+@pytest.mark.parametrize(
+    "ordered, last_day_end_azores",
+    [
+        # Winter (UTC-1): the Azores day ends at 01:00 UTC.
+        (utc(2026, 1, 7, 12), utc(2026, 1, 22, 1)),
+        # Summer (UTC+0): it ends at 00:00 UTC.
+        (utc(2026, 7, 1, 12), utc(2026, 7, 16, 0)),
+    ],
+)
+def test_an_azores_customer_is_in_time_until_midnight_azores_time(ordered, last_day_end_azores):
+    assert end_of_last_day_in(ordered, AZORES) == last_day_end_azores
+    just_before = last_day_end_azores - timedelta(minutes=1)  # 23:59 in the Azores
+    assert withdrawal_open(ordered, just_before) is True
+    assert withdrawal_ends_at(ordered) >= last_day_end_azores
+
+
+def test_the_azores_clock_changes_at_midnight_and_the_day_is_never_cut_short():
+    # Spring: the clocks jump from 00:00 (UTC-1) to 01:00 (UTC+0), so local
+    # midnight of March 29 does not exist; the day before ends at 01:00 UTC.
+    assert _start_of_day_utc(date(2026, 3, 29), AZORES) == utc(2026, 3, 29, 1)
+    assert _start_of_day_utc(date(2026, 3, 30), AZORES) == utc(2026, 3, 30, 0)
+    # Autumn: 00:00-01:00 happens twice on October 25; the later reading counts,
+    # so the day before ends at 01:00 UTC rather than 00:00 UTC.
+    assert _start_of_day_utc(date(2026, 10, 25), AZORES) == utc(2026, 10, 25, 1)
+    assert _start_of_day_utc(date(2026, 1, 15), AZORES) == utc(2026, 1, 15, 1)
+    assert _start_of_day_utc(date(2026, 7, 15), AZORES) == utc(2026, 7, 15, 0)
+
+
+def test_window_across_the_spring_dst_change_in_prague():
+    # Ordered in CET (UTC+1), ends in CEST (UTC+2): Prague midnight is 22:00
+    # UTC. D = Tue 2026-03-17, D+14 = Tue 2026-03-31.
+    ordered = utc(2026, 3, 17, 12)
+    assert end_of_last_day_in(ordered, PRAGUE) == utc(2026, 3, 31, 22)
+    assert withdrawal_ends_at(ordered) == utc(2026, 4, 1, 4)  # Martinique's midnight
+
+
+def test_window_across_the_autumn_dst_change_in_prague():
+    ordered = utc(2026, 10, 12, 12)  # D = Mon 2026-10-12, D+14 = Mon 2026-10-26
+    assert end_of_last_day_in(ordered, PRAGUE) == utc(2026, 10, 26, 23)
+    assert withdrawal_ends_at(ordered) == utc(2026, 10, 27, 4)
     assert withdrawal_ends_at(ordered) - ordered >= timedelta(days=14)
 
 
 def test_dst_change_day_as_the_last_day_moves_to_the_next_working_day():
     # D+14 = Sunday 2026-03-29 (the clocks go forward that night) -> Monday
-    # 2026-03-30 -> ends 00:00 CEST on March 31 = 22:00 UTC on March 30.
-    assert withdrawal_ends_at(utc(2026, 3, 15, 12)) == utc(2026, 3, 30, 22)
+    # 2026-03-30, which ends 00:00 CEST on March 31 = 22:00 UTC on March 30 in
+    # Prague and 04:00 UTC on March 31 in Martinique.
+    ordered = utc(2026, 3, 15, 12)
+    assert withdrawal_last_day(ordered) == date(2026, 3, 30)
+    assert end_of_last_day_in(ordered, PRAGUE) == utc(2026, 3, 30, 22)
+    assert withdrawal_ends_at(ordered) == utc(2026, 3, 31, 4)
 
 
 def test_window_is_never_shorter_than_14_times_24_hours_across_the_spring_change():
-    # 23:30 CET on Tue 2026-03-17: the calendar-day end (00:00 CEST on April 1
-    # = 22:00 UTC) would be 30 minutes short of 14 x 24 h because the clocks
-    # go forward inside the window, so the 14 x 24 h floor applies.
+    # 23:30 CET on Tue 2026-03-17: the Prague calendar-day end (22:00 UTC on
+    # March 31) would be 30 minutes short of 14 x 24 h; later zones cover it.
     ordered = utc(2026, 3, 17, 22, 30)
-    assert withdrawal_ends_at(ordered) == ordered + timedelta(days=14) == utc(2026, 3, 31, 22, 30)
+    assert withdrawal_ends_at(ordered) >= ordered + timedelta(days=14) == utc(2026, 3, 31, 22, 30)
 
 
 @pytest.mark.parametrize("ordered", [utc(2026, 3, 7, 12), utc(2026, 3, 8, 12)])
 def test_a_weekend_last_day_moves_to_the_next_working_day(ordered):
-    # Ordered on a Saturday / Sunday: D+14 is again a Saturday / Sunday, so
-    # the last day is Monday 2026-03-23 and the window ends 00:00 CET on 24th.
-    assert withdrawal_ends_at(ordered) == utc(2026, 3, 23, 23)
+    # Ordered on a Saturday / Sunday: D+14 is again a Saturday / Sunday, so the
+    # last day is Monday 2026-03-23.
+    assert withdrawal_last_day(ordered) == date(2026, 3, 23)
+    assert end_of_last_day_in(ordered, PRAGUE) == utc(2026, 3, 23, 23)
+    assert withdrawal_ends_at(ordered) == utc(2026, 3, 24, 4)
 
 
 def test_a_holiday_last_day_moves_past_the_holiday_run():
     # D = Thu 2026-12-10, D+14 = Thu 2026-12-24 (Christmas Eve), then the 25th
     # and 26th (holidays), the 27th (Sunday): the last day is Monday the 28th.
-    assert withdrawal_ends_at(utc(2026, 12, 10, 12)) == utc(2026, 12, 28, 23)
+    ordered = utc(2026, 12, 10, 12)
+    assert withdrawal_last_day(ordered) == date(2026, 12, 28)
+    assert end_of_last_day_in(ordered, PRAGUE) == utc(2026, 12, 28, 23)
+    assert withdrawal_ends_at(ordered) == utc(2026, 12, 29, 4)
 
 
 def test_good_friday_last_day_runs_through_easter_monday():
     # D = Fri 2026-03-20, D+14 = Good Friday 2026-04-03; the weekend and Easter
-    # Monday (April 6) follow, so the last day is Tuesday April 7 and the
-    # window ends 00:00 CEST on April 8 = 22:00 UTC on April 7.
-    assert withdrawal_ends_at(utc(2026, 3, 20, 12)) == utc(2026, 4, 7, 22)
+    # Monday (April 6) follow, so the last day is Tuesday April 7.
+    ordered = utc(2026, 3, 20, 12)
+    assert withdrawal_last_day(ordered) == date(2026, 4, 7)
+    assert end_of_last_day_in(ordered, PRAGUE) == utc(2026, 4, 7, 22)
+    assert withdrawal_ends_at(ordered) == utc(2026, 4, 8, 4)
 
 
-def test_window_is_never_shorter_than_14_times_24_hours():
-    start = utc(2026, 1, 1, 0, 7)
-    ordered = start
+def test_window_never_rejects_a_timely_withdrawal_in_any_eu_zone():
+    ordered = utc(2026, 1, 1, 0, 7)
     checked = 0
     while ordered < utc(2027, 12, 31):
         ends_at = withdrawal_ends_at(ordered)
         assert ends_at >= ordered + timedelta(days=WITHDRAWAL_DAYS), ordered
-        # Never absurdly long either: at most a weekend plus a holiday run.
+        # Never absurdly long either: a holiday run (at most 5 days) plus the
+        # spread between the EU zones (about 1 day).
         assert ends_at < ordered + timedelta(days=WITHDRAWAL_DAYS + 7), ordered
-        local_end = ends_at.astimezone(PRAGUE)
-        # Always local midnight, except where the 14 x 24 h floor applies.
-        assert (local_end.hour, local_end.minute) == (0, 0) or ends_at == ordered + timedelta(days=14), ordered
+        for zone in WITHDRAWAL_ZONES:
+            assert ends_at >= end_of_last_day_in(ordered, zone), (ordered, zone)
+        # Whoever the customer is, at least the Czech day and the Azores day.
+        assert ends_at >= end_of_last_day_in(ordered, PRAGUE), ordered
+        assert ends_at >= end_of_last_day_in(ordered, AZORES), ordered
+        assert ends_at >= end_of_last_day_in(ordered, MARTINIQUE), ordered
         ordered += timedelta(minutes=97)
         checked += 1
     assert checked > 10000
 
 
-def test_withdrawal_open_boundary_is_the_end_of_the_last_day():
+def test_withdrawal_open_boundary_is_the_end_of_the_window():
     ordered = utc(2026, 3, 4, 12)
     ends_at = withdrawal_ends_at(ordered)
     assert withdrawal_open(ordered, ends_at - timedelta(seconds=1)) is True

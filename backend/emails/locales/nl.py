@@ -1,6 +1,6 @@
 """Dutch e-mail copy (informal "je" as in the app dictionary, "e-mail")."""
 
-from emails.catalog import EmailContent, EmailKind, Locale
+from emails.catalog import EmailContent, EmailKind, EmailSection, Locale
 
 LOCALE = Locale(
     messages={
@@ -103,6 +103,119 @@ LOCALE = Locale(
             ),
             button="Betaalmethode bijwerken",
             note="Al opgelost? Dan kun je deze e-mail negeren.",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_CONFIRMED: EmailContent(
+            subject="Portfyl {plan}: bevestiging van je overeenkomst",
+            preheader="Prijs, verlenging, herroepingsknop en voorwaarden op één plek.",
+            heading="Je overeenkomst is bevestigd",
+            paragraphs=(
+                "Bedankt voor je abonnement op Portfyl **{plan}**. Deze e-mail bevestigt de "
+                "overeenkomst voor **{email}**. We sturen hem voordat je betaalde functies worden "
+                "ingeschakeld.",
+                "Bewaar hem goed: hij bevat wat we volgens de wet schriftelijk moeten bevestigen. "
+                "De verkoper is Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Tsjechië "
+                "(support@portfyl.com). Het betalingsbewijs krijg je apart van onze betaalpartner "
+                "Link (Stripe), die de betaling int.",
+            ),
+            facts=(
+                ("Overeenkomst", "Portfyl {plan}"),
+                ("Prijs per maand, incl. btw", "{price}"),
+                ("Besteld op", "{datetime}"),
+                ("Verlenging", "Elke maand, tot je opzegt"),
+                ("Minimale looptijd", "Geen"),
+                ("Gebruiksvoorwaarden", "Versie {terms_version}"),
+            ),
+            sections=(
+                EmailSection(
+                    heading="Verlenging en opzegging",
+                    paragraphs=(
+                        "Het abonnement wordt elke maand automatisch verlengd tegen dezelfde prijs, "
+                        "tot je het opzegt. Er is geen minimale looptijd. Je kunt op elk moment "
+                        "opzeggen op de pagina Abonnementen met de knop ‘Abonnement opzeggen’; de "
+                        "opzegging gaat in aan het einde van de maand die je al hebt betaald.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Je herroepingsrecht",
+                    paragraphs=(
+                        "Als consument kun je binnen 14 dagen na de bestelling zonder opgave van "
+                        "redenen van de overeenkomst afzien. Het makkelijkst: open de pagina "
+                        "Abonnementen en klik bovenaan in het overzicht ‘Je abonnement’ op de knop "
+                        "**‘Hier van de overeenkomst afzien’**. De knop blijft er tijdens de hele "
+                        "herroepingstermijn staan, ook als je het abonnement ondertussen opzegt. Je "
+                        "kunt de overeenkomst ook herroepen met een ondubbelzinnige verklaring aan "
+                        "support@portfyl.com, bijvoorbeeld met het modelformulier hieronder.",
+                        "Je hebt gevraagd om het abonnement direct te laten ingaan. Als je binnen de "
+                        "14 dagen herroept, betaal je een evenredig deel van de prijs voor de periode "
+                        "dat je het hebt gebruikt (art. 6.3 van de voorwaarden) en betalen wij de rest "
+                        "zonder onnodige vertraging terug op je oorspronkelijke betaalmethode, uiterlijk "
+                        "binnen 14 dagen na ontvangst van je herroeping.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Je verzoek om direct te starten",
+                    paragraphs=(
+                        "Voordat je betaalde, heb je uitdrukkelijk gevraagd om het abonnement direct "
+                        "te laten ingaan en heb je er kennis van genomen dat je bij herroeping een "
+                        "evenredig deel van de prijs betaalt voor de periode van gebruik. We hebben "
+                        "dit verzoek vastgelegd op **{consent_datetime}** (tekstversie "
+                        "{consent_version}).",
+                    ),
+                ),
+                EmailSection(
+                    heading="Modelformulier voor herroeping",
+                    paragraphs=(
+                        "Vul dit formulier alleen in en stuur het alleen terug als je de overeenkomst "
+                        "wilt herroepen. Het gebruik van het formulier is niet verplicht.",
+                    ),
+                    lines=(
+                        "Aan: Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Tsjechië, "
+                        "e-mail support@portfyl.com",
+                        "Ik deel u hierbij mede dat ik mijn overeenkomst betreffende de levering van de "
+                        "volgende dienst herroep: betaald abonnement op de dienst Portfyl "
+                        "(abonnement: {plan})",
+                        "Besteld op: {order_date}",
+                        "Naam van de consument: ……………",
+                        "Adres van de consument: ……………",
+                        "E-mailadres van het Portfyl-account (optioneel): {email}",
+                        "Datum: ……………",
+                        "Handtekening van de consument (alleen wanneer dit formulier op papier wordt "
+                        "ingediend): ……………",
+                    ),
+                    boxed=True,
+                ),
+            ),
+            button="Pagina Abonnementen openen",
+            note="Op deze overeenkomst zijn de gebruiksvoorwaarden van toepassing in de versie die gold "
+            "bij je bestelling (versie {terms_version}). Vragen? Schrijf naar support@portfyl.com.",
+            link="Gebruiksvoorwaarden lezen",
+            footer_reason="account",
+        ),
+        EmailKind.ACCOUNT_RESTRICTED: EmailContent(
+            subject="Je Portfyl-account is beperkt",
+            preheader="Waarom we dit hebben gedaan en hoe je bezwaar kunt maken.",
+            heading="Je account is beperkt",
+            paragraphs=(
+                "Op **{date}** hebben we het Portfyl-account **{email}** geblokkeerd. Je kunt niet "
+                "meer inloggen en je actieve sessies zijn beëindigd. Je gegevens hebben we hierdoor "
+                "niet verwijderd.",
+                "**Feiten en redenen:** {reason}",
+                "**Rechtsgrond:** art. 15.2 van de gebruiksvoorwaarden, eventueel samen met art. 10 "
+                "als je de gebruiksregels hebt overtreden, of een veiligheids- of wettelijke "
+                "noodzaak. Een persoon heeft dit besluit genomen; het is niet geautomatiseerd "
+                "genomen.",
+            ),
+            bullets=(
+                "**Bezwaar maken:** schrijf naar support@portfyl.com en leg uit waarom je het besluit "
+                "onjuist vindt. We beoordelen elk bezwaar en antwoorden zonder onnodige vertraging.",
+                "**Andere mogelijkheden:** je kunt je ook wenden tot een instantie voor buitengerechtelijke "
+                "geschillenbeslechting of tot de rechter. Deze wegen blijven voor je open, wat wij ook "
+                "besluiten.",
+                "**Je gegevens:** je kunt ons vragen om een export van je gegevens "
+                "(art. 8.6 van de voorwaarden).",
+            ),
+            note="Vragen hierover? Schrijf naar support@portfyl.com.",
             footer_reason="account",
         ),
     },

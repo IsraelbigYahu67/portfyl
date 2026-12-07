@@ -133,7 +133,7 @@ def test_export_writes_json_and_csv_for_a_revoked_account(
         "FirebaseIdentityVerifier",
         lambda: type("NoFirebase", (), {"revoke_refresh_tokens": lambda self, uid: None})(),
     )
-    cli.revoke(email)
+    cli.revoke(email, notify=False)
     assert request_context.user.disabled_at is not None
 
     written = cli.export_account(email, tmp_path)
@@ -159,3 +159,133 @@ def test_export_for_an_unknown_account_stops_without_writing(cli, tmp_path):
         cli.export_account("nobody@example.com", tmp_path)
 
     assert list(tmp_path.iterdir()) == []
+
+
+# --- DSA art. 17 statement of reasons on a block (terms 10.3, 15.2) ------------
+
+
+class _Transport:
+    def __init__(self, ok=True):
+        self.ok, self.sent = ok, []
+
+    def available(self):
+        return True
+
+    def send(self, *, to, email, tag):
+        if not self.ok:
+            raise RuntimeError("brevo down")
+        self.sent.append((to, email, tag))
+        return "msg_1"
+
+
+@pytest.fixture
+def mailer():
+    from types import SimpleNamespace
+
+    from emails import notify
+
+    transport = _Transport()
+    notify.set_default_mailer(SimpleNamespace(transport=transport))
+    yield transport
+    notify.set_default_mailer(None)
+
+
+@pytest.fixture
+def blockable(cli, db_session, test_user, monkeypatch):
+    db_session.add(BetaInvite(email=test_user.email, status="accepted"))
+    db_session.commit()
+    monkeypatch.setattr(
+        manage_beta,
+        "FirebaseIdentityVerifier",
+        lambda: type("NoFirebase", (), {"revoke_refresh_tokens": lambda self, uid: None})(),
+    )
+    return test_user
+
+
+def _audit_actions(db_session):
+    from models import AuditLog
+
+    return sorted(row.action for row in db_session.scalars(select(AuditLog)).all())
+
+
+def test_revoke_blocks_and_e_mails_the_statement_of_reasons(cli, db_session, blockable, mailer, capsys):
+    cli.revoke(blockable.email, reason="Automated scraping of market data on 3 and 4 December.", lang="cs")
+
+    assert blockable.disabled_at is not None
+    (to, email, tag), = mailer.sent
+    assert to == blockable.email and tag == "account_restricted"
+    assert "Automated scraping of market data" in email.text
+    assert "support@portfyl.com" in email.text
+    assert "omezen" in email.subject  # Czech
+    assert "čl. 15.2" in email.text  # the ground, and below it how to contest
+    assert _audit_actions(db_session) == ["account.restricted", "account.restriction_notice.sent"]
+    assert "sent the statement of reasons" in capsys.readouterr().out
+
+
+def test_revoke_of_an_account_refuses_without_a_reason_and_changes_nothing(cli, db_session, blockable, mailer):
+    with pytest.raises(SystemExit, match="statement of reasons"):
+        cli.revoke(blockable.email)
+
+    assert blockable.disabled_at is None
+    assert _row(db_session, blockable.email).status == "accepted"
+    assert mailer.sent == [] and _audit_actions(db_session) == []
+
+
+def test_no_notice_blocks_without_e_mail_and_audits_that_none_was_sent(cli, db_session, blockable, mailer):
+    cli.revoke(blockable.email, notify=False)
+
+    assert blockable.disabled_at is not None
+    assert mailer.sent == []
+    assert _audit_actions(db_session) == ["account.restricted"]
+
+
+def test_a_failing_mailer_leaves_the_block_in_place_and_says_so(cli, db_session, blockable, mailer, capsys):
+    mailer.ok = False
+
+    cli.revoke(blockable.email, reason="Account sharing between several persons.", lang="en")
+
+    assert blockable.disabled_at is not None
+    assert _audit_actions(db_session) == ["account.restricted", "account.restriction_notice.failed"]
+    assert "was NOT sent" in capsys.readouterr().out
+
+
+def test_revoking_an_invite_nobody_accepted_needs_no_reason(cli, db_session, mailer):
+    db_session.add(BetaInvite(email="never@example.com", status="invited"))
+    db_session.commit()
+
+    cli.revoke("never@example.com")
+
+    assert _row(db_session, "never@example.com").status == "revoked"
+    assert mailer.sent == []
+
+
+def test_cli_passes_reason_lang_and_no_notice(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        manage_beta, "revoke", lambda email, **kwargs: calls.append((email, kwargs))
+    )
+    monkeypatch.setattr(
+        "sys.argv",
+        ["manage_beta.py", "revoke", "A@Example.com", "--reason", "Scraping", "--lang", "cs"],
+    )
+    manage_beta.main()
+    monkeypatch.setattr("sys.argv", ["manage_beta.py", "revoke", "b@example.com", "--no-notice"])
+    manage_beta.main()
+
+    assert calls == [
+        ("a@example.com", {"reason": "Scraping", "lang": "cs", "notify": True}),
+        ("b@example.com", {"reason": None, "lang": "en", "notify": False}),
+    ]
+
+
+@pytest.mark.parametrize("lang", ["cs", "en", "de", "fr", "es", "it", "pt", "pl", "nl"])
+def test_the_statement_of_reasons_carries_the_reason_in_every_language(lang):
+    from emails.catalog import EmailKind
+    from emails.render import render
+
+    mail = render(
+        EmailKind.ACCOUNT_RESTRICTED, lang,
+        params={"email": "a@example.com", "date": "7 December 2026", "reason": "REASON-TEXT-42"},
+    )
+    assert "REASON-TEXT-42" in mail.text and "a@example.com" in mail.text
+    assert "7 December 2026" in mail.text and "support@portfyl.com" in mail.text

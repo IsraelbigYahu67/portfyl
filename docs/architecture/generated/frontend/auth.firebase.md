@@ -22,6 +22,7 @@ Firebase JS SDK browser adapter.
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
+- [[legal/poznamky-pro-pravnika]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-11-15-branded-auth-emails-handoff]]
 - [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]

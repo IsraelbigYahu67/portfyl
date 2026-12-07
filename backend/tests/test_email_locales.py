@@ -6,9 +6,12 @@ from emails.render import render
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
 def _shape(content):
+    section_texts = [text for s in content.sections
+                     for text in (s.heading, *s.paragraphs, *s.lines)]
     texts = [content.subject, content.preheader, content.heading, *content.paragraphs,
-             *content.bullets, *(v for _, v in content.facts), content.note]
+             *content.bullets, *(v for _, v in content.facts), content.note, *section_texts]
     return (len(content.paragraphs), len(content.bullets), len(content.facts),
+            tuple((len(s.paragraphs), len(s.lines), s.boxed) for s in content.sections),
             content.button is None, content.link is None, content.footer_reason,
             sorted(set(PLACEHOLDER.findall(" ".join(texts)))),
             sum(t.count("**") for t in texts))
@@ -25,7 +28,9 @@ def test_locale_matches_english(lang):
 
 PARAMS = {"email": "jana@example.com", "date": "16 Dec 2026", "datetime": "16 Nov 2026, 14:05 UTC",
           "device": "Chrome on Windows", "country": "DE", "plan": "Investor", "amount": "5.99 EUR",
-          "order_date": "2 Nov 2026", "retained": "1.49 EUR"}
+          "order_date": "2 Nov 2026", "retained": "1.49 EUR", "price": "5.99 EUR",
+          "terms_version": "2026-11-24", "consent_datetime": "2 Nov 2026, 10:15 CET",
+          "consent_version": "2026-12-07", "reason": "Repeated automated scraping"}
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 @pytest.mark.parametrize("kind", list(EmailKind))

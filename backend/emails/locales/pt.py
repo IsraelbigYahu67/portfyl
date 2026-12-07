@@ -1,6 +1,6 @@
 """Portuguese e-mail copy (formal address, European spelling as in the app dictionary)."""
 
-from emails.catalog import EmailContent, EmailKind, Locale
+from emails.catalog import EmailContent, EmailKind, EmailSection, Locale
 
 LOCALE = Locale(
     messages={
@@ -102,6 +102,116 @@ LOCALE = Locale(
             ),
             button="Atualizar método de pagamento",
             note="Já resolveu? Então pode ignorar este e-mail.",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_CONFIRMED: EmailContent(
+            subject="Portfyl {plan}: confirmação do seu contrato",
+            preheader="Preço, renovação, o botão de resolução e as condições num só local.",
+            heading="O seu contrato está confirmado",
+            paragraphs=(
+                "Obrigado por subscrever o Portfyl **{plan}**. Este e-mail confirma o contrato "
+                "de **{email}**. Enviamo-lo antes de as suas funcionalidades pagas serem ativadas.",
+                "Conserve-o: contém o que a lei nos obriga a confirmar por escrito. O vendedor é "
+                "Jakub Zoubek, Brusinková 1983, 252 28 Černošice, República Checa "
+                "(support@portfyl.com). O recibo do pagamento é enviado em separado pelo nosso "
+                "parceiro de pagamentos, a Link (Stripe), que cobra o pagamento.",
+            ),
+            facts=(
+                ("Contrato", "Portfyl {plan}"),
+                ("Preço por mês, IVA incluído", "{price}"),
+                ("Pedido feito em", "{datetime}"),
+                ("Renovação", "Todos os meses, até cancelar"),
+                ("Duração mínima", "Nenhuma"),
+                ("Condições de utilização", "Versão {terms_version}"),
+            ),
+            sections=(
+                EmailSection(
+                    heading="Renovação e cancelamento",
+                    paragraphs=(
+                        "A subscrição renova-se automaticamente todos os meses ao mesmo preço até a "
+                        "cancelar. Não há duração mínima. Pode cancelá-la a qualquer momento na "
+                        "página Planos com o botão «Cancelar subscrição»; o cancelamento produz "
+                        "efeitos no fim do mês que já pagou.",
+                    ),
+                ),
+                EmailSection(
+                    heading="O seu direito de livre resolução",
+                    paragraphs=(
+                        "Enquanto consumidor, pode resolver este contrato no prazo de 14 dias a contar "
+                        "do pedido, sem indicar o motivo. O modo mais simples: abra a página Planos e "
+                        "carregue no botão **«Resolver o contrato aqui»** no resumo «A sua "
+                        "subscrição», na parte superior da página. O botão permanece aí durante todo o "
+                        "prazo de resolução, mesmo que entretanto cancele a subscrição. Pode também "
+                        "resolver o contrato por qualquer declaração inequívoca enviada para "
+                        "support@portfyl.com, por exemplo com o formulário-modelo abaixo.",
+                        "Pediu que a subscrição começasse de imediato. Se resolver o contrato nos 14 "
+                        "dias, paga a parte proporcional do preço correspondente ao tempo em que usou "
+                        "a subscrição (cláusula 6.3 das condições) e reembolsamos o restante no seu "
+                        "método de pagamento original sem demora injustificada e, o mais tardar, no "
+                        "prazo de 14 dias a contar da receção da sua resolução.",
+                    ),
+                ),
+                EmailSection(
+                    heading="O seu pedido de início imediato",
+                    paragraphs=(
+                        "Antes de pagar, pediu-nos expressamente que iniciássemos a subscrição de "
+                        "imediato e tomou conhecimento de que, se resolver o contrato, paga uma parte "
+                        "proporcional do preço pelo tempo de utilização. Registámos este pedido em "
+                        "**{consent_datetime}** (versão do texto {consent_version}).",
+                    ),
+                ),
+                EmailSection(
+                    heading="Formulário-modelo de resolução do contrato",
+                    paragraphs=(
+                        "Preencha e envie este formulário apenas se pretender resolver o contrato. A "
+                        "sua utilização não é obrigatória.",
+                    ),
+                    lines=(
+                        "À atenção de: Jakub Zoubek, Brusinková 1983, 252 28 Černošice, República "
+                        "Checa, e-mail support@portfyl.com",
+                        "Pelo presente, comunico que resolvo o meu contrato de prestação do seguinte "
+                        "serviço: subscrição paga do serviço Portfyl (plano: {plan})",
+                        "Encomendado em: {order_date}",
+                        "Nome do consumidor: ……………",
+                        "Endereço do consumidor: ……………",
+                        "E-mail da conta Portfyl (opcional): {email}",
+                        "Data: ……………",
+                        "Assinatura do consumidor (apenas se o presente formulário for enviado em papel): ……………",
+                    ),
+                    boxed=True,
+                ),
+            ),
+            button="Abrir a página Planos",
+            note="A este contrato aplicam-se as condições de utilização na versão em vigor à data do "
+            "seu pedido (versão {terms_version}). Dúvidas? Escreva para support@portfyl.com.",
+            link="Ler as condições de utilização",
+            footer_reason="account",
+        ),
+        EmailKind.ACCOUNT_RESTRICTED: EmailContent(
+            subject="A sua conta Portfyl foi restringida",
+            preheader="Porque o fizemos e como pode contestar.",
+            heading="A sua conta foi restringida",
+            paragraphs=(
+                "Em **{date}** bloqueámos a conta Portfyl **{email}**. Já não é possível iniciar "
+                "sessão e as suas sessões ativas foram terminadas. Não eliminámos os seus dados por "
+                "este motivo.",
+                "**Factos e motivos:** {reason}",
+                "**Fundamento jurídico:** cláusula 15.2 das condições de utilização, em conjunto com "
+                "a cláusula 10 quando as regras de utilização tenham sido violadas, ou por uma "
+                "necessidade de segurança ou legal. A decisão foi tomada por uma pessoa; não foi "
+                "tomada por meios automatizados.",
+            ),
+            bullets=(
+                "**Contestar a decisão:** escreva para support@portfyl.com e explique-nos porque "
+                "considera que está errada. Analisamos todas as contestações e respondemos sem demora "
+                "injustificada.",
+                "**Outras vias:** pode também recorrer a uma entidade de resolução extrajudicial de "
+                "litígios ou a um tribunal. Estas vias continuam abertas, seja qual for a nossa "
+                "decisão.",
+                "**Os seus dados:** pode pedir-nos uma exportação dos seus dados (cláusula 8.6 das "
+                "condições).",
+            ),
+            note="Dúvidas? Escreva para support@portfyl.com.",
             footer_reason="account",
         ),
     },

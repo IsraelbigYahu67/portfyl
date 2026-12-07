@@ -12,13 +12,14 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Account deletion and data lifecycle]]
-**Source:** `frontend/src/components/DataPrivacySettings.jsx` (586 lines)
+**Source:** `frontend/src/components/DataPrivacySettings.jsx` (606 lines)
 
 ## Imports
 - [[analytics (folder)]]
 - [[auth.AuthProvider]]
 - [[auth.firebase]]
 - [[components.auth (folder)]]
+- [[components.billing (folder)]]
 - [[hooks.useFocusTrap]]
 - [[i18n (folder)]]
 - [[lib.billingStatusQuery]]
@@ -33,6 +34,7 @@ generated: true
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[compliance/2026-12-06-legal-review/overeni/02-odstoupeni]]
+- [[legal/poznamky-pro-pravnika]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]

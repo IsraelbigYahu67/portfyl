@@ -279,14 +279,15 @@ you can subscribe again at any time.
 available to you, we will send you a confirmation of the contract by e-mail.
 It contains the plan and the price per billing period including VAT,
 information on automatic renewal and on how to cancel the subscription, these
-terms as in force at the time of the order (as a PDF), information on the right
+main content of these terms and a link to the version in force at the time of
+the order, information on the right
 of withdrawal including information on the button "Withdraw from the contract
 here" and on where to find it, the model withdrawal form and a record of your
 express request for the service to start immediately (with date and time). The
-Payment Partner sends you the payment receipt separately. `[[VERIFY: the
-confirmation e-mail has to be built (backend/emails/) and the paid plan
-activated only once it has been queued for sending; or check that the Stripe
-receipt contains this information and rewrite this Section accordingly]]`
+Payment Partner sends you the payment receipt separately. `[[LAWYER: the
+e-mail contains the main content of the terms and a link to their text; is
+that enough for a durable medium (Article 8(7) of Directive 2011/83/EU), or
+should the terms be attached as a PDF or full text?]]`
 
 5.7 **Plan not activated.** If the paid plan is not activated after you have
 paid, write to support@portfyl.com; we will activate the plan without undue
@@ -329,13 +330,6 @@ which does not happen within 14 days for a subscription of indefinite duration.
   delay we send a confirmation of receipt to that e-mail address, including the
   content of the withdrawal and the date and time it was sent. The withdrawal
   is in time if you send it in this way before the period expires.
-  `[[VERIFY: the button and the confirmation e-mail are being built (today the
-  button "Withdraw from contract" is visible only within the period on the Plans
-  page, in the Your subscription section); before publication check that the
-  button labels, availability throughout the period and after cancellation of
-  the subscription, the pre-filled form and the confirmation by e-mail match
-  this text. Give the same information about the button and its location on the
-  pricing page before the order (Article 6(1)(h) of Directive 2011/83/EU)]]`
 - **by any clear statement addressed to the Operator** (Jakub Zoubek,
   Brusinková 1983, 252 28 Černošice, Czech Republic, support@portfyl.com), for
   example by letter or e-mail; you may use the model withdrawal form attached

@@ -14,8 +14,8 @@ generated: true
 Axios client: injects `portfolio_id`, `X-Workspace-ID` and `X-CSRF-Token` (see PORTFOLIO_AGNOSTIC_PREFIXES); almost every backend call goes through here.
 
 **Hub:** [[Frontend structure]] · [[Backend]]
-**Source:** `frontend/src/api.js` (557 lines)
-**API helpers:** 132 exported, 115 mapped to a router
+**Source:** `frontend/src/api.js` (565 lines)
+**API helpers:** 133 exported, 116 mapped to a router
 
 ## Imports
 - [[lib.postLoginRedirect]]

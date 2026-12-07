@@ -22,7 +22,10 @@ SOURCE_LANGUAGE = "en"
 
 # Placeholder names a template may use.
 PLACEHOLDERS: frozenset[str] = frozenset(
-    {"email", "date", "plan", "price", "broker", "datetime", "device", "country", "amount", "order_date", "retained"}
+    {
+        "email", "date", "plan", "price", "broker", "datetime", "device", "country", "amount",
+        "order_date", "retained", "terms_version", "consent_datetime", "consent_version", "reason",
+    }
 )
 
 
@@ -35,6 +38,20 @@ class EmailKind(str, Enum):
     NEW_SIGN_IN = "new_sign_in"
     WITHDRAWAL_CONFIRMED = "withdrawal_confirmed"
     PAYMENT_FAILED = "payment_failed"
+    SUBSCRIPTION_CONFIRMED = "subscription_confirmed"
+    ACCOUNT_RESTRICTED = "account_restricted"
+
+
+@dataclass(frozen=True)
+class EmailSection:
+    """A titled block under the facts, for the few long, legally required
+    e-mails (the contract confirmation). ``lines`` are a bulleted list, or, when
+    ``boxed``, plain lines in a grey well (the model withdrawal form)."""
+
+    heading: str
+    paragraphs: tuple[str, ...] = ()
+    lines: tuple[str, ...] = ()
+    boxed: bool = False
 
 
 @dataclass(frozen=True)
@@ -47,6 +64,7 @@ class EmailContent:
     paragraphs: tuple[str, ...]  # 1-2
     bullets: tuple[str, ...] = ()
     facts: tuple[tuple[str, str], ...] = ()  # (label, value)
+    sections: tuple[EmailSection, ...] = ()  # after the facts, before the button
     button: str | None = None  # label; the URL comes from the caller
     note: str = ""  # grey line under the button
     link: str | None = None  # label of a text link under the note; URL from the caller
@@ -197,6 +215,116 @@ ENGLISH = Locale(
             ),
             button="Update payment method",
             note="Already fixed it? Then you can ignore this e-mail.",
+            footer_reason="account",
+        ),
+        # Confirmation of the contract on a durable medium, sent BEFORE the paid
+        # features are switched on (Directive 2011/83/EU art. 8(7); Terms 5.6).
+        EmailKind.SUBSCRIPTION_CONFIRMED: EmailContent(
+            subject="Portfyl {plan}: confirmation of your contract",
+            preheader="Price, renewal, the withdrawal button and the terms in one place.",
+            heading="Your contract is confirmed",
+            paragraphs=(
+                "Thank you for subscribing to Portfyl **{plan}**. This e-mail confirms the "
+                "contract for **{email}**. We send it before your paid features are switched on.",
+                "Please keep it: it holds what the law asks us to confirm in writing. The seller is "
+                "Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Czech Republic "
+                "(support@portfyl.com). The payment receipt comes separately from our payment "
+                "partner, Link (Stripe), which collects the payment.",
+            ),
+            facts=(
+                ("Contract", "Portfyl {plan}"),
+                ("Price per month, VAT included", "{price}"),
+                ("Ordered", "{datetime}"),
+                ("Renewal", "Every month, until you cancel"),
+                ("Minimum term", "None"),
+                ("Terms of Service", "Version {terms_version}"),
+            ),
+            sections=(
+                EmailSection(
+                    heading="Renewal and cancellation",
+                    paragraphs=(
+                        "The subscription renews automatically every month at the same price "
+                        "until you cancel it. There is no minimum term. You can cancel at any time "
+                        "on the Plans page with the “Cancel subscription” button; the cancellation "
+                        "takes effect at the end of the month you have already paid for.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Your right of withdrawal",
+                    paragraphs=(
+                        "As a consumer you can withdraw from this contract within 14 days of the "
+                        "order, without giving a reason. The easiest way: open the Plans page and "
+                        "press the **“Withdraw from the contract here”** button in the “Your "
+                        "subscription” overview at the top of the page. It stays there for the whole "
+                        "withdrawal period, even if you cancel the subscription meanwhile. You can "
+                        "also withdraw by any clear statement sent to support@portfyl.com, for "
+                        "example with the model form below.",
+                        "You asked for the subscription to start immediately. If you withdraw within "
+                        "the 14 days, you pay the proportionate part of the price for the time you "
+                        "used it (Section 6.3 of the Terms) and we refund the rest to your original "
+                        "payment method without undue delay, at the latest within 14 days of "
+                        "receiving your withdrawal.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Your request to start immediately",
+                    paragraphs=(
+                        "Before you paid, you expressly asked us to start the subscription "
+                        "immediately and took note that, if you withdraw, you pay a proportionate "
+                        "part of the price for the time used. We recorded this request on "
+                        "**{consent_datetime}** (wording version {consent_version}).",
+                    ),
+                ),
+                EmailSection(
+                    heading="Model withdrawal form",
+                    paragraphs=(
+                        "Complete and return this form only if you wish to withdraw from the "
+                        "contract. Using it is not obligatory.",
+                    ),
+                    lines=(
+                        "To: Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Czech Republic, "
+                        "e-mail support@portfyl.com",
+                        "I hereby give notice that I withdraw from my contract for the provision "
+                        "of the following service: paid subscription to the Portfyl service "
+                        "(plan: {plan})",
+                        "Ordered on: {order_date}",
+                        "Name of consumer: ……………",
+                        "Address of consumer: ……………",
+                        "Portfyl account e-mail (optional): {email}",
+                        "Date: ……………",
+                        "Signature of consumer (only if this form is notified on paper): ……………",
+                    ),
+                    boxed=True,
+                ),
+            ),
+            button="Open the Plans page",
+            note="The Terms of Service in the version valid at your order (version "
+            "{terms_version}) apply to this contract. Questions? Write to support@portfyl.com.",
+            link="Read the Terms of Service",
+            footer_reason="account",
+        ),
+        # Statement of reasons for a restriction (Digital Services Act art. 17;
+        # Terms 10.3 and 15.2). ``{reason}`` is written by the operator.
+        EmailKind.ACCOUNT_RESTRICTED: EmailContent(
+            subject="Your Portfyl account has been restricted",
+            preheader="Why we did it and how you can object.",
+            heading="Your account has been restricted",
+            paragraphs=(
+                "On **{date}** we blocked the Portfyl account **{email}**. You can no longer sign in "
+                "and your active sessions were ended. We have not deleted your data because of this.",
+                "**Facts and reasons:** {reason}",
+                "**Legal ground:** Section 15.2 of the Terms of Service, together with Section 10 "
+                "where you broke the rules of use, or a security or legal need. A person made this "
+                "decision; it was not taken by automated means.",
+            ),
+            bullets=(
+                "**Object to the decision:** write to support@portfyl.com and tell us why you think "
+                "it is wrong. We review every objection and answer without undue delay.",
+                "**Other ways:** you can also turn to an out-of-court dispute settlement body or to a "
+                "court. These routes stay open to you whatever we decide.",
+                "**Your data:** you can ask us for an export of your data (Section 8.6 of the Terms).",
+            ),
+            note="Questions about this? Write to support@portfyl.com.",
             footer_reason="account",
         ),
     },

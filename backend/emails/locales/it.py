@@ -1,6 +1,6 @@
 """Italian e-mail copy (tu, "e-mail" as in the app dictionary)."""
 
-from emails.catalog import EmailContent, EmailKind, Locale
+from emails.catalog import EmailContent, EmailKind, EmailSection, Locale
 
 LOCALE = Locale(
     messages={
@@ -102,6 +102,121 @@ LOCALE = Locale(
             ),
             button="Aggiorna il metodo di pagamento",
             note="Hai già risolto? Allora puoi ignorare questa e-mail.",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_CONFIRMED: EmailContent(
+            subject="Portfyl {plan}: conferma del tuo contratto",
+            preheader="Prezzo, rinnovo, pulsante di recesso e condizioni in un unico posto.",
+            heading="Il tuo contratto è confermato",
+            paragraphs=(
+                "Grazie per esserti abbonato a Portfyl **{plan}**. Questa e-mail conferma il "
+                "contratto per **{email}**. La inviamo prima che le tue funzioni a pagamento "
+                "vengano attivate.",
+                "Conservala: contiene ciò che la legge ci impone di confermare per iscritto. Il "
+                "venditore è Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Repubblica Ceca "
+                "(support@portfyl.com). La ricevuta di pagamento arriva separatamente dal nostro "
+                "partner di pagamento, Link (Stripe), che incassa il pagamento.",
+            ),
+            facts=(
+                ("Contratto", "Portfyl {plan}"),
+                ("Prezzo al mese, IVA inclusa", "{price}"),
+                ("Ordinato il", "{datetime}"),
+                ("Rinnovo", "Ogni mese, finché non annulli"),
+                ("Durata minima", "Nessuna"),
+                ("Condizioni di servizio", "Versione {terms_version}"),
+            ),
+            sections=(
+                EmailSection(
+                    heading="Rinnovo e annullamento",
+                    paragraphs=(
+                        "L'abbonamento si rinnova automaticamente ogni mese allo stesso prezzo "
+                        "finché non lo annulli. Non c'è una durata minima. Puoi annullarlo in "
+                        "qualsiasi momento nella pagina Piani con il pulsante «Annulla abbonamento»; "
+                        "l'annullamento ha effetto alla fine del mese che hai già pagato.",
+                    ),
+                ),
+                EmailSection(
+                    heading="Il tuo diritto di recesso",
+                    paragraphs=(
+                        "Come consumatore puoi recedere da questo contratto entro 14 giorni "
+                        "dall'ordine, senza dover fornire alcuna motivazione. Il modo più semplice: "
+                        "apri la pagina Piani e premi il pulsante **«Recedi dal contratto qui»** "
+                        "nel riepilogo «Il tuo abbonamento» in alto nella pagina. Resta lì per "
+                        "tutto il periodo di recesso, anche se nel frattempo annulli l'abbonamento. "
+                        "Puoi recedere anche con qualsiasi dichiarazione esplicita inviata a "
+                        "support@portfyl.com, ad esempio con il modulo tipo qui sotto.",
+                        "Hai chiesto che l'abbonamento iniziasse subito. Se recedi entro i 14 "
+                        "giorni, paghi la parte proporzionale del prezzo per il tempo in cui hai "
+                        "usato l'abbonamento (articolo 6.3 delle condizioni) e ti rimborsiamo il "
+                        "resto sul tuo metodo di pagamento originale senza indebito ritardo, al più "
+                        "tardi entro 14 giorni dal ricevimento del tuo recesso.",
+                    ),
+                ),
+                EmailSection(
+                    heading="La tua richiesta di avvio immediato",
+                    paragraphs=(
+                        "Prima di pagare hai chiesto espressamente di iniziare subito "
+                        "l'abbonamento e hai preso atto che, se recedi, paghi una parte "
+                        "proporzionale del prezzo per il tempo di utilizzo. Abbiamo registrato "
+                        "questa richiesta il **{consent_datetime}** (versione del testo "
+                        "{consent_version}).",
+                    ),
+                ),
+                EmailSection(
+                    heading="Modulo tipo di recesso",
+                    paragraphs=(
+                        "Compila e restituisci il presente modulo solo se desideri recedere dal "
+                        "contratto. Il suo utilizzo non è obbligatorio.",
+                    ),
+                    lines=(
+                        "Destinatario: Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Repubblica "
+                        "Ceca, e-mail support@portfyl.com",
+                        "Con la presente notifico il recesso dal mio contratto di prestazione del "
+                        "seguente servizio: abbonamento a pagamento al servizio Portfyl "
+                        "(piano: {plan})",
+                        "Ordinato il: {order_date}",
+                        "Nome del consumatore: ……………",
+                        "Indirizzo del consumatore: ……………",
+                        "E-mail dell'account Portfyl (facoltativo): {email}",
+                        "Data: ……………",
+                        "Firma del consumatore (solo se il presente modulo è notificato in versione "
+                        "cartacea): ……………",
+                    ),
+                    boxed=True,
+                ),
+            ),
+            button="Apri la pagina Piani",
+            note="A questo contratto si applicano le Condizioni di servizio nella versione in vigore "
+            "al momento del tuo ordine (versione {terms_version}). Domande? Scrivi a "
+            "support@portfyl.com.",
+            link="Leggi le Condizioni di servizio",
+            footer_reason="account",
+        ),
+        EmailKind.ACCOUNT_RESTRICTED: EmailContent(
+            subject="Il tuo account Portfyl è stato limitato",
+            preheader="Perché lo abbiamo fatto e come puoi opporti.",
+            heading="Il tuo account è stato limitato",
+            paragraphs=(
+                "Il **{date}** abbiamo bloccato l'account Portfyl **{email}**. Non puoi più "
+                "accedere e le tue sessioni attive sono state chiuse. Per questo motivo non "
+                "abbiamo eliminato i tuoi dati.",
+                "**Fatti e motivi:** {reason}",
+                "**Base giuridica:** articolo 15.2 delle Condizioni di servizio, insieme "
+                "all'articolo 10 se hai violato le regole d'uso, oppure un'esigenza di sicurezza o "
+                "un obbligo di legge. La decisione è stata presa da una persona; non è stata "
+                "adottata con mezzi automatizzati.",
+            ),
+            bullets=(
+                "**Opporti alla decisione:** scrivi a support@portfyl.com e spiegaci perché "
+                "ritieni che sia errata. Esaminiamo ogni opposizione e rispondiamo senza "
+                "indebito ritardo.",
+                "**Altre vie:** puoi rivolgerti anche a un organismo di risoluzione extragiudiziale "
+                "delle controversie o a un giudice. Queste vie restano aperte per te, "
+                "qualunque sia la nostra decisione.",
+                "**I tuoi dati:** puoi chiederci un'esportazione dei tuoi dati (articolo 8.6 delle "
+                "condizioni).",
+            ),
+            note="Domande su questo? Scrivi a support@portfyl.com.",
             footer_reason="account",
         ),
     },

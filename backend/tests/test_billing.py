@@ -780,8 +780,10 @@ def test_withdrawal_rule_is_14_calendar_days_on_the_server_clock():
     assert withdrawal_ends_at(None) is None
     assert withdrawal_open(None, NOW) is False
     # Ordered Wednesday 2026-10-28 (13:00 Prague); D+14 = Wednesday 2026-11-11
-    # is a working day, so the window ends 00:00 Prague on 2026-11-12 (CET).
-    ends_at = datetime(2026, 11, 11, 23, tzinfo=timezone.utc)
+    # is a working day. Prague's day ends 23:00 UTC; the window deliberately
+    # runs to the end of that day in the westernmost EU zone (Martinique, UTC-4),
+    # 04:00 UTC on 2026-11-12, so no EU customer's timely withdrawal is refused.
+    ends_at = datetime(2026, 11, 12, 4, tzinfo=timezone.utc)
     assert withdrawal_ends_at(NOW) == ends_at
     assert withdrawal_open(NOW, ends_at - timedelta(seconds=1)) is True
     assert withdrawal_open(NOW, ends_at) is False
@@ -814,8 +816,8 @@ def test_status_reports_ordered_at_and_the_open_window(db_session, request_conte
 
     assert subscription["ordered_at"] == ordered.isoformat()
     # Ordered Sunday 2026-10-25; D+14 is Sunday 2026-11-08, so the last day is
-    # Monday 2026-11-09 and the window ends 00:00 Prague (CET) = 23:00 UTC.
-    assert subscription["withdrawal_ends_at"] == datetime(2026, 11, 9, 23, tzinfo=timezone.utc).isoformat()
+    # Monday 2026-11-09 (Prague: 23:00 UTC, Martinique: 04:00 UTC on the 10th).
+    assert subscription["withdrawal_ends_at"] == datetime(2026, 11, 10, 4, tzinfo=timezone.utc).isoformat()
     assert subscription["withdrawal_open"] is True
 
 

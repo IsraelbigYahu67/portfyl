@@ -90,27 +90,61 @@ describe("ConnectStep", () => {
     expect(screen.getByText(/€5\.99/)).toBeInTheDocument();
   });
 
-  it("requires consent before checkout when billing is on", () => {
+  it("requires consent before the order button works when billing is on", () => {
     const connect = connectProps({ phase: "gated", billingEnabled: true, canManageBilling: true, investorMonthlyCents: 599 });
     renderStep("trading212", connect);
 
-    const upgrade = screen.getByRole("button", { name: "Upgrade to Investor" });
-    expect(upgrade).toBeDisabled();
-    fireEvent.click(screen.getByRole("checkbox", {
-      name: "I want my subscription to start immediately. Starting immediately does not take away my right to withdraw from the contract within 14 days of ordering: if I withdraw in that period, Portfyl refunds the full amount.",
-    }));
-    expect(upgrade).toBeEnabled();
-    fireEvent.click(upgrade);
+    const order = screen.getByRole("button", { name: "Order with obligation to pay" });
+    expect(order).toBeDisabled();
+    fireEvent.click(order);
+    expect(connect.onUpgrade).not.toHaveBeenCalled();
+
+    const consent = screen.getByRole("checkbox", { name: /^I want my subscription to start immediately after payment\./ });
+    expect(consent).not.toBeChecked();
+    fireEvent.click(consent);
+    expect(order).toBeEnabled();
+    fireEvent.click(order);
     expect(connect.onUpgrade).toHaveBeenCalledTimes(1);
     // The ticked checkbox is what goes to checkout.
     expect(connect.onUpgrade).toHaveBeenCalledWith({ acceptImmediateStart: true });
+  });
+
+  it("no longer promises a full refund in the consent", () => {
+    renderStep("trading212", connectProps({ phase: "gated", billingEnabled: true, canManageBilling: true, investorMonthlyCents: 599 }));
+
+    expect(screen.queryByText(/refunds the full amount/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/I will pay a proportionate part of the price for the time I used the subscription/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Upgrade to Investor" })).not.toBeInTheDocument();
+  });
+
+  it("shows the price, VAT, automatic renewal and the Terms right above the order button", () => {
+    renderStep("trading212", connectProps({ phase: "gated", billingEnabled: true, canManageBilling: true, investorMonthlyCents: 599 }));
+
+    const disclosure = screen.getByText(/Investor: €5\.99 per month, VAT included\. The subscription renews automatically every month at the same price until you cancel it/);
+    expect(disclosure).toHaveTextContent(/There is no minimum commitment period\. You pay by card through Link\./);
+    const terms = screen.getByRole("link", { name: "Terms of Service" });
+    expect(terms).toHaveAttribute("href", "/terms?lang=en");
+
+    // It sits between the consent and the button, so it is read before ordering.
+    const order = screen.getByRole("button", { name: "Order with obligation to pay" });
+    const consent = screen.getByRole("checkbox");
+    expect(consent.compareDocumentPosition(disclosure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(disclosure.compareDocumentPosition(order) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(order.previousElementSibling).toBe(disclosure.closest("div"));
+  });
+
+  it("falls back to the list price when the server sent none", () => {
+    renderStep("trading212", connectProps({ phase: "gated", billingEnabled: true, canManageBilling: true, investorMonthlyCents: null }));
+
+    expect(screen.getByText(/Investor: €5\.99 per month, VAT included/)).toBeInTheDocument();
   });
 
   it("tells a non-owner who can upgrade", () => {
     renderStep("trading212", connectProps({ phase: "gated", billingEnabled: true, canManageBilling: false }));
 
     expect(screen.getByText("Only the workspace owner can change the plan or manage billing.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Upgrade to Investor" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Order with obligation to pay" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/VAT included/)).not.toBeInTheDocument();
   });
 
   it("offers eToro only the upgrade, another broker and the demo", () => {

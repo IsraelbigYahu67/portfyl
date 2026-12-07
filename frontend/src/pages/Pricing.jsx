@@ -12,12 +12,13 @@ import {
   startCheckout,
   updateTestPlan,
 } from "../api";
+import CheckoutDisclosure from "../components/billing/CheckoutDisclosure";
 import DowngradeDialog from "../components/billing/DowngradeDialog";
 import ImmediateStartConsent from "../components/billing/ImmediateStartConsent";
 import WithdrawDialog from "../components/billing/WithdrawDialog";
-import { withdrawalLastDay } from "../components/billing/withdrawalFormat";
+import { calendarDayText } from "../components/billing/withdrawalFormat";
 import { Badge } from "../components/ui/Badge";
-import { msg, rich, useI18n, useT } from "../i18n/I18nProvider";
+import { msg, useI18n, useT } from "../i18n/I18nProvider";
 import { BILLING_STATUS_KEY } from "../lib/billingStatusQuery";
 import { billingErrorCode, longDate } from "../lib/billingFormat";
 import { PLAN_PRICES_CENTS } from "../lib/planPrices";
@@ -311,35 +312,6 @@ function subscriptionSummary(subscription, t, language) {
 }
 
 
-// What the person must be told before paying (EU Directive 2011/83, Art. 8(2),
-// and the payment provider's terms, section 3.2): the monthly price with VAT,
-// that it renews by itself at the same price until cancelled, how to cancel,
-// that there is no minimum term, how it is paid, and the Terms. Shown right
-// above each plan's order button, so it is read before the button is pressed.
-function CheckoutDisclosure({ plan, price, legalLang }) {
-  const t = useT();
-  return (
-    <div className="financial-meta mt-6 space-y-1">
-      <p>
-        {t("{plan}: {price} per month, VAT included. The subscription renews automatically every month at the same price until you cancel it (at any time on the Plans page, effective at the end of the paid month). There is no minimum commitment period. You pay by card through Link.", {
-          plan: plan.name,
-          price: euro(price),
-        })}
-      </p>
-      <p>
-        {rich(t("The <terms>Terms of Service</terms> apply to your order."), {
-          terms: (words) => (
-            <a href={`/terms?lang=${legalLang}`} target="_blank" rel="noreferrer" className="text-brand hover:underline">
-              {words}
-            </a>
-          ),
-        })}
-      </p>
-    </div>
-  );
-}
-
-
 function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
   const { t, language } = useI18n();
   const [consented, setConsented] = useState(false);
@@ -434,9 +406,18 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
   const openPortal = () => goTo("portal", openBillingPortal);
   const checkout = (plan) => goTo(plan.id, () => startCheckout(plan.id, language, consented));
 
-  const summary = subscriptionSummary(subscription, t, language);
-  const withdrawalOpen = canManage && subscription?.withdrawal_open === true;
-  const withdrawalDeadline = withdrawalOpen ? withdrawalLastDay(subscription.withdrawal_ends_at, language) : null;
+  // The withdrawal button is driven by the server's `withdrawal_window`, which
+  // stays set for the whole 14-day period: also after the customer cancelled
+  // the subscription, after it ended, and when the workspace is on Free
+  // (Directive 2011/83, Art. 11a). Only the owner can use it.
+  const withdrawalWindow = status.withdrawal_window ?? null;
+  const withdrawalOpen = canManage && withdrawalWindow?.open === true;
+  const withdrawalDeadline = withdrawalOpen ? calendarDayText(withdrawalWindow.last_day, language) : null;
+  const showSubscriptionCard = Boolean(subscription) || withdrawalOpen;
+  // No live subscription but a window: the order is still withdrawable.
+  const summary = subscription
+    ? subscriptionSummary(subscription, t, language)
+    : (withdrawalOpen ? t("This subscription has ended. You can still withdraw from the contract during the 14-day period.") : null);
   const periodEnd = longDate(subscription?.current_period_end, language);
 
   return (
@@ -445,14 +426,16 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
         {t("You buy from Portfyl (the operator named in the Terms of Service). Payments, invoices and tax are handled by our payment partner Stripe (Link) as merchant of record. Portfyl never sees your card details.")}
       </Notice>
 
-      {subscription && (
+      {showSubscriptionCard && (
         <div className="card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold">{t("Your subscription: {plan}", { plan: planName(subscription.plan) })}</p>
+            <p className="text-sm font-semibold">
+              {t("Your subscription: {plan}", { plan: planName(subscription ? subscription.plan : withdrawalWindow.plan) })}
+            </p>
             {summary && <p className="mt-0.5 text-sm text-muted">{summary}</p>}
             {withdrawalDeadline && (
               <p className="mt-0.5 text-sm text-muted">
-                {t("You can withdraw from the contract until {date} and get the full amount back.", { date: withdrawalDeadline })}
+                {t("You can withdraw from the contract until {date}. A proportionate part of the price for the time you used the subscription is deducted from the refund.", { date: withdrawalDeadline })}
               </p>
             )}
           </div>
@@ -461,22 +444,24 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
               {withdrawalOpen && (
                 <button
                   type="button"
-                  onClick={() => openDialog({ type: "withdraw" })}
+                  onClick={() => openDialog({ type: "withdraw", window: withdrawalWindow })}
                   disabled={busy}
                   className="btn-ghost flex min-h-11 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {t("Withdraw from the contract here")}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={openPortal}
-                disabled={busy}
-                className="btn-ghost flex min-h-11 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {redirecting === "portal" && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}
-                {t("Manage subscription")}
-              </button>
+              {(subscription || status.has_billing_account) && (
+                <button
+                  type="button"
+                  onClick={openPortal}
+                  disabled={busy}
+                  className="btn-ghost flex min-h-11 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {redirecting === "portal" && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}
+                  {t("Manage subscription")}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -548,7 +533,7 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
             // shows it to everyone else.
             action = (
               <>
-                {canManage && <CheckoutDisclosure plan={plan} price={price} legalLang={legalLang} />}
+                {canManage && <CheckoutDisclosure planName={plan.name} priceCents={price} legalLang={legalLang} />}
                 <PlanButton
                   primary
                   tight={canManage}
@@ -580,9 +565,10 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
 
       {dialog?.type === "withdraw" && (
         <WithdrawDialog
-          endsAt={subscription?.withdrawal_ends_at}
-          planName={planName(subscription?.plan)}
-          orderedAt={subscription?.ordered_at}
+          lastDay={dialog.window?.last_day}
+          planName={planName(dialog.window?.plan)}
+          orderedAt={dialog.window?.ordered_at}
+          subscriptionLive={dialog.window?.subscription_live !== false}
           onClose={closeDialog}
           onWithdrawn={onWithdrawn}
           onStale={onRefresh}

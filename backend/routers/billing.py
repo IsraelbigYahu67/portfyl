@@ -38,7 +38,7 @@ from billing_config import (
 )
 from billing_notices import apply_notice_target, notify_past_due_if_needed, plan_display_name, withdrawal_notice_params
 from billing_preview import downgrade_preview
-from billing_withdrawal import checkout_consent_version, preview_payload, split_payments
+from billing_withdrawal import checkout_consent_version, find_withdrawable_order, preview_payload, split_payments
 from billing_sync import (
     ENTITLED_STATUSES,
     BillingDataError,
@@ -199,13 +199,19 @@ def _status_payload(
     # `incomplete` payment (3DS, up to ~23 h) can have a row BEFORE it is paid,
     # so the window can end that many hours earlier than 14 days after the paid
     # order. The server clock decides `withdrawal_open`; the browser never does.
-    # `withdrawal_ends_at` counts calendar days in Czech local time (CZ civil
-    # code s. 1829, 605, 607): the window runs to 00:00 Europe/Prague of the
-    # day after D+14 (D = the local date of the order), moved to the next
-    # working day when D+14 is a weekend or public holiday, and is never
-    # shorter than 14 x 24 h (see billing_config.withdrawal_ends_at).
+    # `withdrawal_ends_at` counts calendar days (CZ civil code s. 1829, 605,
+    # 607): D+14 (D = the local date of the order), moved to the next working
+    # day when it is a weekend or public holiday, ends at the LATEST end of that
+    # day in any EU time zone and is never shorter than 14 x 24 h (see
+    # billing_config.withdrawal_ends_at; deliberately generous).
     ordered_at = as_utc(subscription.created_at) if subscription is not None else None
     ends_at = withdrawal_ends_at(ordered_at)
+    now = now or datetime.now(timezone.utc)
+    # The withdrawal function is not tied to the live subscription: it stays
+    # available for the whole period after ANY paid order, also after the
+    # customer cancelled it or it ended (Directive 2011/83 art. 11a). Hence its
+    # own, separate key, which is `null` once the order was withdrawn.
+    withdrawal_window = find_withdrawable_order(db, context.workspace.id, now).window_payload()
     return {
         **access.payload(),
         "billing_enabled": config.enabled,
@@ -230,8 +236,9 @@ def _status_payload(
             ),
             "ordered_at": ordered_at.isoformat() if ordered_at else None,
             "withdrawal_ends_at": ends_at.isoformat() if ends_at else None,
-            "withdrawal_open": withdrawal_open(ordered_at, now or datetime.now(timezone.utc)),
+            "withdrawal_open": withdrawal_open(ordered_at, now),
         },
+        "withdrawal_window": withdrawal_window,
     }
 
 
@@ -542,13 +549,12 @@ def withdrawal_preview(
     when nothing was paid. The final amounts follow the moment the withdrawal
     is sent, a few cents later at most."""
     _require_owner(context)
-    subscription = live_subscription(db, context.workspace.id)
-    if subscription is None:
-        raise HTTPException(status_code=409, detail={"code": "no_active_subscription"})
     now = datetime.now(timezone.utc)
-    ordered_at = as_utc(subscription.created_at)
-    if not withdrawal_open(ordered_at, now):
-        raise HTTPException(status_code=409, detail={"code": "withdrawal_window_closed"})
+    lookup = find_withdrawable_order(db, context.workspace.id, now)
+    if lookup.subscription is None:
+        raise HTTPException(status_code=409, detail={"code": lookup.refusal})
+    subscription = lookup.subscription
+    ordered_at = lookup.ordered_at
     consent_version = checkout_consent_version(db, context.workspace.id, ordered_at)
     subscription_id = subscription.stripe_subscription_id
     release_connection(db, commit_pending=True)
@@ -580,6 +586,13 @@ def withdraw_from_contract(
     to Free. The time used runs to the moment this request arrived (``now``),
     when the customer sent the withdrawal.
 
+    The function works for the whole period after a paid order that was not
+    withdrawn yet, also when the customer cancelled the subscription meanwhile
+    (``cancel_at_period_end``), the subscription already ended or the workspace
+    is on Free (``billing_withdrawal.find_withdrawable_order``). Errors (409):
+    ``no_active_subscription`` (nothing was ever paid), ``withdrawal_window_closed``
+    and ``withdrawal_already_done``.
+
     The server clock decides whether the window is open. The request is
     audited before Stripe is called (``billing.withdrawal.requested`` is the
     moment the withdrawal was received), and again with the outcome. A refund
@@ -590,18 +603,19 @@ def withdraw_from_contract(
     optional form named a different ``contact_email``, to that one too.
     """
     _require_owner(context)
-    subscription = live_subscription(db, context.workspace.id)
-    if subscription is None:
-        raise HTTPException(status_code=409, detail={"code": "no_active_subscription"})
     now = datetime.now(timezone.utc)
-    if not withdrawal_open(as_utc(subscription.created_at), now):
-        raise HTTPException(status_code=409, detail={"code": "withdrawal_window_closed"})
+    lookup = find_withdrawable_order(db, context.workspace.id, now)
+    if lookup.subscription is None:
+        raise HTTPException(status_code=409, detail={"code": lookup.refusal})
+    subscription = lookup.subscription
 
     workspace_public_id = str(context.workspace.public_id)
     workspace_id = context.workspace.id
     subscription_id = subscription.stripe_subscription_id
     plan_value = subscription.plan
-    ordered_at = as_utc(subscription.created_at)
+    # A subscription Stripe already reports as cancelled needs no cancelling.
+    already_cancelled = subscription.status == "canceled"
+    ordered_at = lookup.ordered_at
     lang = normalize_language(payload.lang)
     email = context.user.email
     # The consent wording the customer accepted before paying decides whether
@@ -619,6 +633,7 @@ def withdraw_from_contract(
         target_id=workspace_public_id,
         metadata={
             "plan": plan_value,
+            "subscription_id": subscription_id,
             "received_at": now.isoformat(),
             "full_name": payload.full_name,
             "contact_email_given": payload.contact_email is not None,
@@ -632,9 +647,10 @@ def withdraw_from_contract(
             service_started_at=ordered_at, consent_version=consent_version,
             withdrawal_sent_at=now,
         )
-        cancel_subscription_now(
-            client, subscription_id, workspace_ref=workspace_public_id, refunded=outcome.refunded,
-        )
+        if not already_cancelled:
+            cancel_subscription_now(
+                client, subscription_id, workspace_ref=workspace_public_id, refunded=outcome.refunded,
+            )
         remote, schedule = fetch_subscription_state(client, subscription_id)
     except StripeError as exc:
         raise _stripe_unavailable(exc) from exc
@@ -658,6 +674,7 @@ def withdraw_from_contract(
         target_id=workspace_public_id,
         metadata={
             "plan": plan_value,
+            "subscription_id": subscription_id,
             "refunded": outcome.refunded,
             "amount_cents": outcome.amount_cents,
             "retained_cents": outcome.retained_cents,

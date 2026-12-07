@@ -10,27 +10,34 @@ import { FormField } from "../auth/FormField";
 import { Modal } from "../ui/Modal";
 import WithdrawalAmounts from "./WithdrawalAmounts";
 import { previewReady, useWithdrawalPreview } from "./useWithdrawalPreview";
-import { receivedAtText, withdrawalDate, withdrawalLastDay } from "./withdrawalFormat";
+import { calendarDayText, receivedAtText, withdrawalDate } from "./withdrawalFormat";
 
 // Right of withdrawal, within 14 days of the first paid order (the server
 // decides whether it is still open). It is the withdrawal form of section 1830a
 // of the Civil Code: the person's name, which contract it is (read-only) and
 // the e-mail for the confirmation, then a second, separate confirming button.
-// Confirming cancels the subscription on the spot and refunds what was paid
-// minus the proportionate part for the time used; the two amounts come from the
-// server and must be on screen before the person can confirm. The workspace
-// stays and falls to Free.
+// Confirming cancels the subscription on the spot (when it is still running)
+// and refunds what was paid minus the proportionate part for the time used; the
+// two amounts come from the server and must be on screen before the person can
+// confirm. The workspace stays and falls to Free. The dialog title is the entry
+// button's label and the confirming button reads "Confirm withdrawal from the
+// contract" (Directive 2011/83, Art. 11a).
 //   planName, orderedAt  identify the contract (plan and order date), read-only
+//   lastDay              "YYYY-MM-DD", the last day of the period (Czech calendar)
+//   subscriptionLive     false when the subscription has already ended: nothing
+//                        is cancelled or moved to Free by the withdrawal
 //   onWithdrawn(status)  the billing status after a successful withdrawal
-//   onStale()            the server says the window closed or there is nothing
-//                        to withdraw from: re-read the billing status
+//   onStale()            the server says the window closed, the contract was
+//                        already withdrawn, or there is nothing to withdraw
+//                        from: re-read the billing status
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, planName, orderedAt }) {
+export default function WithdrawDialog({ onClose, onWithdrawn, onStale, lastDay, planName, orderedAt, subscriptionLive = true }) {
   const { t, language } = useI18n();
   const { user } = useAuth();
-  // One ref for the dialog's first button: "Keep my subscription" while asking,
-  // "Close" once there is an outcome.
+  // One ref for the dialog's first button: "Keep my subscription" (or "Close"
+  // when there is no live subscription to keep) while asking, "Close" once
+  // there is an outcome.
   const focusRef = useRef(null);
   const [fullName, setFullName] = useState(user?.display_name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
@@ -42,7 +49,7 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
   const titleId = "withdraw-dialog-title";
   const preview = useWithdrawalPreview(true);
   const amountsShown = previewReady(preview);
-  const deadline = withdrawalLastDay(endsAt, language);
+  const deadline = calendarDayText(lastDay, language);
   const ordered = withdrawalDate(orderedAt, language);
 
   const failureMessage = (err) => {
@@ -94,6 +101,10 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
         setClosed(true);
         setError(t("The 14-day withdrawal period has ended, so no refund applies. Your subscription is unchanged."));
         onStale();
+      } else if (err?.response?.status === 409 && code === "withdrawal_already_done") {
+        setClosed(true);
+        setError(t("You have already withdrawn from this contract."));
+        onStale();
       } else if (err?.response?.status === 409 && code === "no_active_subscription") {
         setClosed(true);
         setError(t("There is no active subscription to withdraw from."));
@@ -124,7 +135,7 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
   return (
     <Modal open onClose={busy ? undefined : onClose} titleId={titleId} initialFocusRef={focusRef} className="space-y-4 p-6">
       <h2 id={titleId} className="text-lg font-bold">
-        {done ? t("Subscription withdrawn") : t("Withdraw from contract")}
+        {done ? t("Subscription withdrawn") : t("Withdraw from the contract here")}
       </h2>
 
       {error && (
@@ -162,9 +173,13 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
       ) : !closed && (
         <form id="withdraw-form" onSubmit={withdraw} noValidate className="space-y-4 text-sm">
           <ul className="list-disc space-y-1.5 pl-5 text-ink">
-            <li>{t("Your subscription is cancelled immediately.")}</li>
+            {subscriptionLive && <li>{t("Your subscription is cancelled immediately.")}</li>}
             <li>{t("We refund the amount you paid minus a proportionate part for the time you have used the subscription. The refund goes to your original payment method.")}</li>
-            <li>{t("Your workspace and data stay. The workspace moves to the Free plan right away.")}</li>
+            <li>
+              {subscriptionLive
+                ? t("Your workspace and data stay. The workspace moves to the Free plan right away.")
+                : t("Your workspace and data stay.")}
+            </li>
           </ul>
           <WithdrawalAmounts query={preview} />
           {deadline && (
@@ -222,7 +237,7 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
               disabled={busy}
               className="btn-ghost flex min-h-11 items-center justify-center text-sm font-semibold disabled:opacity-60"
             >
-              {t("Keep my subscription")}
+              {subscriptionLive ? t("Keep my subscription") : t("Close")}
             </button>
             <button
               type="submit"
@@ -231,7 +246,7 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
               className="btn-primary flex min-h-11 items-center justify-center gap-2 text-sm font-semibold disabled:opacity-60"
             >
               {busy && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}
-              {t("Confirm withdrawal from contract")}
+              {t("Confirm withdrawal from the contract")}
             </button>
           </>
         )}

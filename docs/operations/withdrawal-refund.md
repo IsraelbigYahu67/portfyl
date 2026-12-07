@@ -25,8 +25,24 @@ not recorded here. Run the test-mode checklist below before payments go live.
 ## What the code does
 
 One rule, one place: `billing_config.py` (`WITHDRAWAL_DAYS = 14`,
-`withdrawal_ends_at`, `withdrawal_open`). The window is open while
-`now < ordered_at + 14 days`, always on the **server clock**.
+`withdrawal_ends_at`, `withdrawal_last_day`, `withdrawal_open`). The window is
+open while `now < withdrawal_ends_at(ordered_at)`, always on the **server
+clock**. The end is deliberately generous: the end of day D+14 (moved over
+Czech weekends and holidays) in the LATEST of the EU time zones in
+`WITHDRAWAL_ZONES` (Martinique UTC-4 ... Reunion UTC+4, the Azores named
+explicitly), so a timely withdrawal of any EU consumer is never rejected. The
+date the pages show is the Czech one, `withdrawal_last_day` (status key
+`withdrawal_window.last_day`).
+
+**The withdrawal function is not tied to a live subscription**
+(`billing_withdrawal.find_withdrawable_order`): `POST /billing/withdraw` and
+`GET /billing/withdrawal-preview` work for the newest paid order (any
+`subscriptions` row that is not `incomplete`/`incomplete_expired`) inside the
+period that has no `billing.withdrawal.completed` audit event for its Stripe
+subscription id, also after `cancel_at_period_end`, after the subscription
+ended (a `canceled` subscription is not cancelled again) and on Free. 409 codes:
+`no_active_subscription` (never paid), `withdrawal_window_closed`,
+`withdrawal_already_done`.
 
 `ordered_at` is `subscriptions.created_at` of the live subscription row. The row
 is written when Portfyl first projects the Stripe Subscription (checkout
@@ -44,8 +60,12 @@ the row. No migration was needed. Two consequences, both accepted:
   `false`.
 
 `GET /api/billing/status`: the `subscription` object has `ordered_at`,
-`withdrawal_ends_at` (ISO UTC) and `withdrawal_open` (bool); the whole object is
-`null` without a subscription. `consent_version` is `2026-11-24`
+`withdrawal_ends_at` (ISO UTC) and `withdrawal_open` (bool) of the LIVE
+subscription (the account deletion dialog uses them); the whole object is `null`
+without a live subscription. The withdrawal button on the Plans page uses the
+separate top-level `withdrawal_window` (`null` or `{open, plan, ordered_at,
+ends_at, last_day, subscription_live}`), which stays set after cancelling or
+ending the subscription until the order is withdrawn or the period is over. `consent_version` is `2026-11-24`
 (`CHECKOUT_CONSENT_VERSION`), changed with the new checkout consent text.
 
 `POST /api/settings/account/deletion` (`account_deletion.py`). Request fields

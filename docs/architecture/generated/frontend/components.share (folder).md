@@ -15,8 +15,8 @@ generated: true
 **Source:** `frontend/src/components/share/` (521 lines)
 
 ## Files
-- `frontend/src/components/share/ShareYearCard.jsx`
 - `frontend/src/components/share/cardImage.js`: The browser half of the share card: SVG string -> canvas -> PNG blob, plus download and the Web Share API. Nothing here uploads anything, and nothing reads or writes cookies or storage.
+- `frontend/src/components/share/ShareYearCard.jsx`
 - `frontend/src/components/share/yearCard.js`: "My year in Portfyl": the pure half of the share card. Everything here turns numbers the dashboard already holds into a 1080x1350 SVG string; nothing touches the DOM, the network, cookies or storage (the picture is made in the browser and never uploaded; see cardImage.js for the PNG step).
 
 ## Imports

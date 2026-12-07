@@ -14,21 +14,31 @@ generated: true
 Operator CLI for private-beta invitations.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/manage_beta.py` (124 lines)
+**Source:** `backend/manage_beta.py` (324 lines)
 
 ## Imports
+- [[audit]]
 - [[database]]
+- [[emails.catalog]]
+- [[emails.notify]]
 - [[firebase_identity]]
 - [[models]]
+- [[tenancy]]
+- [[workspace_export]]
+- [[workspace_export_csv]]
 
 ## Tables used
 - [[auth_sessions (table)]]
 - [[beta_invites (table)]]
+- [[memberships (table)]]
 - [[users (table)]]
+- [[workspaces (table)]]
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
+- [[operations/private-beta-access]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
+- [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
