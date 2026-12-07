@@ -14,11 +14,12 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `CLAUDE.md` (419 lines)
+**Source:** `CLAUDE.md` (438 lines)
 
 ## Headings
 - Portfyl
 - In-progress: multi-user SaaS conversion
+- Pre-launch verification: `CHECK.md`
 - Frontend changes: read `DESIGN.md` first
 - Architecture map (Obsidian graph): read it, keep it current
 - Stack

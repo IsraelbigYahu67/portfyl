@@ -83,6 +83,25 @@ before starting any auth, tenancy, database, or billing work.
   finished plans; it is in git history (historical reference — useful for
   *why* a given file looks the way it does, not a to-do list).
 
+## Pre-launch verification: `CHECK.md`
+
+Everything that has to be checked or done **by hand before launch** (public
+cloud sign-up, switching on `PORTFYL_BILLING_ENABLED=1`, a new paid or
+legally required feature) goes into **`CHECK.md`** in the repo root, not
+into a plan, a hub or the final message only.
+
+- Write it **step by step** for a beginner: each item has **Proč** (why, with
+  the law or risk), **Postup** (numbered steps: exact pages, buttons, commands,
+  test cards, SQL), **Má vyjít** (the concrete expected result, so a pass or a
+  fail is obvious) and **Stav** (left empty; the owner fills in date, who and the
+  actual result). Czech, like the existing items.
+- Add an item **in the same change** that creates the need for it (code that can
+  only be proven in Stripe test mode, an e-mail, a legal text placeholder, a
+  test suite that could not run here). Put it in the matching section; never
+  delete checked items (they are the evidence).
+- When reporting work as done, name the `CHECK.md` items that still have to be
+  run, instead of calling the feature verified.
+
 ## Frontend changes: read `DESIGN.md` first
 
 **Before making any frontend change** — new or edited page, component, chart,

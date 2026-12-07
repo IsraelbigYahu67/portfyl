@@ -6,16 +6,19 @@ present in `main` as of 2026-12-06 (`backend/account_deletion.py`,
 production (`PORTFYL_BILLING_ENABLED` unset); whether this code is deployed is
 not recorded here. Run the test-mode checklist below before payments go live.
 
-## Policy (operator decision, 2026-11-24)
+## Policy (operator decision, 2026-11-24; revised 2026-12-07 to variant A)
 
 - The paid subscription is a digital service. Within **14 days of the first paid
-  order** of a subscription the customer may withdraw and gets **100 %** of what
-  was paid (more generous than the proportionate amount the law allows; no
-  calculation).
+  order** of a subscription the customer may withdraw and gets back what was
+  paid **minus a proportionate part for the time used** (Directive 2011/83
+  art. 14(3), CZ civil code s. 1834; `billing_config.withdrawal_retained_cents`).
+  Orders placed under the older consent wording (`2026-11-24`, which promised a
+  full refund) and orders without a stored immediate-start consent get **100 %**
+  back.
 - Deleting a workspace that has a paid subscription ends the subscription at
   once:
-  - inside the 14 days it counts as a **withdrawal**: refund everything paid,
-    cancel, erase;
+  - inside the 14 days it counts as a **withdrawal**: refund what was paid
+    minus the proportionate part, cancel, erase;
   - after the 14 days: cancel at once, **no** refund of the rest of the period
     (the customer consented in the dialog and can instead cancel first and
     delete after the paid period ends).
@@ -94,7 +97,8 @@ that matter here: `cancel_subscription` (bool, the owner's consent) and
    while `now < ends_at + 15 min`, which protects a customer who opened the
    dialog in time. Without `refund_expected` there is no tolerance and nothing
    else changes.
-4. Refund = every successful payment of the subscription, 100 %, no `amount`
+4. Refund = every successful payment of the subscription minus its retained
+   part (`billing_withdrawal`; `amount` is sent only when something is retained)
    (`POST /v1/refunds` with `payment_intent`, or `charge`). Payments are found
    with `GET /v1/invoices?subscription=&status=paid`, then
    `GET /v1/invoice_payments?invoice=&status=paid` (since API version 2025-03-31
@@ -201,13 +205,15 @@ or local instance. Record the result of each line here.
 
 ## Open points
 
-- The legal basis (deleting the workspace as withdrawal, 100 % refund) is the
+- The legal basis (deleting the workspace as withdrawal, refund minus the
+  proportionate part) is the
   operator's decision; the lawyer questions live in
   `docs/legal/poznamky-pro-pravnika.md`.
 - Subscriptions the customer already ended (cancelled via the Customer Portal,
   `ended_at` set) inside the 14 days are not refunded by the deletion: there is
-  no live subscription to act on. Withdrawal by e-mail is handled by support,
-  and Link may also refund.
+  no live subscription to act on. The customer can still use the "Withdraw from
+  the contract here" button for the whole window; withdrawal by e-mail is
+  handled by support, and Link may also refund.
 - Without `cancel_subscription: true` a paid subscription inside the window is
   never deleted silently: renewing, `cancel_at_period_end` and `past_due` all
   answer 409 `active_subscription`, so the dialog can show the refund. The dialog
@@ -215,8 +221,8 @@ or local instance. Record the result of each line here.
   whenever the status says `withdrawal_open` or a paid subscription exists.
 - **Known, accepted risk: repeated withdrawal.** A new Stripe subscription
   creates a new row and so a new 14-day window. Subscribe, delete the workspace,
-  create a new workspace, subscribe again, delete again gets a 100 % refund each
-  time. The trial guards (`trial_identities`, `trial_ip_marks`,
+  create a new workspace, subscribe again, delete again gets a refund (minus the
+  proportionate part) each time. The trial guards (`trial_identities`, `trial_ip_marks`,
   `trial_broker_marks`) only cover the free trial, not refunds. Owner decision:
   monitor refunds in the Stripe Dashboard; a cheap safeguard if it happens is a
   refund counter per HMAC of the e-mail (like the trial guards) that logs or
