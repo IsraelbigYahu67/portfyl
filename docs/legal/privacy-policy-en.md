@@ -8,8 +8,8 @@
 > [zasady-ochrany-osobnich-udaju-cs.md](zasady-ochrany-osobnich-udaju-cs.md).
 
 Effective from: `[[TODO: publication date]]` \
-Text last updated: 24 November 2026 \
-Version: 0.2 (draft)
+Text last updated: 7 December 2026 \
+Version: 0.3 (draft)
 
 This policy explains what personal data the Portfyl service processes, why,
 for how long, who receives it and what rights you have. It follows
@@ -127,10 +127,10 @@ data processing agreement:
   account) and the plan you chose. You enter your card details directly with
   the Payment Partner and we never receive them.
 - **Google** – provider of sign-in with a Google account (only if you use or
-  merely display that option). Google's sign-in script is loaded as soon as the
-  sign-in or registration page is shown (so that the Google window is not
-  blocked by the browser), so **Google may receive your IP address and
-  technical browser data before you click the button**. After you click and
+  merely display that option). Google's sign-in script is loaded only when you
+  hover over, focus or click the Google button, so **Google may receive your
+  IP address and technical browser data only once you show interest in
+  signing in with Google**. After you click and
   choose an account, Google processes data under its own policies as an
   independent controller; Portfyl receives from it (through Firebase) the
   verified e-mail and name of the Google account. Google gets no access to
@@ -316,11 +316,13 @@ disabled. **If you reject analytics or have not yet decided, we send nothing
 to PostHog**, and no analytics cookies or storage are created.
 
 **Sign-in with Google.** Google's sign-in script (Google Identity Services) is
-loaded as soon as the sign-in or registration page is shown, that is before you
-click the Google button; Google therefore receives your IP address and browser
-data and may store its own data in your browser under its own policies (see
-Section 4). Portfyl does not see this data.
-`[[LAWYER: verify whether and how this falls under ePrivacy and whether consent is needed]]`
+loaded **only when you hover over, focus or click the "Continue with Google"
+button**. Only then does Google receive your IP address and browser data and
+may store its own data in your browser under its own policies (see Section 4).
+This is a service you explicitly request, so no consent is needed (Section
+89(3) of Czech Act No. 127/2005). Portfyl does not see this data.
+`[[LAWYER: confirm that loading the script on hover or focus of the button can
+be treated as a requested service]]`
 
 When a new account is created, the Cloudflare Turnstile bot check runs in
 your browser (Cloudflare's script and frame, `challenges.cloudflare.com`) and

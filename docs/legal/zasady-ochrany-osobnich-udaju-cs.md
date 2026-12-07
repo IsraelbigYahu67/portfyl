@@ -6,8 +6,8 @@
 > otevřené body v [poznamky-pro-pravnika.md](poznamky-pro-pravnika.md).
 
 Účinnost od: `[[DOPLNIT: datum zveřejnění]]` \
-Poslední aktualizace textu: 24. listopadu 2026 \
-Verze: 0.2 (návrh)
+Poslední aktualizace textu: 7. prosince 2026 \
+Verze: 0.3 (návrh)
 
 Tyto zásady vysvětlují, jaké osobní údaje služba Portfyl zpracovává, proč,
 jak dlouho, komu je předává a jaká máte práva. Řídí se nařízením (EU)
@@ -127,9 +127,9 @@ zásad:
   nikdy nedostaneme.
 - **Google** – poskytovatel přihlášení přes účet Google (jen pokud tuto
   možnost použijete nebo si ji jen zobrazíte). Skript Google pro přihlášení
-  se načte, jakmile se zobrazí stránka přihlášení nebo registrace (aby okno
-  Google nebylo prohlížečem zablokováno), takže **Google může obdržet vaši IP
-  adresu a technické údaje prohlížeče už před tím, než na tlačítko kliknete**.
+  se načte, až když najedete na tlačítko Google, zaměříte ho nebo na něj
+  kliknete, takže **Google může obdržet vaši IP adresu a technické údaje
+  prohlížeče, teprve když takto projevíte zájem o přihlášení přes Google**.
   Po kliknutí a výběru účtu zpracovává Google údaje podle vlastních zásad
   jako samostatný správce; Portfyl od něj (přes Firebase) dostane ověřený
   e-mail a jméno z účtu Google. Google nezískává přístup k vašim datům v
@@ -312,11 +312,13 @@ nerozhodnete, do PostHogu neodesíláme nic** a žádné analytické cookies ani
 úložiště se nevytvářejí.
 
 **Přihlášení přes Google.** Skript Google pro přihlášení (Google Identity
-Services) se načte, jakmile se zobrazí stránka přihlášení nebo registrace,
-tedy ještě před kliknutím na tlačítko Google; Google tak obdrží vaši IP adresu
-a údaje o prohlížeči a může ukládat vlastní údaje v prohlížeči podle svých
-zásad (viz čl. 4). Portfyl tyto údaje nevidí.
-`[[PRÁVNÍK: ověřit, zda a jak to spadá pod ePrivacy a zda je potřeba souhlas]]`
+Services) se načte, **až když najedete na tlačítko „Pokračovat přes Google“,
+zaměříte ho nebo na něj kliknete**. Teprve tehdy Google obdrží vaši IP adresu a
+údaje o prohlížeči a může ukládat vlastní údaje v prohlížeči podle svých zásad
+(viz čl. 4). Jde o službu, kterou si výslovně vyžádáte, proto k tomu
+nepotřebujeme souhlas (§ 89 odst. 3 zákona č. 127/2005 Sb.). Portfyl tyto údaje
+nevidí. `[[PRÁVNÍK: potvrdit, že načtení skriptu po najetí nebo zaměření
+tlačítka lze považovat za vyžádanou službu]]`
 
 Při vytvoření nového účtu běží ve vašem prohlížeči kontrola proti robotům
 Cloudflare Turnstile (skript a rám Cloudflare, `challenges.cloudflare.com`) a

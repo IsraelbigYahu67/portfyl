@@ -1,6 +1,6 @@
 # Zabezpečení Portfyl
 
-Aktualizováno: 22. listopadu 2026
+Aktualizováno: 7. prosince 2026
 
 Portfyl je přehled portfolia: data o vašich investicích čte, ale **nikdy
 nezadává obchodní pokyny ani příkazy k výběru**. Níže je popsáno, jak
@@ -36,7 +36,9 @@ neukládá ve své databázi.
 
 - Vaše data **neprodáváme**.
 - Když odpojíte brokera, uložený klíč se smaže.
-- Smazání účtu proběhne okamžitě: data jsou odstraněna z databáze hned.
+- Smazání účtu proběhne okamžitě: data jsou odstraněna z databáze hned
+  (výjimky, např. záznamy proti opakovanému využití zkušebního období,
+  popisují Zásady ochrany osobních údajů, čl. 6).
   Záložní kopie pro obnovu po havárii mohou smazaná data uchovat nejvýše
   7 dní, poté jsou nenávratně přepsána. Kdybychom databázi obnovovali ze
   zálohy, účty smazané po okamžiku obnovy před spuštěním znovu vymažeme.

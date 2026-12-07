@@ -33,4 +33,5 @@ Cloud billing configuration (Stripe Managed Payments).
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/o-nas]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
+- [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

@@ -38,7 +38,9 @@ generated: true
 - [[routers.market]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
+- [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-08-01-insider-transactions-weekly-dot-chart-design]]

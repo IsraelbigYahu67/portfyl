@@ -25,4 +25,5 @@ E-mail copy model: kinds, content shape, languages, English source copy.
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
+- [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

@@ -83,6 +83,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[compliance/2026-12-06-legal-review/overeni/01-stripe-prodavajici]]
 - [[compliance/2026-12-06-legal-review/overeni/README]]
+- [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
 - [[operations/2026-09-21-t212-snapshot-first-sync-session]]
 - [[operations/dependency-policy]]
 - [[operations/press-fact-sheet]]

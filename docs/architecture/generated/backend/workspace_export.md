@@ -60,3 +60,4 @@ Versioned, allow-listed workspace data portability export.
 - [[superpowers/plans/2026-09-24-t212-corporate-actions-incremental-sync]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]
+- [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]

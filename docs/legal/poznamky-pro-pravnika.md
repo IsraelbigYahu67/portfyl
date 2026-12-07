@@ -215,6 +215,32 @@ právníkem ani nasazeno.**
   při vrácení první platby, jak se program mění a ukončuje, doba uchování
   záznamů.
 
+## Změny 2026-12-07 (posouzení podle práva k 12/2026 a návrhy znění)
+
+Podklad: `docs/compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu.md`
+a `docs/compliance/2026-12-07-posouzeni/2026-12-07-navrhy-zneni-podminek.md`
+(rozbor a zdroje). Texty zapracovány do CS i EN verze podmínek, zásad a stránky
+Zabezpečení (verze 0.3).
+
+- **Podmínky, nový čl. 8.3a** shrnuje do jednoho místa, co se děje při smazání
+  účtu nebo zrušení uprostřed zaplaceného období: do 14 dnů celá cena (varianta
+  B, dnešní stav), po 14 dnech zbytek období nevrací, výjimky (vada, změna
+  služby nebo ceny, zrušení účtu ze strany Portfylu), výmaz údajů není
+  podmíněn platbou. Čl. 6.5, 8.3 a 15.1 na něj jen odkazují.
+- **Čl. 8.6 (Data Act, kapitola VI):** export dat bez poplatků, po ukončení
+  jinak než smazáním 30 dnů na stažení. Čl. 15.2: export i při blokaci účtu.
+- **Čl. 10.3 a 15.2 (DSA čl. 14, 16, 17):** oznamování protiprávního obsahu,
+  odůvodnění blokace.
+- **Čl. 5.6 (§ 1824a OZ):** potvrzení smlouvy e-mailem.
+- **Čl. 6.2:** trvalé znění o tlačítku podle § 1830a OZ (zákon č. 159/2026 Sb.,
+  od 1. 1. 2027), umístění označeno k ověření.
+- **Čl. 7.1 (aktualizace, důkazní břemeno), 7.4 (dozor, kodex), 9.3 (zpoždění
+  dat jako vlastnost služby), 2.3 (hodnocení analytiků), 16 (výčet důvodů
+  změn).**
+- **Zásady:** text o skriptu Google opraven podle kódu (načte se až po najetí,
+  zaměření nebo kliknutí na tlačítko).
+- Čl. 1: pole pro telefon (rozhodnutí vlastníka).
+
 ## Změny 2026-12-06 (oprava po právní revizi: prodávající, odstoupení, zásady)
 
 Pozadí: [../compliance/2026-12-06-legal-review/](../compliance/2026-12-06-legal-review/)
@@ -637,6 +663,32 @@ record; ověřit právníkem, zda to platí i vůči spotřebiteli):
     režimu (OSS, místo plnění) Portfyl fakturuje společnosti Link a jak se tyto
     příjmy zahrnou do přiznání a obratu? Do vyjasnění se v textech nic dalšího
     o DPH netvrdí.
+
+34. **NOVÉ (2026-12-07)** Smazání účtu uprostřed zaplaceného období (čl. 8.3a).
+    Do 14 dnů se vrací celá cena (varianta B, dnešní stav). **Varianta A**
+    (zákonné minimum, § 1834 OZ a čl. 14 odst. 3 směrnice 2011/83): vrátit
+    cenu sníženou o poměrnou část za dny užívání, počítanou jako cena za
+    období / počet dní období × dny do odstoupení včetně dne objednávky. Při
+    9,99 EUR a odstoupení 5. den by Portfyl zadržel asi 1,67 EUR. Varianta A
+    vyžaduje (a) změnu textu zaškrtávacího políčka na ceníku (`cs.js`, "I want
+    my subscription to start immediately…"), (b) změnu čl. 6.3 a 8.3a písm. a),
+    (c) výpočet vrácené částky v backendu (`billing.py`, `account_deletion.py`),
+    (d) zobrazení částky v okně pro smazání. Po 14 dnech je ujednání „zbytek
+    se nevrací“ v zásadě platné (§ 1813 OZ, směrnice 93/13), pokud je jasné a
+    spotřebitel má alternativu (zrušit a smazat až po skončení období); sám
+    „souhlas“ nepřiměřené ujednání nezachrání. Konkurence po lhůtě nevrací
+    nikdo (getquin, Sharesight, Snowball), getquin si ve lhůtě účtuje poměrnou
+    náhradu, iDoklad vrací celou poslední platbu do 30 dnů.
+35. **NOVÉ (2026-12-07)** Spadá Portfyl pod kapitolu VI Data Actu (změna
+    poskytovatele)? Čl. 8.6 je napsán preventivně. Pokud ano, platí od
+    12. 1. 2027 zákaz poplatků za přechod a smlouva má obsahovat pravidla
+    přechodu (čl. 25 Data Actu).
+36. **NOVÉ (2026-12-07)** Potvrzení smlouvy (§ 1824a OZ, čl. 8 odst. 7 směrnice
+    2011/83): stačí účtenka Stripe, nebo musí Portfyl poslat vlastní e-mail
+    (čl. 5.6)?
+37. **NOVÉ (2026-12-07)** Hodnocení analytiků (Strong Buy/Buy/Sell) a cílové
+    ceny: je zobrazení s uvedením zdroje a data dostatečné s ohledem na čl. 20
+    MAR a nařízení 2016/958, nebo je skrýt v cloud edici?
 
 ## Co musí doplnit provozovatel
 
