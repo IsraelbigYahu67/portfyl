@@ -86,10 +86,10 @@ LOCALE = Locale(
             preheader="Subskrypcja jest anulowana, a płatność jest zwracana.",
             heading="Odstąpienie potwierdzone",
             paragraphs=(
-                "Otrzymaliśmy Twoje odstąpienie od umowy subskrypcji **{plan}** dla **{email}**. Subskrypcja jest anulowana, a operatora płatności poprosiliśmy o zwrot wszystkiego, co zapłaciłeś(-aś).",
-                "Pieniądze wracają na pierwotną metodę płatności, zwykle w ciągu 5-10 dni roboczych. Operator płatności wysyła własne potwierdzenie. Twoja przestrzeń robocza zostaje i przechodzi na plan Free; nic nie jest usuwane.",
+                "Otrzymaliśmy Twoje odstąpienie od umowy subskrypcji **{plan}** dla **{email}**. Subskrypcja jest anulowana, a operatora płatności poprosiliśmy o zwrot kwoty wskazanej poniżej, czyli wszystkiego, co zapłaciłeś(-aś), pomniejszonego o proporcjonalną część za czas korzystania z subskrypcji (pkt 6.3 regulaminu).",
+                "Pieniądze wracają na pierwotną metodę płatności, zwykle w ciągu 5-10 dni roboczych. Operator płatności wysyła własne potwierdzenie. Twoja przestrzeń robocza pozostaje w planie Free, chyba że usunąłeś(-aś) ją w ramach odstąpienia.",
             ),
-            facts=(("Umowa", "Portfyl {plan}"), ("Zamówiono", "{order_date}"), ("Odstąpienie otrzymane", "{datetime}"), ("Zwrot pieniędzy", "{amount}")),
+            facts=(("Umowa", "Portfyl {plan}"), ("Zamówiono", "{order_date}"), ("Odstąpienie otrzymane", "{datetime}"), ("Zwrot pieniędzy", "{amount}"), ("Zatrzymane za czas korzystania", "{retained}")),
             note="Pytania? Napisz na support@portfyl.com.",
             footer_reason="account",
         ),

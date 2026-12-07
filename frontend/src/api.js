@@ -245,9 +245,17 @@ export const openBillingPortal = () => api.post("/billing/portal").then((r) => r
 // Books a switch between paid plans for the end of the paid period (no
 // proration); choosing the current plan again withdraws a booked switch.
 export const changePlan = (plan) => api.post("/billing/change-plan", { plan }).then((r) => r.data);
+// What a withdrawal sent now would refund and retain (the proportionate part
+// for the time used), computed by the server with the same function the refund
+// uses: { withdrawal_open, refund_cents, retained_cents, paid_cents, currency,
+// computed_at }. Both amounts are null when nothing was paid. 409 when there is
+// no subscription or the 14 days ended.
+export const fetchWithdrawalPreview = () =>
+  api.get("/billing/withdrawal-preview").then((r) => r.data);
 // Withdrawal within 14 days of the first paid order: cancels at once and
-// refunds in full. Answers with the billing status plus `withdrawal`
-// (including `received_at`). `fullName` and `contactEmail` come from the
+// refunds the price paid minus the proportionate part for the time used.
+// Answers with the billing status plus `withdrawal`
+// (including `received_at`, `amount_cents`, `retained_cents`). `fullName` and `contactEmail` come from the
 // withdrawal form (section 1830a of the Civil Code); empty values are left out.
 export const withdrawFromContract = (lang, { fullName, contactEmail } = {}) => {
   const name = typeof fullName === "string" ? fullName.trim() : "";

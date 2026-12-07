@@ -8,14 +8,18 @@ import { billingErrorCode } from "../../lib/billingFormat";
 import { formatMoney } from "../../lib/format";
 import { FormField } from "../auth/FormField";
 import { Modal } from "../ui/Modal";
+import WithdrawalAmounts from "./WithdrawalAmounts";
+import { previewReady, useWithdrawalPreview } from "./useWithdrawalPreview";
 import { receivedAtText, withdrawalDate, withdrawalLastDay } from "./withdrawalFormat";
 
 // Right of withdrawal, within 14 days of the first paid order (the server
 // decides whether it is still open). It is the withdrawal form of section 1830a
 // of the Civil Code: the person's name, which contract it is (read-only) and
 // the e-mail for the confirmation, then a second, separate confirming button.
-// Confirming cancels the subscription on the spot and refunds the full amount;
-// the workspace stays and falls to Free.
+// Confirming cancels the subscription on the spot and refunds what was paid
+// minus the proportionate part for the time used; the two amounts come from the
+// server and must be on screen before the person can confirm. The workspace
+// stays and falls to Free.
 //   planName, orderedAt  identify the contract (plan and order date), read-only
 //   onWithdrawn(status)  the billing status after a successful withdrawal
 //   onStale()            the server says the window closed or there is nothing
@@ -36,6 +40,8 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
   const [closed, setClosed] = useState(false);
   const [outcome, setOutcome] = useState(null);
   const titleId = "withdraw-dialog-title";
+  const preview = useWithdrawalPreview(true);
+  const amountsShown = previewReady(preview);
   const deadline = withdrawalLastDay(endsAt, language);
   const ordered = withdrawalDate(orderedAt, language);
 
@@ -54,6 +60,7 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
 
   const withdraw = async (event) => {
     event.preventDefault();
+    if (!amountsShown) return;
     const contactEmail = email.trim();
     if (contactEmail && !EMAIL_PATTERN.test(contactEmail)) {
       setEmailError(t("Enter a valid e-mail address for the confirmation."));
@@ -66,11 +73,15 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
       const result = await withdrawFromContract(language, { fullName, contactEmail });
       const refund = result?.withdrawal;
       const cents = refund?.amount_cents;
+      const keptCents = refund?.retained_cents;
       const currency = typeof refund?.currency === "string" && refund.currency ? refund.currency : null;
       setOutcome({
         refunded: refund?.refunded === true,
         amount: typeof cents === "number" && Number.isFinite(cents) && currency
           ? formatMoney(cents / 100, currency)
+          : null,
+        retained: typeof keptCents === "number" && Number.isFinite(keptCents) && keptCents > 0 && currency
+          ? formatMoney(keptCents / 100, currency)
           : null,
         receivedAt: receivedAtText(refund?.received_at, language),
         email: contactEmail,
@@ -144,14 +155,18 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
                 : t("We cancelled your subscription and refunded your payment. The money returns to your original payment method; the payment provider will e-mail you a confirmation. Your workspace stays and is now on the Free plan."))
               : t("We cancelled your subscription. Your workspace stays and is now on the Free plan.")}
           </p>
+          {outcome.retained && (
+            <p>{t("We kept {retained} for the time you used the subscription.", { retained: outcome.retained })}</p>
+          )}
         </div>
       ) : !closed && (
         <form id="withdraw-form" onSubmit={withdraw} noValidate className="space-y-4 text-sm">
           <ul className="list-disc space-y-1.5 pl-5 text-ink">
             <li>{t("Your subscription is cancelled immediately.")}</li>
-            <li>{t("The full amount you paid is refunded to your original payment method.")}</li>
+            <li>{t("We refund the amount you paid minus a proportionate part for the time you have used the subscription. The refund goes to your original payment method.")}</li>
             <li>{t("Your workspace and data stay. The workspace moves to the Free plan right away.")}</li>
           </ul>
+          <WithdrawalAmounts query={preview} />
           {deadline && (
             <p className="text-muted">{t("You can withdraw until {date}.", { date: deadline })}</p>
           )}
@@ -212,7 +227,7 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, endsAt, 
             <button
               type="submit"
               form="withdraw-form"
-              disabled={busy}
+              disabled={busy || !amountsShown}
               className="btn-primary flex min-h-11 items-center justify-center gap-2 text-sm font-semibold disabled:opacity-60"
             >
               {busy && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}

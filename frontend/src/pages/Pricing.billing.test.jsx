@@ -8,6 +8,7 @@ import {
   fetchBillingStatus,
   fetchDowngradePreview,
   fetchTestPlan,
+  fetchWithdrawalPreview,
   openBillingPortal,
   startCheckout,
   updateTestPlan,
@@ -23,6 +24,7 @@ vi.mock("../api", () => ({
   fetchBillingStatus: vi.fn(),
   fetchDowngradePreview: vi.fn(),
   fetchTestPlan: vi.fn(),
+  fetchWithdrawalPreview: vi.fn(),
   openBillingPortal: vi.fn(),
   startCheckout: vi.fn(),
   updateTestPlan: vi.fn(),
@@ -35,6 +37,13 @@ vi.mock("../auth/AuthProvider", () => ({
 }));
 
 let queryClient;
+
+// The confirming button stays disabled until the refunded and the retained
+// amount are on screen, so wait for them before using it.
+async function confirmWithdrawalButton(dialog) {
+  await within(dialog).findByText(/We refund you/);
+  return within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" });
+}
 
 function render(ui) {
   queryClient = new QueryClient();
@@ -81,6 +90,10 @@ const originalLocation = window.location;
 beforeEach(() => {
   vi.clearAllMocks();
   fetchDowngradePreview.mockResolvedValue({ current_plan: "pro", target_plan: "free", lost_capabilities: [], read_only: [] });
+  fetchWithdrawalPreview.mockResolvedValue({
+    withdrawal_open: true, refund_cents: 450, retained_cents: 149, paid_cents: 599,
+    currency: "eur", computed_at: "2026-12-05T10:00:00+00:00",
+  });
   Object.defineProperty(window, "location", {
     configurable: true,
     value: { ...originalLocation, assign: vi.fn(), search: "", pathname: "/pricing" },
@@ -239,7 +252,8 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     const dialog = await screen.findByRole("dialog", { name: "Withdraw from contract" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(within(dialog).getByText("Your subscription is cancelled immediately.")).toBeInTheDocument();
-    expect(within(dialog).getByText("The full amount you paid is refunded to your original payment method.")).toBeInTheDocument();
+    expect(within(dialog).getByText(/We refund the amount you paid minus a proportionate part for the time you have used the subscription/)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/We refund you .4\.50 and keep .1\.49 for the time you used the subscription/)).toBeInTheDocument();
     expect(within(dialog).getByText(/The workspace moves to the Free plan right away/)).toBeInTheDocument();
     expect(within(dialog).getByText("You can withdraw until December 15, 2026.")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Keep my subscription" })).toHaveFocus();
@@ -247,7 +261,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     expect(within(dialog).getByLabelText("Your name")).toHaveValue("Jana Nováková");
     expect(within(dialog).getByLabelText("E-mail for the confirmation")).toHaveValue("jana@example.com");
     expect(within(dialog).getByText("Investor plan, ordered on December 1, 2026")).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" })).toBeEnabled();
+    expect((await confirmWithdrawalButton(dialog))).toBeEnabled();
 
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -265,7 +279,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     const dialog = await screen.findByRole("dialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" }));
+    fireEvent.click((await confirmWithdrawalButton(dialog)));
 
     await waitFor(() => expect(withdrawFromContract).toHaveBeenCalledWith("en", { fullName: "Jana Nováková", contactEmail: "jana@example.com" }));
     expect(await within(dialog).findByText(/Your withdrawal was received on December 10, 2026/)).toBeInTheDocument();
@@ -281,6 +295,39 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("keeps the confirm button disabled until the amounts are shown, and says what was retained", async () => {
+    let release;
+    fetchWithdrawalPreview.mockReset().mockReturnValue(new Promise((resolve) => { release = resolve; }));
+    fetchBillingStatus.mockResolvedValue(open());
+    withdrawFromContract.mockResolvedValue({
+      ...billingStatus(),
+      withdrawal: { refunded: true, amount_cents: 450, retained_cents: 149, currency: "eur", received_at: "2026-12-10T09:30:15Z" },
+    });
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByText(/Calculating your refund/);
+    expect(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" })).toBeDisabled();
+
+    release({ withdrawal_open: true, refund_cents: 450, retained_cents: 149, paid_cents: 599, currency: "eur", computed_at: "2026-12-05T10:00:00+00:00" });
+    fireEvent.click(await confirmWithdrawalButton(dialog));
+    expect(await within(dialog).findByText(/We kept .1\.49 for the time you used the subscription/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/refunded .*4\.50/)).toBeInTheDocument();
+  });
+
+  it("cannot confirm when the amounts could not be calculated", async () => {
+    fetchWithdrawalPreview.mockReset().mockRejectedValue({ response: { status: 502 } });
+    fetchBillingStatus.mockResolvedValue(open());
+    render(<Pricing />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText(/could not calculate your refund/i)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" })).toBeDisabled();
+    expect(withdrawFromContract).not.toHaveBeenCalled();
+  });
+
   it("sends the name and e-mail the person typed", async () => {
     fetchBillingStatus.mockResolvedValue(open());
     withdrawFromContract.mockResolvedValue({
@@ -293,7 +340,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     const dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("Your name"), { target: { value: "Petr Novák" } });
     fireEvent.change(within(dialog).getByLabelText("E-mail for the confirmation"), { target: { value: "petr@example.org" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" }));
+    fireEvent.click((await confirmWithdrawalButton(dialog)));
 
     await waitFor(() => expect(withdrawFromContract).toHaveBeenCalledWith("en", { fullName: "Petr Novák", contactEmail: "petr@example.org" }));
     expect(await within(dialog).findByText("We have sent a confirmation of your withdrawal to petr@example.org.")).toBeInTheDocument();
@@ -306,7 +353,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("E-mail for the confirmation"), { target: { value: "not-an-address" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" }));
+    fireEvent.click((await confirmWithdrawalButton(dialog)));
 
     expect(await within(dialog).findByText("Enter a valid e-mail address for the confirmation.")).toBeInTheDocument();
     expect(withdrawFromContract).not.toHaveBeenCalled();
@@ -319,7 +366,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     const dialog = await screen.findByRole("dialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm withdrawal from contract" }));
+    fireEvent.click((await confirmWithdrawalButton(dialog)));
 
     expect(await within(dialog).findByText("Your withdrawal was received.")).toBeInTheDocument();
   });
@@ -333,7 +380,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
     fetchBillingStatus.mockResolvedValue(subscribed("investor", { withdrawal_open: false }));
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Confirm withdrawal from contract" }));
+    fireEvent.click((await confirmWithdrawalButton(await screen.findByRole("dialog"))));
 
     const dialog = screen.getByRole("dialog");
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("The 14-day withdrawal period has ended, so no refund applies");
@@ -352,10 +399,10 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     render(<Pricing />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Withdraw from the contract here" }));
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Confirm withdrawal from contract" }));
+    fireEvent.click((await confirmWithdrawalButton(await screen.findByRole("dialog"))));
 
     expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent(text);
-    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm withdrawal from contract" })).toBeEnabled();
+    expect((await confirmWithdrawalButton(screen.getByRole("dialog")))).toBeEnabled();
   });
 });
 

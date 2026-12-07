@@ -120,6 +120,7 @@ def test_immediate_deletion_erases_alice_completely_and_leaves_bob_alone(
         "account_deleted": True,
         "refunded": False,
         "refunded_amount_cents": None,
+        "retained_cents": None,
         "currency": None,
     }
     assert deleted_uids == [uid]
@@ -191,7 +192,10 @@ def test_refund_trace_survives_a_failed_erase_under_rls(
             return [{"kind": "payment_intent", "id": "pi_1", "amount_cents": 599,
                      "currency": "eur", "invoice": "in_1"}]
 
-        def create_refund(self, *, payment_intent=None, charge=None, idempotency_key):
+        def list_refunds(self, *, payment_intent=None, charge=None):
+            return []
+
+        def create_refund(self, *, payment_intent=None, charge=None, amount=None, idempotency_key):
             self.calls.append("refund")
             return {"id": "re_1", "amount": 599, "currency": "eur", "status": "succeeded"}
 
@@ -248,6 +252,7 @@ def test_refund_trace_survives_a_failed_erase_under_rls(
         "account_deleted": True,
         "refunded": True,
         "refunded_amount_cents": 599,
+        "retained_cents": 0,
         "currency": "eur",
     }
     assert stripe.calls == ["list", "refund", "cancel"]  # untouched on the retry

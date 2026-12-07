@@ -83,10 +83,10 @@ LOCALE = Locale(
             preheader="Předplatné je zrušeno a platba se vrací.",
             heading="Odstoupení potvrzeno",
             paragraphs=(
-                "Přijali jsme vaše odstoupení od smlouvy o předplatném **{plan}** pro **{email}**. Předplatné je zrušeno a poskytovatele plateb jsme požádali o vrácení všeho, co jste zaplatili.",
-                "Peníze se vrátí na původní platební metodu, obvykle do 5 až 10 pracovních dnů. Poskytovatel plateb pošle vlastní doklad. Váš pracovní prostor zůstává a přechází na tarif Free; nic se nemaže.",
+                "Přijali jsme vaše odstoupení od smlouvy o předplatném **{plan}** pro **{email}**. Předplatné je zrušeno a poskytovatele plateb jsme požádali o vrácení částky uvedené níže, tedy všeho, co jste zaplatili, sníženého o poměrnou část za dobu, po kterou jste předplatné používali (čl. 6.3 podmínek).",
+                "Peníze se vrátí na původní platební metodu, obvykle do 5 až 10 pracovních dnů. Poskytovatel plateb pošle vlastní doklad. Pracovní prostor zůstává na tarifu Free, pokud jste ho v rámci odstoupení nesmazali.",
             ),
-            facts=(("Smlouva", "Portfyl {plan}"), ("Objednáno", "{order_date}"), ("Odstoupení přijato", "{datetime}"), ("Vrácení peněz", "{amount}")),
+            facts=(("Smlouva", "Portfyl {plan}"), ("Objednáno", "{order_date}"), ("Odstoupení přijato", "{datetime}"), ("Vrácení peněz", "{amount}"), ("Zadrženo za dobu užívání", "{retained}")),
             note="Dotazy? Napište na support@portfyl.com.",
             footer_reason="account",
         ),

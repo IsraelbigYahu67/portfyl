@@ -122,19 +122,32 @@ def notify_past_due_if_needed(
 def withdrawal_notice_params(
     *, email: str, plan: PlanTier | str, received_at: datetime, lang: str,
     amount_cents: int | None, currency: str | None, ordered_at: datetime | None = None,
+    retained_cents: int | None = None, refunded: bool = True,
 ) -> dict[str, Any]:
-    """Parameters of the withdrawal confirmation (CZ civil code s. 1830a): the
-    contract (plan and order date), the exact receipt time and the refund. Both
-    dates are shown in Czech local time (Europe/Prague)."""
+    """Parameters of the withdrawal confirmation (CZ civil code s. 1830a;
+    Directive 2011/83 art. 11(3)): the contract (plan and order date), the
+    exact time the withdrawal was SENT, the amount refunded and the amount
+    retained for the time used. Both dates are shown in Czech local time
+    (Europe/Prague).
+
+    ``amount_cents`` is ``None`` when the refund happened but its sum is not
+    known (``refunded`` True: a stand-in text is shown) or when nothing was
+    paid (``refunded`` False: a dash). ``retained_cents`` is ``None`` when not
+    known; a dash is shown then."""
     plan_value = plan.value if isinstance(plan, PlanTier) else str(plan)
-    if amount_cents is not None and currency:
-        amount = format_money(amount_cents, currency, lang)
-    else:
+    cur = currency or "eur"
+    if amount_cents is not None:
+        amount = format_money(amount_cents, cur, lang)
+    elif refunded:
         amount = locale_for(lang).refund_full_amount
+    else:
+        amount = "-"
+    retained = format_money(retained_cents, cur, lang) if retained_cents is not None else "-"
     return {
         "email": email,
-        "plan": plan_display_name(plan_value),
+        "plan": plan_display_name(plan_value) if plan_value else "-",
         "order_date": format_date_prague(ordered_at, lang) if ordered_at is not None else "-",
         "datetime": format_datetime_prague(received_at, lang),
         "amount": amount,
+        "retained": retained,
     }

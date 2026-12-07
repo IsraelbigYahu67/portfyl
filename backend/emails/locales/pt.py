@@ -85,10 +85,10 @@ LOCALE = Locale(
             preheader="A sua subscrição foi cancelada e o pagamento está a ser reembolsado.",
             heading="Desistência confirmada",
             paragraphs=(
-                "Recebemos a sua desistência do contrato de subscrição **{plan}** de **{email}**. A subscrição foi cancelada e pedimos ao prestador de pagamentos que lhe reembolse tudo o que pagou.",
-                "O dinheiro regressa ao seu método de pagamento original, normalmente em 5 a 10 dias úteis. O prestador de pagamentos envia o seu próprio recibo. O seu espaço de trabalho mantém-se e passa para o plano Free; nada é eliminado.",
+                "Recebemos a sua desistência do contrato de subscrição **{plan}** de **{email}**. A subscrição foi cancelada e pedimos ao prestador de pagamentos que lhe reembolse o valor indicado abaixo, ou seja, tudo o que pagou menos uma parte proporcional ao tempo em que usou a subscrição (cláusula 6.3 das condições).",
+                "O dinheiro regressa ao seu método de pagamento original, normalmente em 5 a 10 dias úteis. O prestador de pagamentos envia o seu próprio recibo. O seu espaço de trabalho mantém-se no plano Free, a menos que o tenha eliminado no âmbito da desistência.",
             ),
-            facts=(("Contrato", "Portfyl {plan}"), ("Pedido feito em", "{order_date}"), ("Desistência recebida", "{datetime}"), ("Reembolso", "{amount}")),
+            facts=(("Contrato", "Portfyl {plan}"), ("Pedido feito em", "{order_date}"), ("Desistência recebida", "{datetime}"), ("Reembolso", "{amount}"), ("Retido pelo tempo de utilização", "{retained}")),
             note="Dúvidas? Escreva para support@portfyl.com.",
             footer_reason="account",
         ),

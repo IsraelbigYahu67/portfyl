@@ -532,13 +532,14 @@ práva, pokud Služba data z podporovaného formátu zpracuje chybně.
 ukončení smlouvy (ať jste ji ukončili vy, nebo my) vám data zpřístupníme k
 exportu bezplatně, bez překážek a bez zbytečného odkladu, i na tarifu Free,
 nejméně po dobu 30 dnů od skončení smlouvy, ve strojově čitelném formátu
-(JSON, CSV); poté je smažeme. Export zahrnuje i data funkcí, které váš tarif
+(JSON, CSV); poté je smažeme. Pokud se do Služby nemůžete přihlásit, protože
+jsme váš účet zablokovali nebo smlouvu ukončili, pošleme vám export na požádání
+zaslané na support@portfyl.com. Export zahrnuje i data funkcí, které váš tarif
 již nenabízí. Obsah, který jste do Služby nahráli nebo vytvořili, po skončení
 smlouvy nepoužíváme k jiným účelům než k uložení po tuto lhůtu a k záloze
 podle čl. 8.3. Za export ani přechod k jinému poskytovateli nic neúčtujeme.
-`[[OVĚŘIT: aplikace musí umožnit export i zablokovanému účtu, na tarifu Free
-a po skončení smlouvy bez smazání účtu, udržet data nejméně 30 dnů a
-exportovat i data funkcí, které tarif již nenabízí; jinak čl. nelze slíbit]]`
+Pouhý přechod z placeného tarifu na Free smlouvu neukončuje; vaše data
+zůstávají ve Službě.
 
 ## 9. Připojení k brokerům a služby třetích stran
 

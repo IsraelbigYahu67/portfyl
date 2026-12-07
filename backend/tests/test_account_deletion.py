@@ -578,6 +578,7 @@ def test_delete_endpoint_erases_now_and_clears_the_session_cookie(db_session, re
         "account_deleted": True,
         "refunded": False,
         "refunded_amount_cents": None,
+        "retained_cents": None,
         "currency": None,
     }
     assert db_session.get(Workspace, workspace_id) is None
@@ -827,7 +828,10 @@ class RefundStripe(RecordingStripe):
             raise self.list_error
         return list(self.payments)
 
-    def create_refund(self, *, payment_intent=None, charge=None, idempotency_key):
+    def list_refunds(self, *, payment_intent=None, charge=None):
+        return []
+
+    def create_refund(self, *, payment_intent=None, charge=None, amount=None, idempotency_key):
         self.events.append(("refund", idempotency_key))
         self.refunds.append(
             {"payment_intent": payment_intent, "charge": charge, "key": idempotency_key}
@@ -1157,6 +1161,7 @@ def test_endpoint_reports_the_refund(db_session, request_context):
         "account_deleted": True,
         "refunded": True,
         "refunded_amount_cents": 599,
+        "retained_cents": 0,
         "currency": "eur",
     }
 
@@ -1583,6 +1588,7 @@ def test_endpoint_retry_after_a_failed_erase_answers_refunded_true(db_session, r
         "account_deleted": True,
         "refunded": True,
         "refunded_amount_cents": 599,
+        "retained_cents": 0,
         "currency": "eur",
     }
     assert db_session.get(Workspace, workspace_id) is None

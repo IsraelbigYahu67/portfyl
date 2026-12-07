@@ -5,8 +5,10 @@ guards as before (owner, typed name, fresh re-authentication, sole member, and
 either no live subscription or the owner's explicit consent to cancel it now)
 and then erases the data in the same request. Within the withdrawal
 window (``billing_config.WITHDRAWAL_DAYS`` after the order) that cancel is a
-withdrawal: every payment of the subscription is refunded in full first, then
-the subscription is cancelled, then the workspace is erased. There is
+withdrawal: every payment of the subscription is refunded first (minus the
+proportionate part for the time used, ``billing_config.withdrawal_retained_cents``;
+the whole payment when the customer did not accept that wording at checkout),
+then the subscription is cancelled, then the workspace is erased. There is
 no grace period and no undo. The deferred state machine below
 (``get_workspace_deletion``, ``cancel_workspace_deletion`` and
 ``purge_due_workspace_deletions``) remains only to finish requests that were
@@ -22,7 +24,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlalchemy import delete, func, select, text
+from sqlalchemy import delete, event, func, select, text
 from sqlalchemy.orm import Session
 
 from audit import record_audit_event
@@ -30,7 +32,9 @@ from emails.catalog import SOURCE_LANGUAGE, EmailKind, normalize_language
 from emails.notify import send_account_notice
 from firebase_identity import VerifiedIdentity
 from beta_access import normalize_email
-from billing_config import withdrawal_ends_at, withdrawal_open
+from billing_config import as_utc, withdrawal_ends_at, withdrawal_open
+from billing_notices import withdrawal_notice_params
+from billing_withdrawal import checkout_consent_version, split_payments
 from database import release_connection
 from erasure_records import record_erasure
 from models import (
@@ -135,6 +139,12 @@ class SubscriptionTeardown:
 
     stripe_subscription_id: str
     refund: bool  # withdrawal window still open: refund every payment first
+    # The facts the pro-rata part is computed from (see ``billing_withdrawal``).
+    # Read before anything is erased; the defaults mean "retain nothing".
+    service_started_at: datetime | None = None
+    consent_version: str | None = None
+    plan: str | None = None
+    ordered_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -144,6 +154,9 @@ class RefundOutcome:
     # already refunded elsewhere, so Stripe told us nothing about the sum).
     amount_cents: int | None = None
     currency: str | None = None
+    # The proportionate part Portfyl kept for the time used (0 when the whole
+    # payment went back). ``None`` when it is not known or nothing was paid.
+    retained_cents: int | None = None
 
 
 # Refund statuses Stripe can answer a 200 with. ``succeeded`` and ``pending``
@@ -154,8 +167,10 @@ _REFUND_FAILED_STATUSES = frozenset({"failed", "canceled", "requires_action"})
 # creating a refund. Stripe stores the first response under a key for 24 h,
 # errors included, so a permanent key would replay a 500 / lock timeout to every
 # retry for a day. One key per minute bounds that replay to the same minute; a
-# double refund is prevented anyway because the refund has no ``amount`` and a
-# second attempt on a fully refunded payment is ``charge_already_refunded``.
+# double refund is prevented anyway: a retry first lists the refunds already
+# made for the payment and only tops up to what is owed (the amount is part of
+# the key), and a second attempt on a fully refunded payment is
+# ``charge_already_refunded``.
 _REFUND_KEY_BUCKET_SECONDS = 60
 
 # The window the browser saw when the dialog opened may close a few minutes
@@ -226,7 +241,19 @@ def _validate_deletion_request(
             refund = ends_at is not None and now < ends_at + REFUND_EXPECTED_TOLERANCE
             if not refund:
                 raise RequestContextError(409, "withdrawal_window_changed")
-        return SubscriptionTeardown(subscription.stripe_subscription_id, refund=refund)
+        ordered_at = _as_utc(subscription.created_at)
+        return SubscriptionTeardown(
+            subscription.stripe_subscription_id,
+            refund=refund,
+            service_started_at=ordered_at,
+            # Only read when a refund happens; the audit trail is the record of
+            # which consent wording the customer accepted before paying.
+            consent_version=(
+                checkout_consent_version(db, context.workspace.id, ordered_at) if refund else None
+            ),
+            plan=subscription.plan,
+            ordered_at=ordered_at,
+        )
     renewing = (
         subscription.status in ("active", "trialing")
         and not subscription.cancel_at_period_end
@@ -239,48 +266,98 @@ def _validate_deletion_request(
     return None
 
 
+_COUNTED_REFUND_STATUSES = frozenset({"succeeded", "pending"})
+
+
+def _already_refunded(client: StripeClientProtocol, refs: dict[str, str]) -> int:
+    """Cents already refunded for one payment (succeeded or pending refunds)."""
+    return sum(
+        int(item.get("amount") or 0)
+        for item in client.list_refunds(**refs)
+        if item.get("status") in _COUNTED_REFUND_STATUSES
+    )
+
+
 def _refund_subscription_payments(
     client: StripeClientProtocol,
     subscription_id: str,
     *,
     now: datetime,
+    service_started_at: datetime | None = None,
+    consent_version: str | None = None,
+    withdrawal_sent_at: datetime | None = None,
 ) -> RefundOutcome:
-    """Refund 100 % of every successful payment of the subscription.
+    """Refund every successful payment of the subscription, minus the
+    proportionate part for the time used (``billing_withdrawal.split_payment``).
 
-    Retry-safe: Stripe's "already fully refunded" counts as done, and the
-    idempotency key (subscription, payment, minute) only guards against
-    concurrent duplicates, so a retry after a later step failed neither refunds
-    twice nor replays a stored error for a day. Anything else aborts the
-    deletion (nothing cancelled, nothing erased).
+    ``withdrawal_sent_at`` (default ``now``) is when the customer SENT the
+    withdrawal, not when it is processed. Without a stored consent with the
+    pro-rata wording (``consent_version``) or an order time, nothing is
+    retained and the whole payment goes back. A payment that is wholly retained
+    is not refunded and does not block anything.
+
+    Retry-safe: the refunds already made for a payment are subtracted, so a
+    retry (a later step failed) tops up to what is owed instead of refunding
+    twice, Stripe's "already fully refunded" counts as done, and the
+    idempotency key (subscription, payment, amount, minute) only guards against
+    concurrent duplicates and never replays a stored error for a day. Anything
+    else aborts the deletion (nothing cancelled, nothing erased).
     """
+    sent_at = _as_utc(withdrawal_sent_at or now)
     bucket = int(_as_utc(now).timestamp()) // _REFUND_KEY_BUCKET_SECONDS
     try:
         payments = client.list_paid_payments(subscription_id)
-        total = 0
+        splits = split_payments(
+            payments,
+            service_started_at=service_started_at,
+            withdrawal_sent_at=sent_at,
+            consent_version=consent_version,
+        )
+        refunded_total = 0
+        retained_total = 0
+        any_refund = False
         amount_known = True
         currency: str | None = None
-        for payment in payments:
-            key = f"withdrawal-refund-{subscription_id}-{payment['id']}-{bucket}"
+        for split in splits:
+            payment = split.payment
             if payment["kind"] == "charge":
                 refs = {"charge": payment["id"]}
             else:
                 refs = {"payment_intent": payment["id"]}
-            try:
-                refund = client.create_refund(idempotency_key=key, **refs)
-            except StripeError as exc:
-                if exc.code != "charge_already_refunded":
-                    raise
-                # Refunded before (an earlier attempt, or Link). How much is
-                # not known from here, so no sum is claimed.
-                logger.info("withdrawal refund already done in Stripe")
-                amount_known = False
-            else:
-                status = refund.get("status")
-                if status in _REFUND_FAILED_STATUSES:
-                    raise StripeError(
-                        "refund not completed", code=f"refund_{status}"
-                    )
-                total += int(refund.get("amount") or payment.get("amount_cents") or 0)
+            already = _already_refunded(client, refs) if split.retained_cents > 0 else 0
+            to_create = split.refund_cents - already
+            created = 0
+            if to_create > 0:
+                # No ``amount`` = "the whole remainder": the old behaviour when
+                # nothing is retained.
+                amount = None if split.retained_cents == 0 else to_create
+                key = (
+                    f"withdrawal-refund-{subscription_id}-{payment['id']}-"
+                    f"{'full' if amount is None else amount}-{bucket}"
+                )
+                try:
+                    refund = client.create_refund(idempotency_key=key, amount=amount, **refs)
+                except StripeError as exc:
+                    if exc.code != "charge_already_refunded":
+                        raise
+                    # Refunded before (an earlier attempt, or Link). How much is
+                    # not known from here, so no sum is claimed.
+                    logger.info("withdrawal refund already done in Stripe")
+                    amount_known = False
+                    any_refund = True
+                else:
+                    status = refund.get("status")
+                    if status in _REFUND_FAILED_STATUSES:
+                        raise StripeError(
+                            "refund not completed", code=f"refund_{status}"
+                        )
+                    created = int(refund.get("amount") or amount or split.paid_cents)
+                    any_refund = True
+            final = already + created
+            if final > 0:
+                any_refund = True
+            refunded_total += final
+            retained_total += max(split.paid_cents - final, 0)
             currency = currency or payment.get("currency")
     except StripeError as exc:
         logger.warning(
@@ -295,9 +372,10 @@ def _refund_subscription_payments(
         return RefundOutcome()
     logger.info("withdrawal refund done payments=%d", len(payments))
     return RefundOutcome(
-        refunded=True,
-        amount_cents=total if amount_known else None,
+        refunded=any_refund,
+        amount_cents=refunded_total if amount_known else None,
         currency=currency,
+        retained_cents=retained_total if amount_known else None,
     )
 
 
@@ -361,9 +439,19 @@ def _cancel_failed(message: str, *, workspace_ref: str, refunded: bool, exc: Exc
     raise RequestContextError(503, "subscription_cancel_failed") from exc
 
 
-def _read_refund_trace(
-    db: Session, workspace_id: UUID, *, now: datetime
-) -> RefundOutcome | None:
+@dataclass(frozen=True)
+class RefundTrace:
+    """What the trace of an earlier attempt remembers: the outcome plus the
+    contract facts the confirmation e-mail needs (the subscription row may be
+    gone or ended by then)."""
+
+    outcome: RefundOutcome
+    at: datetime
+    plan: str | None = None
+    ordered_at: datetime | None = None
+
+
+def _read_trace(db: Session, workspace_id: UUID, *, now: datetime) -> RefundTrace | None:
     row = db.scalar(
         select(WorkspaceSetting).where(
             WorkspaceSetting.workspace_id == workspace_id,
@@ -376,29 +464,52 @@ def _read_refund_trace(
         data = json.loads(row.value)
         at = _as_utc(datetime.fromisoformat(data["at"]))
         amount = data.get("amount_cents")
-        outcome = RefundOutcome(
-            refunded=True,
-            amount_cents=None if amount is None else int(amount),
-            currency=data.get("currency"),
+        retained = data.get("retained_cents")
+        ordered_raw = data.get("ordered_at")
+        trace = RefundTrace(
+            outcome=RefundOutcome(
+                # Old traces (before the pro-rata part) have no ``refunded``
+                # key: they were only written for a refund that happened.
+                refunded=bool(data.get("refunded", True)),
+                amount_cents=None if amount is None else int(amount),
+                currency=data.get("currency"),
+                retained_cents=None if retained is None else int(retained),
+            ),
+            at=at,
+            plan=data.get("plan") if isinstance(data.get("plan"), str) else None,
+            ordered_at=_as_utc(datetime.fromisoformat(ordered_raw)) if ordered_raw else None,
         )
     except (KeyError, TypeError, ValueError, json.JSONDecodeError):
         return None
     # A trace only explains a retry of the SAME deletion: it is worthless once
     # the withdrawal period it belongs to is over, i.e. from
-    # `withdrawal_ends_at(order time)` on. The order time is not stored in the
-    # trace, only the refund time `at`. A refund happens only inside the window,
-    # so `at` is never earlier than the order and `withdrawal_ends_at(at)` is
-    # never earlier than the real end: the trace may live a little longer than
-    # strictly needed, never shorter (a flat 14 days from `at` was too short
-    # when the end is moved past a weekend or Czech holiday).
+    # `withdrawal_ends_at(order time)` on. A refund happens only inside the
+    # window, so `at` is never earlier than the order and
+    # `withdrawal_ends_at(at)` is never earlier than the real end: the trace may
+    # live a little longer than strictly needed, never shorter (a flat 14 days
+    # from `at` was too short when the end is moved past a weekend or Czech
+    # holiday).
     ends_at = withdrawal_ends_at(at)
     if ends_at is not None and now >= ends_at:
         return None
-    return outcome
+    return trace
+
+
+def _read_refund_trace(
+    db: Session, workspace_id: UUID, *, now: datetime
+) -> RefundOutcome | None:
+    trace = _read_trace(db, workspace_id, now=now)
+    return None if trace is None else trace.outcome
 
 
 def _persist_refund_trace(
-    db: Session, workspace_id: UUID, outcome: RefundOutcome, *, now: datetime
+    db: Session,
+    workspace_id: UUID,
+    outcome: RefundOutcome,
+    *,
+    now: datetime,
+    plan: str | None = None,
+    ordered_at: datetime | None = None,
 ) -> None:
     """Commit a record of the refund BEFORE the erasure is attempted.
 
@@ -409,9 +520,13 @@ def _persist_refund_trace(
     write it must not stop the deletion.
     """
     value = json.dumps({
+        "refunded": outcome.refunded,
         "amount_cents": outcome.amount_cents,
+        "retained_cents": outcome.retained_cents,
         "currency": outcome.currency,
         "at": _as_utc(now).isoformat(),
+        "plan": plan,
+        "ordered_at": _as_utc(ordered_at).isoformat() if ordered_at else None,
     })
     try:
         row = db.scalar(
@@ -464,17 +579,26 @@ def _teardown_subscription_before_erasure(
         outcome = RefundOutcome()
         if teardown.refund:
             outcome = _refund_subscription_payments(
-                client, teardown.stripe_subscription_id, now=now
+                client,
+                teardown.stripe_subscription_id,
+                now=now,
+                service_started_at=teardown.service_started_at,
+                consent_version=teardown.consent_version,
+                withdrawal_sent_at=now,
             )
-            if outcome.refunded:
+            if outcome.refunded or (outcome.retained_cents or 0) > 0:
                 prior = _read_refund_trace(db, workspace_id, now=now)
                 if outcome.amount_cents is None and prior is not None:
                     outcome = replace(
                         outcome,
                         amount_cents=prior.amount_cents,
                         currency=outcome.currency or prior.currency,
+                        retained_cents=prior.retained_cents,
                     )
-                _persist_refund_trace(db, workspace_id, outcome, now=now)
+                _persist_refund_trace(
+                    db, workspace_id, outcome, now=now,
+                    plan=teardown.plan, ordered_at=teardown.ordered_at,
+                )
         _cancel_subscription_before_erasure(
             client,
             teardown.stripe_subscription_id,
@@ -583,6 +707,73 @@ def _erase_workspace(
     )
 
 
+@dataclass(frozen=True)
+class _WithdrawalNotice:
+    """The contract facts of a withdrawal by deletion, captured before the
+    erasure (see ``delete_workspace_now``)."""
+
+    plan: str | None
+    ordered_at: datetime | None
+    sent_at: datetime
+
+
+def send_withdrawal_notice(
+    notice: _WithdrawalNotice, *, to: str, lang: str, refund: RefundOutcome, mailer: object = None,
+) -> bool:
+    """E-mail the confirmation of a withdrawal made by deleting the workspace.
+    Built only from the captured values, so it does not need the deleted
+    account. Never raises."""
+    try:
+        params = withdrawal_notice_params(
+            email=to,
+            plan=notice.plan or "",
+            received_at=notice.sent_at,
+            lang=lang,
+            amount_cents=refund.amount_cents,
+            currency=refund.currency,
+            ordered_at=notice.ordered_at,
+            retained_cents=refund.retained_cents,
+            refunded=refund.refunded,
+        )
+        return send_account_notice(
+            EmailKind.WITHDRAWAL_CONFIRMED, to=to, lang=lang, params=params, mailer=mailer,
+        )
+    except Exception:  # noqa: BLE001 - a notice must never fail the deletion
+        logger.error("account_deletion notice kind=withdrawal_confirmed failed")
+        return False
+
+
+def _send_withdrawal_notice_after_commit(
+    db: Session,
+    notice: _WithdrawalNotice,
+    *,
+    to: str,
+    lang: str,
+    refund: RefundOutcome,
+    mailer: object,
+) -> None:
+    """Send the confirmation once the session's NEXT commit succeeds, and never
+    when it rolls back (a failed Firebase delete rolls the erasure back, and a
+    retry sends it instead). The caller of ``delete_workspace_now`` owns the
+    commit, so the e-mail is tied to it here rather than sent from inside the
+    still-open transaction."""
+
+    # Listeners cannot be removed while the event is being dispatched, so a flag
+    # makes each one fire at most once instead.
+    state = {"open": True}
+
+    def _on_commit(_session: Session) -> None:
+        if state["open"]:
+            state["open"] = False
+            send_withdrawal_notice(notice, to=to, lang=lang, refund=refund, mailer=mailer)
+
+    def _on_rollback(_session: Session) -> None:
+        state["open"] = False
+
+    event.listen(db, "after_commit", _on_commit)
+    event.listen(db, "after_rollback", _on_rollback)
+
+
 def delete_workspace_now(
     db: Session,
     context: RequestContext,
@@ -595,14 +786,22 @@ def delete_workspace_now(
     cancel_subscription: bool = False,
     refund_expected: bool = False,
     stripe_client_factory: Callable[[], StripeClientProtocol] | None = None,
+    mailer: object = None,
 ) -> DeletionResult:
     """Validate and erase the caller's workspace immediately.
 
     ``cancel_subscription`` is the owner's consent to end a paid subscription:
     it is then cancelled in Stripe (through ``stripe_client_factory``, only
     called when there is one) after all other checks pass and before anything
-    is erased. Inside the withdrawal window the payments are refunded in full
-    first (``DeletionResult.refund``); after it the rest of the period is lost.
+    is erased. Inside the withdrawal window the payments are refunded first,
+    minus the proportionate part for the time used (``DeletionResult.refund``,
+    ``retained_cents``); after it the rest of the period is lost. ``now`` is
+    when the request arrived, i.e. when the customer sent the withdrawal.
+    Inside the window the confirmation of the withdrawal (contract, date and
+    time, refunded and retained amount; Directive 2011/83 art. 11(3)) is
+    e-mailed after the commit, to the address read before the erasure, even
+    though the account is gone by then (``mailer``: the application's, by
+    default).
 
     ``refund_expected`` is what the dialog promised. When it is true and no
     refund would happen (window closed, or no live subscription and no trace of
@@ -625,6 +824,11 @@ def delete_workspace_now(
         refund_expected=refund_expected,
     )
     refund = RefundOutcome()
+    # Everything the confirmation e-mail needs, captured NOW: after the erasure
+    # the user, workspace and subscription rows no longer exist.
+    notice: _WithdrawalNotice | None = None
+    recipient = context.user.email
+    notice_lang = normalize_language(lang)
     if teardown is not None:
         # The Stripe refund and cancel are external and cannot be rolled back.
         # If the erasure below fails afterwards (for instance Firebase
@@ -633,13 +837,20 @@ def delete_workspace_now(
         refund = _teardown_subscription_before_erasure(
             db, context, teardown, stripe_client_factory, now=now
         )
+        if teardown.refund:
+            notice = _WithdrawalNotice(
+                plan=teardown.plan, ordered_at=teardown.ordered_at, sent_at=now,
+            )
     else:
         # No live subscription to act on. A retry of a deletion whose erasure
         # failed after the refund finds the subscription already ended by the
         # webhook; the trace tells the customer the refund did happen.
-        trace = _read_refund_trace(db, context.workspace.id, now=now)
+        trace = _read_trace(db, context.workspace.id, now=now)
         if trace is not None:
-            refund = trace
+            refund = trace.outcome
+            notice = _WithdrawalNotice(
+                plan=trace.plan, ordered_at=trace.ordered_at, sent_at=trace.at,
+            )
         elif refund_expected:
             raise RequestContextError(409, "withdrawal_window_changed")
     # Same RLS context the cleanup job uses, so the deletes below pass the
@@ -654,6 +865,10 @@ def delete_workspace_now(
         lang=normalize_language(lang),
     )
     result = replace(result, refund=refund)
+    if notice is not None and recipient:
+        _send_withdrawal_notice_after_commit(
+            db, notice, to=recipient, lang=notice_lang, refund=refund, mailer=mailer,
+        )
     logger.info(
         "workspace deleted immediately account_deleted=%s refunded=%s",
         result.account_deleted, refund.refunded,

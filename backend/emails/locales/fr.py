@@ -86,10 +86,10 @@ LOCALE = Locale(
             preheader="Votre abonnement est résilié et votre paiement est remboursé.",
             heading="Rétractation confirmée",
             paragraphs=(
-                "Nous avons reçu votre rétractation du contrat d'abonnement **{plan}** pour **{email}**. L'abonnement est résilié et nous avons demandé au prestataire de paiement de vous rembourser l'intégralité de ce que vous avez payé.",
-                "L'argent revient sur votre moyen de paiement d'origine, en général sous 5 à 10 jours ouvrés. Le prestataire de paiement envoie son propre reçu. Votre espace de travail est conservé et passe à l'offre Free ; rien n'est supprimé.",
+                "Nous avons reçu votre rétractation du contrat d'abonnement **{plan}** pour **{email}**. L'abonnement est résilié et nous avons demandé au prestataire de paiement de vous rembourser le montant indiqué ci-dessous, c'est-à-dire tout ce que vous avez payé moins une part proportionnelle au temps pendant lequel vous avez utilisé l'abonnement (article 6.3 des conditions).",
+                "L'argent revient sur votre moyen de paiement d'origine, en général sous 5 à 10 jours ouvrés. Le prestataire de paiement envoie son propre reçu. Votre espace de travail est conservé dans l'offre Free, sauf si vous l'avez supprimé dans le cadre de la rétractation.",
             ),
-            facts=(("Contrat", "Portfyl {plan}"), ("Commandé le", "{order_date}"), ("Rétractation reçue", "{datetime}"), ("Remboursement", "{amount}")),
+            facts=(("Contrat", "Portfyl {plan}"), ("Commandé le", "{order_date}"), ("Rétractation reçue", "{datetime}"), ("Remboursement", "{amount}"), ("Retenu pour la durée d'utilisation", "{retained}")),
             note="Des questions ? Écrivez à support@portfyl.com.",
             footer_reason="account",
         ),

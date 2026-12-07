@@ -12,6 +12,7 @@ import { createMemoryAdapter } from "../analytics/analyticsClient";
 const mocks = vi.hoisted(() => ({
   fetchDeletionStatus: vi.fn(),
   fetchBillingStatus: vi.fn(),
+  fetchWithdrawalPreview: vi.fn(),
   downloadWorkspaceExport: vi.fn(),
   deleteWorkspaceNow: vi.fn(),
   cancelWorkspaceDeletion: vi.fn(),
@@ -27,6 +28,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../api", () => ({
   fetchDeletionStatus: mocks.fetchDeletionStatus,
   fetchBillingStatus: mocks.fetchBillingStatus,
+  fetchWithdrawalPreview: mocks.fetchWithdrawalPreview,
   downloadWorkspaceExport: mocks.downloadWorkspaceExport,
   deleteWorkspaceNow: mocks.deleteWorkspaceNow,
   cancelWorkspaceDeletion: mocks.cancelWorkspaceDeletion,
@@ -108,6 +110,10 @@ describe("DataPrivacySettings", () => {
   beforeEach(() => {
     mocks.fetchDeletionStatus.mockReset().mockResolvedValue({ scheduled: false });
     mocks.fetchBillingStatus.mockReset().mockResolvedValue({ subscription: null });
+    mocks.fetchWithdrawalPreview.mockReset().mockResolvedValue({
+      withdrawal_open: true, refund_cents: 850, retained_cents: 149, paid_cents: 999,
+      currency: "eur", computed_at: "2026-11-24T12:00:00+00:00",
+    });
     mocks.accountDeleted.mockReset();
     mocks.reloadAccount.mockReset().mockResolvedValue({});
     mocks.downloadWorkspaceExport.mockReset().mockResolvedValue({
@@ -583,7 +589,7 @@ describe("DataPrivacySettings", () => {
       try {
         fireEvent.click(opener);
         await act(async () => { await vi.advanceTimersByTimeAsync(1); });
-        expect(screen.getByText(/ordered this subscription less than 14 days ago.*refund the full amount you paid/i)).toBeInTheDocument();
+        expect(screen.getByText(/ordered this subscription less than 14 days ago.*withdraws you from the contract/i)).toBeInTheDocument();
         expect(screen.queryByText(/the rest of the period is not refunded/i)).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /^manage subscription$/i })).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: /back . let my subscription run/i })).toBeEnabled();
@@ -594,7 +600,7 @@ describe("DataPrivacySettings", () => {
       } finally {
         vi.useRealTimers();
       }
-      expect(screen.getByRole("button", { name: /^delete and get a refund$/i })).toBeEnabled();
+      await waitFor(() => expect(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeEnabled());
       expect(screen.queryByRole("button", { name: /^delete anyway$/i })).not.toBeInTheDocument();
       expect(mocks.deleteWorkspaceNow).not.toHaveBeenCalled();
     });
@@ -604,7 +610,7 @@ describe("DataPrivacySettings", () => {
       mount();
       await openWarningAndWait();
       await screen.findByText(/less than 14 days ago/i);
-      fireEvent.click(await screen.findByRole("button", { name: /^delete and get a refund$/i }));
+      fireEvent.click(await screen.findByRole("button", { name: /^delete and withdraw from the contract$/i }));
       fireEvent.change(await screen.findByLabelText(/type alice workspace/i), { target: { value: "Alice workspace" } });
       fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "pw" } });
       fireEvent.click(screen.getByRole("button", { name: /delete permanently now/i }));
@@ -617,6 +623,66 @@ describe("DataPrivacySettings", () => {
         cancel_subscription: true,
         refund_expected: true,
       });
+    });
+
+    it("shows the refunded and the retained amount, and only then lets the person continue", async () => {
+      let release;
+      mocks.fetchWithdrawalPreview.mockReset().mockReturnValue(new Promise((resolve) => { release = resolve; }));
+      mocks.fetchBillingStatus.mockResolvedValue({ subscription });
+      mount();
+      await openWarningAndWait();
+      await screen.findByText(/calculating your refund/i);
+      expect(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeDisabled();
+
+      release({
+        withdrawal_open: true, refund_cents: 850, retained_cents: 149, paid_cents: 999,
+        currency: "eur", computed_at: "2026-11-24T12:00:00+00:00",
+      });
+      expect(await screen.findByText(/we refund you .8\.50 and keep .1\.49 for the time you used the subscription/i)).toBeInTheDocument();
+      expect(screen.getByText(/amounts as of/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeEnabled();
+
+      // The same two amounts are on screen at the final step.
+      fireEvent.click(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i }));
+      await screen.findByLabelText(/type alice workspace/i);
+      expect(screen.getByText(/we refund you .8\.50 and keep .1\.49/i)).toBeInTheDocument();
+    });
+
+    it("cannot continue when the amounts could not be calculated", async () => {
+      mocks.fetchWithdrawalPreview.mockReset().mockRejectedValue({ response: { status: 502 } });
+      mocks.fetchBillingStatus.mockResolvedValue({ subscription });
+      mount();
+      await openWarningAndWait();
+      expect(await screen.findByText(/could not calculate your refund/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeDisabled();
+
+      mocks.fetchWithdrawalPreview.mockResolvedValue({
+        withdrawal_open: true, refund_cents: 999, retained_cents: 0, paid_cents: 999,
+        currency: "eur", computed_at: "2026-11-24T12:00:00+00:00",
+      });
+      fireEvent.click(screen.getByRole("button", { name: /^try again$/i }));
+      expect(await screen.findByText(/we refund you .9\.99 and keep .0\.00/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeEnabled();
+    });
+
+    it("says there is nothing to refund when nothing was paid", async () => {
+      mocks.fetchWithdrawalPreview.mockReset().mockResolvedValue({
+        withdrawal_open: true, refund_cents: null, retained_cents: null, paid_cents: null,
+        currency: null, computed_at: "2026-11-24T12:00:00+00:00",
+      });
+      mocks.fetchBillingStatus.mockResolvedValue({ subscription });
+      mount();
+      await openWarningAndWait();
+      expect(await screen.findByText(/nothing was paid for this subscription/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeEnabled();
+    });
+
+    it("does not ask for the amounts outside the withdrawal window", async () => {
+      mocks.fetchBillingStatus.mockResolvedValue({ subscription: { ...subscription, withdrawal_open: false } });
+      mount();
+      await openWarningAndWait();
+      await screen.findByText(/the rest of the period is not refunded/i);
+      expect(mocks.fetchWithdrawalPreview).not.toHaveBeenCalled();
     });
 
     it("the back button closes the dialog without deleting", async () => {
@@ -757,7 +823,7 @@ describe("DataPrivacySettings", () => {
       mount();
       await openWarningAndWait();
       await screen.findByText(/less than 14 days ago/i);
-      fireEvent.click(await screen.findByRole("button", { name: /^delete and get a refund$/i }));
+      fireEvent.click(await screen.findByRole("button", { name: /^delete and withdraw from the contract$/i }));
       await screen.findByLabelText(/type alice workspace/i);
 
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });

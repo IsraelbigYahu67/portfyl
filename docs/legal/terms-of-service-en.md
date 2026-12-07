@@ -559,15 +559,15 @@ incorrectly.
 not deleting your data. After the contract ends (whether you or we ended it) we
 make your data available for export free of charge, without hindrance and
 without undue delay, also on the Free plan, for at least 30 days after the
-contract ends, in a machine-readable format (JSON, CSV); we then delete it. The
+contract ends, in a machine-readable format (JSON, CSV); we then delete it. If
+you cannot sign in to the Service because we blocked your account or ended the
+contract, we will send you the export on request to support@portfyl.com. The
 export also covers data of features your plan no longer offers. We do not use
 the content you uploaded to or created in the Service after the contract ends
 for any purpose other than storing it for that period and keeping it in
 backups under Section 8.3. We charge nothing for export or for switching
-provider. `[[VERIFY: the app must allow export for a blocked account, on the
-Free plan and after the contract has ended without the account being deleted,
-retain the data for at least 30 days and also export data of features the plan
-no longer offers; otherwise this Section cannot be promised]]`
+provider. Merely moving from a paid plan to Free does not end the contract;
+your data stays in the Service.
 
 ## 9. Broker connections and third-party services
 

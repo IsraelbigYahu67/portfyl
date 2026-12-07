@@ -85,10 +85,10 @@ LOCALE = Locale(
             preheader="L'abbonamento è annullato e il pagamento viene rimborsato.",
             heading="Recesso confermato",
             paragraphs=(
-                "Abbiamo ricevuto il tuo recesso dal contratto di abbonamento **{plan}** per **{email}**. L'abbonamento è annullato e abbiamo chiesto al fornitore di pagamenti di rimborsarti tutto ciò che hai pagato.",
-                "Il denaro torna al tuo metodo di pagamento originale, di solito entro 5-10 giorni lavorativi. Il fornitore di pagamenti invia una propria ricevuta. Il tuo spazio di lavoro resta e passa al piano Free; non viene eliminato nulla.",
+                "Abbiamo ricevuto il tuo recesso dal contratto di abbonamento **{plan}** per **{email}**. L'abbonamento è annullato e abbiamo chiesto al fornitore di pagamenti di rimborsarti l'importo indicato sotto, cioè tutto ciò che hai pagato meno una quota proporzionale al tempo in cui hai usato l'abbonamento (articolo 6.3 delle condizioni).",
+                "Il denaro torna al tuo metodo di pagamento originale, di solito entro 5-10 giorni lavorativi. Il fornitore di pagamenti invia una propria ricevuta. Il tuo spazio di lavoro resta nel piano Free, a meno che tu non lo abbia eliminato come parte del recesso.",
             ),
-            facts=(("Contratto", "Portfyl {plan}"), ("Ordinato il", "{order_date}"), ("Recesso ricevuto", "{datetime}"), ("Rimborso", "{amount}")),
+            facts=(("Contratto", "Portfyl {plan}"), ("Ordinato il", "{order_date}"), ("Recesso ricevuto", "{datetime}"), ("Rimborso", "{amount}"), ("Trattenuto per il tempo di utilizzo", "{retained}")),
             note="Domande? Scrivi a support@portfyl.com.",
             footer_reason="account",
         ),

@@ -7,13 +7,19 @@ Run Job. It deliberately exposes no public HTTP administration endpoint.
 from __future__ import annotations
 
 import argparse
+import json
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from sqlalchemy import select, update
 
-from database import SessionLocal
+from audit import record_audit_event
+from database import SessionLocal, set_rls_context
 from firebase_identity import FirebaseIdentityVerifier
-from models import AuthSession, BetaInvite, User
+from models import AuthSession, BetaInvite, Membership, User, Workspace
+from tenancy import RequestContext
+from workspace_export import EXPORT_SCHEMA_VERSION, build_workspace_export
+from workspace_export_csv import build_csv_archive
 
 
 def _utcnow() -> datetime:
@@ -78,6 +84,83 @@ def revoke(email: str) -> None:
     print(f"revoked {email}")
 
 
+def export_account(email: str, output_dir: Path) -> list[Path]:
+    """Write the data export of a person who can no longer sign in.
+
+    A revoked tester has `users.disabled_at` set, so every session route (the
+    export endpoint included) answers 401 for them. Terms 8.6 / 15.2 still owe
+    them their data, so the operator produces the very same files the settings
+    page would (JSON and the ZIP of CSV), one pair per active workspace, and
+    sends them to the e-mail address on file. Nothing is changed or deleted.
+
+    Run it from a workstation (`python manage_beta.py export <email>
+    --output-dir <dir>` with the administrative DATABASE_URL), not as a Cloud
+    Run Job: the files are written to local disk, which a job container loses.
+    """
+    output_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == email))
+        if user is None:
+            raise SystemExit(f"no account exists for {email}")
+        postgres = db.get_bind().dialect.name == "postgresql"
+        if postgres:
+            set_rls_context(db, user_id=user.id, workspace_id=None)
+        memberships = db.scalars(
+            select(Membership)
+            .where(Membership.user_id == user.id, Membership.status == "active")
+            .order_by(Membership.created_at, Membership.id)
+        ).all()
+        exported_at = _utcnow()
+        for membership in memberships:
+            if postgres:
+                set_rls_context(
+                    db, user_id=user.id, workspace_id=membership.workspace_id
+                )
+            workspace = db.scalar(
+                select(Workspace).where(
+                    Workspace.id == membership.workspace_id,
+                    Workspace.archived_at.is_(None),
+                )
+            )
+            if workspace is None:
+                continue
+            # No browser session exists for a blocked account; the export never
+            # reads it.
+            context = RequestContext(
+                user=user, workspace=workspace, membership=membership, session=None
+            )
+            payload = build_workspace_export(db, context, exported_at=exported_at)
+            stem = f"portfyl-workspace-{workspace.public_id}-{exported_at:%Y%m%d}"
+            json_path = output_dir / f"{stem}.json"
+            json_path.write_text(
+                json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+                encoding="utf-8",
+            )
+            zip_path = output_dir / f"{stem}.zip"
+            zip_path.write_bytes(build_csv_archive(payload))
+            written.extend([json_path, zip_path])
+            record_audit_event(
+                db,
+                actor_user_id=user.id,
+                workspace_id=workspace.id,
+                action="account.data.exported",
+                target_type="workspace",
+                target_id=str(workspace.public_id),
+                metadata={
+                    "schema_version": EXPORT_SCHEMA_VERSION,
+                    "format": "json+csv",
+                    "via": "operator",
+                },
+            )
+        db.commit()
+    for path in written:
+        print(f"wrote {path}")
+    if not written:
+        print(f"{email} has no active workspace to export")
+    return written
+
+
 def list_invites() -> None:
     with SessionLocal() as db:
         rows = db.scalars(select(BetaInvite).order_by(BetaInvite.email)).all()
@@ -103,6 +186,13 @@ def main() -> None:
     revoke_parser = commands.add_parser("revoke", help="remove access and revoke Portfyl sessions")
     revoke_parser.add_argument("email", type=_email)
 
+    export_parser = commands.add_parser(
+        "export",
+        help="write the data export (JSON + CSV ZIP) of an account that cannot sign in",
+    )
+    export_parser.add_argument("email", type=_email)
+    export_parser.add_argument("--output-dir", type=Path, default=Path("."))
+
     commands.add_parser("list", help="list private-beta invitations")
     args = parser.parse_args()
 
@@ -115,6 +205,8 @@ def main() -> None:
             invite(args.email, args.expires_days)
     elif args.command == "revoke":
         revoke(args.email)
+    elif args.command == "export":
+        export_account(args.email, args.output_dir)
     else:
         list_invites()
 

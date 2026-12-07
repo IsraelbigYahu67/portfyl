@@ -110,3 +110,52 @@ def test_cli_no_expiry_flag_passes_none(monkeypatch):
     manage_beta.main()
 
     assert calls == [("a@example.com", None)]
+
+
+# --- export for an account that cannot sign in (terms 8.6 / 15.2) -------------
+
+
+def test_export_writes_json_and_csv_for_a_revoked_account(
+    cli, db_session, request_context, tmp_path, monkeypatch
+):
+    import json
+    import zipfile
+
+    from models import AuditLog
+    from tests.test_account_export import _seed_export_rows
+
+    _seed_export_rows(db_session, request_context)
+    email = request_context.user.email
+    db_session.add(BetaInvite(email=email, status="accepted"))
+    db_session.commit()
+    monkeypatch.setattr(
+        manage_beta,
+        "FirebaseIdentityVerifier",
+        lambda: type("NoFirebase", (), {"revoke_refresh_tokens": lambda self, uid: None})(),
+    )
+    cli.revoke(email)
+    assert request_context.user.disabled_at is not None
+
+    written = cli.export_account(email, tmp_path)
+
+    assert {path.suffix for path in written} == {".json", ".zip"}
+    [json_path] = [path for path in written if path.suffix == ".json"]
+    [zip_path] = [path for path in written if path.suffix == ".zip"]
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    assert payload["account"]["email"] == email
+    assert payload["transactions"][0]["ticker"] == "MSFT"
+    assert "TOP-SECRET" not in json_path.read_text(encoding="utf-8")
+    assert "portfolios.csv" in zipfile.ZipFile(zip_path).namelist()
+    audit = db_session.scalar(
+        select(AuditLog).where(AuditLog.action == "account.data.exported")
+    )
+    assert audit.event_metadata["via"] == "operator"
+    # Exporting changes nothing about the block.
+    assert request_context.user.disabled_at is not None
+
+
+def test_export_for_an_unknown_account_stops_without_writing(cli, tmp_path):
+    with pytest.raises(SystemExit):
+        cli.export_account("nobody@example.com", tmp_path)
+
+    assert list(tmp_path.iterdir()) == []

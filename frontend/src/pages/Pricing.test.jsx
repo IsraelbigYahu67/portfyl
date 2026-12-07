@@ -24,6 +24,7 @@ vi.mock("../api", () => ({
   fetchBillingStatus: vi.fn(),
   fetchDowngradePreview: vi.fn(),
   fetchTestPlan: vi.fn(),
+  fetchWithdrawalPreview: vi.fn(),
   openBillingPortal: vi.fn(),
   startCheckout: vi.fn(),
   updateTestPlan: vi.fn(),

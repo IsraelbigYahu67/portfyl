@@ -5,6 +5,7 @@ import {
   fetchDowngradePreview,
   setActivePortfolioId,
   startCheckout,
+  fetchWithdrawalPreview,
   withdrawFromContract,
 } from "./api";
 
@@ -16,7 +17,7 @@ afterEach(() => {
 describe("billing calls", () => {
   it("never injects portfolio_id into the new billing routes", async () => {
     setActivePortfolioId("11111111-1111-4111-8111-111111111111");
-    for (const url of ["/billing/withdraw", "/billing/cancel", "/billing/downgrade-preview"]) {
+    for (const url of ["/billing/withdraw", "/billing/cancel", "/billing/downgrade-preview", "/billing/withdrawal-preview"]) {
       const config = await applyRequestInterceptors({ method: "post", url, params: {} });
       expect(config.params.portfolio_id).toBeUndefined();
     }
@@ -43,6 +44,13 @@ describe("billing calls", () => {
     expect(post).toHaveBeenLastCalledWith("/billing/checkout", { plan: "pro", accept_immediate_start: false, lang: "en" });
     await startCheckout("pro", "en", "yes");
     expect(post).toHaveBeenLastCalledWith("/billing/checkout", { plan: "pro", accept_immediate_start: false, lang: "en" });
+  });
+
+  it("fetchWithdrawalPreview reads the amounts from the server", async () => {
+    const get = vi.spyOn(api, "get").mockResolvedValue({ data: { refund_cents: 850, retained_cents: 149 } });
+
+    await expect(fetchWithdrawalPreview()).resolves.toEqual({ refund_cents: 850, retained_cents: 149 });
+    expect(get).toHaveBeenCalledWith("/billing/withdrawal-preview");
   });
 
   it("withdrawFromContract posts the language and returns the body", async () => {

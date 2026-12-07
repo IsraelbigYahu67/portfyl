@@ -24,6 +24,8 @@ import { BILLING_STATUS_KEY, billingStatusQuery } from "../lib/billingStatusQuer
 import { formatMoney, formatLocalDateTime } from "../lib/format";
 import AnalyticsPreferences from "../analytics/AnalyticsPreferences";
 import AuthMethodDivider from "./auth/AuthMethodDivider";
+import WithdrawalAmounts from "./billing/WithdrawalAmounts";
+import { previewReady, useWithdrawalPreview } from "./billing/useWithdrawalPreview";
 import { PasswordField } from "./auth/FormField";
 
 
@@ -161,6 +163,11 @@ export default function DataPrivacySettings() {
   // The server decides, by its own clock, whether the 14 days after the first
   // paid order are still running. Anything but a literal true counts as closed.
   const withdrawalOpen = hasLiveSubscription && subscription.withdrawal_open === true;
+  // Inside the 14 days deleting is a withdrawal: the refunded and the retained
+  // amount (from the server, same function as the refund) must be on screen
+  // before the person can go on.
+  const preview = useWithdrawalPreview(dialogOpen && withdrawalOpen);
+  const amountsBlocked = withdrawalOpen && !previewReady(preview);
 
   // The variable is the format: "json" (complete record) or "csv" (ZIP for spreadsheets).
   const exportMutation = useMutation({
@@ -265,8 +272,10 @@ export default function DataPrivacySettings() {
   if (!currentWorkspace) return null;
 
   const confirmationMatches = confirmation === currentWorkspace.name;
-  const canDelete = confirmationMatches && password.length > 0 && !deleteMutation.isPending;
-  const canDeleteWithGoogle = confirmationMatches && !deleteMutation.isPending;
+  // Promised a withdrawal: the amounts must be on screen at the final step too.
+  const amountsPending = consent.refund && !previewReady(preview);
+  const canDelete = confirmationMatches && password.length > 0 && !deleteMutation.isPending && !amountsPending;
+  const canDeleteWithGoogle = confirmationMatches && !deleteMutation.isPending && !amountsPending;
   const pendingMethod = deleteMutation.isPending ? deleteMutation.variables : null;
   const errorAlert = error && (
     <div className="flex items-start gap-2 text-sm text-loss bg-loss/10 border border-loss/30 rounded-lg px-4 py-3" role="alert">
@@ -460,7 +469,10 @@ export default function DataPrivacySettings() {
                 </ul>
                 {withdrawalOpen && (
                   <div className="text-sm font-medium text-ink bg-brand-light border border-brand/30 rounded-lg px-4 py-3" role="note">
-                    {t("You ordered this subscription less than 14 days ago. Deleting the workspace counts as withdrawing from the contract: we cancel the subscription immediately and refund the full amount you paid.")}
+                    <p>{t("You ordered this subscription less than 14 days ago. Deleting the workspace withdraws you from the contract and cancels the subscription immediately.")}</p>
+                    <div className="mt-2">
+                      <WithdrawalAmounts query={preview} />
+                    </div>
                   </div>
                 )}
                 {billingPending && (
@@ -518,18 +530,19 @@ export default function DataPrivacySettings() {
                       setNotice(null);
                       setStep("confirm");
                     }}
-                    disabled={secondsLeft > 0 || billingBlocked}
+                    disabled={secondsLeft > 0 || billingBlocked || amountsBlocked}
                     className="btn-primary !bg-loss hover:!bg-loss/90 flex items-center justify-center gap-2 min-h-11 md:min-h-0 text-sm disabled:opacity-40"
                   >
                     {secondsLeft > 0
                       ? t("Continue in {seconds} s", { seconds: secondsLeft })
-                      : withdrawalOpen ? t("Delete and get a refund")
+                      : withdrawalOpen ? t("Delete and withdraw from the contract")
                         : hasLiveSubscription ? t("Delete anyway") : t("I understand, continue")}
                   </button>
                 </div>
               </>
             ) : (
               <>
+                {consent.refund && <WithdrawalAmounts query={preview} />}
                 <label className="block text-sm text-muted">
                   {t("Type {name} to confirm", { name: currentWorkspace.name })}
                   <input

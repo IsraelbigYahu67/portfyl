@@ -86,10 +86,10 @@ LOCALE = Locale(
             preheader="Ihr Abonnement ist beendet und die Zahlung wird erstattet.",
             heading="Widerruf bestätigt",
             paragraphs=(
-                "Wir haben Ihren Widerruf des Abonnementvertrags **{plan}** für **{email}** erhalten. Das Abonnement ist beendet, und wir haben den Zahlungsanbieter gebeten, alles zu erstatten, was Sie gezahlt haben.",
-                "Das Geld geht auf Ihr ursprüngliches Zahlungsmittel zurück, in der Regel innerhalb von 5 bis 10 Werktagen. Der Zahlungsanbieter sendet einen eigenen Beleg. Ihr Arbeitsbereich bleibt bestehen und wechselt zum Tarif Free; nichts wird gelöscht.",
+                "Wir haben Ihren Widerruf des Abonnementvertrags **{plan}** für **{email}** erhalten. Das Abonnement ist beendet, und wir haben den Zahlungsanbieter gebeten, den unten genannten Betrag zu erstatten, also alles, was Sie gezahlt haben, abzüglich eines anteiligen Betrags für die Zeit, in der Sie das Abonnement genutzt haben (Abschnitt 6.3 der Bedingungen).",
+                "Das Geld geht auf Ihr ursprüngliches Zahlungsmittel zurück, in der Regel innerhalb von 5 bis 10 Werktagen. Der Zahlungsanbieter sendet einen eigenen Beleg. Ihr Arbeitsbereich bleibt im Tarif Free bestehen, sofern Sie ihn nicht im Zuge des Widerrufs gelöscht haben.",
             ),
-            facts=(("Vertrag", "Portfyl {plan}"), ("Bestellt am", "{order_date}"), ("Widerruf eingegangen", "{datetime}"), ("Erstattung", "{amount}")),
+            facts=(("Vertrag", "Portfyl {plan}"), ("Bestellt am", "{order_date}"), ("Widerruf eingegangen", "{datetime}"), ("Erstattung", "{amount}"), ("Einbehalten für die Nutzungszeit", "{retained}")),
             note="Fragen dazu? Schreiben Sie an support@portfyl.com.",
             footer_reason="account",
         ),

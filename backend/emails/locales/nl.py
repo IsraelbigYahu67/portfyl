@@ -86,10 +86,10 @@ LOCALE = Locale(
             preheader="Je abonnement is stopgezet en je betaling wordt terugbetaald.",
             heading="Herroeping bevestigd",
             paragraphs=(
-                "We hebben je herroeping van het abonnementscontract **{plan}** voor **{email}** ontvangen. Het abonnement is stopgezet en we hebben de betalingsaanbieder gevraagd alles terug te betalen wat je hebt betaald.",
-                "Het geld gaat terug naar je oorspronkelijke betaalmethode, meestal binnen 5 tot 10 werkdagen. De betalingsaanbieder stuurt een eigen bewijs. Je werkruimte blijft bestaan en gaat over naar het Free-abonnement; er wordt niets verwijderd.",
+                "We hebben je herroeping van het abonnementscontract **{plan}** voor **{email}** ontvangen. Het abonnement is stopgezet en we hebben de betalingsaanbieder gevraagd het hieronder vermelde bedrag terug te betalen: alles wat je hebt betaald, min een evenredig deel voor de tijd dat je het abonnement hebt gebruikt (artikel 6.3 van de voorwaarden).",
+                "Het geld gaat terug naar je oorspronkelijke betaalmethode, meestal binnen 5 tot 10 werkdagen. De betalingsaanbieder stuurt een eigen bewijs. Je werkruimte blijft bestaan in het Free-abonnement, tenzij je die als onderdeel van de herroeping hebt verwijderd.",
             ),
-            facts=(("Overeenkomst", "Portfyl {plan}"), ("Besteld op", "{order_date}"), ("Herroeping ontvangen", "{datetime}"), ("Terugbetaling", "{amount}")),
+            facts=(("Overeenkomst", "Portfyl {plan}"), ("Besteld op", "{order_date}"), ("Herroeping ontvangen", "{datetime}"), ("Terugbetaling", "{amount}"), ("Ingehouden voor de gebruikstijd", "{retained}")),
             note="Vragen hierover? Schrijf naar support@portfyl.com.",
             footer_reason="account",
         ),

@@ -22,7 +22,7 @@ SOURCE_LANGUAGE = "en"
 
 # Placeholder names a template may use.
 PLACEHOLDERS: frozenset[str] = frozenset(
-    {"email", "date", "plan", "price", "broker", "datetime", "device", "country", "amount", "order_date"}
+    {"email", "date", "plan", "price", "broker", "datetime", "device", "country", "amount", "order_date", "retained"}
 )
 
 
@@ -168,16 +168,19 @@ ENGLISH = Locale(
             paragraphs=(
                 "We received your withdrawal from the **{plan}** subscription contract "
                 "for **{email}**. The subscription is cancelled and we asked the payment "
-                "provider to refund everything you paid.",
+                "provider to refund the amount shown below: everything you paid minus a "
+                "proportionate part for the time you used the subscription (section 6.3 "
+                "of the Terms).",
                 "The money returns to your original payment method, usually within 5 to 10 "
                 "business days. The payment provider sends its own receipt. Your workspace "
-                "stays and moves to the Free plan; nothing is deleted.",
+                "stays on the Free plan unless you deleted it as part of the withdrawal.",
             ),
             facts=(
                 ("Contract", "Portfyl {plan}"),
                 ("Ordered", "{order_date}"),
                 ("Withdrawal received", "{datetime}"),
                 ("Refund", "{amount}"),
+                ("Retained for the time used", "{retained}"),
             ),
             note="Questions about this? Write to support@portfyl.com.",
             footer_reason="account",
