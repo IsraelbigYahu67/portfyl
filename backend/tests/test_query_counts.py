@@ -273,8 +273,9 @@ def test_count_queries_counts_statements(db_session, pid, default_portfolio):
     db_session.refresh(default_portfolio)  # the commit expired it
     with count_queries(db_session) as q:
         get_transactions(db=db_session, portfolio=default_portfolio)
-    assert q.count == 1, q.describe()
-    assert "FROM transactions" in q.statements[0]
+    # the size of the whole list (X-Total-Count) plus the page itself
+    assert q.count == 2, q.describe()
+    assert all("FROM transactions" in statement for statement in q.statements)
 
 
 def test_combined_scope_query_count_does_not_grow_with_portfolios(
