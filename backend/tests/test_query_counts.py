@@ -278,6 +278,42 @@ def test_count_queries_counts_statements(db_session, pid, default_portfolio):
     assert all("FROM transactions" in statement for statement in q.statements)
 
 
+def test_combined_summary_query_count_does_not_grow_with_portfolios(
+    db_session, request_context, default_portfolio, stubbed_market
+):
+    """Combined get_summary: the cash rule used to cost 3 statements per
+    portfolio (5 for 2 portfolios, 15 for 7). Preloaded, it is flat."""
+    ws = request_context.workspace.id
+    portfolios = [default_portfolio]
+
+    def add_portfolios(n):
+        for i in range(n):
+            p = Portfolio(workspace_id=ws, name=f"P{len(portfolios) + i}")
+            db_session.add(p)
+            db_session.flush()
+            db_session.add(make_txn(
+                f"S{p.id}", "buy", 5, 50.0, date=date(2024, 1, 2),
+                portfolio_id=p.id, fx_to_czk=22.0))
+            portfolios.append(p)
+        db_session.commit()
+        for p in portfolios:  # the commit expired them; a request loads them fresh
+            db_session.refresh(p)
+
+    def run():
+        scope = PortfolioScope(tuple(portfolios), ws, True)
+        get_summary(currency="USD", db=db_session, scope=scope)
+
+    add_portfolios(1)
+    with count_queries(db_session) as small:
+        run()
+    add_portfolios(5)
+    with count_queries(db_session) as large:
+        run()
+    assert small.count == large.count, (
+        f"combined summary: {small.count} statements for 2 portfolios but "
+        f"{large.count} for 7: N+1: {large.describe()}")
+
+
 def test_combined_scope_query_count_does_not_grow_with_portfolios(
     db_session, request_context, default_portfolio, stubbed_market
 ):

@@ -1760,12 +1760,15 @@ def get_summary(
     # The rule is applied per portfolio (`broker_cash.networth_cash`) and the
     # results are added up, so a combined figure is the sum of its parts. With
     # one portfolio this is exactly that portfolio's own figure.
-    from broker_cash import networth_cash
+    from broker_cash import networth_cash, preload_cash_inputs
     by_portfolio: dict = {}
     for t in transactions:
         by_portfolio.setdefault(t.portfolio_id, []).append(t)
+    # Preloaded once for the whole scope: the rule's inputs (T212 snapshot,
+    # interest rates) cost the same number of statements for 2 or 7 portfolios.
+    inputs = preload_cash_inputs(db, scope.portfolios)
     parts = [
-        networth_cash(db, p, by_portfolio.get(p.id, []), currency)
+        networth_cash(db, p, by_portfolio.get(p.id, []), currency, inputs=inputs)
         for p in scope.portfolios
     ]
     cash_total = sum(c.amount for c in parts)
