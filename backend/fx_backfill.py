@@ -12,8 +12,11 @@ Rules:
 
 * Only rows with no usable rate (`NULL` or `0`) are touched, and only their
   `fx_to_czk`; a rate already on a row (exact from the export) is never
-  replaced. Nothing else on the row changes, so no undo snapshot or dedup key
-  is affected.
+  replaced. Nothing else on the row changes, so no dedup key is affected; an
+  import's live 24-hour undo point is re-based onto the filled data
+  (`import_undo.undo_points_at_rest` / `rebase_undo_after`) so the undo stays
+  available, and the fill takes the workspace ledger lock like every other
+  ledger write.
 * One lookup per `(currency, date)` pair, at most `PORTFYL_FX_BACKFILL_MAX_PAIRS`
   (default 200) pairs per workspace and pass; the lookup is bounded by the
   pass's shared deadline (`PORTFYL_FX_BACKFILL_BUDGET_SECONDS`, default 60 s for
@@ -38,6 +41,8 @@ from sqlalchemy.orm import Session
 import fx
 import money
 from cache import BoundedTTLCache
+from import_undo import rebase_undo_after, undo_points_at_rest
+from ledger_mutation import acquire_workspace_ledger_lock
 from models import Transaction
 
 logger = logging.getLogger("portfyl.fx_backfill")
@@ -130,17 +135,33 @@ def fill_missing_rates(
         if not wanted or remaining <= 0:
             return result
 
-        rates = fx.fetch_fx_bounded(wanted, budget_seconds=remaining)
+        failures: list[str] = []
+        rates = fx.fetch_fx_bounded(wanted, budget_seconds=remaining, failures=failures)
         result["pairs"] = len(wanted)
+        if failures:
+            return result  # Yahoo did not answer: nothing is known, try again next pass
 
-        _set_job_workspace_context(db, workspace_id)
-        filled = 0
+        resolved: list[tuple[str, date, float]] = []
         for currency, day in wanted:
             normalized = fx.normalize_currency(currency)
             rate = money.lookup_fx(rates, normalized, day)
-            if not rate:
+            if rate:
+                resolved.append((currency, day, rate))
+            else:
                 _unresolved.set((normalized, day), True)
-                continue
+        if not resolved:
+            return result
+
+        _set_job_workspace_context(db, workspace_id)
+        # Same lock as import commit/undo and manual edits, so this cannot
+        # interleave with them; held until the commit below.
+        acquire_workspace_ledger_lock(db, workspace_id)
+        # The import's 24-hour undo is only offered while the data still equals
+        # what the import left. Filling a rate is not a change the user made, so
+        # an undo point that is at rest now is re-based onto the filled data.
+        at_rest = undo_points_at_rest(db, workspace_id)
+        filled = 0
+        for currency, day, rate in resolved:
             outcome = db.execute(
                 update(Transaction)
                 .where(Transaction.workspace_id == workspace_id,
@@ -151,6 +172,10 @@ def fill_missing_rates(
                 .execution_options(synchronize_session=False)
             )
             filled += outcome.rowcount or 0
+        if filled:
+            db.flush()
+            for portfolio in at_rest:
+                rebase_undo_after(db, portfolio)
         db.commit()
         result["filled_rows"] = filled
         if filled:

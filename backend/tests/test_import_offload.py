@@ -343,3 +343,66 @@ def test_the_hourly_backfill_job_runs_the_fill_for_every_workspace(db_session):
 
     assert [wid for wid, _ in seen] == ws
     assert seen[0][1] == seen[1][1]  # one shared deadline for the whole run
+
+
+# --- the fill and the import's undo point ----------------------------------------------
+
+def _import_without_rates(db, portfolio, context):
+    preview = _preview(db, portfolio, context)
+    with patch("routers.portfolio.bulk_fetch_fx", return_value={}):
+        return _commit(db, portfolio, context, preview["preview_id"])
+
+
+def test_filling_rates_keeps_the_24_hour_undo_available(db_session, default_portfolio, request_context):
+    _import_without_rates(db_session, default_portfolio, request_context)
+    assert get_import_undo_status(db=db_session, portfolio=default_portfolio)["available"] is True
+
+    rates = {("USD", date(2026, 1, 2)): 23.0, ("EUR", date(2026, 1, 3)): 24.5}
+    with patch("fx.bulk_fetch_fx", return_value=rates):
+        result = fx_backfill.fill_missing_rates(db_session, TEST_WORKSPACE_ID)
+    assert result["filled_rows"] == 2
+
+    db_session.expire_all()
+    assert get_import_undo_status(db=db_session, portfolio=default_portfolio)["available"] is True
+    from routers.portfolio import undo_import_csv
+    undone = undo_import_csv(db=db_session, portfolio=default_portfolio, context=request_context)
+    assert undone["undone"] is True
+    assert db_session.query(Transaction).count() == 0   # the import is gone, as before
+
+
+def test_filling_rates_does_not_revive_an_undo_the_user_already_lost(
+    db_session, default_portfolio, request_context,
+):
+    _import_without_rates(db_session, default_portfolio, request_context)
+    db_session.add(Transaction(
+        workspace_id=default_portfolio.workspace_id, portfolio_id=default_portfolio.id, ticker="MSFT",
+        type="buy", shares=1.0, price=1.0, currency="CZK", date=date(2026, 2, 1), fx_to_czk=1.0,
+        source="manual"))
+    db_session.commit()  # a manual edit after the import: undo is already refused
+    assert get_import_undo_status(db=db_session, portfolio=default_portfolio)["reason"] == "portfolio_changed"
+
+    with patch("fx.bulk_fetch_fx", return_value={("USD", date(2026, 1, 2)): 23.0}):
+        fx_backfill.fill_missing_rates(db_session, TEST_WORKSPACE_ID)
+
+    db_session.expire_all()
+    assert get_import_undo_status(db=db_session, portfolio=default_portfolio)["reason"] == "portfolio_changed"
+
+
+def test_a_lookup_that_did_not_answer_is_retried_next_pass_not_parked(db_session, default_portfolio):
+    _row(db_session, default_portfolio, "AAPL", "USD", date(2026, 1, 2), None)
+    db_session.commit()
+    release = threading.Event()
+
+    def stalled(pairs):
+        release.wait(5)
+        return {}
+
+    try:
+        with patch("fx.bulk_fetch_fx", side_effect=stalled):
+            fx_backfill.fill_missing_rates(db_session, TEST_WORKSPACE_ID, deadline=time.monotonic() + 0.2)
+    finally:
+        release.set()
+
+    with patch("fx.bulk_fetch_fx", return_value={("USD", date(2026, 1, 2)): 22.0}):
+        result = fx_backfill.fill_missing_rates(db_session, TEST_WORKSPACE_ID)
+    assert result["filled_rows"] == 1

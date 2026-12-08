@@ -207,6 +207,7 @@ def fetch_fx_bounded(
     *,
     fetch: Callable[[list[tuple[str, date]]], Mapping[tuple[str, date], float]] | None = None,
     budget_seconds: float | None = None,
+    failures: list[str] | None = None,
 ) -> dict[tuple[str, date], float]:
     """``bulk_fetch_fx`` that cannot hold a request longer than the budget.
 
@@ -217,6 +218,8 @@ def fetch_fx_bounded(
     lookup is not cancelled; whatever it downloads still lands in the daily
     cache, so the fill job and a retry find it there. ``fetch`` defaults to
     ``bulk_fetch_fx`` (injectable so callers keep their own patch point).
+    A caller that must tell "Yahoo had nothing" from "Yahoo did not answer"
+    passes a list; ``"timeout"`` or ``"error"`` is appended to it.
     """
     pairs = list(pairs)
     if not pairs:
@@ -226,9 +229,13 @@ def fetch_fx_bounded(
     try:
         return dict(future.result(timeout=budget))
     except FutureTimeoutError:
+        if failures is not None:
+            failures.append("timeout")
         logger.warning("fx lookup for %d (currency, date) pair(s) exceeded %.1f s; "
                        "rows keep an empty rate for the fill job", len(pairs), budget)
     except Exception:
+        if failures is not None:
+            failures.append("error")
         logger.warning("fx lookup for %d (currency, date) pair(s) failed; "
                        "rows keep an empty rate for the fill job", len(pairs), exc_info=True)
     return {}
