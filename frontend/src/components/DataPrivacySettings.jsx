@@ -162,7 +162,12 @@ export default function DataPrivacySettings() {
   const periodEnd = hasLiveSubscription ? longDate(subscription.current_period_end, language) : null;
   // The server decides, by its own clock, whether the 14 days after the first
   // paid order are still running. Anything but a literal true counts as closed.
-  const withdrawalOpen = hasLiveSubscription && subscription.withdrawal_open === true;
+  // An order that already ended (cancelled in the Customer Portal) still has a
+  // refund right: the server reports it in `withdrawal_window` with
+  // `subscription_live: false`, and the deletion refunds it like a live one.
+  const orderWindow = billingFailed ? undefined : billingQuery.data?.withdrawal_window;
+  const endedOrderOpen = !hasLiveSubscription && orderWindow?.open === true && orderWindow.subscription_live === false;
+  const withdrawalOpen = (hasLiveSubscription && subscription.withdrawal_open === true) || endedOrderOpen;
   // Inside the 14 days deleting is a withdrawal: the refunded amount (from the
   // server, same function as the refund) must be on screen
   // before the person can go on.
@@ -469,7 +474,11 @@ export default function DataPrivacySettings() {
                 </ul>
                 {withdrawalOpen && (
                   <div className="text-sm font-medium text-ink bg-brand-light border border-brand/30 rounded-lg px-4 py-3" role="note">
-                    <p>{t("You ordered this subscription less than 14 days ago. Deleting the workspace withdraws you from the contract and cancels the subscription immediately.")}</p>
+                    <p>
+                      {endedOrderOpen
+                        ? t("You ordered this subscription less than 14 days ago. Deleting the workspace withdraws you from the contract.")
+                        : t("You ordered this subscription less than 14 days ago. Deleting the workspace withdraws you from the contract and cancels the subscription immediately.")}
+                    </p>
                     <div className="mt-2">
                       <WithdrawalAmounts query={preview} />
                     </div>
