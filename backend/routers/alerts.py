@@ -25,6 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 import market_data
+import money
 from database import get_db
 from entitlements import (
     EffectiveEntitlements,
@@ -163,7 +164,7 @@ async def run_check(
             continue
         a.status = "triggered"
         a.last_triggered_at = datetime.utcnow()
-        a.triggered_price = round(price, 4)
+        a.triggered_price = money.round_price(price)
         fired.append(_serialize(a, price))
 
     db.commit()

@@ -149,6 +149,33 @@ def native_cash_to_czk(native_amount: float, fx_to_czk: float) -> float:
     return round_money(native_amount * fx_to_czk)
 
 
+def to_czk(amount: float, fx_to_czk: float | None) -> float | None:
+    """`amount x fx_to_czk`, or None when the rate is unknown, so a caller can
+    flag the data gap instead of emitting a wrong total. A rate of 0.0 is a
+    rate (the result is 0.0): only None means unknown."""
+    if fx_to_czk is None:
+        return None
+    return amount * fx_to_czk
+
+
+def convert_via_czk(amount: float, src_to_czk: float, display_to_czk: float) -> float:
+    """`amount` of one currency in another, pivoting through CZK:
+    `amount x src->CZK / display->CZK`. The operation order is part of the
+    rule (float arithmetic is not associative); `cross_rate` is the same pivot
+    as a factor for callers that convert many amounts with one pair."""
+    return amount * src_to_czk / display_to_czk
+
+
+# --- cash interest -------------------------------------------------------------------
+
+INTEREST_DAY_COUNT = 365.0  # actual/365, straight line (no compounding)
+
+
+def interest_for_days(balance: float, annual_rate: float, days: int) -> float:
+    """Straight-line interest on `balance` for `days` at `annual_rate` (a
+    fraction: 0.05 = 5 %), actual/365. Unrounded; the accrual total is rounded
+    to cents once with `round_money`."""
+    return balance * annual_rate * days / INTEREST_DAY_COUNT
 
 
 # --- broker export conventions ---------------------------------------------------

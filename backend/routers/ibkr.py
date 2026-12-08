@@ -9,6 +9,7 @@ import httpx
 import xml.etree.ElementTree as ET
 import os
 
+import money
 from audit import record_audit_event
 from database import get_db, release_connection, release_request_connections
 from entitlements import (
@@ -278,8 +279,8 @@ def _pair_trades(trades: list[dict]) -> list[dict]:
                 "status": "closed",
                 "multiplier": multiplier,
                 "currency": open_trade["currency"],
-                "pnl": round(pnl, 2),
-                "commission": round(commission, 2),
+                "pnl": money.round_money(pnl),
+                "commission": money.round_money(commission),
             })
 
     return paired

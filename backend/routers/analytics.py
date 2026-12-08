@@ -362,9 +362,7 @@ def _build_lot_queue(transactions: list) -> dict[str, list[dict]]:
 def _to_czk(amount: float, fx: float | None) -> float | None:
     """Return the amount in CZK, or None if FX is unknown so callers can flag
     the data gap rather than silently emitting wrong totals."""
-    if fx is None:
-        return None
-    return amount * fx
+    return money.to_czk(amount, fx)
 
 
 def _add_years(d: date, years: int) -> date:
@@ -577,7 +575,7 @@ def tax_report(
         if paid_ccy == "CZK":
             div_czk_by_ticker[t.ticker] += paid_amount
         elif paid_ccy == (t.currency or "USD").upper() and t.fx_to_czk is not None:
-            div_czk_by_ticker[t.ticker] += paid_amount * t.fx_to_czk
+            div_czk_by_ticker[t.ticker] += money.to_czk(paid_amount, t.fx_to_czk)
         else:
             div_fx_complete = False
 

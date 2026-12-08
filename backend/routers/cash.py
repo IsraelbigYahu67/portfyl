@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, model_serializer
 from sqlalchemy.orm import Session
 
+import money
 from database import get_db, release_connection
 from entitlements import enforce_capacity_locked, require_capacity
 from models import Portfolio, Transaction, CashInterestRate
@@ -281,7 +282,7 @@ def get_history(currency: str = "USD", db: Session = Depends(get_db), scope: Por
                 carried[i] = s[positions[i]][1]
                 positions[i] += 1
             total += carried[i]
-        series.append({"date": d.isoformat(), "balance": round(total, 2)})
+        series.append({"date": d.isoformat(), "balance": money.round_money(total)})
     return {"currency": disp, "series": series}
 
 
@@ -296,8 +297,8 @@ class _CashFigures:
 
     def by_currency(self) -> dict:
         return {
-            ccy: {"balance": round(self.balances.get(ccy, 0.0), 2),
-                  "accrued": round(self.accrued.get(ccy, 0.0), 2)}
+            ccy: {"balance": money.round_money(self.balances.get(ccy, 0.0)),
+                  "accrued": money.round_money(self.accrued.get(ccy, 0.0))}
             for ccy in set(self.balances) | set(self.accrued)
         }
 
@@ -324,8 +325,8 @@ def get_balance(currency: str = "USD", db: Session = Depends(get_db), scope: Por
     if not scope.is_combined:
         only = figures[scope.portfolios[0].id]
         # Blended totals convert into the display currency; by_currency stays native.
-        return {"by_currency": only.by_currency(), "total": round(only.total, 2),
-                "total_accrued": round(only.total_accrued, 2), "currency": disp}
+        return {"by_currency": only.by_currency(), "total": money.round_money(only.total),
+                "total_accrued": money.round_money(only.total_accrued), "currency": disp}
 
     # Combined: every portfolio on its own, then added up. A Trading 212
     # portfolio's main figure is the broker snapshot ("broker"); any other
@@ -346,20 +347,20 @@ def get_balance(currency: str = "USD", db: Session = Depends(get_db), scope: Por
         portfolios.append({
             "portfolio": _ref_dict(p),
             "source": "broker" if broker is not None else "ledger",
-            "main_amount": round(main_amount, 2),
-            "total": round(f.total, 2),
-            "total_accrued": round(f.total_accrued, 2),
+            "main_amount": money.round_money(main_amount),
+            "total": money.round_money(f.total),
+            "total_accrued": money.round_money(f.total_accrued),
             "by_currency": f.by_currency(),
         })
     return {
         "by_currency": {
-            ccy: {"balance": round(balances.get(ccy, 0.0), 2), "accrued": round(accrued.get(ccy, 0.0), 2)}
+            ccy: {"balance": money.round_money(balances.get(ccy, 0.0)), "accrued": money.round_money(accrued.get(ccy, 0.0))}
             for ccy in set(balances) | set(accrued)
         },
-        "total": round(sum(f.total for f in figures.values()), 2),
-        "total_accrued": round(sum(f.total_accrued for f in figures.values()), 2),
+        "total": money.round_money(sum(f.total for f in figures.values())),
+        "total_accrued": money.round_money(sum(f.total_accrued for f in figures.values())),
         "currency": disp,
-        "main_total": round(main_total, 2),
+        "main_total": money.round_money(main_total),
         "portfolios": portfolios,
     }
 
@@ -430,7 +431,7 @@ def get_reconciliation(
         # page's "Recorded balance" MetricCard already shows) -- NOT folded with
         # accrued interest, so this page never shows two disagreeing "recorded"
         # numbers under near-identical labels.
-        ledger_amount = round(cash_total_from_transactions(rows, disp), 2)
+        ledger_amount = money.round_money(cash_total_from_transactions(rows, disp))
 
         broker = current_t212_cash(db, portfolio, disp)
         if broker is None:
@@ -441,7 +442,7 @@ def get_reconciliation(
                 status="unavailable",
             )
 
-        broker_amount = round(broker.amount, 2)
+        broker_amount = money.round_money(broker.amount)
         if not has_external_cashflows(rows):
             # A broker-only sync (orders/dividends, no deposit/withdrawal rows)
             # produces a large negative ledger_amount from trade cash-outflows
@@ -458,7 +459,7 @@ def get_reconciliation(
                 status="no_ledger_history",
             )
 
-        difference = round(broker_amount - ledger_amount, 2)
+        difference = money.round_money(broker_amount - ledger_amount)
         status = "matched" if abs(difference) <= CASH_RECONCILIATION_TOLERANCE else "different"
         return CashReconciliationScoped(
             currency=disp,
@@ -481,10 +482,10 @@ def get_reconciliation(
         if broker is None:
             continue
         rows = txns[portfolio.id]
-        broker_amount = round(broker.amount, 2)
+        broker_amount = money.round_money(broker.amount)
         if has_external_cashflows(rows):
-            ledger_amount = round(cash_total_from_transactions(rows, disp), 2)
-            difference = round(broker_amount - ledger_amount, 2)
+            ledger_amount = money.round_money(cash_total_from_transactions(rows, disp))
+            difference = money.round_money(broker_amount - ledger_amount)
             status = "matched" if abs(difference) <= CASH_RECONCILIATION_TOLERANCE else "different"
         else:
             ledger_amount, difference, status = 0.0, None, "no_ledger_history"
@@ -509,10 +510,10 @@ def get_reconciliation(
     differences = [e.difference for e in entries if e.difference is not None]
     return CashReconciliationScoped(
         currency=disp,
-        broker_amount=round(sum(e.broker_amount for e in entries), 2),
+        broker_amount=money.round_money(sum(e.broker_amount for e in entries)),
         broker_currency=disp,
-        ledger_amount=round(sum(e.ledger_amount for e in entries), 2),
-        difference=round(sum(differences), 2) if differences else None,
+        ledger_amount=money.round_money(sum(e.ledger_amount for e in entries)),
+        difference=money.round_money(sum(differences)) if differences else None,
         tolerance=CASH_RECONCILIATION_TOLERANCE,
         status=status,
         portfolios=entries,

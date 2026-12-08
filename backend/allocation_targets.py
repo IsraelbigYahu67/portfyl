@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Iterable
 
+import money
+
 TARGET_SUM_TOLERANCE = Decimal("0.01")
 HUNDRED = Decimal("100")
 MAX_TARGETS = 200
@@ -105,9 +107,9 @@ def compute_drift(holdings: list[dict], targets: list[TargetSpec]) -> dict:
             "target_pct": target_pct,
             "current_pct": round(current, 2),
             "drift_pct": round(current - target_pct, 2),
-            "market_value": round(value, 2),
+            "market_value": money.round_money(value),
             "value_to_target": (
-                round(total_value * target_pct / 100 - value, 2) if total_value > 0 else None
+                money.round_money(total_value * target_pct / 100 - value) if total_value > 0 else None
             ),
         })
         targeted.add(target.ticker)
@@ -132,7 +134,7 @@ def compute_drift(holdings: list[dict], targets: list[TargetSpec]) -> dict:
             "target_pct": None,
             "current_pct": round(weight(value), 2),
             "drift_pct": None,
-            "market_value": round(value, 2),
+            "market_value": money.round_money(value),
             "value_to_target": None,
         })
 
@@ -145,7 +147,7 @@ def compute_drift(holdings: list[dict], targets: list[TargetSpec]) -> dict:
     if missing:
         warnings.append("missing_prices")
     return {
-        "total_value": round(total_value, 2),
+        "total_value": money.round_money(total_value),
         "target_total_pct": float(total),
         "is_complete": complete,
         "unassigned_pct": round(unassigned_pct, 2),
