@@ -1647,3 +1647,351 @@ def test_a_trace_without_an_amount_still_reports_refunded(db_session, request_co
 
     assert result.refund.refunded is True
     assert result.refund.amount_cents is None
+
+
+# -- an order that already ended inside the window (cancelled in the portal) --
+
+
+def _add_ended_order(db, context, *, status="canceled", created_at=IN_WINDOW, **values):
+    """A paid subscription the customer cancelled in the Customer Portal: the
+    webhook has projected it as ended, so there is no live row."""
+    return _add_subscription(
+        db, context, status=status, created_at=created_at,
+        ended_at=values.pop("ended_at", NOW - timedelta(days=1)), **values,
+    )
+
+
+def _completed_audits(db, context):
+    from models import AuditLog
+
+    return list(db.scalars(select(AuditLog).where(
+        AuditLog.workspace_id == context.workspace.id,
+        AuditLog.action == "billing.withdrawal.completed",
+    )))
+
+
+def test_ended_subscription_inside_the_window_is_refunded_on_deletion(
+    db_session, request_context,
+):
+    _add_ended_order(db_session, request_context, stripe_subscription_id="sub_ended")
+    workspace_id = request_context.workspace.id
+    stripe = RefundStripe()
+
+    result = _delete_with_stripe(
+        db_session, request_context, stripe, cancel=False, refund_expected=True,
+    )
+    db_session.commit()
+
+    # Refunded in full; nothing to cancel, Stripe already ended it.
+    assert [event[0] for event in stripe.events] == ["list", "refund"]
+    assert stripe.events[0] == ("list", "sub_ended")
+    assert stripe.cancelled == []
+    assert result.refund.refunded is True
+    assert result.refund.amount_cents == 599
+    assert result.refund.currency == "eur"
+    assert db_session.get(Workspace, workspace_id) is None
+
+
+def test_ended_subscription_without_consent_or_refund_expectation_is_409(
+    db_session, request_context,
+):
+    # The refund right must be shown to the customer, never waived silently.
+    _add_ended_order(db_session, request_context)
+    stripe = RefundStripe()
+    calls = []
+
+    with pytest.raises(RequestContextError) as exc_info:
+        _delete_with_stripe(
+            db_session, request_context, stripe, cancel=False, factory_calls=calls,
+        )
+
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.code == "active_subscription"
+    assert stripe.events == [] and calls == []
+    assert db_session.get(Workspace, request_context.workspace.id) is not None
+
+
+def test_ended_subscription_with_consent_only_is_refunded_too(db_session, request_context):
+    _add_ended_order(db_session, request_context)
+    stripe = RefundStripe()
+
+    result = _delete_with_stripe(db_session, request_context, stripe, cancel=True)
+
+    assert [event[0] for event in stripe.events] == ["list", "refund"]
+    assert result.refund.refunded is True
+
+
+def test_cancel_at_period_end_inside_the_window_is_refunded_with_refund_expected(
+    db_session, request_context,
+):
+    # Cancelled in the portal but still running until the period end: it is
+    # still the live row, so it is refunded AND cancelled.
+    _add_subscription(
+        db_session, request_context, created_at=IN_WINDOW, cancel_at_period_end=True,
+    )
+    stripe = RefundStripe()
+
+    result = _delete_with_stripe(
+        db_session, request_context, stripe, cancel=True, refund_expected=True,
+    )
+
+    assert [event[0] for event in stripe.events] == ["list", "refund", "cancel"]
+    assert result.refund.refunded is True
+
+
+def test_ended_but_not_canceled_status_is_cancelled_after_the_refund(
+    db_session, request_context,
+):
+    # `unpaid` is an ended status in billing_sync but not "canceled" in Stripe:
+    # it is cancelled like the withdraw endpoint does.
+    _add_ended_order(db_session, request_context, status="unpaid", stripe_subscription_id="sub_u")
+    stripe = RefundStripe()
+
+    _delete_with_stripe(db_session, request_context, stripe, cancel=False, refund_expected=True)
+
+    assert [event[0] for event in stripe.events] == ["list", "refund", "cancel"]
+    assert stripe.cancelled == ["sub_u"]
+
+
+def test_deletion_after_a_completed_withdrawal_does_not_refund_again(
+    db_session, request_context,
+):
+    from audit import record_audit_event
+
+    _add_ended_order(db_session, request_context, stripe_subscription_id="sub_done")
+    record_audit_event(
+        db_session,
+        actor_user_id=request_context.user.id,
+        workspace_id=request_context.workspace.id,
+        action="billing.withdrawal.completed",
+        metadata={"subscription_id": "sub_done", "refunded": True, "amount_cents": 599},
+    )
+    db_session.commit()
+    workspace_id = request_context.workspace.id
+    stripe = RefundStripe()
+    calls = []
+
+    result = _delete_with_stripe(
+        db_session, request_context, stripe, cancel=False, factory_calls=calls,
+    )
+    db_session.commit()
+
+    assert stripe.events == [] and calls == []
+    assert result.refund.refunded is False
+    assert db_session.get(Workspace, workspace_id) is None
+
+
+def test_deletion_after_a_completed_withdrawal_with_refund_expected_is_409(
+    db_session, request_context,
+):
+    from audit import record_audit_event
+
+    _add_ended_order(db_session, request_context, stripe_subscription_id="sub_done")
+    record_audit_event(
+        db_session,
+        actor_user_id=request_context.user.id,
+        workspace_id=request_context.workspace.id,
+        action="billing.withdrawal.completed",
+        metadata={"subscription_id": "sub_done"},
+    )
+    db_session.commit()
+    stripe = RefundStripe()
+
+    with pytest.raises(RequestContextError) as exc_info:
+        _delete_with_stripe(
+            db_session, request_context, stripe, cancel=False, refund_expected=True,
+        )
+
+    assert exc_info.value.code == "withdrawal_window_changed"
+    assert stripe.events == []
+    assert db_session.get(Workspace, request_context.workspace.id) is not None
+
+
+def test_ended_subscription_after_the_window_is_not_refunded(db_session, request_context):
+    _add_ended_order(db_session, request_context, created_at=NOW - timedelta(days=30))
+    workspace_id = request_context.workspace.id
+    stripe = RefundStripe()
+    calls = []
+
+    result = _delete_with_stripe(
+        db_session, request_context, stripe, cancel=False, factory_calls=calls,
+    )
+    db_session.commit()
+
+    assert stripe.events == [] and calls == []
+    assert result.refund.refunded is False
+    assert db_session.get(Workspace, workspace_id) is None
+
+
+def test_ended_subscription_after_the_window_with_refund_expected_is_409(
+    db_session, request_context,
+):
+    _add_ended_order(db_session, request_context, created_at=NOW - timedelta(days=30))
+    stripe = RefundStripe()
+
+    with pytest.raises(RequestContextError) as exc_info:
+        _delete_with_stripe(
+            db_session, request_context, stripe, cancel=False, refund_expected=True,
+        )
+
+    assert exc_info.value.code == "withdrawal_window_changed"
+    assert stripe.events == []
+
+
+def test_ended_subscription_tolerance_follows_the_live_rule(db_session, request_context):
+    _add_ended_order(db_session, request_context, created_at=WINDOW_ORDER)
+    stripe = RefundStripe()
+
+    result = _delete_with_stripe(
+        db_session, request_context, stripe, cancel=False, refund_expected=True,
+        now=WINDOW_END + timedelta(minutes=10),
+    )
+
+    assert result.refund.refunded is True
+
+
+def test_ended_subscription_tolerance_ends_at_fifteen_minutes_and_needs_the_flag(
+    db_session, request_context,
+):
+    _add_ended_order(db_session, request_context, created_at=WINDOW_ORDER)
+    stripe = RefundStripe()
+
+    with pytest.raises(RequestContextError) as exc_info:
+        _delete_with_stripe(
+            db_session, request_context, stripe, cancel=False, refund_expected=True,
+            now=WINDOW_END + timedelta(minutes=15),
+        )
+    assert exc_info.value.code == "withdrawal_window_changed"
+
+    # Without refund_expected the tolerance never applies: deleted, no refund.
+    result = _delete_with_stripe(
+        db_session, request_context, stripe, cancel=False,
+        now=WINDOW_END + timedelta(minutes=5),
+    )
+    assert stripe.events == []
+    assert result.refund.refunded is False
+
+
+def test_ended_subscription_with_nothing_paid_refunds_nothing(db_session, request_context):
+    _add_ended_order(db_session, request_context)
+    workspace_id = request_context.workspace.id
+    stripe = RefundStripe(payments=[])
+
+    result = _delete_with_stripe(
+        db_session, request_context, stripe, cancel=False, refund_expected=True,
+    )
+    db_session.commit()
+
+    assert [event[0] for event in stripe.events] == ["list"]
+    assert result.refund.refunded is False
+    assert result.refund.amount_cents is None
+    assert db_session.get(Workspace, workspace_id) is None
+
+
+def test_never_paid_workspace_leaves_stripe_untouched(db_session, request_context):
+    # Only an `incomplete` row (3DS never completed): nothing was paid.
+    _add_ended_order(
+        db_session, request_context, status="incomplete_expired",
+    )
+    stripe = RefundStripe()
+    calls = []
+
+    result = _delete_with_stripe(
+        db_session, request_context, stripe, cancel=True, factory_calls=calls,
+    )
+
+    assert stripe.events == [] and calls == []
+    assert result.refund.refunded is False
+
+
+def test_ended_order_refund_failure_aborts_and_keeps_the_workspace(db_session, request_context):
+    _add_ended_order(db_session, request_context)
+    stripe = RefundStripe(refund_error=StripeError("boom", status=500))
+
+    with pytest.raises(RequestContextError) as exc_info:
+        _delete_with_stripe(
+            db_session, request_context, stripe, cancel=False, refund_expected=True,
+        )
+
+    assert exc_info.value.code == "subscription_refund_failed"
+    assert db_session.get(Workspace, request_context.workspace.id) is not None
+    assert _completed_audits(db_session, request_context) == []
+
+
+def test_a_refunding_deletion_records_the_completed_withdrawal_like_the_endpoint(
+    db_session, request_context,
+):
+    # The erasure fails afterwards, so the workspace (and its audit trail) lives
+    # on: the event stops the withdraw button from refunding the order again.
+    _add_ended_order(db_session, request_context, stripe_subscription_id="sub_ended")
+    stripe = RefundStripe()
+
+    with pytest.raises(RuntimeError):
+        _delete_with_stripe(
+            db_session, request_context, stripe, cancel=False, refund_expected=True,
+            admin=RecordingIdentityAdmin(error=RuntimeError("firebase unavailable")),
+        )
+    db_session.rollback()
+
+    events = _completed_audits(db_session, request_context)
+    assert len(events) == 1
+    meta = events[0].event_metadata
+    assert meta["subscription_id"] == "sub_ended"
+    assert meta["refunded"] is True
+    assert meta["amount_cents"] == 599
+    assert meta["currency"] == "eur"
+    from billing_withdrawal import find_withdrawable_order
+
+    lookup = find_withdrawable_order(db_session, request_context.workspace.id, NOW)
+    assert lookup.subscription is None and lookup.refusal == "withdrawal_already_done"
+
+    # The retry does not touch Stripe and still reports the refund (trace).
+    retry = RefundStripe()
+    result = _delete_with_stripe(
+        db_session, request_context, retry, cancel=False, refund_expected=True,
+        now=NOW + timedelta(minutes=3),
+    )
+    assert retry.events == []
+    assert result.refund.refunded is True
+    assert result.refund.amount_cents == 599
+
+
+def test_a_live_subscription_deletion_records_the_completed_withdrawal_too(
+    db_session, request_context,
+):
+    _add_subscription(
+        db_session, request_context, created_at=IN_WINDOW, stripe_subscription_id="sub_l",
+    )
+    with pytest.raises(RuntimeError):
+        _delete_with_stripe(
+            db_session, request_context, RefundStripe(), cancel=True,
+            admin=RecordingIdentityAdmin(error=RuntimeError("firebase unavailable")),
+        )
+    db_session.rollback()
+
+    events = _completed_audits(db_session, request_context)
+    assert [e.event_metadata["subscription_id"] for e in events] == ["sub_l"]
+
+
+def test_a_failed_cancel_does_not_record_the_completed_withdrawal(db_session, request_context):
+    # Otherwise the retry would find "already withdrawn" and never cancel.
+    _add_subscription(db_session, request_context, created_at=IN_WINDOW)
+    stripe = RefundStripe(cancel_error=StripeError("boom", status=500))
+
+    with pytest.raises(RequestContextError) as exc_info:
+        _delete_with_stripe(db_session, request_context, stripe, cancel=True)
+
+    assert exc_info.value.code == "subscription_cancel_failed"
+    assert _completed_audits(db_session, request_context) == []
+
+
+def test_without_a_refund_no_withdrawal_is_recorded(db_session, request_context):
+    _add_subscription(db_session, request_context, stripe_subscription_id="sub_late")
+    with pytest.raises(RuntimeError):
+        _delete_with_stripe(
+            db_session, request_context, RefundStripe(), cancel=True,
+            admin=RecordingIdentityAdmin(error=RuntimeError("firebase unavailable")),
+        )
+    db_session.rollback()
+
+    assert _completed_audits(db_session, request_context) == []
