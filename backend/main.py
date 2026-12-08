@@ -230,7 +230,7 @@ app.include_router(
 app.include_router(analytics.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
 if PORTFYL_EDITION is Edition.LOCAL:
     # Imported only in the local edition so cloud never registers the owner-only
-    # Tax Report or Screener operations (and they stay absent from OpenAPI).
+    # Tax Report operation (and it stays absent from OpenAPI).
     from routers import local_features
 
     app.include_router(
@@ -291,6 +291,10 @@ if PORTFYL_EDITION is Edition.CLOUD:
     _JOB_MAX_AGES["rate_limit_cleanup"] = timedelta(hours=2)
     _JOB_MAX_AGES["account_deletion_cleanup"] = timedelta(hours=26)
     _JOB_MAX_AGES["billing_reconcile"] = timedelta(hours=26)
+    from consistency_check import consistency_check_enabled
+
+    if consistency_check_enabled():
+        _JOB_MAX_AGES["consistency_check"] = timedelta(hours=26)
 
 
 def _as_utc(value: datetime) -> datetime:

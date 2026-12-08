@@ -25,16 +25,16 @@ def test_unknown_edition_is_rejected():
         edition_from_env({"PORTFYL_EDITION": "preview"})
 
 
-def test_only_tax_report_and_screener_are_local_only():
+def test_only_tax_report_is_local_only():
     local_only = {
         key
         for key, capability in CAPABILITY_REGISTRY.items()
         if capability.classification is CapabilityClass.LOCAL_ONLY
     }
-    assert local_only == {"tax_report", "screener"}
+    assert local_only == {"tax_report"}
 
 
-@pytest.mark.parametrize("capability", ["tax_report", "screener"])
+@pytest.mark.parametrize("capability", ["tax_report"])
 def test_local_only_capabilities_are_allowed_locally_and_denied_in_cloud(capability):
     assert edition_allows(Edition.LOCAL, capability) is True
     assert edition_allows(Edition.CLOUD, capability) is False
@@ -44,9 +44,7 @@ def test_cloud_payload_does_not_advertise_local_only_capabilities():
     payload = capability_payload(Edition.CLOUD)
     assert payload["edition"] == "cloud"
     assert "tax_report" not in payload["capabilities"]
-    assert "screener" not in payload["capabilities"]
     assert "tax_report" not in payload["classifications"]
-    assert "screener" not in payload["classifications"]
     assert payload["classifications"]["alerts"] == "cloud_free"
     assert "assistant_byok" not in payload["classifications"]
     assert "assistant_hosted" not in payload["classifications"]
@@ -60,4 +58,4 @@ def test_capabilities_endpoint_reports_local_registry():
 
     assert response.status_code == 200
     assert response.json()["edition"] == "local"
-    assert {"tax_report", "screener"} <= set(response.json()["capabilities"])
+    assert "tax_report" in set(response.json()["capabilities"])

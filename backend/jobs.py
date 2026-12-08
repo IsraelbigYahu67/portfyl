@@ -96,6 +96,11 @@ RECURRING_JOB_NAMES = (
     "rate_limit_cleanup",
     "account_deletion_cleanup",
     "broker_backfill",
+    # Cloud-only jobs (Cloud Scheduler). billing_reconcile was missing here, so
+    # its endpoint ran the pass and then failed in mark_job_succeeded with
+    # "Unknown recurring job", never recording the heartbeat /health waits for.
+    "billing_reconcile",
+    "consistency_check",
 )
 
 # broker_backfill's per-tick budget: how many due BrokerSyncRuns one pass

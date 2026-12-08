@@ -320,3 +320,129 @@ def test_combined_scope_query_count_does_not_grow_with_portfolios(
         with count_queries(db_session) as q:
             run()
         _assert_flat((before[label], q.count), label)
+
+
+# --- allocation and analytics (W4 item 56, second half) --------------------------------------
+
+
+@pytest.fixture
+def stubbed_analytics():
+    """No network for the allocation and analytics endpoints: quotes, infos,
+    close panels and FX are canned."""
+    def panel(yf_tickers, start, keep_split=None):
+        index = pd.bdate_range("2024-01-02", periods=60)
+        return pd.DataFrame(
+            {t: [100.0 + (i * (k + 1)) % 7 for i in range(len(index))]
+             for k, t in enumerate(yf_tickers)},
+            index=index,
+        )
+
+    def infos(tickers):
+        return {t: {"currentPrice": 100.0, "currency": "USD", "sector": "Technology",
+                    "country": "United States", "quoteType": "EQUITY"} for t in tickers}
+
+    patches = (
+        patch("market_data.get_infos", side_effect=infos),
+        patch("routers.analytics._load_close_panel", side_effect=panel),
+        patch("routers.analytics._fx_to_usd_series", return_value={}),
+        patch("routers.portfolio._live_fx_to_czk", return_value=20.0),
+        patch("routers.portfolio._live_to_usd", return_value=1.0),
+    )
+    for p in patches:
+        p.start()
+    yield
+    for p in patches:
+        p.stop()
+
+
+def test_sector_breakdown_query_count_is_flat(db_session, pid, default_portfolio, stubbed_analytics):
+    from routers.analytics import sector_breakdown
+
+    counts = query_count_growth(
+        db_session, _grow_trades(db_session, pid),
+        lambda: sector_breakdown(currency="USD", db=db_session, scope=_scope(default_portfolio)),
+        SMALL, LARGE,
+    )
+    _assert_flat(counts, "allocation (sector breakdown)")
+
+
+def test_sector_breakdown_with_cash_query_count_is_flat(
+    db_session, pid, default_portfolio, stubbed_analytics
+):
+    """Cash rows add the Cash slice; more of them must not add statements."""
+    from routers.analytics import sector_breakdown
+
+    counts = query_count_growth(
+        db_session, _grow_trades(db_session, pid, cash=True),
+        lambda: sector_breakdown(currency="USD", db=db_session, scope=_scope(default_portfolio)),
+        SMALL, LARGE,
+    )
+    _assert_flat(counts, "allocation (cash rows)")
+
+
+def test_correlation_query_count_is_flat(db_session, pid, default_portfolio, stubbed_analytics):
+    from routers.analytics import correlation_matrix
+
+    def run():
+        result = correlation_matrix(period="1y", db=db_session, portfolio=default_portfolio)
+        assert result["tickers"], "the guard must run the real calculation, not return empty"
+
+    counts = query_count_growth(
+        db_session, _grow_trades(db_session, pid), run, SMALL, LARGE,
+    )
+    _assert_flat(counts, "analytics (correlation)")
+
+
+def test_risk_metrics_query_count_is_flat(db_session, pid, default_portfolio, stubbed_analytics):
+    from routers.analytics import risk_metrics
+
+    def run():
+        result = risk_metrics(period="all", benchmark_id=None, currency="USD",
+                              db=db_session, scope=_scope(default_portfolio))
+        assert result.get("trading_days"), "the guard must run the real calculation, not return {}"
+
+    counts = query_count_growth(
+        db_session, _grow_trades(db_session, pid), run, SMALL, LARGE,
+    )
+    _assert_flat(counts, "analytics (risk metrics)")
+
+
+def test_combined_allocation_query_count_does_not_grow_with_portfolios(
+    db_session, request_context, default_portfolio, stubbed_analytics
+):
+    """Combined view: the allocation page's statement count is the same for 2
+    portfolios as for 7 (each portfolio's cash is read in one query set, not
+    one per holding)."""
+    from routers.analytics import sector_breakdown
+
+    ws = request_context.workspace.id
+    portfolios = [default_portfolio]
+
+    def build(n):
+        for _ in range(n):
+            p = Portfolio(workspace_id=ws, name=f"A{len(portfolios)}")
+            db_session.add(p)
+            db_session.flush()
+            portfolios.append(p)
+            db_session.add_all([
+                make_txn("AAPL", portfolio_id=p.id, fx_to_czk=22.0),
+                make_txn(ticker=None, type="deposit", shares=0, price=0, amount=50,
+                         currency="USD", portfolio_id=p.id, fx_to_czk=22.0),
+            ])
+        db_session.commit()
+        for p in portfolios:
+            db_session.refresh(p)
+
+    def run():
+        scope = PortfolioScope(tuple(portfolios), ws, True)
+        result = sector_breakdown(currency="USD", db=db_session, scope=scope)
+        assert result["total_value"] > 0
+
+    build(1)
+    with count_queries(db_session) as q:
+        run()
+    small = q.count
+    build(5)
+    with count_queries(db_session) as q:
+        run()
+    _assert_flat((small, q.count), "combined allocation")
