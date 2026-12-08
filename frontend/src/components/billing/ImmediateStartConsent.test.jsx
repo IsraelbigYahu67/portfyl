@@ -29,11 +29,11 @@ describe("ImmediateStartConsent", () => {
     expect(box).toBeChecked();
   });
 
-  it("states the proportionate payment, the refund of the rest and the loss of the right", () => {
+  it("states the full refund and the loss of the right", () => {
     render(<Harness />);
 
     const label = screen.getByRole("checkbox").closest("label");
-    expect(label).toHaveTextContent("I will pay a proportionate part of the price for the time I used the subscription (Article 6.3 of the Terms), and Portfyl will refund the rest.");
+    expect(label).toHaveTextContent("Portfyl will refund the full amount I paid.");
     expect(label).toHaveTextContent("my right of withdrawal would only be lost once the service has been fully provided");
   });
 

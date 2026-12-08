@@ -86,10 +86,10 @@ LOCALE = Locale(
             preheader="Subskrypcja jest anulowana, a płatność jest zwracana.",
             heading="Odstąpienie potwierdzone",
             paragraphs=(
-                "Otrzymaliśmy Twoje odstąpienie od umowy subskrypcji **{plan}** dla **{email}**. Subskrypcja jest anulowana, a operatora płatności poprosiliśmy o zwrot kwoty wskazanej poniżej, czyli wszystkiego, co zapłaciłeś(-aś), pomniejszonego o proporcjonalną część za czas korzystania z subskrypcji (pkt 6.3 regulaminu).",
+                "Otrzymaliśmy Twoje odstąpienie od umowy subskrypcji **{plan}** dla **{email}**. Subskrypcja jest anulowana, a operatora płatności poprosiliśmy o zwrot kwoty wskazanej poniżej, czyli pełnej kwoty, którą zapłaciłeś(-aś). Niczego nie zatrzymujemy.",
                 "Pieniądze wracają na pierwotną metodę płatności, zwykle w ciągu 5-10 dni roboczych. Operator płatności wysyła własne potwierdzenie. Twoja przestrzeń robocza pozostaje w planie Free, chyba że usunąłeś(-aś) ją w ramach odstąpienia.",
             ),
-            facts=(("Umowa", "Portfyl {plan}"), ("Zamówiono", "{order_date}"), ("Odstąpienie otrzymane", "{datetime}"), ("Zwrot pieniędzy", "{amount}"), ("Zatrzymane za czas korzystania", "{retained}")),
+            facts=(("Umowa", "Portfyl {plan}"), ("Zamówiono", "{order_date}"), ("Odstąpienie otrzymane", "{datetime}"), ("Zwrot pieniędzy", "{amount}")),
             note="Pytania? Napisz na support@portfyl.com.",
             footer_reason="account",
         ),
@@ -145,20 +145,18 @@ LOCALE = Locale(
                         "anulujesz subskrypcję. Możesz też odstąpić od umowy w drodze każdego "
                         "jednoznacznego oświadczenia wysłanego na support@portfyl.com, na przykład "
                         "za pomocą poniższego wzoru formularza.",
-                        "Poprosiłeś(-aś), aby subskrypcja rozpoczęła się natychmiast. Jeśli odstąpisz od "
-                        "umowy w ciągu 14 dni, zapłacisz proporcjonalną część ceny za czas, w którym "
-                        "korzystałeś(-aś) z subskrypcji (pkt 6.3 regulaminu), a resztę zwrócimy Ci "
-                        "bez zbędnej zwłoki, najpóźniej w ciągu 14 dni od otrzymania odstąpienia, na "
-                        "pierwotną metodę płatności.",
+                        "Poprosiłeś(-aś), aby subskrypcja rozpoczęła się natychmiast. Jeśli odstąpisz od umowy "
+                        "w ciągu 14 dni, zwrócimy Ci całą zapłaconą kwotę, niczego nie zatrzymując, bez zbędnej "
+                        "zwłoki, najpóźniej w ciągu 14 dni od otrzymania odstąpienia, na pierwotną metodę "
+                        "płatności.",
                     ),
                 ),
                 EmailSection(
                     heading="Twoja prośba o natychmiastowe rozpoczęcie",
                     paragraphs=(
-                        "Przed zapłatą wyraźnie poprosiłeś(-aś), aby subskrypcja rozpoczęła się "
-                        "natychmiast, i przyjąłeś(-aś) do wiadomości, że w razie odstąpienia zapłacisz "
-                        "proporcjonalną część ceny za czas korzystania. Tę prośbę zapisaliśmy "
-                        "**{consent_datetime}** (wersja treści {consent_version}).",
+                        "Przed zapłatą wyraźnie poprosiłeś(-aś), aby subskrypcja rozpoczęła się natychmiast. "
+                        "Jeśli odstąpisz od umowy w ciągu 14 dni, zwrócimy Ci całą zapłaconą kwotę. Tę prośbę "
+                        "zapisaliśmy **{consent_datetime}** (wersja treści {consent_version}).",
                     ),
                 ),
                 EmailSection(

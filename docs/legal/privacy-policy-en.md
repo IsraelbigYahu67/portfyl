@@ -8,7 +8,7 @@
 > [zasady-ochrany-osobnich-udaju-cs.md](zasady-ochrany-osobnich-udaju-cs.md).
 
 Effective from: `[[TODO: publication date]]` \
-Text last updated: 7 December 2026 \
+Text last updated: 8 December 2026 \
 Version: 0.3 (draft)
 
 This policy explains what personal data the Portfyl service processes, why,
@@ -221,8 +221,7 @@ subscription records, sessions and security records), and so is your sign-in
 identity in Firebase. It disappears from backups no later than the period
 stated above. If you have an active subscription, deletion ends it at once;
 within the withdrawal period (14 days, conditions in Section 6.1 of the
-terms) we refund the price paid less a proportionate part for the time up to
-the withdrawal (the terms, Sections 6.3 and 8.3a), later the remaining part of
+terms) we refund the price paid in full (the terms, Sections 6.3 and 8.3a), later the remaining part of
 the period is not refunded (the terms, Sections 6 and 8.3). This does not
 affect your statutory rights in case of defective performance of a digital
 service.

@@ -38,7 +38,7 @@ from billing_config import (
 )
 from billing_notices import apply_notice_target, notify_past_due_if_needed, plan_display_name, withdrawal_notice_params
 from billing_preview import downgrade_preview
-from billing_withdrawal import checkout_consent_version, find_withdrawable_order, preview_payload, split_payments
+from billing_withdrawal import find_withdrawable_order, preview_payload, refund_payments
 from billing_sync import (
     ENTITLED_STATUSES,
     BillingDataError,
@@ -80,17 +80,14 @@ class CheckoutPayload(BaseModel):
     # s. 1824a para. 3). It does NOT remove the withdrawal right for a monthly
     # subscription: starting the service ends the right only on full
     # performance (art. 16(a)), and a monthly subscription is never fully
-    # performed inside the 14 days. On withdrawal Portfyl refunds the price
-    # paid minus the proportionate part for the time already used (art. 14(3);
-    # s. 1834; see billing_config.withdrawal_retained_cents), and the pricing
-    # page says so (POST /billing/withdraw does the refund). That part is
-    # retained only for an order whose stored consent carries the pro-rata
-    # wording (art. 14(4)(a)); an order placed under the older "full refund"
-    # wording is refunded in full. Managed Payments checkout cannot show custom
-    # text, so the consent is collected on the pricing page before
+    # performed inside the 14 days. On withdrawal Portfyl refunds the FULL
+    # price paid, whatever the time used, and the pricing page says so (POST
+    # /billing/withdraw does the refund). Managed Payments checkout cannot show
+    # custom text, so the consent is collected on the pricing page before
     # redirecting. The server rejects `false`, and the accepted consent and its
-    # wording version go into the `billing.checkout.created` audit event, which
-    # is where the withdrawal later reads the version from.
+    # wording version go into the `billing.checkout.created` audit event (the
+    # audit trail of what the customer accepted; the refund does not depend on
+    # the version).
     accept_immediate_start: bool = False
     # The app language, for e-mails sent later from a webhook. Anything is
     # accepted; unknown values fall back to English.
@@ -541,31 +538,25 @@ def withdrawal_preview(
     context: RequestContext = Depends(get_request_context),
     client: StripeClientProtocol = Depends(get_stripe_client),
 ):
-    """What a withdrawal sent right now would refund and retain, computed with
-    the same function the refund uses (``billing_withdrawal``), at the server's
-    "now". The dialogs for withdrawing and for deleting the workspace inside the
-    14 days show these two amounts and can only be confirmed after they are on
-    screen. Changes nothing. ``refund_cents`` / ``retained_cents`` are ``None``
-    when nothing was paid. The final amounts follow the moment the withdrawal
-    is sent, a few cents later at most."""
+    """What a withdrawal sent right now would refund: everything paid, computed
+    with the same function the refund uses (``billing_withdrawal``). The dialogs
+    for withdrawing and for deleting the workspace inside the 14 days show this
+    amount and can only be confirmed after it is on screen. Changes nothing.
+    ``refund_cents`` / ``paid_cents`` / ``currency`` are ``None`` when nothing
+    was paid."""
     _require_owner(context)
     now = datetime.now(timezone.utc)
     lookup = find_withdrawable_order(db, context.workspace.id, now)
     if lookup.subscription is None:
         raise HTTPException(status_code=409, detail={"code": lookup.refusal})
     subscription = lookup.subscription
-    ordered_at = lookup.ordered_at
-    consent_version = checkout_consent_version(db, context.workspace.id, ordered_at)
     subscription_id = subscription.stripe_subscription_id
     release_connection(db, commit_pending=True)
     try:
         payments = client.list_paid_payments(subscription_id)
     except StripeError as exc:
         raise _stripe_unavailable(exc) from exc
-    splits = split_payments(
-        payments, service_started_at=ordered_at, withdrawal_sent_at=now, consent_version=consent_version,
-    )
-    return {"withdrawal_open": True, **preview_payload(splits, computed_at=now)}
+    return {"withdrawal_open": True, **preview_payload(refund_payments(payments), computed_at=now)}
 
 
 @router.post("/withdraw")
@@ -580,11 +571,9 @@ def withdraw_from_contract(
 ):
     """Withdraw from the subscription contract (EU 2023/2673 "withdrawal
     function"): inside the 14 days after the order every payment is refunded
-    minus the proportionate part for the time used (nothing is retained without
-    the stored pro-rata consent) and the subscription ends now. The refund is
+    in full (nothing is kept back) and the subscription ends now. The refund is
     created in this request, not batched later. The workspace stays and falls
-    to Free. The time used runs to the moment this request arrived (``now``),
-    when the customer sent the withdrawal.
+    to Free.
 
     The function works for the whole period after a paid order that was not
     withdrawn yet, also when the customer cancelled the subscription meanwhile
@@ -618,9 +607,6 @@ def withdraw_from_contract(
     ordered_at = lookup.ordered_at
     lang = normalize_language(payload.lang)
     email = context.user.email
-    # The consent wording the customer accepted before paying decides whether
-    # the proportionate part may be retained (art. 14(4)(a)).
-    consent_version = checkout_consent_version(db, workspace_id, ordered_at)
     # Receipt of the withdrawal (s. 1830a): the exact UTC time is recorded in
     # the audit before Stripe is called. The raw contact e-mail is never
     # logged, only whether one was given.
@@ -642,11 +628,7 @@ def withdraw_from_contract(
     # The receipt must survive a failing Stripe call below.
     release_connection(db, commit_pending=True)
     try:
-        outcome = refund_all_payments(
-            client, subscription_id, now=now,
-            service_started_at=ordered_at, consent_version=consent_version,
-            withdrawal_sent_at=now,
-        )
+        outcome = refund_all_payments(client, subscription_id, now=now)
         if not already_cancelled:
             cancel_subscription_now(
                 client, subscription_id, workspace_ref=workspace_public_id, refunded=outcome.refunded,
@@ -677,8 +659,6 @@ def withdraw_from_contract(
             "subscription_id": subscription_id,
             "refunded": outcome.refunded,
             "amount_cents": outcome.amount_cents,
-            "retained_cents": outcome.retained_cents,
-            "consent_version": consent_version,
             "currency": outcome.currency,
         },
     )
@@ -689,8 +669,7 @@ def withdraw_from_contract(
     notice_params = withdrawal_notice_params(
         email=email, plan=plan_value, received_at=now, lang=lang,
         amount_cents=outcome.amount_cents, currency=outcome.currency,
-        ordered_at=ordered_at, retained_cents=outcome.retained_cents,
-        refunded=outcome.refunded,
+        ordered_at=ordered_at, refunded=outcome.refunded,
     )
     recipients = [email]
     if payload.contact_email and payload.contact_email.lower() != email.lower():
@@ -714,7 +693,6 @@ def withdraw_from_contract(
             "confirmation_sent": any(sent),
             "refunded": outcome.refunded,
             "amount_cents": outcome.amount_cents if outcome.refunded else None,
-            "retained_cents": outcome.retained_cents,
             "currency": outcome.currency,
         },
     }

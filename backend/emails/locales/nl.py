@@ -86,10 +86,10 @@ LOCALE = Locale(
             preheader="Je abonnement is stopgezet en je betaling wordt terugbetaald.",
             heading="Herroeping bevestigd",
             paragraphs=(
-                "We hebben je herroeping van het abonnementscontract **{plan}** voor **{email}** ontvangen. Het abonnement is stopgezet en we hebben de betalingsaanbieder gevraagd het hieronder vermelde bedrag terug te betalen: alles wat je hebt betaald, min een evenredig deel voor de tijd dat je het abonnement hebt gebruikt (artikel 6.3 van de voorwaarden).",
+                "We hebben je herroeping van het abonnementscontract **{plan}** voor **{email}** ontvangen. Het abonnement is stopgezet en we hebben de betalingsaanbieder gevraagd het hieronder vermelde bedrag terug te betalen: het volledige bedrag dat je hebt betaald. We houden niets in.",
                 "Het geld gaat terug naar je oorspronkelijke betaalmethode, meestal binnen 5 tot 10 werkdagen. De betalingsaanbieder stuurt een eigen bewijs. Je werkruimte blijft bestaan in het Free-abonnement, tenzij je die als onderdeel van de herroeping hebt verwijderd.",
             ),
-            facts=(("Overeenkomst", "Portfyl {plan}"), ("Besteld op", "{order_date}"), ("Herroeping ontvangen", "{datetime}"), ("Terugbetaling", "{amount}"), ("Ingehouden voor de gebruikstijd", "{retained}")),
+            facts=(("Overeenkomst", "Portfyl {plan}"), ("Besteld op", "{order_date}"), ("Herroeping ontvangen", "{datetime}"), ("Terugbetaling", "{amount}")),
             note="Vragen hierover? Schrijf naar support@portfyl.com.",
             footer_reason="account",
         ),
@@ -146,21 +146,19 @@ LOCALE = Locale(
                         "herroepingstermijn staan, ook als je het abonnement ondertussen opzegt. Je "
                         "kunt de overeenkomst ook herroepen met een ondubbelzinnige verklaring aan "
                         "support@portfyl.com, bijvoorbeeld met het modelformulier hieronder.",
-                        "Je hebt gevraagd om het abonnement direct te laten ingaan. Als je binnen de "
-                        "14 dagen herroept, betaal je een evenredig deel van de prijs voor de periode "
-                        "dat je het hebt gebruikt (art. 6.3 van de voorwaarden) en betalen wij de rest "
-                        "zonder onnodige vertraging terug op je oorspronkelijke betaalmethode, uiterlijk "
+                        "Je hebt gevraagd om het abonnement direct te laten ingaan. Als je binnen de 14 dagen "
+                        "herroept, betalen wij het volledige bedrag dat je hebt betaald terug, zonder iets in "
+                        "te houden, zonder onnodige vertraging op je oorspronkelijke betaalmethode, uiterlijk "
                         "binnen 14 dagen na ontvangst van je herroeping.",
                     ),
                 ),
                 EmailSection(
                     heading="Je verzoek om direct te starten",
                     paragraphs=(
-                        "Voordat je betaalde, heb je uitdrukkelijk gevraagd om het abonnement direct "
-                        "te laten ingaan en heb je er kennis van genomen dat je bij herroeping een "
-                        "evenredig deel van de prijs betaalt voor de periode van gebruik. We hebben "
-                        "dit verzoek vastgelegd op **{consent_datetime}** (tekstversie "
-                        "{consent_version}).",
+                        "Voordat je betaalde, heb je uitdrukkelijk gevraagd om het abonnement direct te laten "
+                        "ingaan. Als je binnen de 14 dagen herroept, betalen wij het volledige bedrag dat je "
+                        "hebt betaald terug. We hebben dit verzoek vastgelegd op **{consent_datetime}** "
+                        "(tekstversie {consent_version}).",
                     ),
                 ),
                 EmailSection(

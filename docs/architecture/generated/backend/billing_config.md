@@ -14,7 +14,7 @@ generated: true
 Cloud billing configuration (Stripe Managed Payments).
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `backend/billing_config.py` (306 lines)
+**Source:** `backend/billing_config.py` (255 lines)
 
 ## Imports
 - [[plans]]

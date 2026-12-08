@@ -9,6 +9,12 @@ rozhodne advokát).
 (plán `2026-12-07-portfyl-legal-update-2`, fáze D): telefon (P5), zpoždění dat (P7), termín
 1. 1. 2027 u tlačítka (oddíl 1, P3), stav tlačítka v kódu (P3), datum použití směrnice 2019/770.
 
+> **Pozn. 2026-12-08:** rozhodnutí vlastníka z 2026-12-07 (varianta A, poměrná část) bylo
+> následující den **nahrazeno plnou náhradou 100 % do 14 dnů** (varianta B). Tento dokument
+> zůstává jako záznam původního rozboru; zmínky o variantě A (poměrná část) a o tom, že
+> okno „slibuje celou cenu“ jako nesoulad, už neplatí. Platné znění je v `docs/legal/podminky-uzivani-cs.md` (čl. 6.3, 8.3a) a rozhodnutí je
+> zapsáno v `docs/legal/poznamky-pro-pravnika.md`.
+
 Posuzované texty (repo `main`, commit f8cd69c):
 
 - `docs/legal/podminky-uzivani-cs.md` (+ EN) – obchodní podmínky v0.2

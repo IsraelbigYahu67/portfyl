@@ -39,8 +39,8 @@ vi.mock("../auth/AuthProvider", () => ({
 
 let queryClient;
 
-// The confirming button stays disabled until the refunded and the retained
-// amount are on screen, so wait for them before using it.
+// The confirming button stays disabled until the refunded amount is
+// on screen, so wait for them before using it.
 async function confirmWithdrawalButton(dialog) {
   await within(dialog).findByText(/We refund you/);
   return within(dialog).getByRole("button", { name: "Confirm withdrawal from the contract" });
@@ -107,7 +107,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   fetchDowngradePreview.mockResolvedValue({ current_plan: "pro", target_plan: "free", lost_capabilities: [], read_only: [] });
   fetchWithdrawalPreview.mockResolvedValue({
-    withdrawal_open: true, refund_cents: 450, retained_cents: 149, paid_cents: 599,
+    withdrawal_open: true, refund_cents: 599, paid_cents: 599,
     currency: "eur", computed_at: "2026-12-05T10:00:00+00:00",
   });
   Object.defineProperty(window, "location", {
@@ -235,9 +235,9 @@ describe("withdrawing from the contract (roadmap 111)", () => {
 
     expect(await screen.findByRole("button", { name: "Withdraw from the contract here" })).toBeInTheDocument();
     expect(screen.getByText(/You can withdraw from the contract until December 15, 2026\./)).toBeInTheDocument();
-    // Pro-rata model: the full amount is not promised.
-    expect(screen.getByText(/A proportionate part of the price for the time you used the subscription is deducted from the refund/)).toBeInTheDocument();
-    expect(screen.queryByText(/get the full amount back/)).not.toBeInTheDocument();
+    // Full-refund model: inside the 14 days the whole amount paid comes back.
+    expect(screen.getByText(/If you withdraw, we refund the full amount you paid/)).toBeInTheDocument();
+    expect(screen.queryByText(/proportionate/)).not.toBeInTheDocument();
   });
 
   it("shows the card with the button at the top of the page, right below the Link notice", async () => {
@@ -327,8 +327,8 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     const dialog = await screen.findByRole("dialog", { name: "Withdraw from the contract here" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(within(dialog).getByText("Your subscription is cancelled immediately.")).toBeInTheDocument();
-    expect(within(dialog).getByText(/We refund the amount you paid minus a proportionate part for the time you have used the subscription/)).toBeInTheDocument();
-    expect(await within(dialog).findByText(/We refund you .4\.50 and keep .1\.49 for the time you used the subscription/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/We refund the full amount you paid\. The refund goes/)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/We refund you the full amount you paid: .5\.99/)).toBeInTheDocument();
     expect(within(dialog).getByText(/The workspace moves to the Free plan right away/)).toBeInTheDocument();
     expect(within(dialog).getByText("You can withdraw until December 15, 2026.")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Keep my subscription" })).toHaveFocus();
@@ -370,13 +370,13 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("keeps the confirm button disabled until the amounts are shown, and says what was retained", async () => {
+  it("keeps the confirm button disabled until the amounts are shown, and shows the refunded amount", async () => {
     let release;
     fetchWithdrawalPreview.mockReset().mockReturnValue(new Promise((resolve) => { release = resolve; }));
     fetchBillingStatus.mockResolvedValue(open());
     withdrawFromContract.mockResolvedValue({
       ...billingStatus(),
-      withdrawal: { refunded: true, amount_cents: 450, retained_cents: 149, currency: "eur", received_at: "2026-12-10T09:30:15Z" },
+      withdrawal: { refunded: true, amount_cents: 599, currency: "eur", received_at: "2026-12-10T09:30:15Z" },
     });
     render(<Pricing />);
 
@@ -385,10 +385,10 @@ describe("withdrawing from the contract (roadmap 111)", () => {
     await within(dialog).findByText(/Calculating your refund/);
     expect(within(dialog).getByRole("button", { name: "Confirm withdrawal from the contract" })).toBeDisabled();
 
-    release({ withdrawal_open: true, refund_cents: 450, retained_cents: 149, paid_cents: 599, currency: "eur", computed_at: "2026-12-05T10:00:00+00:00" });
+    release({ withdrawal_open: true, refund_cents: 599, paid_cents: 599, currency: "eur", computed_at: "2026-12-05T10:00:00+00:00" });
     fireEvent.click(await confirmWithdrawalButton(dialog));
-    expect(await within(dialog).findByText(/We kept .1\.49 for the time you used the subscription/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/refunded .*4\.50/)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/refunded .*5\.99/)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/kept/)).not.toBeInTheDocument();
   });
 
   it("cannot confirm when the amounts could not be calculated", async () => {
@@ -515,7 +515,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
       expect(within(dialog).queryByText("Your subscription is cancelled immediately.")).not.toBeInTheDocument();
       expect(within(dialog).queryByText(/moves to the Free plan right away/)).not.toBeInTheDocument();
       expect(within(dialog).getByText("Your workspace and data stay.")).toBeInTheDocument();
-      expect(within(dialog).getByText(/We refund the amount you paid minus a proportionate part/)).toBeInTheDocument();
+      expect(within(dialog).getByText(/We refund the full amount you paid\./)).toBeInTheDocument();
       expect(within(dialog).getByText("You can withdraw until December 15, 2026.")).toBeInTheDocument();
       expect(within(dialog).getByText("Pro plan, ordered on December 1, 2026")).toBeInTheDocument();
       // Nothing to keep: the first button just closes.
@@ -528,7 +528,7 @@ describe("withdrawing from the contract (roadmap 111)", () => {
       fetchBillingStatus.mockResolvedValue(ended());
       withdrawFromContract.mockResolvedValue({
         ...billingStatus(),
-        withdrawal: { refunded: true, amount_cents: 450, retained_cents: 149, currency: "eur", received_at: "2026-12-10T09:30:15Z" },
+        withdrawal: { refunded: true, amount_cents: 599, currency: "eur", received_at: "2026-12-10T09:30:15Z" },
       });
       render(<Pricing />);
 

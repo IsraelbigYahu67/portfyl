@@ -6,19 +6,28 @@ present in `main` as of 2026-12-06 (`backend/account_deletion.py`,
 production (`PORTFYL_BILLING_ENABLED` unset); whether this code is deployed is
 not recorded here. Run the test-mode checklist below before payments go live.
 
-## Policy (operator decision, 2026-11-24; revised 2026-12-07 to variant A)
+**Changed 2026-12-08.** The pro-rata rule ("variant A", decided 2026-12-07) was
+replaced the next day by a full refund. Everything below describes the full
+refund. The removed code (`billing_config.withdrawal_retained_cents`,
+`consent_allows_retention`, `PRO_RATA_CONSENT_FROM`, `retained_cents` in
+`GET /billing/withdrawal-preview`, the amount-kept lines in the dialogs and
+e-mails) is in git history only.
+
+## Policy (operator decision, 2026-11-24; pro-rata variant A 2026-12-07; replaced by a full refund 2026-12-08)
 
 - The paid subscription is a digital service. Within **14 days of the first paid
-  order** of a subscription the customer may withdraw and gets back what was
-  paid **minus a proportionate part for the time used** (Directive 2011/83
-  art. 14(3), CZ civil code s. 1834; `billing_config.withdrawal_retained_cents`).
-  Orders placed under the older consent wording (`2026-11-24`, which promised a
-  full refund) and orders without a stored immediate-start consent get **100 %**
-  back.
+  order** of a subscription the customer may withdraw (or delete the workspace)
+  and gets back **100 % of what was paid**, nothing is retained for the time
+  already used, **whatever the consent version** stored on the order. This is
+  the operator's own commitment, above the legal minimum (Directive 2011/83
+  art. 14(3) and CZ civil code s. 1834 would allow a proportionate deduction
+  where the consent conditions are met). The checkout consent text version is
+  `2026-12-08` and promises the full refund; the version is only recorded for
+  the audit trail and no longer changes the amount.
 - Deleting a workspace that has a paid subscription ends the subscription at
   once:
-  - inside the 14 days it counts as a **withdrawal**: refund what was paid
-    minus the proportionate part, cancel, erase;
+  - inside the 14 days it counts as a **withdrawal**: full refund, cancel,
+    erase;
   - after the 14 days: cancel at once, **no** refund of the rest of the period
     (the customer consented in the dialog and can instead cancel first and
     delete after the paid period ends).
@@ -68,8 +77,10 @@ subscription (the account deletion dialog uses them); the whole object is `null`
 without a live subscription. The withdrawal button on the Plans page uses the
 separate top-level `withdrawal_window` (`null` or `{open, plan, ordered_at,
 ends_at, last_day, subscription_live}`), which stays set after cancelling or
-ending the subscription until the order is withdrawn or the period is over. `consent_version` is `2026-11-24`
-(`CHECKOUT_CONSENT_VERSION`), changed with the new checkout consent text.
+ending the subscription until the order is withdrawn or the period is over. `consent_version` is `2026-12-08`
+(`CHECKOUT_CONSENT_VERSION`), changed with the new checkout consent text; it is
+recorded in the `billing.checkout.created` audit event and does not affect the
+refund amount.
 
 `POST /api/settings/account/deletion` (`account_deletion.py`). Request fields
 that matter here: `cancel_subscription` (bool, the owner's consent) and
@@ -97,9 +108,13 @@ that matter here: `cancel_subscription` (bool, the owner's consent) and
    while `now < ends_at + 15 min`, which protects a customer who opened the
    dialog in time. Without `refund_expected` there is no tolerance and nothing
    else changes.
-4. Refund = every successful payment of the subscription minus its retained
-   part (`billing_withdrawal`; `amount` is sent only when something is retained)
-   (`POST /v1/refunds` with `payment_intent`, or `charge`). Payments are found
+4. Refund = every successful payment of the subscription in full
+   (`billing_withdrawal`; `POST /v1/refunds` with `payment_intent`, or `charge`,
+   **without `amount`**, so Stripe refunds whatever is still refundable of the
+   payment, including the tax share; an earlier partial refund is therefore
+   topped up to the full amount). The same function serves the withdrawal
+   button and the account deletion; there is no splitting between a refunded
+   and a retained part. Payments are found
    with `GET /v1/invoices?subscription=&status=paid`, then
    `GET /v1/invoice_payments?invoice=&status=paid` (since API version 2025-03-31
    the invoice no longer carries `payment_intent`/`charge`; the pinned
@@ -206,9 +221,11 @@ or local instance. Record the result of each line here.
 ## Open points
 
 - The legal basis (deleting the workspace as withdrawal, refund minus the
-  proportionate part) is the
-  operator's decision; the lawyer questions live in
-  `docs/legal/poznamky-pro-pravnika.md`.
+  full refund within 14 days) is the
+  operator's decision (2026-12-08, superseding the pro-rata variant A of
+  2026-12-07); the lawyer questions live in
+  `docs/legal/poznamky-pro-pravnika.md`, including whether a full refund after
+  full or partial use fits the wording of the immediate-start consent.
 - Subscriptions the customer already ended (cancelled via the Customer Portal,
   `ended_at` set) inside the 14 days are not refunded by the deletion: there is
   no live subscription to act on. The customer can still use the "Withdraw from
@@ -221,15 +238,17 @@ or local instance. Record the result of each line here.
   whenever the status says `withdrawal_open` or a paid subscription exists.
 - **Known, accepted risk: repeated withdrawal.** A new Stripe subscription
   creates a new row and so a new 14-day window. Subscribe, delete the workspace,
-  create a new workspace, subscribe again, delete again gets a refund (minus the
-  proportionate part) each time. The trial guards (`trial_identities`, `trial_ip_marks`,
+  create a new workspace, subscribe again, delete again gets a full refund each
+  time, now with no deduction for the time used, so the risk is somewhat higher
+  than under variant A. The trial guards (`trial_identities`, `trial_ip_marks`,
   `trial_broker_marks`) only cover the free trial, not refunds. Owner decision:
   monitor refunds in the Stripe Dashboard; a cheap safeguard if it happens is a
   refund counter per HMAC of the e-mail (like the trial guards) that logs or
   alerts from the second refund, or that routes it to manual review.
 - Invoices paid only from the customer balance or credit notes are not
-  refunded by this code (no payment to refund); partial earlier refunds are
-  topped up to the full amount by the no-`amount` refund.
+  refunded by this code (no payment to refund); partial earlier refunds (for
+  example a goodwill refund by support or by Link) are topped up to the full
+  amount by the no-`amount` refund.
 - Only one page (100) of invoices and of payments is read; a subscription inside
   14 days has one or two.
 - Not built: the on-site withdrawal button (art. 11a, Directive 2023/2673; Czech

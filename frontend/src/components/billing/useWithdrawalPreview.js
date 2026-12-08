@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fetchWithdrawalPreview } from "../../api";
 
-// The amounts a withdrawal sent now would refund and retain, from the server
+// The amounts a withdrawal sent now would refund, from the server
 // (the same function the refund uses). Always fresh and never retried
 // silently: the person must see the amounts before they can confirm, and a
 // failure has to be visible rather than hidden behind a spinner.

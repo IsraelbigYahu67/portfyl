@@ -17,9 +17,8 @@ import { calendarDayText, receivedAtText, withdrawalDate } from "./withdrawalFor
 // of the Civil Code: the person's name, which contract it is (read-only) and
 // the e-mail for the confirmation, then a second, separate confirming button.
 // Confirming cancels the subscription on the spot (when it is still running)
-// and refunds what was paid minus the proportionate part for the time used; the
-// two amounts come from the server and must be on screen before the person can
-// confirm. The workspace stays and falls to Free. The dialog title is the entry
+// and refunds the full amount paid; the amount comes from the server and must
+// be on screen before the person can confirm. The workspace stays and falls to Free. The dialog title is the entry
 // button's label and the confirming button reads "Confirm withdrawal from the
 // contract" (Directive 2011/83, Art. 11a).
 //   planName, orderedAt  identify the contract (plan and order date), read-only
@@ -80,15 +79,11 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, lastDay,
       const result = await withdrawFromContract(language, { fullName, contactEmail });
       const refund = result?.withdrawal;
       const cents = refund?.amount_cents;
-      const keptCents = refund?.retained_cents;
       const currency = typeof refund?.currency === "string" && refund.currency ? refund.currency : null;
       setOutcome({
         refunded: refund?.refunded === true,
         amount: typeof cents === "number" && Number.isFinite(cents) && currency
           ? formatMoney(cents / 100, currency)
-          : null,
-        retained: typeof keptCents === "number" && Number.isFinite(keptCents) && keptCents > 0 && currency
-          ? formatMoney(keptCents / 100, currency)
           : null,
         receivedAt: receivedAtText(refund?.received_at, language),
         email: contactEmail,
@@ -166,15 +161,12 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, lastDay,
                 : t("We cancelled your subscription and refunded your payment. The money returns to your original payment method; the payment provider will e-mail you a confirmation. Your workspace stays and is now on the Free plan."))
               : t("We cancelled your subscription. Your workspace stays and is now on the Free plan.")}
           </p>
-          {outcome.retained && (
-            <p>{t("We kept {retained} for the time you used the subscription.", { retained: outcome.retained })}</p>
-          )}
         </div>
       ) : !closed && (
         <form id="withdraw-form" onSubmit={withdraw} noValidate className="space-y-4 text-sm">
           <ul className="list-disc space-y-1.5 pl-5 text-ink">
             {subscriptionLive && <li>{t("Your subscription is cancelled immediately.")}</li>}
-            <li>{t("We refund the amount you paid minus a proportionate part for the time you have used the subscription. The refund goes to your original payment method.")}</li>
+            <li>{t("We refund the full amount you paid. The refund goes to your original payment method.")}</li>
             <li>
               {subscriptionLive
                 ? t("Your workspace and data stay. The workspace moves to the Free plan right away.")

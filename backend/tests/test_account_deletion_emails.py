@@ -129,7 +129,6 @@ def test_immediate_deletion_sends_account_deleted_in_the_app_language(db_session
         "account_deleted": True,
         "refunded": False,
         "refunded_amount_cents": None,
-        "retained_cents": None,
         "currency": None,
     }
     (to, email, tag), = mailer.transport.sent
@@ -203,7 +202,6 @@ def test_no_notice_when_the_user_keeps_another_workspace(db_session, request_con
         "account_deleted": False,
         "refunded": False,
         "refunded_amount_cents": None,
-        "retained_cents": None,
         "currency": None,
     }
     assert mailer.transport.sent == []

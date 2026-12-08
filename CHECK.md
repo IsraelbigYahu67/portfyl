@@ -72,6 +72,9 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   - Políčko je na začátku **nezaškrtnuté** a tlačítko je do zaškrtnutí neaktivní.
   - Pod políčkem je věta, že od smlouvy lze odstoupit tlačítkem „Zde odstoupit od
     smlouvy“ v přehledu „Vaše předplatné“ na stránce Tarify.
+  - Text u políčka říká, že při odstoupení do 14 dnů vrátíme **celou** zaplacenou
+    cenu; **nezmiňuje** žádnou poměrnou část ani odečet za využití (pravidlo
+    od 2026-12-08).
   - V onboardingu je stejné políčko, stejný text a stejné tlačítko.
   - V dalších jazycích jsou texty přeložené; nic nezůstalo česky ani jako
     anglický klíč.
@@ -107,7 +110,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   - Přišel e-mail s potvrzením smlouvy, který obsahuje: tarif, cenu včetně DPH,
     datum a čas objednávky, automatické obnovování a jak zrušit, poučení
     o odstoupení a o tlačítku „Zde odstoupit od smlouvy“ (kde je), vzorový
-    formulář, záznam žádosti o okamžitý start (datum, čas, verze 2026-12-07)
+    formulář, záznam žádosti o okamžitý start (datum, čas, verze 2026-12-08)
     a odkaz na podmínky.
   - Audit `billing.contract_confirmation.sent` má čas **dřívější nebo stejný** jako
     první uložení aktivního předplatného.
@@ -137,7 +140,9 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Stav:**
 
 ### [ ] 2.6 První faktura pokrývá zaplacený měsíc
-- **Proč:** poměrná část se počítá z období faktury (`lines.data[].period`).
+- **Proč:** zaplacené období faktury (`lines.data[].period`) určuje, co zákazník
+  zaplatil; od 2026-12-08 se z něj už nepočítá žádná poměrná část (vrací se
+  všechno), ale kontrola potvrdí, že jde o jedinou měsíční platbu.
 - **Postup:** ve Stripe Dashboardu (test) otevři fakturu z 2.3 a v JSON zobrazení se
   podívej na `lines.data[0].period.start` a `.end`.
 - **Má vyjít:** začátek = čas objednávky, konec = o měsíc později (28–31 dní).
@@ -147,8 +152,10 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 
 ## 3. Odstoupení od smlouvy (14 dní)
 
-### [ ] 3.1 Tlačítko a poměrné vrácení peněz
-- **Proč:** čl. 11a a 14 odst. 3 směrnice 2011/83; podmínky čl. 6.2, 6.3, 8.3a.
+### [ ] 3.1 Tlačítko a plné vrácení peněz
+- **Proč:** čl. 11a směrnice 2011/83 (tlačítko); podmínky čl. 6.2, 6.3, 8.3a. Od
+  2026-12-08 se při odstoupení do 14 dnů vrací **celá** zaplacená cena, nic se
+  nezadržuje (rozhodnutí provozovatele, nahradilo poměrnou část z 2026-12-07).
 - **Postup:**
   1. Se zaplaceným předplatným z 2.3 počkej aspoň 1 hodinu.
   2. Na stránce **Tarify** v kartě „Vaše předplatné“ klikni na **„Zde odstoupit od
@@ -159,25 +166,28 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   6. Otevři e-mail.
   7. Klikni znovu na tlačítko (pokud je ještě vidět) nebo obnov stránku.
 - **Má vyjít:**
-  - Okno ukáže „vrátíme X, zadržíme Y“ dřív, než jde potvrdit. Y je zhruba 1 cent
-    za každých 43 minut u tarifu za 9,99 EUR (u 5,99 EUR asi 1 cent za 72 minut);
-    X + Y = zaplacená částka.
-  - Ve Stripe je **částečný** refund ve výši X (± pár centů podle času potvrzení).
+  - Okno ukáže „vrátíme X“ dřív, než jde potvrdit, a X je **celá zaplacená částka**
+    (u Investora 5,99 EUR, u Pro 9,99 EUR). Nikde není řeč o „zadržíme“ ani
+    o poměrné části.
+  - Ve Stripe je refund **celé** částky (bez ohledu na to, kolik hodin uplynulo
+    od objednávky).
   - Předplatné je `canceled`, pracovní prostor je na Free, data zůstala.
-  - E-mail o přijetí odstoupení obsahuje obsah odstoupení, datum a čas, vrácenou
-    a zadrženou částku.
+  - E-mail o přijetí odstoupení obsahuje obsah odstoupení, datum a čas a vrácenou
+    částku (celou); neobsahuje zadrženou částku.
   - V auditu jsou `billing.withdrawal.requested` a `billing.withdrawal.completed`
-    (s `retained_cents`).
+    (s `amount_cents` rovnou zaplacené částce a bez `retained_cents`).
   - Po odstoupení tlačítko zmizí; další pokus vrátí chybu `withdrawal_already_done`.
 - **Stav:**
 
-### [ ] 3.2 Částečný refund a DPH u Managed Payments
+### [ ] 3.2 Plný refund a DPH u Managed Payments
 - **Proč:** u Stripe Managed Payments je prodávajícím Link a odvádí DPH; nevíme
-  jistě, jak částečný refund rozdělí daň a co ukáže zákazníkovi.
+  jistě, zda refund bez zadané částky vrátí celou platbu včetně daně a co ukáže
+  zákazníkovi.
 - **Postup:** u refundu z 3.1 otevři v Dashboardu detail refundu a doklad
   (faktura / dobropis); podívej se i na e-mail, který zákazníkovi poslal Stripe/Link.
-- **Má vyjít:** zákazník dostal zpět přesně X (celkem včetně DPH) a doklad
-  o vrácení ukazuje X. Pokud Stripe vrátí jinou částku nebo jinak rozdělí daň, zapiš
+- **Má vyjít:** zákazník dostal zpět přesně zaplacenou částku (celkem včetně DPH)
+  a doklad o vrácení ukazuje stejnou částku. Pokud Stripe vrátí jinou částku nebo
+  jinak rozdělí daň, zapiš
   sem čísla a **nezapínej platby**, dokud se to nevyřeší.
 - **Stav:**
 
@@ -191,7 +201,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
      stránku.
   4. Klikni na „Zde odstoupit od smlouvy“ a odstup.
 - **Má vyjít:** po kroku 2 i 3 je tlačítko stále vidět; odstoupení projde
-  s poměrným vrácením a okamžitě zrušené předplatné se znovu neruší (jen se vrátí
+  s plným vrácením a okamžitě zrušené předplatné se znovu neruší (jen se vrátí
   peníze).
 - **Stav:**
 
@@ -208,12 +218,15 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   poslední den lhůty podle českého data.
 - **Stav:**
 
-### [ ] 3.5 Stará objednávka dostane celou cenu zpět
-- **Proč:** kdo objednal pod slibem plného vrácení (souhlas verze `2026-11-24`),
-  musí dostat všechno zpět (čl. 6 odst. 5).
+### [ ] 3.5 Verze souhlasu nemění vrácenou částku
+- **Proč:** od 2026-12-08 se vrací všechno bez ohledu na verzi souhlasu u objednávky
+  (dřívější verze `2026-11-24` a `2026-12-07` se nesmí chovat jinak než aktuální
+  `2026-12-08`). Verze se jen ukládá do auditu.
 - **Postup:** objednej; v testovací DB u posledního řádku `billing.checkout.created`
-  v `audit_logs` změň `consent_version` na `2026-11-24`; pak odstup.
-- **Má vyjít:** okno ukáže zadrženo 0; ve Stripe je refund **celé** částky.
+  v `audit_logs` změň `consent_version` na `2026-12-07` (pak zkus ještě na
+  `2026-11-24` a na prázdnou hodnotu u dalších objednávek); pak odstup.
+- **Má vyjít:** při každé verzi okno ukáže vrácení celé částky a ve Stripe je refund
+  **celé** částky.
 - **Stav:**
 
 ### [ ] 3.6 Smazání pracovního prostoru ve lhůtě
@@ -222,8 +235,8 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Postup:** nová objednávka → **Nastavení → Data a soukromí → Smazat** → projdi
   okno (odpočet 10 s) → potvrď.
 - **Má vyjít:** okno výslovně říká, že smazáním odstupuješ, a ještě před potvrzením
-  ukazuje „vrátíme X, zadržíme Y“; po smazání se ukáže vrácená i zadržená částka;
-  ve Stripe je částečný refund; e-mail o odstoupení přišel na adresu účtu, i když
+  ukazuje „vrátíme X“ (celou zaplacenou částku); po smazání se ukáže vrácená částka;
+  ve Stripe je refund celé částky; e-mail o odstoupení přišel na adresu účtu, i když
   účet už neexistuje.
 - **Stav:**
 
@@ -325,5 +338,5 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Postup:** podle `deploy/cloudrun.md`, oddíl „Stripe Managed Payments“ (ostré
   klíče, ceny, webhook, `PORTFYL_BILLING_ENABLED=1`); migrace před deployem.
 - **Má vyjít:** první skutečná objednávka (tvou kartou, nejnižší tarif) projde body
-  2.1, 2.3 a 3.1; po odstoupení dostaneš zpět zaplacenou částku minus poměrnou část.
+  2.1, 2.3 a 3.1; po odstoupení dostaneš zpět celou zaplacenou částku.
 - **Stav:**

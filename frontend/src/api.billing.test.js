@@ -47,9 +47,9 @@ describe("billing calls", () => {
   });
 
   it("fetchWithdrawalPreview reads the amounts from the server", async () => {
-    const get = vi.spyOn(api, "get").mockResolvedValue({ data: { refund_cents: 850, retained_cents: 149 } });
+    const get = vi.spyOn(api, "get").mockResolvedValue({ data: { refund_cents: 999, paid_cents: 999 } });
 
-    await expect(fetchWithdrawalPreview()).resolves.toEqual({ refund_cents: 850, retained_cents: 149 });
+    await expect(fetchWithdrawalPreview()).resolves.toEqual({ refund_cents: 999, paid_cents: 999 });
     expect(get).toHaveBeenCalledWith("/billing/withdrawal-preview");
   });
 

@@ -6,7 +6,7 @@
 > otevřené body v [poznamky-pro-pravnika.md](poznamky-pro-pravnika.md).
 
 Účinnost od: `[[DOPLNIT: datum zveřejnění]]` \
-Poslední aktualizace textu: 7. prosince 2026 \
+Poslední aktualizace textu: 8. prosince 2026 \
 Verze: 0.3 (návrh)
 
 Tyto zásady vysvětlují, jaké osobní údaje služba Portfyl zpracovává, proč,
@@ -219,8 +219,8 @@ poznámky, připojení k brokerům, záznam o přijetí podmínek, naše záznam
 předplatném, relace a bezpečnostní záznamy) i vaše přihlašovací identita ve
 Firebase. Ze záloh databáze zmizí nejpozději po uplynutí doby uvedené výše.
 Máte-li aktivní předplatné, smazáním se ihned ukončí; ve lhůtě pro odstoupení
-(14 dnů, podmínky čl. 6.1) vám vrátíme zaplacenou cenu sníženou o poměrnou část
-za dobu do odstoupení (podmínky, čl. 6.3 a 8.3a), později se zbývající část
+(14 dnů, podmínky čl. 6.1) vám vrátíme zaplacenou cenu v plné výši
+(podmínky, čl. 6.3 a 8.3a), později se zbývající část
 období nevrací (podmínky, čl. 6 a 8.3). Tím nejsou dotčena vaše zákonná práva
 při vadném plnění digitální služby.
 

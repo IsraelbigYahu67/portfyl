@@ -1210,41 +1210,30 @@ log records it as `billing.checkout.created` with `consent_version`. The
 consent does **not** waive the 14-day withdrawal right: the pricing page keeps
 a "Withdraw from contract" button (`POST /api/billing/withdraw`, EU
 2023/2673) open for 14 days after the order, which cancels the subscription,
-refunds through Stripe the price paid **minus a proportionate part for the
-time used** (variant A, Directive 2011/83 art. 14(3), terms section 6.3),
+refunds through Stripe the **full price paid** (rule of 2026-12-08, replacing
+the pro-rata "variant A" of 2026-12-07; nothing is retained for the time used,
+whatever the consent version; terms section 6.3),
 keeps the workspace on Free, audits `billing.withdrawal.requested` /
-`.completed` (with `amount_cents`, `retained_cents`, `consent_version`) and
-e-mails a confirmation (`withdrawal_confirmed`: contract, date and time, refunded
-and retained amount). Deleting the workspace inside the 14 days is the same
+`.completed` (with `amount_cents` and `consent_version`) and
+e-mails a confirmation (`withdrawal_confirmed`: contract, date and time and
+the refunded amount). Deleting the workspace inside the 14 days is the same
 withdrawal.
 
-How the retained part is computed (`billing_config.withdrawal_retained_cents`,
-one function for the refund, the dialogs' preview and the e-mail):
-`retained = paid * elapsed_s // period_s`, where `paid` is the amount of the
-Stripe invoice payment actually paid (not the list price), `period_s` is the
-real length of that invoice's service period (the subscription line's
-`period.start/end`), and `elapsed_s` runs from the start of the service to the
-moment the customer **sent** the withdrawal (the request arrival), clamped to
-the period. Floored to whole cents. The refund is created in the same request
-(`POST /v1/refunds` with `amount = paid - retained`; no `amount` when nothing is
-retained), never batched later, and the amount is part of the idempotency key.
-A retry first lists the payment's refunds (`GET /v1/refunds`) and only tops up.
-A wholly retained payment is not refunded and does not block the deletion.
+How the refund is made (`billing_withdrawal`, one function for the withdrawal
+button and the account deletion): for every paid invoice of the subscription
+the payment is refunded with `POST /v1/refunds` **without `amount`**, so Stripe
+returns whatever is still refundable of it (an earlier partial refund is topped
+up). The refund is created in the same request, never batched later. A payment
+that is already fully refunded counts as success (`charge_already_refunded`).
+The consent version (`2026-12-08`, `CHECKOUT_CONSENT_VERSION`) is read from the
+audit event `billing.checkout.created` only for the audit trail; it no longer
+changes the amount. `GET /api/billing/withdrawal-preview` returns the refund
+cents for "now" and is what the withdrawal and deletion dialogs show before they
+can be confirmed.
 
-**Nothing is retained** (full refund) when the order has no stored
-immediate-start consent in the audit event `billing.checkout.created`
-(recorded before payment), or when its `consent_version` is older than
-`2026-12-07` (the earlier wording promised a full refund, art. 14(4)(a) and
-6(5)). The version is read from that audit row (latest one not newer than the
-subscription row); there is no schema column for it. `GET
-/api/billing/withdrawal-preview` returns the refund and retained cents for
-"now" and is what the withdrawal and deletion dialogs show before they can be
-confirmed.
-
-Check in Stripe **test mode** before going live: a partial `amount` refund
-under Managed Payments (does the tax share of the retained part stay with the
-merchant of record, and does the Link receipt show the partial refund?), and
-that `lines.data[].period` of the first invoice equals the paid month.
+Check in Stripe **test mode** before going live: a refund without `amount`
+under Managed Payments (is the tax share included, and does the Link receipt
+show the full refund?). Details: `docs/operations/withdrawal-refund.md`.
 
 ### Payment readiness test-mode checklist (roadmap W6, before `PORTFYL_BILLING_ENABLED=1`)
 
@@ -1256,7 +1245,7 @@ secret) are run by the owner once and the result is written here.
 | Step | How | Result |
 | --- | --- | --- |
 | SCA on renewal (item 128) | Dashboard, test mode: Settings > Billing > Subscriptions and emails: turn on "Send emails when card payments require 3D Secure" and set Smart Retries. Subscribe with test card `4000 0025 0000 3155`, then advance the test clock past the renewal: the subscription goes `past_due`, Stripe e-mails the authentication link, Portfyl sends `payment_failed` once and shows the in-app banner. Pay the invoice: status returns to `active`, banner disappears. | not run |
-| Withdrawal refund (item 130) | Subscribe with `4242 4242 4242 4242`, press "Withdraw from the contract here" on the Plans page. Expect: a refund of the amount paid minus the proportionate part (about 1 cent per 43 minutes of a 999-cent month) in the Stripe test Dashboard, a full refund when the checkout audit row has no pro-rata consent, subscription `canceled`, workspace on Free, `billing.withdrawal.requested` and `.completed` in `audit_logs`, a `withdrawal_confirmed` e-mail with the amount. Press it again: 409 `withdrawal_already_done`. Step-by-step owner version: `CHECK.md` section 3. | not run |
+| Withdrawal refund (item 130) | Subscribe with `4242 4242 4242 4242`, press "Withdraw from the contract here" on the Plans page. Expect: a refund of the full amount paid in the Stripe test Dashboard (whatever the consent version in the checkout audit row), subscription `canceled`, workspace on Free, `billing.withdrawal.requested` and `.completed` in `audit_logs`, a `withdrawal_confirmed` e-mail with the amount. Press it again: 409 `withdrawal_already_done`. Step-by-step owner version: `CHECK.md` section 3. | not run |
 | Paused and refunded states (item 133) | Pause the subscription in the test Dashboard (Pause payment collection): `customer.subscription.paused` arrives, the workspace falls to Free; resume it: back to the paid plan. Refund a charge in the Dashboard without cancelling: nothing changes in Portfyl (only the subscription status counts); alerting on `stripe_events` failures comes from W1. | not run |
 | Cancellation reason (item 190) | Cancel from the pricing page with a reason: the subscription shows `cancel_at_period_end` and the reason appears under Stripe's cancellation details and as `billing.cancellation.requested` (code only) in `audit_logs`. | not run |
 | Dunning e-mail language | `billing_customers.notice_email` / `notice_lang` are set at checkout, cancel and withdraw. A customer whose checkout predates migration `0032_billing_notice_state` has no address, so no `payment_failed` e-mail goes out until they next use a billing action (Stripe's own e-mails still do). | n/a |

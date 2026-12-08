@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `frontend/src/components/billing/` (940 lines)
+**Source:** `frontend/src/components/billing/` (921 lines)
 
 ## Files
 - `frontend/src/components/billing/CheckoutDisclosure.jsx`

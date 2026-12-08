@@ -85,10 +85,10 @@ LOCALE = Locale(
             preheader="Tu suscripción está cancelada y tu pago se está reembolsando.",
             heading="Desistimiento confirmado",
             paragraphs=(
-                "Hemos recibido tu desistimiento del contrato de suscripción **{plan}** de **{email}**. La suscripción queda cancelada y hemos pedido al proveedor de pagos que te reembolse el importe indicado abajo, es decir, todo lo que pagaste menos una parte proporcional por el tiempo que usaste la suscripción (apartado 6.3 de las condiciones).",
+                "Hemos recibido tu desistimiento del contrato de suscripción **{plan}** de **{email}**. La suscripción queda cancelada y hemos pedido al proveedor de pagos que te reembolse el importe indicado abajo, es decir, el importe completo que pagaste. No retenemos nada.",
                 "El dinero vuelve a tu método de pago original, normalmente en un plazo de 5 a 10 días hábiles. El proveedor de pagos envía su propio recibo. Tu espacio de trabajo se mantiene en el plan Free, salvo que lo hayas eliminado como parte del desistimiento.",
             ),
-            facts=(("Contrato", "Portfyl {plan}"), ("Pedido realizado el", "{order_date}"), ("Desistimiento recibido", "{datetime}"), ("Reembolso", "{amount}"), ("Retenido por el tiempo de uso", "{retained}")),
+            facts=(("Contrato", "Portfyl {plan}"), ("Pedido realizado el", "{order_date}"), ("Desistimiento recibido", "{datetime}"), ("Reembolso", "{amount}")),
             note="¿Preguntas? Escribe a support@portfyl.com.",
             footer_reason="account",
         ),
@@ -145,20 +145,19 @@ LOCALE = Locale(
                         "También puedes desistir mediante cualquier declaración inequívoca enviada a "
                         "support@portfyl.com, por ejemplo con el modelo de formulario que figura más "
                         "abajo.",
-                        "Has pedido que la suscripción empiece de inmediato. Si desistes dentro de los "
-                        "14 días, pagarás la parte proporcional del precio correspondiente al tiempo que "
-                        "hayas usado la suscripción (apartado 6.3 de las condiciones) y te reembolsaremos "
-                        "el resto en tu método de pago original sin demora indebida y, como máximo, en "
-                        "un plazo de 14 días desde que recibamos tu desistimiento.",
+                        "Has pedido que la suscripción empiece de inmediato. Si desistes dentro de los 14 días, "
+                        "te reembolsaremos el importe completo que pagaste, sin retener nada, en tu método de "
+                        "pago original sin demora indebida y, como máximo, en un plazo de 14 días desde que "
+                        "recibamos tu desistimiento.",
                     ),
                 ),
                 EmailSection(
                     heading="Tu solicitud de inicio inmediato",
                     paragraphs=(
-                        "Antes de pagar, nos pediste expresamente que iniciáramos la suscripción de "
-                        "inmediato y tomaste nota de que, si desistes, pagas una parte proporcional del "
-                        "precio por el tiempo de uso. Registramos esta solicitud el "
-                        "**{consent_datetime}** (versión del texto {consent_version}).",
+                        "Antes de pagar, nos pediste expresamente que iniciáramos la suscripción de inmediato. "
+                        "Si desistes dentro de los 14 días, te reembolsamos el importe completo que pagaste. "
+                        "Registramos esta solicitud el **{consent_datetime}** (versión del texto "
+                        "{consent_version}).",
                     ),
                 ),
                 EmailSection(

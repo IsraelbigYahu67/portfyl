@@ -83,10 +83,10 @@ LOCALE = Locale(
             preheader="Předplatné je zrušeno a platba se vrací.",
             heading="Odstoupení potvrzeno",
             paragraphs=(
-                "Přijali jsme vaše odstoupení od smlouvy o předplatném **{plan}** pro **{email}**. Předplatné je zrušeno a poskytovatele plateb jsme požádali o vrácení částky uvedené níže, tedy všeho, co jste zaplatili, sníženého o poměrnou část za dobu, po kterou jste předplatné používali (čl. 6.3 podmínek).",
+                "Přijali jsme vaše odstoupení od smlouvy o předplatném **{plan}** pro **{email}**. Předplatné je zrušeno a poskytovatele plateb jsme požádali o vrácení částky uvedené níže, tedy celé částky, kterou jste zaplatili. Nic si nezadržujeme.",
                 "Peníze se vrátí na původní platební metodu, obvykle do 5 až 10 pracovních dnů. Poskytovatel plateb pošle vlastní doklad. Pracovní prostor zůstává na tarifu Free, pokud jste ho v rámci odstoupení nesmazali.",
             ),
-            facts=(("Smlouva", "Portfyl {plan}"), ("Objednáno", "{order_date}"), ("Odstoupení přijato", "{datetime}"), ("Vrácení peněz", "{amount}"), ("Zadrženo za dobu užívání", "{retained}")),
+            facts=(("Smlouva", "Portfyl {plan}"), ("Objednáno", "{order_date}"), ("Odstoupení přijato", "{datetime}"), ("Vrácení peněz", "{amount}")),
             note="Dotazy? Napište na support@portfyl.com.",
             footer_reason="account",
         ),
@@ -141,19 +141,17 @@ LOCALE = Locale(
                         "celou lhůtu, i když předplatné mezitím zrušíte. Odstoupit můžete také "
                         "jakýmkoli jednoznačným prohlášením zaslaným na support@portfyl.com, "
                         "například vzorovým formulářem níže.",
-                        "Požádali jste, aby předplatné začalo ihned. Odstoupíte-li do 14 dnů, "
-                        "zaplatíte poměrnou část ceny za dobu, po kterou jste předplatné používali "
-                        "(čl. 6.3 podmínek), a zbytek vám bez zbytečného odkladu, nejpozději do 14 dnů "
-                        "od obdržení odstoupení, vrátíme na původní platební metodu.",
+                        "Požádali jste, aby předplatné začalo ihned. Odstoupíte-li do 14 dnů, vrátíme vám celou "
+                        "zaplacenou částku, nic si nezadržíme, a to bez zbytečného odkladu, nejpozději do 14 "
+                        "dnů od obdržení odstoupení, na původní platební metodu.",
                     ),
                 ),
                 EmailSection(
                     heading="Vaše žádost o okamžité zahájení",
                     paragraphs=(
-                        "Před zaplacením jste nás výslovně požádali, aby předplatné začalo ihned, a "
-                        "vzali jste na vědomí, že při odstoupení zaplatíte poměrnou část ceny za "
-                        "dobu užívání. Tuto žádost jsme zaznamenali **{consent_datetime}** "
-                        "(verze znění {consent_version}).",
+                        "Před zaplacením jste nás výslovně požádali, aby předplatné začalo ihned. Odstoupíte-li "
+                        "do 14 dnů, vrátíme vám celou zaplacenou částku. Tuto žádost jsme zaznamenali "
+                        "**{consent_datetime}** (verze znění {consent_version}).",
                     ),
                 ),
                 EmailSection(

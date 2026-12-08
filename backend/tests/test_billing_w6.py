@@ -136,7 +136,7 @@ def test_withdrawal_refunds_cancels_audits_and_confirms_by_email(
     received_at = result["withdrawal"].pop("received_at")
     assert datetime.fromisoformat(received_at).utcoffset() == timedelta(0)
     assert result["withdrawal"].pop("confirmation_sent") is True
-    assert result["withdrawal"] == {"refunded": True, "amount_cents": 599, "retained_cents": 0, "currency": "eur"}
+    assert result["withdrawal"] == {"refunded": True, "amount_cents": 599, "currency": "eur"}
     assert result["subscription"] is None  # ended: the workspace is back on Free
     row = db_session.scalar(select(Subscription))
     assert row.ended_at is not None and row.status == "canceled"
@@ -234,7 +234,7 @@ def test_withdrawal_with_nothing_paid_just_cancels(db_session, request_context, 
 
     result["withdrawal"].pop("received_at")
     assert isinstance(result["withdrawal"].pop("confirmation_sent"), bool)
-    assert result["withdrawal"] == {"refunded": False, "amount_cents": None, "retained_cents": None, "currency": None}
+    assert result["withdrawal"] == {"refunded": False, "amount_cents": None, "currency": None}
     assert stripe.cancelled == ["sub_1"]
 
 

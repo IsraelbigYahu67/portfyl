@@ -5,7 +5,7 @@
 > [poznamky-pro-pravnika.md](poznamky-pro-pravnika.md).
 
 Účinnost od: `[[DOPLNIT: datum zveřejnění]]` \
-Poslední aktualizace textu: 7. prosince 2026 \
+Poslední aktualizace textu: 8. prosince 2026 \
 Verze: 0.3 (návrh)
 
 ## 1. Kdo službu provozuje
@@ -302,8 +302,8 @@ dne.
 **Souhlas s okamžitým zahájením právo neruší.** Při objednávce vás požádáme o
 výslovný souhlas, aby Služba začala ihned (placenou službu před koncem lhůty
 poskytujeme jen na vaši výslovnou žádost, § 1824a odst. 3 občanského
-zákoníku), a o potvrzení, že berete na vědomí povinnost zaplatit při
-odstoupení poměrnou část ceny (čl. 6.3). Tento souhlas právo odstoupit od
+zákoníku), a upozorníme vás, že i po zahájení služby vám při odstoupení ve lhůtě
+vrátíme celou zaplacenou cenu (čl. 6.3). Tento souhlas právo odstoupit od
 měsíčního předplatného
 **neodstraňuje**: právo by zaniklo až poskytnutím služby v plném rozsahu
 (§ 1837 písm. a) občanského zákoníku), což u předplatného na dobu neurčitou
@@ -336,17 +336,15 @@ Přijetí odstoupení vám potvrdíme e-mailem.
 6.3 **Důsledky odstoupení: vrácení ceny.** Pokud odstoupíte od této smlouvy,
 vrátíme vám bez zbytečného odkladu, nejpozději do 14 dnů ode dne, kdy
 odstoupení obdržel Provozovatel nebo Platební partner, zaplacenou cenu
-**sníženou o poměrnou část** za dobu do odstoupení (§ 1834 občanského
-zákoníku). Pokud jste požádal(a), aby poskytování služeb začalo během lhůty
-pro odstoupení od smlouvy, zaplatíte nám částku úměrnou rozsahu služeb
-poskytnutých do doby, kdy jste nás informoval(a) o odstoupení, a to v
-porovnání s celkovým rozsahem služeb za zaplacené měsíční zúčtovací období.
-Poměrná část je zaplacená cena krát podíl doby od zahájení placeného tarifu
-do okamžiku, kdy jste odstoupení odeslali, a délky zaplaceného období
-(zaokrouhleno ve váš prospěch na celé centy); výpočet s příkladem je v čl.
-8.3a písm. a). Nepožádali-li jste o okamžité zahájení, vrátíme celou cenu;
-celou cenu vrátíme i tehdy, když jsme vás před objednávkou o právu odstoupit
-řádně neinformovali. Pro vrácení použijeme stejný platební prostředek,
+v **plné výši**, a to i tehdy, když jste Službu mezitím už používal(a) a
+požádal(a) o její okamžité zahájení. Za dobu, po kterou jste placený tarif
+před odstoupením užíval(a), od vás nic nezadržíme ani nepožadujeme; vrácení
+je dobrovolně nad rámec zákonného minima, které by za splnění podmínek
+zákona dovolovalo poměrné snížení (§ 1834 občanského zákoníku). Platí to u
+každé placené objednávky bez ohledu na to, jaké znění souhlasu při ní bylo
+zobrazeno. `[[K ověření právníkem: je plné vrácení po (částečném) využití
+služby slučitelné se zněním souhlasu s okamžitým zahájením podle čl. 6.1
+(poznámky, otázka 38)?]]` Pro vrácení použijeme stejný platební prostředek,
 který jste použil(a) při platbě, pokud jste výslovně neurčil(a) jinak; v
 žádném případě vám tím nevzniknou další náklady. Odstoupením předplatné
 končí a účet se přepne na tarif Free (vaše data zůstanou, jako v čl. 4.4),
@@ -376,7 +374,7 @@ znovu poté, co předchozí předplatné skončilo, jde o novou smlouvu a lhůta
 tím nová smlouva a nová 14denní lhůta podle čl. 6.1 vám běží ode dne této
 objednávky. `[[OVĚŘIT vlastník: nová lhůta při upgradu; konzervativní znění,
 rozhodnutí vlastníka nebo advokáta čeká (poznámky, otázka 25). Pokud platí, musí
-výpočet poměrné části podle čl. 6.3 a 8.3a počítat i platbu za upgrade.]]`
+vrácení podle čl. 6.3 a 8.3a zahrnovat i platbu za upgrade.]]`
 
 `[[PRÁVNÍK: otevřené otázky (nerozhodovat bez právníka): (a) potvrdit, že
 podle podmínek Stripe Managed Payments (Link je merchant of record, ne
@@ -484,16 +482,10 @@ značky bránící opakovanému využití zkušebního období) a jak dlouho, po
 
 (a) **Do 14 dnů od objednávky** (lhůta podle čl. 6.1) se smazání pracovního
 prostoru považuje za odstoupení od smlouvy. Vrátíme vám zaplacenou cenu
-**sníženou o poměrnou část** za dobu, po kterou jste placený tarif používali,
-protože jste výslovně požádali, aby předplatné začalo hned (§ 1834
-občanského zákoníku; čl. 6.3). Poměrná část se počítá takto: zaplacená cena
-× uplynulá doba ÷ délka zaplaceného období. Uplynulá doba je doba od zahájení
-placeného tarifu do okamžiku, kdy jste odstoupení odeslali (nejvýše však
-délka zaplaceného období); poměrná část se zaokrouhluje dolů na celé centy,
-tedy ve váš prospěch. Příklad: zaplatili jste 9,99 EUR (999 centů) za období
-30 dnů a odstoupíte po 4,5 dne; poměrná část je 999 × 4,5 ÷ 30 = 149,85,
-tedy 149 centů (1,49 EUR), a vrátíme vám 8,50 EUR. Nepožádali-li jste o
-okamžité zahájení, vrátíme celou zaplacenou cenu.
+v **plné výši** (čl. 6.3): za dobu, po kterou jste placený tarif do té doby
+používali, nic nezadržíme a žádnou poměrnou část nepočítáme. Příklad: zaplatili
+jste 9,99 EUR za období 30 dnů a smažete pracovní prostor po 4,5 dne; vrátíme
+vám 9,99 EUR.
 
 (b) **Po uplynutí lhůty pro odstoupení** (včetně jejího případného
 prodloužení podle zákona) se při smazání pracovního prostoru ani při
@@ -691,7 +683,7 @@ pouze zákon.]]`
 účtu a dat, které je **okamžité a nevratné** (čl. 8.3); před ním doporučujeme
 data vyexportovat (čl. 8.2). Máte-li placené předplatné, smazáním se ihned
 ukončí; zda se vrací zaplacená cena, určuje čl. 8.3a (ve lhůtě podle čl. 6.1
-snížená o poměrnou část, později ne, s výjimkami v čl. 8.3a písm. c)) a čl. 6.
+v plné výši, později ne, s výjimkami v čl. 8.3a písm. c)) a čl. 6.
 
 15.2 Účet můžeme zablokovat nebo zrušit, pokud podstatně porušíte tyto
 podmínky (zejména čl. 10), případně je-li to nutné kvůli bezpečnosti nebo

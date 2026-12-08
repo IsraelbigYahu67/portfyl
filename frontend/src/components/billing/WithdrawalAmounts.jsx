@@ -2,15 +2,14 @@ import { AlertTriangle, LoaderCircle } from "lucide-react";
 
 import { useI18n } from "../../i18n/I18nProvider";
 import { formatMoney } from "../../lib/format";
-import { receivedAtText } from "./withdrawalFormat";
 
-// The refunded and the retained amount of a withdrawal, as the server computed
-// them for "now" (billing/withdrawal-preview). Shown by the withdrawal dialog
+// The refunded amount of a withdrawal (the full amount paid), as the server
+// computed it (billing/withdrawal-preview). Shown by the withdrawal dialog
 // and by the deletion dialog inside the 14 days, which stay unconfirmable until
 // this is on screen.
 //   query  the useWithdrawalPreview() result
 export default function WithdrawalAmounts({ query }) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
 
   if (query.isError) {
     return (
@@ -39,23 +38,14 @@ export default function WithdrawalAmounts({ query }) {
     );
   }
 
-  const { refund_cents: refundCents, retained_cents: retainedCents, currency, computed_at: computedAt } = query.data;
-  const known = Number.isFinite(refundCents) && Number.isFinite(retainedCents) && typeof currency === "string" && currency;
+  const { refund_cents: refundCents, currency } = query.data;
+  const known = Number.isFinite(refundCents) && typeof currency === "string" && currency;
   if (!known) {
-    return <p className="text-sm font-medium text-ink">{t("Nothing was paid for this subscription, so there is nothing to refund or keep.")}</p>;
+    return <p className="text-sm font-medium text-ink">{t("Nothing was paid for this subscription, so there is nothing to refund.")}</p>;
   }
-  const asOf = receivedAtText(computedAt, language);
   return (
-    <div className="space-y-1 text-sm" role="note">
-      <p className="font-semibold text-ink">
-        {t("We refund you {refund} and keep {retained} for the time you used the subscription (section 6.3 of the Terms).", {
-          refund: formatMoney(refundCents / 100, currency),
-          retained: formatMoney(retainedCents / 100, currency),
-        })}
-      </p>
-      {asOf && (
-        <p className="text-muted">{t("Amounts as of {time}. The final amounts follow the moment you confirm.", { time: asOf })}</p>
-      )}
-    </div>
+    <p className="text-sm font-semibold text-ink" role="note">
+      {t("We refund you the full amount you paid: {refund}.", { refund: formatMoney(refundCents / 100, currency) })}
+    </p>
   );
 }

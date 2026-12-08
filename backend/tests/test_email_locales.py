@@ -28,7 +28,7 @@ def test_locale_matches_english(lang):
 
 PARAMS = {"email": "jana@example.com", "date": "16 Dec 2026", "datetime": "16 Nov 2026, 14:05 UTC",
           "device": "Chrome on Windows", "country": "DE", "plan": "Investor", "amount": "5.99 EUR",
-          "order_date": "2 Nov 2026", "retained": "1.49 EUR", "price": "5.99 EUR",
+          "order_date": "2 Nov 2026", "price": "5.99 EUR",
           "terms_version": "2026-11-24", "consent_datetime": "2 Nov 2026, 10:15 CET",
           "consent_version": "2026-12-07", "reason": "Repeated automated scraping"}
 
@@ -93,7 +93,11 @@ def test_billing_notices_are_filled_in(lang):
     assert "Investor" in withdrawal.text and "5.99 EUR" in withdrawal.text
     assert PARAMS["datetime"] in withdrawal.text and "jana@example.com" in withdrawal.text
     assert PARAMS["order_date"] in withdrawal.text  # the contract's order date (s. 1830a)
-    assert PARAMS["retained"] in withdrawal.text  # art. 11(3): refunded AND retained amount
+    # Full refund inside the 14 days: nothing is retained, so no retained line, and a
+    # leftover "retained" param from an older caller is ignored, not an error.
+    assert "{retained}" not in withdrawal.text
+    leftover = render(EmailKind.WITHDRAWAL_CONFIRMED, lang, params={**PARAMS, "retained": "1.49 EUR"})
+    assert "1.49 EUR" not in leftover.text and leftover.text == withdrawal.text
     failed = render(EmailKind.PAYMENT_FAILED, lang, params=PARAMS, action_url="https://x.test/pricing")
     assert "Investor" in failed.text and PARAMS["date"] in failed.text
     assert "https://x.test/pricing" in failed.html
