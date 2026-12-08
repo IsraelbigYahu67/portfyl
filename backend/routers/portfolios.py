@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from list_paging import expose_total
+import money
 from database import get_db
 from edition import edition_from_env
 from entitlements import (
@@ -530,8 +531,8 @@ def portfolios_overview(
     day_change_percent = round(total_dc / base * 100, 2) if base > 0 else None
     return {
         "currency": display_ccy,
-        "total_net_worth": round(total_nw, 2),
-        "total_day_change": round(total_dc, 2),
+        "total_net_worth": money.round_money(total_nw),
+        "total_day_change": money.round_money(total_dc),
         "total_day_change_percent": day_change_percent,
         "portfolio_count": len(rows),
         "sectors": _weighted(sectors),

@@ -15,6 +15,7 @@ import pandas as pd
 import yfinance as yf
 
 import market_data
+import money
 from cache import BoundedTTLCache
 from currency_codes import SUBUNITS, normalize_currency, subunit  # noqa: F401 (re-exported)
 
@@ -119,7 +120,7 @@ def convert_amount(amount_native: float, from_ccy: str, to_ccy: str,
     r_to = fetch_fx_to_czk(dst, on_date)     # display -> CZK
     if not r_from or not r_to:
         return amount_native  # no rate available: leave amount unconverted
-    return amount_native * r_from / r_to
+    return money.convert_via_czk(amount_native, r_from, r_to)
 
 
 def cash_amount_to_display(amount_native: float, native_ccy: str, display_ccy: str) -> float:

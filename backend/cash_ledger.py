@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+import money
+
 TRADE_TYPES = frozenset({"buy", "sell", "dividend"})
 # Corporate-action rows change the position quantity but never move cash.
 POSITION_TYPES = TRADE_TYPES | frozenset({"split_open", "split_close"})
@@ -122,8 +124,8 @@ def accrued_interest(transactions, rates, as_of=None):
             if seg_end <= lo or bal <= 0:
                 continue
             days = (seg_end - lo).days
-            total += bal * rate * days / 365.0
-        rounded = round(total, 2)
+            total += money.interest_for_days(bal, rate, days)
+        rounded = money.round_money(total)
         if rounded:
             out[ccy] = rounded
     return out

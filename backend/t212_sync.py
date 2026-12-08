@@ -1571,7 +1571,7 @@ _CASH_DIRECTION = {
 
 
 def _cash_match_key(txn_type: str, amount: float, currency: str, day: date) -> tuple:
-    return (_CASH_DIRECTION.get(txn_type, txn_type), round(float(amount), 2),
+    return (_CASH_DIRECTION.get(txn_type, txn_type), money.round_money(float(amount)),
             (currency or "").upper(), day)
 
 

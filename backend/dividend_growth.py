@@ -14,6 +14,7 @@ import pandas as pd
 import yfinance as yf
 
 import market_data
+import money
 
 import shibui_client
 from cache import ttl_cache
@@ -36,7 +37,7 @@ def _annual_dps(dividends: pd.Series) -> list[dict]:
             totals[year] += float(amt)
         except (TypeError, ValueError):
             continue
-    return [{"year": y, "dps": round(totals[y], 4)} for y in sorted(totals)]
+    return [{"year": y, "dps": money.round_price(totals[y])} for y in sorted(totals)]
 
 
 def _closed(annual: list[dict], current_year: int) -> list[dict]:
@@ -163,7 +164,7 @@ def compute_dividend_growth(symbol: str, _current_year: int | None = None) -> di
         annual = _annual_dps(div[div.index >= paid.index.min()].dropna())
         payments = sorted(
             (
-                {"ex_date": pd.Timestamp(ts).date().isoformat(), "amount": round(float(a), 4)}
+                {"ex_date": pd.Timestamp(ts).date().isoformat(), "amount": money.round_price(float(a))}
                 for ts, a in paid.items()
             ),
             key=lambda p: p["ex_date"],

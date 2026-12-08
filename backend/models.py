@@ -761,15 +761,20 @@ class Transaction(Base):
     name = Column(String, nullable=True)
     type = Column(String, nullable=False)
     shares = Column(Float, nullable=False)
+    shares_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     price = Column(Float, nullable=False)
+    price_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     amount = Column(Float, nullable=True)
+    amount_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     currency = Column(String, default="USD")
     cash_amount = Column(Float, nullable=True)
+    cash_amount_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     cash_currency = Column(String, nullable=True)
     date = Column(Date, nullable=False)
     notes = Column(String, nullable=True)
     source = Column(String, nullable=True)
     fx_to_czk = Column(Float, nullable=True)
+    fx_to_czk_num = Column(Numeric(24, 12), nullable=True)  # wave-1 shadow, see money_numeric.py
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     # Durable provider provenance (T212 snapshot-first sync plan, 2026-09-20,
     # §4.4), populated only by t212_sync.finalize_run -- NULL for every
@@ -1024,20 +1029,26 @@ class OptionsTrade(Base):
     portfolio_id = Column(Integer, nullable=False, index=True)
     underlying = Column(String, nullable=False, index=True)
     strike = Column(Float, nullable=False)
+    strike_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     expiry = Column(Date, nullable=False)
     put_call = Column(String, nullable=False)
     quantity = Column(Integer, nullable=False)
     open_price = Column(Float, nullable=False)
+    open_price_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     close_price = Column(Float, nullable=True)
+    close_price_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     open_date = Column(Date, nullable=False)
     close_date = Column(Date, nullable=True)
     status = Column(String, nullable=False, default="closed")
     multiplier = Column(Integer, default=100)
     currency = Column(String, default="USD")
     pnl = Column(Float, nullable=True)
+    pnl_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     commission = Column(Float, nullable=True, default=0.0)
+    commission_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     source = Column(String, nullable=True)
     fx_to_czk = Column(Float, nullable=True)
+    fx_to_czk_num = Column(Numeric(24, 12), nullable=True)  # wave-1 shadow, see money_numeric.py
     notes = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -1061,9 +1072,13 @@ class BrokerBalance(Base):
     broker = Column(String, nullable=False)
     base_currency = Column(String, nullable=True)
     cash = Column(Float, nullable=True)
+    cash_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     stock = Column(Float, nullable=True)
+    stock_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     options_value = Column(Float, nullable=True)
+    options_value_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     net_liquidation = Column(Float, nullable=True)
+    net_liquidation_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     cash_by_currency = Column(String, nullable=True)
     # Snapshot-first sync plan (2026-09-20), §4.1: the three components behind
     # `cash` and the two behind `stock`'s unrealized P/L, persisted explicitly
@@ -1071,11 +1086,17 @@ class BrokerBalance(Base):
     # totals. `broker_realized_pnl` is reconciliation-only provenance -- it
     # must never substitute for Portfyl's own FIFO realized P/L.
     cash_available = Column(Float, nullable=True)
+    cash_available_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     cash_in_pies = Column(Float, nullable=True)
+    cash_in_pies_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     cash_reserved = Column(Float, nullable=True)
+    cash_reserved_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     stock_total_cost = Column(Float, nullable=True)
+    stock_total_cost_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     stock_unrealized_pnl = Column(Float, nullable=True)
+    stock_unrealized_pnl_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     broker_realized_pnl = Column(Float, nullable=True)
+    broker_realized_pnl_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     as_of = Column(Date, nullable=True)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -1117,14 +1138,20 @@ class BrokerPosition(Base):
     name = Column(String, nullable=True)
     currency = Column(String, nullable=True)
     quantity = Column(Float, nullable=False)
+    quantity_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     pie_quantity = Column(Float, nullable=True)
+    pie_quantity_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     avg_price = Column(Float, nullable=False)
+    avg_price_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     current_price = Column(Float, nullable=True)
+    current_price_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     # T212 `/equity/positions` account-currency profit/loss fields --
     # provenance only, kept alongside the instrument-currency price fields
     # above rather than folded into a converted total at write time.
     ppl = Column(Float, nullable=True)
+    ppl_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     fx_ppl = Column(Float, nullable=True)
+    fx_ppl_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     initial_fill_date = Column(DateTime(timezone=True), nullable=True)
     as_of = Column(DateTime(timezone=True), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -1347,9 +1374,13 @@ class BrokerCorporateActionApplication(Base):
     action_id = Column(Integer, nullable=False, index=True)
     transaction_id = Column(Integer, nullable=False, index=True)
     shares_before = Column(Float, nullable=False)
+    shares_before_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     price_before = Column(Float, nullable=False)
+    price_before_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     shares_after = Column(Float, nullable=False)
+    shares_after_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     price_after = Column(Float, nullable=False)
+    price_after_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     applied_by_run_id = Column(Integer, nullable=True)
     applied_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -1379,11 +1410,16 @@ class PolymarketPosition(Base):
     question = Column(String, nullable=False)
     outcome = Column(String, nullable=False)
     size = Column(Float, nullable=False)
+    size_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     avg_price = Column(Float, nullable=False)
+    avg_price_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     current_price = Column(Float, nullable=True)
+    current_price_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     resolved_price = Column(Float, nullable=True)
+    resolved_price_num = Column(Numeric(24, 10), nullable=True)  # wave-1 shadow, see money_numeric.py
     status = Column(String, nullable=False, default="open")
     pnl = Column(Float, nullable=True)
+    pnl_num = Column(Numeric(24, 6), nullable=True)  # wave-1 shadow, see money_numeric.py
     source = Column(String, default="polymarket")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -1579,3 +1615,10 @@ class PriceAlert(Base):
     last_triggered_at = Column(DateTime(timezone=True), nullable=True)
     triggered_price = Column(Float, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+# Money migration wave 1 (plan W4 item 82): fill every `<column>_num` shadow
+# from its Float column on insert/update. Must run after all classes above.
+import money_numeric  # noqa: E402  (imports models-free; needs the mappers to exist)
+
+money_numeric.install_dual_write(Base)
