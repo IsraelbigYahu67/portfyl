@@ -1,11 +1,12 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from typing import Annotated, Optional
 
+from list_paging import expose_total
 from database import get_db
 from models import Portfolio, TradeNote, Transaction
 from routers.portfolios import require_portfolio
@@ -161,10 +162,11 @@ def get_all_notes(
     scope: PortfolioScope = Depends(require_portfolio_scope),
     limit: Annotated[int, Query(ge=1, le=NOTES_LIST_MAX)] = NOTES_LIST_MAX,
     offset: Annotated[int, Query(ge=0)] = 0,
+    response: Response = None,
 ):
     # One joined query: the notes of the scope's transactions, never the
     # scope's whole transaction list.
-    rows = (
+    query = (
         db.query(TradeNote, Transaction.public_id)
         .join(
             Transaction,
@@ -176,11 +178,9 @@ def get_all_notes(
             Transaction.workspace_id == scope.workspace_id,
             TradeNote.workspace_id == scope.workspace_id,
         )
-        .order_by(TradeNote.id)
-        .offset(offset)
-        .limit(limit)
-        .all()
     )
+    expose_total(response, query.count())  # X-Total-Count: the list may be a capped first page
+    rows = query.order_by(TradeNote.id).offset(offset).limit(limit).all()
     return [
         {
             "transaction_id": str(txn_public_id),

@@ -164,6 +164,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Cross-origin clients (the mobile app) read the list size from this header.
+    expose_headers=["X-Total-Count"],
 )
 
 # Added after CORS so it wraps outermost and compresses the final response

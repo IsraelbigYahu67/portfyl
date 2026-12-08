@@ -349,6 +349,63 @@ def undo_status(
     return {"available": True, "reason": None, **base}
 
 
+def _current_fingerprint(db: Session, portfolio: Portfolio, schema_version: int) -> str:
+    """Fingerprint of the portfolio as it is now, in the shape the undo point
+    of `schema_version` was taken in (see `undo_status`)."""
+    current = capture_portfolio_state(db, portfolio)
+    if schema_version == 1:
+        current = _as_v1_snapshot(current)
+    elif schema_version == 2:
+        current = _as_v2_snapshot(current)
+    return snapshot_fingerprint(current)
+
+
+def undo_points_at_rest(
+    db: Session, workspace_id: UUID, *, now: datetime | None = None,
+) -> list[Portfolio]:
+    """Portfolios of the workspace whose undo point is live and whose data still
+    equals what the import left (`undo_status` would say "available").
+
+    For a background step that edits imported rows in a way the user did not
+    make (`fx_backfill`): take this before the edit and call
+    `rebase_undo_after` for each of them after it, so the undo stays valid."""
+    checked_at = _as_utc(now or _utcnow())
+    rows = db.query(WorkspaceSetting).filter(
+        WorkspaceSetting.workspace_id == workspace_id,
+        WorkspaceSetting.key.startswith(UNDO_KEY_PREFIX, autoescape=True),
+    ).all()
+    at_rest: list[Portfolio] = []
+    for row in rows:
+        try:
+            payload = _decode(row.value or "")
+            portfolio = db.query(Portfolio).filter(
+                Portfolio.workspace_id == workspace_id,
+                Portfolio.public_id == UUID(payload["portfolio_id"]),
+            ).first()
+            if portfolio is None or undo_setting_key(portfolio) != row.key:
+                continue
+            if checked_at >= _as_utc(datetime.fromisoformat(payload["expires_at"])):
+                continue
+            if _current_fingerprint(db, portfolio, payload["schema_version"]) == payload["after_fingerprint"]:
+                at_rest.append(portfolio)
+        except (ValueError, KeyError, TypeError):
+            continue  # an unreadable undo point is reported by undo_status itself
+    return at_rest
+
+
+def rebase_undo_after(db: Session, portfolio: Portfolio) -> bool:
+    """Record the portfolio's current data as the state the undo point expects.
+    Only for a change that is not the user's (see `undo_points_at_rest`)."""
+    row = _setting(db, portfolio)
+    if row is None or not row.value:
+        return False
+    payload = _decode(row.value)
+    payload["after_fingerprint"] = _current_fingerprint(db, portfolio, payload["schema_version"])
+    row.value = _encode(payload)
+    db.flush()
+    return True
+
+
 def _action_key(item: dict[str, Any]) -> tuple:
     return tuple(str(item.get(field)) for field in _ACTION_IDENTITY_FIELDS)
 

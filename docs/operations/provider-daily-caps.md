@@ -30,7 +30,46 @@ Rules:
 - Local edition and tests: a counter inside the process.
 - Raise the Alpha Vantage cap together with the paid plan: the default 25 matches
   the free tier and would otherwise throttle a paid key.
-- Per workspace limits (audit 20) are a separate, later task.
+- Per workspace limits (audit 20): see the next section.
+
+## Per-workspace daily budget (audit 20)
+
+The global cap protects the bill, but one tenant could still use the whole day's
+quota and leave everybody else with "unavailable". In the cloud edition every
+real call made on behalf of a workspace is therefore counted twice: first
+against that workspace's own budget, then against the global cap.
+
+| Provider | Setting (optional) | Default per workspace and UTC day |
+|---|---|---|
+| Alpha Vantage | `PORTFYL_WORKSPACE_DAILY_CAP_ALPHAVANTAGE` | 5 lookups of tickers nobody asked for within 24 h |
+| OpenFIGI | `PORTFYL_WORKSPACE_DAILY_CAP_OPENFIGI` | 200 requests (about 2000 instruments without a key) |
+| FMP | `PORTFYL_WORKSPACE_DAILY_CAP_FMP` | 25 (no FMP client yet) |
+
+- Same rules as the global caps: unset or invalid uses the default (invalid logs
+  a warning), `0` blocks that provider for every workspace.
+- Storage: the same `rate_limit_buckets` table (rule name
+  `provider_<name>_workspace_daily`, identity = the workspace id, hashed like
+  every bucket key). No migration, no new table. Rows expire with the day.
+- The workspace is bound with `provider_budget.for_workspace(workspace_id)` around
+  the code that may reach a provider: `preview` and `commit` of the file import
+  (OpenFIGI), the IBKR Flex sync (OpenFIGI) and the politician-trades route
+  (Alpha Vantage; its cache is shared, so only a real call counts). A call made
+  with no workspace bound (a system job) only uses the global cap. The local
+  edition has one owner and keeps only the global cap.
+- Order matters: the workspace counter is checked first, so a workspace that is
+  over its budget never touches the shared counter.
+- Failing soft: a refusal is a `WorkspaceBudgetExceeded`, a subclass of
+  `ProviderBudgetExceeded`, so each caller gives its usual "unavailable" answer
+  with a message about the workspace limit (Alpha Vantage 502, OpenFIGI import
+  error 503), never a 500, and cached data is served as before. If the counter
+  cannot be read the call is refused the same way.
+- Signal: every refusal logs `provider=<name> workspace=<id> daily workspace
+  budget reached` at WARNING and increments an in-process counter
+  (`provider_budget.workspace_denials()`). A workspace that keeps showing up in
+  these lines is the one to look at.
+- Raise a workspace default only after looking at who hits it; a paid plan that
+  should get more can be given a higher value by code later, the number lives in
+  one function (`workspace_cap`).
 
 ### Note for `deploy/cloudrun.md` (integrator)
 

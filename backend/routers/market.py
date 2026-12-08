@@ -14,6 +14,7 @@ from ticker_map import yf_symbol
 import market_data
 import shibui_client
 import alphavantage_client
+import provider_budget
 import edgar_client
 from cache import BoundedTTLCache, ttl_cache
 from entitlements import require_capability
@@ -1983,6 +1984,17 @@ _POLITICIAN_TRADES_TTL = 3600 * 24
 
 
 @router.get("/politician-trades/{ticker}", dependencies=[Depends(require_capability("advanced_research"))])
+def politician_trades_route(ticker: str, context: RequestContext = Depends(get_request_context)):
+    """Route wrapper: a plain `def` so the caller's workspace can be bound to the
+    outside-call budget (`provider_budget.for_workspace`, audit 20). The cached
+    lookup below is shared by all workspaces, so only a real Alpha Vantage call
+    (a cache miss) counts against the workspace's own daily budget."""
+    from private_loop import run_on_private_loop
+
+    with provider_budget.for_workspace(context.workspace.id):
+        return run_on_private_loop(get_politician_trades, ticker)
+
+
 @ttl_cache(_POLITICIAN_TRADES_TTL)
 async def get_politician_trades(ticker: str):
     """Disclosed congressional trades referencing `ticker`, via Alpha

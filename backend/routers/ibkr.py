@@ -657,8 +657,10 @@ async def _run_ibkr_sync(
     from ibkr_ledger import apply_flex_ledger
     from importers.instruments import DefaultInstrumentResolver
     from importers.openfigi import OpenFigiUnavailable
+    import provider_budget
     try:
-        ledger = apply_flex_ledger(db, portfolio, xml_text, resolver=DefaultInstrumentResolver.from_env())
+        with provider_budget.for_workspace(portfolio.workspace_id):
+            ledger = apply_flex_ledger(db, portfolio, xml_text, resolver=DefaultInstrumentResolver.from_env())
     except OpenFigiUnavailable as exc:
         # Transient: the next sync re-reads the same statement window.
         ledger = {"status": "deferred", "imported": 0, "already_present": 0, "errors": [str(exc)]}

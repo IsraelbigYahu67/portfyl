@@ -32,6 +32,9 @@ async def _get(params: dict[str, str]) -> dict[str, Any]:
 
     try:
         await provider_budget.aconsume("alphavantage")
+    except provider_budget.WorkspaceBudgetExceeded as e:
+        raise AlphaVantageError(
+            "Your workspace reached its daily limit for this lookup; try again tomorrow") from e
     except provider_budget.ProviderBudgetExceeded as e:
         raise AlphaVantageError("Alpha Vantage daily limit reached; try again tomorrow") from e
 

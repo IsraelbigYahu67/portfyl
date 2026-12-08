@@ -758,13 +758,18 @@ async def broker_backfill_all_workspaces(
     One drain deadline is shared by every workspace: the cloud job runs them
     all in a single request that must finish within the scheduler deadline."""
     import backfill_trigger
+    import fx_backfill
 
     deadline = time.monotonic() + drain_seconds
+    fx_deadline = time.monotonic() + fx_backfill.budget_seconds()
     results: list[dict] = []
     next_due: datetime | None = None
     for workspace_id in _active_workspace_ids(db):
         _set_job_workspace_context(db, workspace_id)
         results.extend(await broker_backfill_pass(db, workspace_id, deadline=deadline))
+        # Rates that a file import could not get in time (never raises).
+        await asyncio.to_thread(
+            fx_backfill.fill_missing_rates, db, workspace_id, deadline=fx_deadline)
         if backfill_trigger.enabled():
             _set_job_workspace_context(db, workspace_id)
             due = broker_backfill_next_due(db, workspace_id)

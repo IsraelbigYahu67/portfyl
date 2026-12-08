@@ -3,10 +3,11 @@ from datetime import date as date_type
 from typing import Annotated, Literal, Optional, List
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, model_serializer
 from sqlalchemy.orm import Session
 
+from list_paging import expose_total
 from database import get_db, release_connection
 from entitlements import enforce_capacity_locked, require_capacity
 from models import Portfolio, Transaction, CashInterestRate
@@ -119,8 +120,11 @@ def list_cash(
     scope: PortfolioScope = Depends(require_portfolio_scope),
     limit: Annotated[int, Query(ge=1, le=CASH_LIST_MAX)] = CASH_LIST_MAX,
     offset: Annotated[int, Query(ge=0)] = 0,
+    response: Response = None,
 ):
-    rows = _scope_cash_rows(db, scope).order_by(
+    query = _scope_cash_rows(db, scope)
+    expose_total(response, query.count())  # X-Total-Count: the list may be a capped first page
+    rows = query.order_by(
         Transaction.date.desc(), Transaction.id.desc()
     ).offset(offset).limit(limit).all()
     refs = {p.id: _ref(p) for p in scope.portfolios} if scope.is_combined else {}
