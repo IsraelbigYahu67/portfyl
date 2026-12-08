@@ -1217,7 +1217,10 @@ keeps the workspace on Free, audits `billing.withdrawal.requested` /
 `.completed` (with `amount_cents` and `consent_version`) and
 e-mails a confirmation (`withdrawal_confirmed`: contract, date and time and
 the refunded amount). Deleting the workspace inside the 14 days is the same
-withdrawal.
+withdrawal, also when the subscription already ended (cancelled in the Customer
+Portal) inside the window: it uses the same withdrawable-order lookup as the
+button, refunds that order and records `billing.withdrawal.completed`, so a
+later withdrawal or deletion never refunds it twice.
 
 How the refund is made (`billing_withdrawal`, one function for the withdrawal
 button and the account deletion): for every paid invoice of the subscription

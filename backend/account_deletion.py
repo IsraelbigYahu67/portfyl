@@ -33,7 +33,11 @@ from firebase_identity import VerifiedIdentity
 from beta_access import normalize_email
 from billing_config import as_utc, withdrawal_ends_at, withdrawal_open
 from billing_notices import withdrawal_notice_params
-from billing_withdrawal import refund_payments
+from billing_withdrawal import (
+    WITHDRAWAL_COMPLETED_ACTION,
+    find_withdrawable_order,
+    refund_payments,
+)
 from database import release_connection
 from erasure_records import record_erasure
 from models import (
@@ -141,6 +145,9 @@ class SubscriptionTeardown:
     # Contract facts for the confirmation e-mail, read before anything is erased.
     plan: str | None = None
     ordered_at: datetime | None = None
+    # False for an order Stripe already ended (cancelled in the Customer Portal):
+    # there is nothing to cancel, only the refund is due.
+    cancel: bool = True
 
 
 @dataclass(frozen=True)
@@ -221,7 +228,13 @@ def _validate_deletion_request(
         )
     )
     if subscription is None:
-        return None
+        return _ended_order_teardown(
+            db,
+            context.workspace.id,
+            now=now,
+            cancel_subscription=cancel_subscription,
+            refund_expected=refund_expected,
+        )
     in_window = withdrawal_open(subscription.created_at, now)
     if cancel_subscription is True:
         refund = in_window
@@ -250,6 +263,48 @@ def _validate_deletion_request(
     ):
         raise RequestContextError(409, "active_subscription")
     return None
+
+
+def _ended_order_teardown(
+    db: Session,
+    workspace_id: UUID,
+    *,
+    now: datetime,
+    cancel_subscription: bool,
+    refund_expected: bool,
+) -> SubscriptionTeardown | None:
+    """No live subscription row: the customer may still have a paid order inside
+    the 14 days that ended meanwhile (cancelled in the Customer Portal and
+    projected as ended). Deleting the workspace then is a withdrawal like any
+    other, so the SAME lookup as ``POST /billing/withdraw`` and
+    ``GET /billing/status`` (``withdrawal_window``) decides: the newest paid
+    order inside the period that has no ``billing.withdrawal.completed`` event.
+    A deletion after a completed withdrawal therefore refunds nothing again.
+
+    Returns ``None`` when there is nothing to refund (the caller then reads the
+    retry trace). Without the owner's consent (``cancel_subscription`` or
+    ``refund_expected``) an order that can be withdrawn is 409
+    ``active_subscription``, like a paid subscription inside the window: the
+    dialog must show the refund first and never waive it silently.
+    ``refund_expected`` also gets the same 15-minute tolerance as for a live
+    subscription."""
+    lookup = find_withdrawable_order(db, workspace_id, now)
+    order = lookup.subscription
+    if order is None and refund_expected:
+        order = find_withdrawable_order(db, workspace_id, now - REFUND_EXPECTED_TOLERANCE).subscription
+    if order is None:
+        return None
+    if cancel_subscription is not True and refund_expected is not True:
+        raise RequestContextError(409, "active_subscription")
+    return SubscriptionTeardown(
+        order.stripe_subscription_id,
+        refund=True,
+        plan=order.plan,
+        ordered_at=_as_utc(order.created_at),
+        # Same rule as the withdraw endpoint: only a subscription Stripe
+        # already reports as cancelled needs no cancelling (`unpaid` does).
+        cancel=order.status != "canceled",
+    )
 
 
 _COUNTED_REFUND_STATUSES = frozenset({"succeeded", "pending"})
@@ -506,6 +561,44 @@ def _persist_refund_trace(
         logger.error("could not record the withdrawal refund trace")
 
 
+def _record_withdrawal_completed(
+    db: Session,
+    context: RequestContext,
+    teardown: SubscriptionTeardown,
+    outcome: RefundOutcome,
+) -> None:
+    """Write ``billing.withdrawal.completed`` the way ``POST /billing/withdraw``
+    does (same action, same ``subscription_id`` key), so that a later withdrawal
+    or deletion of the SAME order finds it (``find_withdrawable_order``) and
+    never refunds it again. It lives in the workspace's audit trail: when the
+    erasure succeeds it goes with the workspace; when the erasure fails it is
+    what keeps the withdraw button from refunding twice. Committed here because
+    the erasure that follows may fail. Best effort: Stripe itself refuses a
+    second refund of a refunded payment, so a failure to write it only costs
+    that extra layer and must not block the deletion."""
+    try:
+        record_audit_event(
+            db,
+            actor_user_id=context.user.id,
+            workspace_id=context.workspace.id,
+            action=WITHDRAWAL_COMPLETED_ACTION,
+            target_type="workspace",
+            target_id=str(context.workspace.public_id),
+            metadata={
+                "plan": teardown.plan,
+                "subscription_id": teardown.stripe_subscription_id,
+                "refunded": outcome.refunded,
+                "amount_cents": outcome.amount_cents,
+                "currency": outcome.currency,
+                "via": "workspace_deletion",
+            },
+        )
+        db.commit()
+    except Exception:  # noqa: BLE001
+        db.rollback()
+        logger.error("could not record the completed withdrawal")
+
+
 def _teardown_subscription_before_erasure(
     db: Session,
     context: RequestContext,
@@ -554,12 +647,17 @@ def _teardown_subscription_before_erasure(
                     db, workspace_id, outcome, now=now,
                     plan=teardown.plan, ordered_at=teardown.ordered_at,
                 )
-        _cancel_subscription_before_erasure(
-            client,
-            teardown.stripe_subscription_id,
-            workspace_ref=workspace_ref,
-            refunded=outcome.refunded,
-        )
+        if teardown.cancel:
+            _cancel_subscription_before_erasure(
+                client,
+                teardown.stripe_subscription_id,
+                workspace_ref=workspace_ref,
+                refunded=outcome.refunded,
+            )
+        if teardown.refund:
+            # Only now: after a failed cancel the retry must still cancel, and
+            # "already withdrawn" would send it past the teardown.
+            _record_withdrawal_completed(db, context, teardown, outcome)
         return outcome
     finally:
         close = getattr(client, "close", None)

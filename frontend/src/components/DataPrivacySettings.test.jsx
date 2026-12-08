@@ -759,6 +759,79 @@ describe("DataPrivacySettings", () => {
     });
   });
 
+  describe("with an order that already ended inside the 14 days", () => {
+    // Cancelled in the Customer Portal: no live subscription any more, but the
+    // server still reports the withdrawable order in `withdrawal_window`.
+    const endedWindow = {
+      open: true,
+      plan: "investor",
+      ordered_at: "2026-12-04T12:00:00+00:00",
+      ends_at: "2026-12-18T12:00:00+00:00",
+      last_day: "2026-12-18",
+      subscription_live: false,
+    };
+
+    it("promises the refund without claiming a cancellation, and shows the amount", async () => {
+      mocks.fetchBillingStatus.mockResolvedValue({ subscription: null, withdrawal_window: endedWindow });
+      mount();
+      await openWarningAndWait();
+
+      expect(await screen.findByText(/ordered this subscription less than 14 days ago.*withdraws you from the contract/i)).toBeInTheDocument();
+      expect(screen.queryByText(/cancels the subscription immediately/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/the rest of the period is not refunded/i)).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /let my subscription run/i })).not.toBeInTheDocument();
+      expect(await screen.findByText(/we refund you the full amount you paid: .9\.99/i)).toBeInTheDocument();
+      expect(mocks.fetchWithdrawalPreview).toHaveBeenCalled();
+      expect(await screen.findByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeEnabled();
+    });
+
+    it("sends refund_expected but no cancel_subscription", async () => {
+      mocks.fetchBillingStatus.mockResolvedValue({ subscription: null, withdrawal_window: endedWindow });
+      mount();
+      await openWarningAndWait();
+      const proceed = await screen.findByRole("button", { name: /^delete and withdraw from the contract$/i });
+      await waitFor(() => expect(proceed).toBeEnabled());
+      fireEvent.click(proceed);
+      fireEvent.change(await screen.findByLabelText(/type alice workspace/i), { target: { value: "Alice workspace" } });
+      fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "pw" } });
+      fireEvent.click(screen.getByRole("button", { name: /delete permanently now/i }));
+
+      await waitFor(() => expect(mocks.deleteWorkspaceNow).toHaveBeenCalledTimes(1));
+      expect(mocks.deleteWorkspaceNow).toHaveBeenCalledWith({
+        reauth_id_token: "fresh-id-token",
+        confirmation: "Alice workspace",
+        lang: "en",
+        refund_expected: true,
+      });
+    });
+
+    it("does not promise a refund once the order was withdrawn (window is null)", async () => {
+      mocks.fetchBillingStatus.mockResolvedValue({ subscription: null, withdrawal_window: null });
+      mount();
+      await openDialogPastWarning();
+      fillAndSubmit();
+
+      await waitFor(() => expect(mocks.deleteWorkspaceNow).toHaveBeenCalledTimes(1));
+      expect(mocks.deleteWorkspaceNow.mock.calls[0][0]).not.toHaveProperty("refund_expected");
+      expect(mocks.fetchWithdrawalPreview).not.toHaveBeenCalled();
+    });
+
+    it("leaves a live subscription's dialog to the subscription itself", async () => {
+      // The window of a still-running subscription is handled by `subscription`.
+      mocks.fetchBillingStatus.mockResolvedValue({
+        subscription: {
+          plan: "investor", status: "active", current_period_end: "2026-12-15T12:00:00+00:00",
+          cancel_at_period_end: false, withdrawal_open: false,
+        },
+        withdrawal_window: { ...endedWindow, subscription_live: true },
+      });
+      mount();
+      await openWarningAndWait();
+      expect(await screen.findByText(/i agree that i am deleting this workspace/i)).toBeInTheDocument();
+      expect(mocks.fetchWithdrawalPreview).not.toHaveBeenCalled();
+    });
+  });
+
   describe("while the subscription status is not known", () => {
     it("keeps continue disabled while billing is still loading", async () => {
       let resolveBilling;

@@ -3,10 +3,26 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+
+
+
+def _age_fixture_subscriptions(engine, workspace_id):
+    """The matrix tenants carry an ended paid subscription created "now", i.e.
+    still an order inside the 14-day withdrawal window, which the deletion
+    would (rightly) refund or ask about. These tests are about something else,
+    so age it past the window first."""
+    from models import Subscription
+
+    with Session(engine) as db:
+        for row in db.scalars(select(Subscription).where(
+            Subscription.workspace_id == workspace_id
+        )).all():
+            row.created_at = datetime.now(timezone.utc) - timedelta(days=30)
+        db.commit()
 
 
 def test_workspace_export_is_rls_scoped_and_secret_free(
@@ -100,6 +116,7 @@ def test_immediate_deletion_erases_alice_completely_and_leaves_bob_alone(
         def delete_user(self, firebase_uid):
             deleted_uids.append(firebase_uid)
 
+    _age_fixture_subscriptions(postgres_engine, alice.workspace_id)
     matrix_client.app.dependency_overrides[get_identity_verifier] = lambda: Verifier()
 
     wrong = matrix_client.post(
@@ -166,6 +183,7 @@ def test_refund_trace_survives_a_failed_erase_under_rls(
     alice = matrix_tenants.alice
     now = datetime.now(timezone.utc)
     sub_id = f"sub_live_{uuid4().hex}"
+    _age_fixture_subscriptions(postgres_engine, alice.workspace_id)
     with Session(postgres_engine) as db:
         user = db.get(User, alice.user_id)
         uid, email = user.firebase_uid, user.email
@@ -237,6 +255,15 @@ def test_refund_trace_survives_a_failed_erase_under_rls(
             WorkspaceSetting.workspace_id == alice.workspace_id,
             WorkspaceSetting.key == "privacy.withdrawal_refund",
         )) == 1
+        # The completed withdrawal is on record (same event as the withdraw
+        # endpoint writes), so nothing can refund this order a second time.
+        from models import AuditLog
+
+        completed = db.scalars(select(AuditLog).where(
+            AuditLog.workspace_id == alice.workspace_id,
+            AuditLog.action == "billing.withdrawal.completed",
+        )).all()
+        assert [c.event_metadata["subscription_id"] for c in completed] == [sub_id]
         row = db.scalar(select(Subscription).where(
             Subscription.stripe_subscription_id == sub_id))
         row.status, row.ended_at = "canceled", now  # what the webhook does

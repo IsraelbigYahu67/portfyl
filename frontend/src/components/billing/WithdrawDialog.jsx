@@ -81,6 +81,8 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, lastDay,
       const cents = refund?.amount_cents;
       const currency = typeof refund?.currency === "string" && refund.currency ? refund.currency : null;
       setOutcome({
+        // Read now: the status refresh after the withdrawal flips the prop.
+        wasLive: subscriptionLive,
         refunded: refund?.refunded === true,
         amount: typeof cents === "number" && Number.isFinite(cents) && currency
           ? formatMoney(cents / 100, currency)
@@ -155,11 +157,19 @@ export default function WithdrawDialog({ onClose, onWithdrawn, onStale, lastDay,
             </p>
           )}
           <p>
-            {outcome.refunded
-              ? (outcome.amount
-                ? t("We cancelled your subscription and refunded {amount}. The money returns to your original payment method; the payment provider will e-mail you a confirmation. Your workspace stays and is now on the Free plan.", { amount: outcome.amount })
-                : t("We cancelled your subscription and refunded your payment. The money returns to your original payment method; the payment provider will e-mail you a confirmation. Your workspace stays and is now on the Free plan."))
-              : t("We cancelled your subscription. Your workspace stays and is now on the Free plan.")}
+            {outcome.wasLive
+              ? (outcome.refunded
+                ? (outcome.amount
+                  ? t("We cancelled your subscription and refunded {amount}. The money returns to your original payment method; the payment provider will e-mail you a confirmation. Your workspace stays and is now on the Free plan.", { amount: outcome.amount })
+                  : t("We cancelled your subscription and refunded your payment. The money returns to your original payment method; the payment provider will e-mail you a confirmation. Your workspace stays and is now on the Free plan."))
+                : t("We cancelled your subscription. Your workspace stays and is now on the Free plan."))
+              // The subscription had already ended: nothing was cancelled and
+              // the plan did not change, so only the refund is reported.
+              : (outcome.refunded
+                ? (outcome.amount
+                  ? t("We refunded {amount}. The money returns to your original payment method; the payment provider will e-mail you a confirmation. Your workspace stays.", { amount: outcome.amount })
+                  : t("We refunded your payment. The money returns to your original payment method; the payment provider will e-mail you a confirmation. Your workspace stays."))
+                : t("Your workspace and data stay."))}
           </p>
         </div>
       ) : !closed && (
