@@ -168,7 +168,10 @@ def fill_missing_rates(
                        Transaction.currency == currency,
                        Transaction.date == day,
                        _missing_rate())
-                .values(fx_to_czk=rate)
+                # A Core UPDATE bypasses the mapper's dual-write hook, so the Numeric
+                # shadow of the rate is written here, with the same conversion
+                # (FX = Numeric(24, 12), see money_numeric.py).
+                .values(fx_to_czk=rate, fx_to_czk_num=money.to_decimal(rate, 12, 24))
                 .execution_options(synchronize_session=False)
             )
             filled += outcome.rowcount or 0

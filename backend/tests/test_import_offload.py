@@ -15,6 +15,7 @@ from __future__ import annotations
 import io
 import threading
 import time
+from decimal import Decimal
 from datetime import date
 from unittest.mock import patch
 
@@ -250,6 +251,12 @@ def test_fill_completes_only_rows_without_a_rate(db_session, default_portfolio):
     assert by_key[("CEZ", d1)] == 1.0
     assert by_key[("XYZ", d1)] is None          # stays empty: read-time rule applies
     assert result["filled_rows"] == 3
+    # The raw UPDATE bypasses the mapper's dual-write hook, so it must fill the
+    # Numeric shadow column itself (money-numeric-migration wave 1).
+    shadow = {(r.ticker, r.date): r.fx_to_czk_num for r in db_session.query(Transaction)}
+    assert shadow[("AAPL", d1)] == Decimal("22.0")
+    assert shadow[("AAPL", d2)] == Decimal("22.5")
+    assert shadow[("XYZ", d1)] is None
 
 
 def test_fill_does_not_ask_again_for_a_pair_yahoo_could_not_resolve(db_session, default_portfolio):

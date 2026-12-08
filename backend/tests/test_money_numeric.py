@@ -297,10 +297,16 @@ def test_bypass_detector_catches_each_form(snippet):
     assert _bypasses(snippet)
 
 
+# The raw writers that fill the Numeric shadow themselves: the backfill, and the
+# hourly FX fill (its UPDATE sets fx_to_czk AND fx_to_czk_num, and a test in
+# test_import_offload.py pins that).
+_DELIBERATE_RAW_WRITERS = {"money_numeric.py", "fx_backfill.py"}
+
+
 def test_no_bulk_or_core_writes_bypass_the_mapper_hook():
     offenders = [
         str(path.relative_to(BACKEND)) for path in _source_files()
-        if path.name != "money_numeric.py"  # the backfill is the one deliberate raw writer
+        if path.name not in _DELIBERATE_RAW_WRITERS
         and _bypasses(path.read_text(encoding="utf-8"))
     ]
     assert not offenders, offenders
