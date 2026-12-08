@@ -63,6 +63,7 @@ from portfolio_activation import clear_pending_portfolio
 from importers import registry as import_registry
 from importers.base import ImportFile, validate_rows
 from importers.openfigi import OpenFigiUnavailable
+import provider_budget
 from broker_sources import rows_broker
 
 router = APIRouter(prefix="/portfolio", tags=["portfolio"])
@@ -1022,7 +1023,8 @@ def preview_import_csv(
     _context: RequestContext = Depends(get_request_context),
 ):
     """Parse and reconcile an upload without mutating portfolio data."""
-    parsed = _parse_import_content(_read_import_upload(file), file.filename or "")
+    with provider_budget.for_workspace(portfolio.workspace_id):
+        parsed = _parse_import_content(_read_import_upload(file), file.filename or "")
     current_rows = _portfolio_txns(db, portfolio).all()
     current_state = capture_portfolio_state(db, portfolio)
     preview = build_preview(
@@ -1171,7 +1173,8 @@ def commit_import_csv(
     portfolio: Portfolio = Depends(require_portfolio),
     context: RequestContext = Depends(require_csrf),
 ):
-    parsed = _parse_import_content(_read_import_upload(file), file.filename or "")
+    with provider_budget.for_workspace(portfolio.workspace_id):
+        parsed = _parse_import_content(_read_import_upload(file), file.filename or "")
     # All outbound lookups first, holding neither a pooled connection nor the
     # workspace ledger lock (a stalled Yahoo call used to keep both, and every
     # other write of the workspace queued behind it). The rates are fetched for

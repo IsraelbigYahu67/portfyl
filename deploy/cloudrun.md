@@ -337,6 +337,16 @@ values.
   provider, an invalid value falls back to the default). Shared across
   instances through `rate_limit_buckets`, fails closed. Raise the AlphaVantage
   cap together with any paid plan. See `docs/operations/provider-daily-caps.md`.
+  `PORTFYL_WORKSPACE_DAILY_CAP_ALPHAVANTAGE` (5), `..._OPENFIGI` (200) and
+  `..._FMP` (25) are the same caps per workspace, optional, cloud only: one
+  tenant cannot burn the shared quota.
+- `PORTFYL_IMPORT_FX_BUDGET_SECONDS` (default 15) and
+  `PORTFYL_OPENFIGI_REQUEST_BUDGET_SECONDS` (default 25): wall-clock bounds of
+  the Yahoo FX lookup and of all OpenFIGI lookups inside one file-import
+  request; past them the import continues without the rates (the hourly
+  `broker_backfill` job fills them, `PORTFYL_FX_BACKFILL_MAX_PAIRS` default 200
+  per workspace and `PORTFYL_FX_BACKFILL_BUDGET_SECONDS` default 60 per run) or
+  fails with "try again" and keeps what it learned. All optional.
   `/health` also reports a `checks.providers` block (Yahoo, Brevo, Stripe,
   Firebase: status only, no outbound call).
 
