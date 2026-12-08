@@ -74,6 +74,7 @@ Background job passes, driven by the periodic pollers in main.py.
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/specs/2026-07-13-broker-sync-schedule-design]]

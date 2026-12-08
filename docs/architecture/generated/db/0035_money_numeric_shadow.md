@@ -29,3 +29,4 @@ Money Float -> Numeric, wave 1 (expand): nullable shadow `<column>_num` columns.
 
 ## Mentioned in docs
 - [[operations/money-numeric-migration]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
