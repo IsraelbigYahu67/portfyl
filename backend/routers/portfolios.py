@@ -3,15 +3,16 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date
 import os
-from typing import Optional
+from typing import Annotated, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from list_paging import expose_total
 from database import get_db
 from edition import edition_from_env
 from entitlements import (
@@ -144,11 +145,23 @@ def _workspace_portfolio(
     return portfolio
 
 
+# The workspace's portfolios come back as one array: at most this many (the Pro
+# plan allows 15), default portfolio first. `X-Total-Count` carries the real size.
+PORTFOLIOS_LIST_MAX = 200
+
+
 @router.get("")
 def list_portfolios(
     context: RequestContext = Depends(get_request_context),
     db: Session = Depends(get_db),
+    limit: Annotated[int, Query(ge=1, le=PORTFOLIOS_LIST_MAX)] = PORTFOLIOS_LIST_MAX,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    response: Response = None,
 ):
+    expose_total(response, db.scalar(
+        select(func.count()).select_from(Portfolio)
+        .where(Portfolio.workspace_id == context.workspace.id)
+    ) or 0)
     rows = db.scalars(
         select(Portfolio)
         .where(Portfolio.workspace_id == context.workspace.id)
@@ -157,6 +170,8 @@ def list_portfolios(
             Portfolio.created_at,
             Portfolio.id,
         )
+        .offset(offset)
+        .limit(limit)
     ).all()
     counts = _counts_by_portfolio(db, context.workspace.id)
     brokers = portfolio_brokers(db, context.workspace.id)

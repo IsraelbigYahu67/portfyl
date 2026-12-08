@@ -10,14 +10,15 @@ routers.analytics so both endpoints agree on the portfolio return series.
 """
 
 from datetime import date
-from typing import Optional
+from typing import Annotated, Optional
 from uuid import UUID
 
 import pandas as pd
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
+from list_paging import expose_total
 from database import get_db
 from entitlements import require_capability
 from models import Benchmark, BenchmarkComponent, Portfolio, Transaction
@@ -159,24 +160,35 @@ def _clear_other_defaults(db: Session, portfolio: Portfolio) -> None:
 # CRUD
 # ---------------------------------------------------------------------------
 
+# Presets plus the portfolio's own benchmarks come back as one array: at most
+# this many. `X-Total-Count` carries the real size.
+BENCHMARKS_LIST_MAX = 200
+
+
 @router.get("")
 def list_benchmarks(
     db: Session = Depends(get_db),
     scope: PortfolioScope = Depends(require_portfolio_scope),
+    limit: Annotated[int, Query(ge=1, le=BENCHMARKS_LIST_MAX)] = BENCHMARKS_LIST_MAX,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    response: Response = None,
 ):
     """Presets + this portfolio's own benchmarks. In the combined view (read
     only) the catalog is the workspace default portfolio's."""
     portfolio = _benchmark_portfolio(scope)
-    rows = (
-        db.query(Benchmark)
-        .filter(
-            (Benchmark.is_preset.is_(True))
-            | (
-                (Benchmark.workspace_id == portfolio.workspace_id)
-                & (Benchmark.portfolio_id == portfolio.id)
-            )
+    query = db.query(Benchmark).filter(
+        (Benchmark.is_preset.is_(True))
+        | (
+            (Benchmark.workspace_id == portfolio.workspace_id)
+            & (Benchmark.portfolio_id == portfolio.id)
         )
-        .order_by(Benchmark.is_preset.desc(), Benchmark.created_at.asc())
+    )
+    expose_total(response, query.count())
+    rows = (
+        query
+        .order_by(Benchmark.is_preset.desc(), Benchmark.created_at.asc(), Benchmark.id.asc())
+        .offset(offset)
+        .limit(limit)
         .all()
     )
     comps_by_bench = _load_components_many(db, rows)

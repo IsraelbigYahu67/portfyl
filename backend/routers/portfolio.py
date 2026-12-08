@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile, File
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 from typing import Annotated, List
@@ -64,6 +64,7 @@ from importers import registry as import_registry
 from importers.base import ImportFile, validate_rows
 from importers.openfigi import OpenFigiUnavailable
 import provider_budget
+from list_paging import expose_total
 from broker_sources import rows_broker
 
 router = APIRouter(prefix="/portfolio", tags=["portfolio"])
@@ -814,14 +815,16 @@ def get_transactions(
     portfolio: Portfolio = Depends(require_portfolio),
     limit: Annotated[int, Query(ge=1, le=TRANSACTIONS_LIST_MAX)] = TRANSACTIONS_LIST_MAX,
     offset: Annotated[int, Query(ge=0)] = 0,
+    response: Response = None,
 ):
     # Trade rows only -- cash rows (deposit/withdrawal/fee/interest, ticker=None)
     # belong to the Cash ledger, not the Transactions page. Un-filtered, they leaked
     # in as blank rows and crashed the page's ticker-filter (`t.ticker.toLowerCase()`
     # on null).
+    query = _portfolio_txns(db, portfolio).filter(Transaction.type.in_(TRADE_TYPES))
+    expose_total(response, query.count())  # X-Total-Count: the list may be a capped first page
     return (
-        _portfolio_txns(db, portfolio)
-        .filter(Transaction.type.in_(TRADE_TYPES))
+        query
         .order_by(Transaction.date.desc(), Transaction.id.desc())
         .offset(offset)
         .limit(limit)
