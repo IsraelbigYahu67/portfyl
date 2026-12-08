@@ -482,7 +482,60 @@ gcloud scheduler jobs create http portfyl-account-deletion-cleanup --location=$R
 gcloud scheduler jobs create http portfyl-broker-backfill --location=$REGION --schedule="0 * * * *" --uri="https://portfyl-xxxxx.a.run.app/internal/jobs/broker_backfill" --http-method=POST --oidc-service-account-email="portfyl-scheduler@$PROJECT_ID.iam.gserviceaccount.com" --oidc-token-audience="https://portfyl-xxxxx.a.run.app" --max-retry-attempts=3 --min-backoff=30s --max-backoff=300s
 
 gcloud scheduler jobs create http portfyl-billing-reconcile --location=$REGION --schedule="43 4 * * *" --uri="https://portfyl-xxxxx.a.run.app/internal/jobs/billing_reconcile" --http-method=POST --oidc-service-account-email="portfyl-scheduler@$PROJECT_ID.iam.gserviceaccount.com" --oidc-token-audience="https://portfyl-xxxxx.a.run.app" --max-retry-attempts=3 --min-backoff=30s --max-backoff=300s
+
+# Optional, off until PORTFYL_CONSISTENCY_CHECK=1 (see "Daily consistency check" below).
+gcloud scheduler jobs create http portfyl-consistency-check --location=$REGION --schedule="37 5 * * *" --uri="https://portfyl-xxxxx.a.run.app/internal/jobs/consistency_check" --http-method=POST --oidc-service-account-email="portfyl-scheduler@$PROJECT_ID.iam.gserviceaccount.com" --oidc-token-audience="https://portfyl-xxxxx.a.run.app" --max-retry-attempts=3 --min-backoff=30s --max-backoff=300s
 ```
+
+### Daily consistency check (`consistency_check`)
+
+A read-only job (`backend/consistency_check.py`, endpoint
+`POST /internal/jobs/consistency_check`, daily 05:37 UTC) that compares, per
+workspace and portfolio, sums that must agree: the open shares of the
+transaction ledger against the broker's position snapshot, the cash balance the
+ledger implies against the broker's cash snapshot, and oversells inside the
+ledger (a sell larger than the position, which points at a lost or doubled
+row). It writes nothing and repairs nothing. It needs no table and no
+migration: its heartbeat is the existing `job_runs` row.
+
+Tolerances (documented in the module, change both together): positions
+`0.0001` shares (the holdings epsilon); cash `max(1.00, 1 % of the broker
+balance)` in the account currency. A portfolio is compared only when its
+broker snapshot is fresh (positions 25 h, the balance today or yesterday) and
+the latest history run of its connection is `completed`; cash is compared only
+for a ledger that has deposit/withdrawal rows. Otherwise it is skipped, never
+flagged.
+
+What it reports: one `WARNING` log line per workspace with a finding,
+`consistency_check_mismatch workspace=<workspace public id> portfolios=N
+flagged_portfolios=N position_mismatches=N cash_mismatches=N
+negative_positions=N`. Counts and the workspace public id only: no ticker,
+amount, name or e-mail. The job's response lists the same counts.
+
+How a failure shows: if any workspace cannot be checked, the pass logs
+`consistency_check_failed workspace=<public id> error_type=<class>` at `ERROR`,
+raises, answers HTTP 500 (Scheduler retries, the "scheduler execution error"
+alert fires) and does **not** record the heartbeat, so `/health` reports
+`consistency_check: stale` and the scheduler subsystem `degraded`.
+
+Rollout order (the flag keeps `/health` green until you are ready):
+1. Deploy the code. Nothing changes: the endpoint answers
+   `{"job":"consistency_check","skipped":"disabled"}` and `/health` does not
+   list the job.
+2. Create the Scheduler job above (the command is safe while the flag is off).
+3. Set `PORTFYL_CONSISTENCY_CHECK=1` on the service (`gcloud run services
+   update $SERVICE --region=$REGION --update-env-vars=PORTFYL_CONSISTENCY_CHECK=1`)
+   and run the job once: `gcloud scheduler jobs run portfyl-consistency-check
+   --location=$REGION`. `/health` then lists `consistency_check` (limit 26 h);
+   the first run must put a fresh `last_success_at` there. Until that first run,
+   `/health` shows `missing` for it, so run it right after setting the flag.
+4. Read the first findings in Cloud Run logs (filter
+   `jsonPayload.message:"consistency_check_mismatch"` or the text equivalent)
+   before building an alert on them: a Trading 212 cash figure that includes
+   pies or reserved orders can legitimately differ from the ledger, and the
+   tolerance may need to be widened. Then add a log-based alert on
+   `consistency_check_mismatch` (like "billing sync quarantined" in
+   `deploy/monitoring-policies.json`) and on `consistency_check_failed`.
 
 Verify: `gcloud scheduler jobs run portfyl-alerts --location=$REGION` should
 return success and produce an `alerts pass: N event(s)` (or nothing, if

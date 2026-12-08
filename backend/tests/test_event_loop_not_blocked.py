@@ -156,6 +156,7 @@ ASYNC_ENDPOINTS_WITHOUT_DB = {
 # from an async endpoint.
 ASYNC_HELPERS_RUN_OFF_LOOP = {
     "billing_sync.billing_reconcile_pass",
+    "consistency_check.consistency_check_all_workspaces",
     "jobs._advance_until_blocked",
     "jobs.account_deletion_cleanup_pass",
     "jobs.alert_check_all_workspaces",

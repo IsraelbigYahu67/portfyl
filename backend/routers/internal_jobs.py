@@ -286,6 +286,17 @@ def run_account_deletion_cleanup_job(
     return _run_job("account_deletion_cleanup", account_deletion_cleanup_pass)
 
 
+@router.post("/consistency_check")
+def run_consistency_check_job(authorization: str | None = Header(default=None)) -> dict:
+    verify_scheduler_token(authorization)
+    from consistency_check import consistency_check_all_workspaces, consistency_check_enabled
+
+    if not consistency_check_enabled():
+        log.info("consistency_check: skipped, PORTFYL_CONSISTENCY_CHECK is not 1")
+        return {"job": "consistency_check", "skipped": "disabled"}
+    return _run_job("consistency_check", consistency_check_all_workspaces)
+
+
 @router.post("/billing_reconcile")
 def run_billing_reconcile_job(authorization: str | None = Header(default=None)) -> dict:
     verify_scheduler_token(authorization)

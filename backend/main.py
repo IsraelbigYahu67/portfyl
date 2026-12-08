@@ -291,6 +291,10 @@ if PORTFYL_EDITION is Edition.CLOUD:
     _JOB_MAX_AGES["rate_limit_cleanup"] = timedelta(hours=2)
     _JOB_MAX_AGES["account_deletion_cleanup"] = timedelta(hours=26)
     _JOB_MAX_AGES["billing_reconcile"] = timedelta(hours=26)
+    from consistency_check import consistency_check_enabled
+
+    if consistency_check_enabled():
+        _JOB_MAX_AGES["consistency_check"] = timedelta(hours=26)
 
 
 def _as_utc(value: datetime) -> datetime:
