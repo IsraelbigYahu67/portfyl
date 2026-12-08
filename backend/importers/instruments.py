@@ -7,12 +7,26 @@ ticker: market data would silently be missing for that holding.
 """
 from __future__ import annotations
 
+import logging
+import os
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
 from cache import BoundedTTLCache
-from importers.openfigi import OpenFigiClient
+from importers.openfigi import OpenFigiClient, OpenFigiUnavailable
+
+logger = logging.getLogger("portfyl.instruments")
+
+# Wall-clock bound for all OpenFIGI lookups of one request. Each request to
+# OpenFIGI carries 10 instruments (100 with a key) and may take up to its own
+# timeout, so a big Degiro/IBKR file without a cache could otherwise hold the
+# import request for minutes. Past the bound the import fails with the usual
+# "try again" error; every chunk already answered is cached, so the retry
+# continues where this one stopped.
+OPENFIGI_BUDGET_ENV = "PORTFYL_OPENFIGI_REQUEST_BUDGET_SECONDS"
+DEFAULT_OPENFIGI_BUDGET_SECONDS = 25.0
 
 # Canonical venue key -> Yahoo suffix. Extend only with a verified example.
 VENUE_SUFFIX: dict[str, str] = {
@@ -83,6 +97,21 @@ def unresolved_errors(refs: Sequence[InstrumentRef], resolved: dict[InstrumentRe
 _SHARED_CACHE = BoundedTTLCache(maxsize=20_000, ttl=_POSITIVE_TTL)
 
 
+def openfigi_budget_seconds(env=None) -> float:
+    raw = ((os.environ if env is None else env).get(OPENFIGI_BUDGET_ENV) or "").strip()
+    if not raw:
+        return DEFAULT_OPENFIGI_BUDGET_SECONDS
+    try:
+        value = float(raw)
+    except ValueError:
+        value = 0.0
+    if not value > 0:
+        logger.warning("%s is not a positive number; using %.0f s", OPENFIGI_BUDGET_ENV,
+                       DEFAULT_OPENFIGI_BUDGET_SECONDS)
+        return DEFAULT_OPENFIGI_BUDGET_SECONDS
+    return value
+
+
 class DefaultInstrumentResolver:
     def __init__(self, figi: OpenFigiClient | None, cache: BoundedTTLCache | None = None):
         self.figi = figi
@@ -109,12 +138,24 @@ class DefaultInstrumentResolver:
         # Refs that differ only in name/currency share one lookup.
         lookups = list(dict.fromkeys((ref.isin, ref.venue) for ref in pending))
         if lookups and self.figi is not None:
-            matches = self.figi.map_isins([(isin, VENUE_FIGI.get(venue or "")) for isin, venue in lookups])
             found: dict[tuple, str | None] = {}
-            for (isin, venue), candidates in zip(lookups, matches):
-                ticker = self._pick(venue, candidates)
-                found[(isin, venue)] = ticker
-                self.cache.set((isin, venue), ticker, ttl=_POSITIVE_TTL if ticker else _NEGATIVE_TTL)
+            chunk_size = max(1, int(getattr(self.figi, "jobs_per_request", 10)))
+            deadline = time.monotonic() + openfigi_budget_seconds()
+            for start in range(0, len(lookups), chunk_size):
+                if start and time.monotonic() > deadline:
+                    logger.warning("openfigi lookups stopped at the request budget "
+                                   "(%d of %d instruments answered)", start, len(lookups))
+                    raise OpenFigiUnavailable(
+                        "Instrument lookup is taking too long; run the import again "
+                        "(instruments already looked up are remembered)")
+                chunk = lookups[start:start + chunk_size]
+                matches = self.figi.map_isins(
+                    [(isin, VENUE_FIGI.get(venue or "")) for isin, venue in chunk])
+                for (isin, venue), candidates in zip(chunk, matches):
+                    ticker = self._pick(venue, candidates)
+                    found[(isin, venue)] = ticker
+                    self.cache.set((isin, venue), ticker,
+                                   ttl=_POSITIVE_TTL if ticker else _NEGATIVE_TTL)
             for ref in pending:
                 ticker = found.get((ref.isin, ref.venue))
                 if ticker:

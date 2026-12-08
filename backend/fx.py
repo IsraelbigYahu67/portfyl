@@ -5,8 +5,11 @@ not today's rate applied retroactively.
 """
 from __future__ import annotations
 
+import logging
+import os
+from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from datetime import date, timedelta
-from typing import Iterable
+from typing import Callable, Iterable, Mapping
 
 import pandas as pd
 import yfinance as yf
@@ -15,6 +18,14 @@ import market_data
 from cache import BoundedTTLCache
 from currency_codes import SUBUNITS, normalize_currency, subunit  # noqa: F401 (re-exported)
 
+
+logger = logging.getLogger("portfyl.fx")
+
+# Wall-clock bound for the FX lookup of one interactive request (file import).
+# A Yahoo call can stall for minutes; past this the request goes on without the
+# rates (rows keep ``fx_to_czk`` empty and the FX fill job completes them).
+IMPORT_FX_BUDGET_ENV = "PORTFYL_IMPORT_FX_BUDGET_SECONDS"
+DEFAULT_IMPORT_FX_BUDGET_SECONDS = 15.0
 
 # Keys embed the requested date window, which varies per transaction date, so
 # this must be bounded. Windows ending today keep moving, hence the TTL.
@@ -169,3 +180,55 @@ def bulk_fetch_fx(pairs: Iterable[tuple[str, date]]) -> dict[tuple[str, date], f
             except Exception:
                 pass
     return out
+
+
+_bounded_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fx-bounded")
+
+
+def import_fx_budget_seconds(env: Mapping[str, str] | None = None) -> float:
+    """Budget for one request's FX lookup: env ``PORTFYL_IMPORT_FX_BUDGET_SECONDS``
+    (a positive number), else 15 s. An invalid value uses the default."""
+    raw = ((os.environ if env is None else env).get(IMPORT_FX_BUDGET_ENV) or "").strip()
+    if not raw:
+        return DEFAULT_IMPORT_FX_BUDGET_SECONDS
+    try:
+        value = float(raw)
+    except ValueError:
+        value = 0.0
+    if not value > 0:
+        logger.warning("%s is not a positive number; using %.0f s", IMPORT_FX_BUDGET_ENV,
+                       DEFAULT_IMPORT_FX_BUDGET_SECONDS)
+        return DEFAULT_IMPORT_FX_BUDGET_SECONDS
+    return value
+
+
+def fetch_fx_bounded(
+    pairs: Iterable[tuple[str, date]],
+    *,
+    fetch: Callable[[list[tuple[str, date]]], Mapping[tuple[str, date], float]] | None = None,
+    budget_seconds: float | None = None,
+) -> dict[tuple[str, date], float]:
+    """``bulk_fetch_fx`` that cannot hold a request longer than the budget.
+
+    The lookup runs in a worker thread and the caller waits at most
+    ``budget_seconds`` (default: ``import_fx_budget_seconds()``). A lookup that
+    is late or fails resolves nothing (``{}``), never an exception: the caller
+    leaves ``fx_to_czk`` empty and the FX fill job completes it later. A late
+    lookup is not cancelled; whatever it downloads still lands in the daily
+    cache, so the fill job and a retry find it there. ``fetch`` defaults to
+    ``bulk_fetch_fx`` (injectable so callers keep their own patch point).
+    """
+    pairs = list(pairs)
+    if not pairs:
+        return {}
+    budget = import_fx_budget_seconds() if budget_seconds is None else budget_seconds
+    future: Future = _bounded_executor.submit(fetch or bulk_fetch_fx, pairs)
+    try:
+        return dict(future.result(timeout=budget))
+    except FutureTimeoutError:
+        logger.warning("fx lookup for %d (currency, date) pair(s) exceeded %.1f s; "
+                       "rows keep an empty rate for the fill job", len(pairs), budget)
+    except Exception:
+        logger.warning("fx lookup for %d (currency, date) pair(s) failed; "
+                       "rows keep an empty rate for the fill job", len(pairs), exc_info=True)
+    return {}

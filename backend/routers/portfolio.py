@@ -33,7 +33,7 @@ from models import BrokerConnection, BrokerSyncRun, Portfolio, TradeNote, Transa
 from cash_ledger import TRADE_TYPES, POSITION_TYPES, signed_cash
 from schemas import TransactionCreate, TransactionResponse
 import money
-from fx import fetch_fx_to_czk, bulk_fetch_fx, normalize_currency, subunit
+from fx import fetch_fx_to_czk, bulk_fetch_fx, fetch_fx_bounded, normalize_currency, subunit
 from routers.portfolios import require_portfolio
 from ticker_map import yf_symbol
 from transaction_ordering import chronological_key
@@ -1050,9 +1050,28 @@ def preview_import_csv(
     return preview
 
 
-def _prepare_import_transactions(rows: list[dict], portfolio: Portfolio) -> list[Transaction]:
+def _bounded_fx_lookup(rows: list[dict]) -> dict:
+    """Rates for the rows that lack one, within the request's FX budget
+    (`fx.fetch_fx_bounded`): a slow or failing lookup yields no rates, the
+    rows keep `fx_to_czk` empty and `fx_backfill` completes them later."""
+    return fetch_fx_bounded(
+        money.missing_fx_keys(rows),
+        fetch=lambda pairs: bulk_fetch_fx(pairs),  # resolved at call time: patchable here
+    )
+
+
+def _prepare_import_transactions(
+    rows: list[dict], portfolio: Portfolio, fx_map: dict | None = None,
+) -> list[Transaction]:
+    """Build `Transaction` rows with `fx_to_czk` filled where a rate is at hand.
+
+    `fx_map` is a rate lookup done earlier, before the connection and the
+    ledger lock were taken (`commit_import_csv`); without it the lookup runs
+    here, bounded like there. This function itself never waits on Yahoo beyond
+    that bound."""
     prepared_rows = [dict(row) for row in rows]
-    fx_map = bulk_fetch_fx(money.missing_fx_keys(prepared_rows))
+    if fx_map is None:
+        fx_map = _bounded_fx_lookup(prepared_rows)
     prepared: list[Transaction] = []
     errors: list[str] = []
     for row in prepared_rows:
@@ -1153,6 +1172,13 @@ def commit_import_csv(
     context: RequestContext = Depends(require_csrf),
 ):
     parsed = _parse_import_content(_read_import_upload(file), file.filename or "")
+    # All outbound lookups first, holding neither a pooled connection nor the
+    # workspace ledger lock (a stalled Yahoo call used to keep both, and every
+    # other write of the workspace queued behind it). The rates are fetched for
+    # every parsed row that lacks one, a superset of what the preview later
+    # selects, bounded by `fx.import_fx_budget_seconds()`.
+    release_connection(db)
+    fx_map = _bounded_fx_lookup(parsed.rows)
     acquire_workspace_ledger_lock(db, portfolio.workspace_id)
     current_rows = _portfolio_txns(db, portfolio).all()
     before = capture_portfolio_state(db, portfolio)
@@ -1186,7 +1212,7 @@ def commit_import_csv(
             "undo": get_import_undo_status(db=db, portfolio=portfolio),
         }
 
-    prepared = _prepare_import_transactions(rows_to_insert, portfolio)
+    prepared = _prepare_import_transactions(rows_to_insert, portfolio, fx_map=fx_map)
     replace_effective = preview["mode"] == "replace"
     _check_import_capacity(db, portfolio, prepared, replace=replace_effective)
     try:
@@ -1272,6 +1298,9 @@ def commit_import_csv(
         "replaced": replace_effective,
         "events": parsed.source_events,
         "processed_events": parsed.source_events - parsed.skipped,
+        # Rows stored without a rate (Yahoo was slow or had none): valued at
+        # today's rate when read until the FX fill job completes them.
+        "fx_pending": sum(1 for row in prepared if row.fx_to_czk is None),
         "undo": get_import_undo_status(db=db, portfolio=portfolio),
     }
 
