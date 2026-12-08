@@ -19,8 +19,9 @@ rollout plan:
 before starting any auth, tenancy, database, or billing work.
 
 - `PORTFYL_EDITION=local` — the owner's private instance. Keeps Tax Report. No billing.
-  The Screener and Options pages were removed from the frontend on 2026-11-04
-  (git history has them); the Screener backend and the `options` router remain.
+  The Screener and Options pages were removed from the frontend on 2026-11-04 and
+  the Screener backend on 2026-12-08 (git history has them); the `options` router
+  remains on purpose (Pro-plan capability, tenancy matrix, IBKR `options_trades`).
 - `PORTFYL_EDITION=cloud` — multi-tenant SaaS with Free / Investor EUR 5.99 /
   Pro EUR 9.99 plans (monthly only, VAT included, 10-day Pro trial without a card (`backend/trials.py`)). Payments use
   **Stripe Managed Payments** (Stripe/Link is the merchant of record):
