@@ -14,7 +14,7 @@ generated: true
 Minimal sync OpenFIGI v3 /mapping client.
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `backend/importers/openfigi.py` (71 lines)
+**Source:** `backend/importers/openfigi.py` (76 lines)
 
 ## Imports
 - [[provider_budget]]

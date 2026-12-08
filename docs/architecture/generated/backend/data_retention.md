@@ -33,6 +33,7 @@ Bounded cleanup for operational records with an approved private-test TTL.
 - [[compliance/2026-12-06-legal-review/03-compliance]]
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
+- [[operations/transaction-soft-delete-design]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]
 - [[superpowers/plans/2026-09-24-t212-corporate-actions-incremental-sync]]

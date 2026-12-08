@@ -14,7 +14,10 @@ generated: true
 Per-portfolio target allocation: validation and drift.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `backend/allocation_targets.py` (165 lines)
+**Source:** `backend/allocation_targets.py` (167 lines)
+
+## Imports
+- [[money]]
 
 ## Mentioned in docs
 - [[seo/content-drafts/rozlozeni-portfolia]]

@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Market data]]
-**Source:** `backend/routers/market.py` (2713 lines)
+**Source:** `backend/routers/market.py` (2271 lines)
 **API prefix:** `/api/market`
 
 ## Endpoints
@@ -40,11 +40,11 @@ generated: true
 - [[edgar_client]]
 - [[entitlements]]
 - [[market_data]]
-- [[services.screener_jobs]]
+- [[private_loop]]
+- [[provider_budget]]
 - [[shibui_client]]
 - [[tenancy]]
 - [[ticker_map]]
-- [[universes]]
 
 ## Mentioned in docs
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]

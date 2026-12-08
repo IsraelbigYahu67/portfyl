@@ -14,12 +14,11 @@ generated: true
 Route manifest for owner-only features in the local edition.
 
 **Hub:** [[Edition boundary]]
-**Source:** `backend/routers/local_features.py` (46 lines)
+**Source:** `backend/routers/local_features.py` (15 lines)
 **API prefix:** `/api` (no prefix)
 
 ## Imports
 - [[routers.analytics]]
-- [[routers.market]]
 
 ## Mentioned in docs
 - [[superpowers/plans/ux-05-screener-jobs-verification]]

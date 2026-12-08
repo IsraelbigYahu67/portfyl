@@ -15,6 +15,7 @@ generated: true
 **Source:** `deploy/run-migrations.ps1` (65 lines)
 
 ## Mentioned in docs
+- [[operations/money-numeric-migration]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]

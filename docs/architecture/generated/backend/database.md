@@ -13,10 +13,10 @@ generated: true
 
 **Hub:** [[Backend]] · [[Database and migrations]]
 **Source:** `backend/database.py` (229 lines)
-`EXPECTED_ALEMBIC_HEAD` = `0034_retention_grants`
+`EXPECTED_ALEMBIC_HEAD` = `0035_money_numeric_shadow`
 
 ## Expected Alembic head
-- [[0034_retention_grants]]
+- [[0035_money_numeric_shadow]]
 
 ## Mentioned in docs
 - [[operations/sqlite-to-neon-migration]]

@@ -41,7 +41,6 @@ generated: true
 ## Calls backend
 - [[routers.capabilities]]
 - [[routers.market]]
-- [[routers.portfolios]]
 
 ## Mentioned in docs
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
