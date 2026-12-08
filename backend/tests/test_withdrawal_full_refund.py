@@ -365,6 +365,29 @@ def test_preview_returns_the_whole_amount_and_no_retained_part(db_session, reque
     assert stripe.refunds == [] and stripe.cancelled == []  # changes nothing
 
 
+def test_preview_and_reported_amount_both_mean_the_full_amount_paid_after_an_earlier_partial_refund(
+    db_session, request_context, config,
+):
+    # Link or support already returned 500 of the 999 paid. The preview says what
+    # the customer ends up with in total (the whole payment) and, to stay free of
+    # extra Stripe calls, never looks at refunds; the refund Portfyl creates is
+    # only the remainder, and the amount reported afterwards is again the total
+    # returned for the payment (earlier part + remainder), not just the remainder.
+    stripe = _billing(db_session, request_context, config)
+
+    def no_refund_listing(**_kwargs):
+        raise AssertionError("the preview must not list refunds")
+
+    stripe.list_refunds = no_refund_listing
+    preview = billing_router.withdrawal_preview(db=db_session, context=request_context, client=stripe)
+    assert (preview["refund_cents"], preview["paid_cents"]) == (999, 999)
+
+    partial = FullRefundStripe([_payment()], existing=[{"amount": 500, "status": "succeeded"}])
+    sent = _delete_with_stripe(db_session, request_context, partial, cancel=True)
+    assert partial.amounts == [None] and len(partial.refunds) == 1
+    assert sent.refund.amount_cents == 999 == preview["refund_cents"]
+
+
 def test_preview_does_not_depend_on_the_consent_version(db_session, request_context, config):
     stripe = _billing(db_session, request_context, config, consent=None)
     preview = billing_router.withdrawal_preview(db=db_session, context=request_context, client=stripe)
