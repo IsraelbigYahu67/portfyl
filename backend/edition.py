@@ -57,7 +57,6 @@ CAPABILITY_REGISTRY: Mapping[str, Capability] = MappingProxyType({
         _capability("options", CapabilityClass.CLOUD_PRO),
         _capability("polymarket", CapabilityClass.CLOUD_PRO),
         _capability("tax_report", CapabilityClass.LOCAL_ONLY),
-        _capability("screener", CapabilityClass.LOCAL_ONLY),
     )
 })
 

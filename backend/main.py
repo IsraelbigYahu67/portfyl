@@ -230,7 +230,7 @@ app.include_router(
 app.include_router(analytics.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
 if PORTFYL_EDITION is Edition.LOCAL:
     # Imported only in the local edition so cloud never registers the owner-only
-    # Tax Report or Screener operations (and they stay absent from OpenAPI).
+    # Tax Report operation (and it stays absent from OpenAPI).
     from routers import local_features
 
     app.include_router(

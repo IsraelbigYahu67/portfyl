@@ -79,7 +79,7 @@ HUB_RULES: list[tuple[str, str]] = [
     (r"^migration:(0001|0002|0003)_", "Tenancy and RLS"),
     (r"^(components/PortfolioSwitcher)$", "Tenancy and RLS"),
     # --- Edition boundary
-    (r"^(edition|routers\.capabilities|routers\.local_features|routers\.options|services\.screener_jobs|universes|cloud_gate|plans)$", "Edition boundary"),
+    (r"^(edition|routers\.capabilities|routers\.local_features|routers\.options|cloud_gate|plans)$", "Edition boundary"),
     (r"^(editions/|pages/TaxReport|edition)", "Edition boundary"),
     # --- Referrals
     (r"^(referrals|routers\.referrals)$", "Referrals"),

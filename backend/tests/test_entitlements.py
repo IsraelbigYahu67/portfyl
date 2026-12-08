@@ -113,7 +113,7 @@ def test_cloud_invalid_test_plan_fails_closed(db_session, test_workspace):
 def test_local_bypasses_plan_limits(db_session, test_workspace):
     result = resolve_entitlements(db_session, edition=Edition.LOCAL, workspace_id=test_workspace.id, now=NOW)
     assert result.source == "local"
-    assert {"tax_report", "screener"} <= set(result.capabilities)
+    assert "tax_report" in set(result.capabilities)
 
 
 def test_local_bypass_never_touches_the_database(test_workspace):
