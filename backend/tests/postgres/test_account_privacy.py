@@ -237,6 +237,15 @@ def test_refund_trace_survives_a_failed_erase_under_rls(
             WorkspaceSetting.workspace_id == alice.workspace_id,
             WorkspaceSetting.key == "privacy.withdrawal_refund",
         )) == 1
+        # The completed withdrawal is on record (same event as the withdraw
+        # endpoint writes), so nothing can refund this order a second time.
+        from models import AuditLog
+
+        completed = db.scalars(select(AuditLog).where(
+            AuditLog.workspace_id == alice.workspace_id,
+            AuditLog.action == "billing.withdrawal.completed",
+        )).all()
+        assert [c.event_metadata["subscription_id"] for c in completed] == [sub_id]
         row = db.scalar(select(Subscription).where(
             Subscription.stripe_subscription_id == sub_id))
         row.status, row.ended_at = "canceled", now  # what the webhook does
