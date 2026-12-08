@@ -27,10 +27,14 @@ e-mails) is in git history only.
 - Deleting a workspace that has a paid subscription ends the subscription at
   once:
   - inside the 14 days it counts as a **withdrawal**: full refund, cancel,
-    erase;
+    erase. This also holds when the subscription **already ended** inside the
+    window (cancelled in the Customer Portal): the order is still withdrawable,
+    so the deletion refunds it (nothing is cancelled, Stripe already did);
   - after the 14 days: cancel at once, **no** refund of the rest of the period
     (the customer consented in the dialog and can instead cancel first and
-    delete after the paid period ends).
+    delete after the paid period ends);
+  - an order that was already withdrawn (`billing.withdrawal.completed`) is
+    never refunded again, by the button or by a deletion.
 - Registration and the free trial do not start the window; only the first paid
   order does. Rights for defects of the digital service are unaffected.
 
@@ -85,6 +89,28 @@ refund amount.
 `POST /api/settings/account/deletion` (`account_deletion.py`). Request fields
 that matter here: `cancel_subscription` (bool, the owner's consent) and
 `refund_expected` (bool, what the dialog promised; default `false`).
+
+**Ended order (since 2026-12-08).** When there is no live subscription row, the
+deletion asks the same lookup as the withdraw function
+(`find_withdrawable_order`, `_ended_order_teardown`), i.e. exactly what
+`GET /billing/status` reports as `withdrawal_window` with
+`subscription_live: false`:
+
+- a withdrawable order is found: with `cancel_subscription: true` **or**
+  `refund_expected: true` it is refunded in full (no cancel when its status is
+  `canceled`, a cancel for an ended status such as `unpaid`, like the withdraw
+  endpoint); with neither flag the answer is 409 `active_subscription` (the
+  refund right is never waived silently; the dialog sends `refund_expected`);
+- none is found because the window is over: `refund_expected: true` gets the
+  same 15-minute tolerance (a second lookup at `now - 15 min`), beyond it 409
+  `withdrawal_window_changed`; without the flag the deletion proceeds with no
+  Stripe call;
+- none is found because the order was already withdrawn: no refund, no Stripe
+  call (409 `withdrawal_window_changed` if `refund_expected` was sent, so the
+  dialog shows the no-refund text; the text then says the period ended, which is
+  slightly off for this rare race);
+- the lookup comes BEFORE the refund trace (point 7), so a new order after an
+  earlier failed deletion is never hidden behind an old trace.
 
 1. All guards as before (owner, typed name, fresh re-authentication, sole
    member). **Contract without consent** (`cancel_subscription` not `true`):
@@ -154,7 +180,16 @@ that matter here: `cancel_subscription` (bool, the owner's consent) and
    `refunded: true` with the stored amount and currency, without calling Stripe.
    The trace is only honoured for 14 days, is deleted with the workspace, and a
    failure to write it never blocks the deletion. No migration.
-8. The response has `refunded` (bool), `refunded_amount_cents` and `currency`
+8. **Completed-withdrawal audit event.** After refund and (if needed) cancel
+   succeed, the deletion writes `billing.withdrawal.completed` (same action and
+   `subscription_id` key as the withdraw endpoint, plus `via:
+   workspace_deletion`) and commits it before the erasure. When the erasure then
+   fails, the workspace lives on and this event stops the withdraw button and a
+   retry from refunding the order again (the retry uses the trace). It is NOT
+   written after a failed cancel (the retry must still cancel) and NOT without a
+   refund path. It goes with the workspace on a successful erasure. Best effort:
+   Stripe's own refusal of a second refund remains the last guard.
+9. The response has `refunded` (bool), `refunded_amount_cents` and `currency`
    (null unless refunded; the amount can be null even when refunded, see 5).
 
 Logs carry only status/code/counts, never ids, amounts or e-mail addresses (the
@@ -226,11 +261,38 @@ or local instance. Record the result of each line here.
   2026-12-07); the lawyer questions live in
   `docs/legal/poznamky-pro-pravnika.md`, including whether a full refund after
   full or partial use fits the wording of the immediate-start consent.
-- Subscriptions the customer already ended (cancelled via the Customer Portal,
-  `ended_at` set) inside the 14 days are not refunded by the deletion: there is
-  no live subscription to act on. The customer can still use the "Withdraw from
-  the contract here" button for the whole window; withdrawal by e-mail is
-  handled by support, and Link may also refund.
+- **Closed 2026-12-08:** a subscription the customer already ended (cancelled
+  via the Customer Portal, `ended_at` set) inside the 14 days is now refunded by
+  the deletion (see "Ended order" above). Remaining limit: the deletion refunds
+  ONE order, the live one or else the newest withdrawable. A customer who paid
+  for two different Stripe subscriptions inside their own 14 days (ended one,
+  then subscribed again) gets the second refunded by the deletion only if it is
+  the live or newest one; the older one still needs the "Withdraw" button before
+  deleting (it works one order at a time). Rare, accepted.
+- **Closed 2026-12-08, amounts shown.** The contract confirmation e-mail
+  (`subscription_confirmed`) shows "Price per month, VAT included" from the
+  Stripe price (`unit_amount`, list price as fallback). That is the RECURRING
+  monthly price and must stay so: a first-period discount would otherwise be
+  quoted as the monthly price. Portfyl creates no coupons or promotion codes
+  (checkout does not allow them), the retrieved Subscription carries no invoice
+  amounts (only an unexpanded `latest_invoice` id), and expanding it would change
+  a client used on every path and could show a later renewal's amount. So it was
+  not changed. What was really paid is on the Stripe receipt (the e-mail says
+  so), and every refund dialog, the withdrawal e-mail and the audit show the real
+  refunded amount (`amount_cents` of the invoice payment).
+- **Amount semantics after an earlier partial refund.** The preview
+  (`refund_cents`) is `amount_cents` of the payments and deliberately makes no
+  `list_refunds` call (no extra blocking calls on the preview path): it states
+  what the customer ends up with in TOTAL, the full amount paid. The refund
+  Portfyl creates has no `amount`, so it is only the remainder (a payment
+  already refunded by Link or support in part is topped up). The amount reported
+  afterwards (`refunded_amount_cents`, `withdrawal.amount_cents`, the trace, the
+  e-mail, the audit) is `already + created`, again the total returned for the
+  payment, equal to the preview; it is not "what Portfyl itself sent". When the
+  amount is not known (`charge_already_refunded`) it is `null`. Tested in
+  `tests/test_withdrawal_full_refund.py`. To be checked in Stripe test mode
+  (`CHECK.md` 3.8), including that the refund currency equals the invoice
+  currency.
 - Without `cancel_subscription: true` a paid subscription inside the window is
   never deleted silently: renewing, `cancel_at_period_end` and `past_due` all
   answer 409 `active_subscription`, so the dialog can show the refund. The dialog

@@ -240,6 +240,58 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   účet už neexistuje.
 - **Stav:**
 
+### [ ] 3.7 Smazání ve lhůtě po zrušení v Customer Portalu vrátí celou částku, podruhé nic
+- **Proč:** zákazník, který zaplatil, zrušil předplatné v Customer Portalu a do 14 dnů
+  smaže pracovní prostor, má stejné právo na plné vrácení jako ten, kdo předplatné
+  nezrušil (od 2026-12-08 se vrací všechno). Zároveň se nikdy nesmí vrátit jedna
+  objednávka dvakrát. Kód to ověřují jen mockované testy, ne skutečný Stripe.
+- **Postup:**
+  1. Nový testovací účet, nová objednávka (karta `4242 4242 4242 4242`).
+  2. Na stránce **Tarify** otevři **Spravovat předplatné** (Customer Portal) a zruš
+     předplatné. Ve Stripe Dashboardu (test) ho pro rychlost zruš ještě **okamžitě**
+     (Cancel immediately), aby bylo `canceled`.
+  3. Obnov aplikaci. Na stránce Tarify má být vidět tlačítko „Zde odstoupit od
+     smlouvy“ (viz 3.3).
+  4. Jdi do **Nastavení → Data a soukromí → Smazat**, projdi okno (odpočet 10 s)
+     a před potvrzením si přečti text a částku.
+  5. Potvrď smazání.
+  6. Ve Stripe Dashboardu otevři platbu → Refunds.
+  7. Zopakuj postup 1–3 s novým účtem, ale místo smazání nejdřív klikni na
+     **„Zde odstoupit od smlouvy“** a odstup (vrátí se peníze). Potom (pokud to jde,
+     například druhým oknem prohlížeče otevřeným před odstoupením) zkus smazat
+     pracovní prostor.
+- **Má vyjít:**
+  - V kroku 4 okno říká, že smazáním odstupuješ od smlouvy, a ukazuje „vrátíme X“
+    (celá zaplacená částka). Nepíše, že se předplatné ruší (už je zrušené).
+  - Ve Stripe je jeden refund celé částky, předplatné se podruhé neruší,
+    po smazání se ukáže vrácená částka a e-mail o odstoupení přišel.
+  - V kroku 7 po odstoupení už smazání **nevrátí nic podruhé**: ve Stripe je stále
+    jen jeden refund, okno před smazáním už vrácení neslibuje (nebo smazání skončí
+    hláškou, že vrácení už neplatí a nic se nesmazalo).
+- **Stav:**
+
+### [ ] 3.8 Odstoupení nebo smazání po dřívějším částečném vrácení téže platby
+- **Proč:** Link nebo podpora mohou platbu vrátit jen zčásti, ještě než zákazník
+  odstoupí. Refund bez zadané částky má vrátit přesně zbytek a nesmí selhat. Částka,
+  kterou aplikace ukazuje, znamená „celkem se zákazníkovi vrátí zaplacená částka“
+  (předtím vrácená část + zbytek), ne jen to, co poslala sama aplikace.
+- **Postup:**
+  1. Nová objednávka v testovacím režimu (např. 5,99 EUR).
+  2. Ve Stripe Dashboardu otevři platbu → **Refund** a vrať ručně jen část
+     (např. 2,00 EUR).
+  3. V aplikaci odstup tlačítkem „Zde odstoupit od smlouvy“ (nebo smaž pracovní
+     prostor ve lhůtě).
+  4. Ve Stripe Dashboardu otevři platbu a prohlédni všechny refundy.
+  5. Zkontroluj měnu refundu a měnu faktury.
+- **Má vyjít:**
+  - Okno před potvrzením ukazuje celou zaplacenou částku (5,99 EUR).
+  - Odstoupení **neskončí chybou**; druhý refund je přesně zbytek (3,99 EUR),
+    dohromady 5,99 EUR, žádný další refund se nevytvoří.
+  - Částka v e-mailu, v odpovědi a v auditu (`amount_cents`) je 5,99 EUR (celkem
+    vráceno).
+  - Měna refundu je stejná jako měna faktury (EUR).
+- **Stav:**
+
 ---
 
 ## 4. Ostatní funkce z právní aktualizace 2026-12-07

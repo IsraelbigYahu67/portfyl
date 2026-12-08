@@ -75,9 +75,16 @@ Hotovo na větvi (commity od `0c8c89d`):
 
 Otevřené: A1 (telefon, vlastník později), B3 (analytici, `needs_user`), Fáze E (Stripe test
 režim, PostgreSQL sada – Docker neběžel), `LEGAL_TERMS_VERSION` zvednout při zveřejnění v0.3,
-smazání účtu ve lhůtě vrací peníze jen u živého předplatného (u skončeného jen tlačítko),
-text úspěchu v okně odstoupení u již skončeného předplatného, e-mail ukazuje ceníkovou cenu
-(sleva/kupón se neprojeví), překlady mimo CS/EN a vzorový formulář v e-mailu ke kontrole.
+překlady mimo CS/EN a vzorový formulář v e-mailu ke kontrole.
+
+Uzavřeno 2026-12-08 (větev `feat/refund-gaps`): smazání účtu ve lhůtě teď vrací peníze
+i u již skončeného předplatného (stejné vyhledávání objednávky jako tlačítko; po dokončeném
+odstoupení se znovu nevrací; zapisuje se `billing.withdrawal.completed`); okno odstoupení
+u skončeného předplatného už netvrdí „zrušili jsme předplatné“; e-mail potvrzení smlouvy
+záměrně ukazuje měsíční ceníkovou cenu (opakovaná cena, kupóny se nevydávají; zaplacená
+částka je na účtence Stripe), takže se nezměnil; částka po dřívějším částečném vrácení
+znamená celkem vráceno = zaplaceno (zdokumentováno, otestováno; ověření `CHECK.md` 3.8).
+Zbývá: smazání vrací jen jednu objednávku (živou, nebo nejnovější odstoupitelnou).
 
 **Cíl:** zapracovat do textů i kódu všechny body z posouzení 2026-12-07
 (`docs/compliance/2026-12-07-posouzeni/`) a z kontroly souladu se směrnicemi ve
