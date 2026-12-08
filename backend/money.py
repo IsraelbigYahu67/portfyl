@@ -25,12 +25,17 @@ Rules (unchanged by the consolidation, pinned by
   Percent/ratio display figures (1 to 3 places) stay at their call sites: they
   are presentation, not ledger arithmetic.
 
-Money columns are still `Float`; moving them to `Numeric` is a separate,
-later migration wave and would change only the body of the helpers here.
+Money columns are still authoritative `Float`. The move to `Numeric` is in
+progress (plan W4 item 82, `docs/operations/money-numeric-migration.md`):
+wave 1 added nullable shadow `*_num` columns that are written alongside the
+Float ones (`money_numeric.py`), using `to_decimal` below. Reads still use
+the Float columns.
 """
 from __future__ import annotations
 
+import math
 from datetime import date
+from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 from typing import Any, Callable, Iterable, Mapping, MutableMapping
 
 from currency_codes import normalize_currency
@@ -63,6 +68,46 @@ def round_precise(value: float) -> float:
 def round_qty(value: float) -> float:
     """Share quantity (8 places)."""
     return round(value, QTY_DP)
+
+
+def to_decimal(value: Any, scale: int, precision: int) -> Decimal | None:
+    """A float (or int / Decimal / numeric string) as an exact `Decimal` for a
+    `Numeric(precision, scale)` column, or None when it has no such value.
+
+    The float is read through its shortest round-trip text (`Decimal(str(x))`),
+    so `0.1` becomes exactly `0.1` and not the binary expansion
+    `0.1000000000000000055...`. It is then rounded to `scale` places with
+    round-half-even, the decimal counterpart of the banker's rounding Python's
+    `round` applies to the float. The two can differ only on a tie that exists
+    in the decimal text but not in the binary value (2.675 is stored as
+    2.67499999999999982..., so `round(2.675, 2)` is 2.67 while this gives
+    2.68); stored money is already rounded by `round_money` / `round_precise`
+    before it gets here, so the case does not arise for ledger values.
+
+    None in -> None out. NaN, infinity, unparsable input and a value that does
+    not fit `precision` digits also give None: the dual write must never make
+    the authoritative Float write fail, and the mismatch finder reports such a
+    row (Float set, shadow NULL) instead."""
+    if value is None:
+        return None
+    try:
+        if isinstance(value, Decimal):
+            exact = value
+        elif isinstance(value, (int, str)) and not isinstance(value, bool):
+            exact = Decimal(value.strip() if isinstance(value, str) else value)
+        else:
+            number = float(value)
+            if not math.isfinite(number):
+                return None
+            exact = Decimal(repr(number))
+        if not exact.is_finite():
+            return None
+        quantized = exact.quantize(Decimal(1).scaleb(-scale), rounding=ROUND_HALF_EVEN)
+    except (InvalidOperation, TypeError, ValueError, OverflowError):
+        return None
+    if abs(quantized) >= Decimal(10) ** (precision - scale):
+        return None
+    return quantized
 
 
 # --- rate lookup and fill-on-write ---------------------------------------------
@@ -102,6 +147,8 @@ def settlement_cash_amount(shares: float, price: float, fx_to_czk: float | None)
 def native_cash_to_czk(native_amount: float, fx_to_czk: float) -> float:
     """A provider's paid/settled native amount converted to CZK cents."""
     return round_money(native_amount * fx_to_czk)
+
+
 
 
 # --- broker export conventions ---------------------------------------------------

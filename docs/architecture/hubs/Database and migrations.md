@@ -13,6 +13,7 @@ Portfyl stores its data in PostgreSQL (Neon in production, a Docker container in
 - Rule: every change under `backend/alembic/versions/` must update `EXPECTED_ALEMBIC_HEAD` in [[database]] to the exact current `alembic heads` revision in the same change. Alembic must have exactly one head. Today that head is `0028_password_changed_seen` ([[0028_password_changed_seen]]).
 - Run `alembic upgrade head` (config: [[backend.alembic (ini)]]) with the migration-owner credential, never the restricted runtime credential. In Cloud Run use the migration job [[deploy.run-migrations (ps1)]] before every service deploy.
 - Migrations must be forward-compatible, because several Cloud Run instances run old code while a migration is applied. Use expand then contract: add the new column or table first, move the data, and drop the old thing in a later, separate wave. Example pair: [[0004_broker_secrets_expand]] then [[0006_broker_secrets_contract]]; and [[0005_discord_webhook_expand]] then [[0007_discord_webhook_contract]].
+- Money columns are moving from `Float` to `Numeric` in three waves (plan W4 item 82). Wave 1 ([[0035_money_numeric_shadow]]) only adds nullable `<column>_num` shadow columns; the ORM dual write and the operator tools (`backfill`, `check`) live in [[money_numeric]] and `manage_money_numeric.py`. Reads still use the Float columns. Waves 2 and 3 and their order: [[operations/money-numeric-migration]].
 - RLS is set per transaction through `set_config('portfyl.user_id' ...)` and `portfyl.workspace_id`; [[database]] re-applies it after each commit. Policies were created in [[0002_tenant_rls]]. See [[Tenancy and RLS]].
 - The runtime role is a non-superuser without `BYPASSRLS`, which the restore drill checks (see [[deploy.validate-restore (py)]]).
 - Local dev database: [[deploy.docker-compose.postgres-dev (yml)]]. Test database for the PostgreSQL suite: [[deploy.docker-compose.postgres-test (yml)]].
@@ -42,6 +43,7 @@ Portfyl stores its data in PostgreSQL (Neon in production, a Docker container in
 
 ## Docs
 - [[operations/sqlite-to-neon-migration]]: one-off import of the owner's data into Neon.
+- [[operations/money-numeric-migration]]: Float to Numeric money columns, the column decisions and the order of the three waves.
 - [[operations/neon-backup-restore]]: point-in-time restore drill on a Neon branch.
 - [[security/tenant-isolation-matrix]]: what RLS and app checks must guarantee.
 - [[finished]]: the finished B/C/D workstreams that built this foundation.
