@@ -1,15 +1,16 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Annotated, Optional
 
 import market_data
 
 from database import get_db, release_connection
+from list_paging import expose_total
 from entitlements import (
     enforce_capacity_locked,
     require_capacity,
@@ -104,20 +105,38 @@ def _find_watchlist(db: Session, context: RequestContext, watchlist_id: UUID) ->
 
 # -------- Endpoints --------------------------------------------------------
 
+# The workspace's watchlists come back as one array: at most this many (the Pro
+# plan allows 50), oldest first, each with all of its items (a list holds at most
+# 500 symbols on any plan). `X-Total-Count` carries the real number of lists.
+WATCHLISTS_LIST_MAX = 200
+
+
 @router.get("")
 def list_watchlists(
     db: Session = Depends(get_db),
     context: RequestContext = Depends(get_request_context),
+    limit: Annotated[int, Query(ge=1, le=WATCHLISTS_LIST_MAX)] = WATCHLISTS_LIST_MAX,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    response: Response = None,
 ):
     """List this workspace's watchlists with their items + live quotes."""
+    expose_total(response, db.scalar(
+        select(func.count()).select_from(Watchlist)
+        .where(Watchlist.workspace_id == context.workspace.id)
+    ) or 0)
     lists = db.scalars(
         select(Watchlist)
         .where(Watchlist.workspace_id == context.workspace.id)
-        .order_by(Watchlist.created_at.asc())
+        .order_by(Watchlist.created_at.asc(), Watchlist.id.asc())
+        .offset(offset)
+        .limit(limit)
     ).all()
     items = db.scalars(
-        select(WatchlistItem).where(WatchlistItem.workspace_id == context.workspace.id)
-    ).all()
+        select(WatchlistItem).where(
+            WatchlistItem.workspace_id == context.workspace.id,
+            WatchlistItem.watchlist_id.in_([w.id for w in lists]),
+        )
+    ).all() if lists else []
     by_list: dict[int, list[WatchlistItem]] = {}
     for it in items:
         by_list.setdefault(it.watchlist_id, []).append(it)

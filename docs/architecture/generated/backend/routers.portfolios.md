@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Tenancy and RLS]]
-**Source:** `backend/routers/portfolios.py` (526 lines)
+**Source:** `backend/routers/portfolios.py` (542 lines)
 **API prefix:** `/api/portfolios`
 
 ## Endpoints
@@ -33,7 +33,9 @@ generated: true
 - [[edition]]
 - [[entitlements]]
 - [[ledger_mutation]]
+- [[list_paging]]
 - [[models]]
+- [[money]]
 - [[portfolio_activation]]
 - [[routers.analytics]]
 - [[routers.portfolio]]

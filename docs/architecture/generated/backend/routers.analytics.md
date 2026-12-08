@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `backend/routers/analytics.py` (1839 lines)
+**Source:** `backend/routers/analytics.py` (1846 lines)
 **API prefix:** `/api/analytics`
 
 ## Endpoints
@@ -59,6 +59,7 @@ generated: true
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]
 - [[superpowers/plans/2026-11-22-free-trial-findings]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-04-portfyl-cash-model-design]]
 - [[superpowers/specs/2026-07-24-dividend-growth-and-overview-design]]

@@ -14,7 +14,7 @@ generated: true
 Broker instrument identity -> Yahoo Finance symbol.
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `backend/importers/instruments.py` (136 lines)
+**Source:** `backend/importers/instruments.py` (177 lines)
 
 ## Imports
 - [[cache]]

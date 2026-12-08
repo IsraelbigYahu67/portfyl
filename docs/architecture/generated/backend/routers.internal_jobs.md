@@ -14,7 +14,7 @@ generated: true
 Cloud Scheduler-triggered job endpoints -- the cloud edition's replacement for the in-process asyncio pollers main.py runs in the local edition.
 
 **Hub:** [[Jobs and Cloud Scheduler]]
-**Source:** `backend/routers/internal_jobs.py` (295 lines)
+**Source:** `backend/routers/internal_jobs.py` (306 lines)
 **API prefix:** `/api/internal/jobs`
 
 ## Endpoints
@@ -23,11 +23,13 @@ Cloud Scheduler-triggered job endpoints -- the cloud edition's replacement for t
 - `POST /api/internal/jobs/autosync`
 - `POST /api/internal/jobs/billing_reconcile`
 - `POST /api/internal/jobs/broker_backfill`
+- `POST /api/internal/jobs/consistency_check`
 - `POST /api/internal/jobs/dividends`
 - `POST /api/internal/jobs/rate_limit_cleanup`
 
 ## Imports
 - [[billing_sync]]
+- [[consistency_check]]
 - [[database]]
 - [[jobs]]
 - [[logging_setup]]

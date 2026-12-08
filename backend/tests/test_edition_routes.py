@@ -32,7 +32,6 @@ def _let_requests_past_the_cloud_gate(monkeypatch):
 
 LOCAL_ONLY_API_PATHS = {
     "/api/analytics/tax-report",
-    "/api/market/screener",
 }
 BILLING_API_PATHS = {
     "/api/billing/status",

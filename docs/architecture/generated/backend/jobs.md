@@ -14,7 +14,7 @@ generated: true
 Background job passes, driven by the periodic pollers in main.py.
 
 **Hub:** [[Jobs and Cloud Scheduler]]
-**Source:** `backend/jobs.py` (1497 lines)
+**Source:** `backend/jobs.py` (1507 lines)
 
 ## Imports
 - [[account_deletion]]
@@ -28,6 +28,7 @@ Background job passes, driven by the periodic pollers in main.py.
 - [[erasure_records]]
 - [[firebase_identity]]
 - [[firebase_unverified_cleanup]]
+- [[fx_backfill]]
 - [[legal_acceptance]]
 - [[models]]
 - [[retention]]
@@ -73,6 +74,7 @@ Background job passes, driven by the periodic pollers in main.py.
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/specs/2026-07-13-broker-sync-schedule-design]]

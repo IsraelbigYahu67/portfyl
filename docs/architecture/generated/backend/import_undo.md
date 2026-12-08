@@ -14,7 +14,7 @@ generated: true
 Workspace-scoped, single-use recovery point for the latest CSV import.
 
 **Hub:** [[Onboarding and CSV import]]
-**Source:** `backend/import_undo.py` (481 lines)
+**Source:** `backend/import_undo.py` (538 lines)
 
 ## Imports
 - [[models]]
@@ -30,6 +30,7 @@ Workspace-scoped, single-use recovery point for the latest CSV import.
 
 ## Mentioned in docs
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
+- [[operations/transaction-soft-delete-design]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

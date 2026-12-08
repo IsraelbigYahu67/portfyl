@@ -4,7 +4,7 @@ title: "Portfyl: plán oprav mezer z auditu (roadmapa)"
 status: in-progress
 created: 2026-12-03
 approved: 2026-12-04
-updated: 2026-12-06
+updated: 2026-12-08
 phases:
   - name: "W1 Bezpečnostní rychlé opravy (K)"
     status: done
@@ -13,7 +13,7 @@ phases:
   - name: "W3 Provoz a odolnost (C + K)"
     status: in-progress
   - name: "W4 Správnost dat a výkon (K)"
-    status: todo
+    status: in-progress
   - name: "W5 Právo a compliance (P + Z)"
     status: todo
   - name: "W6 Připravenost plateb (K)"
@@ -30,6 +30,7 @@ needs_user:
   - "W3 hotovo v kódu (55, 63/64, 66, 71, 75, 76; deploy/cloudrun.md doplněno): zbývá C-část (38-40, 45, 48, 51, 54, 68/69, 74), jmenovat zástup pro pohotovost a schválit doby reakce z docs/operations/incident-postmortem-template.md, projít čísla UNVERIFIED v docs/operations/free-tier-limits.md. Ověřit, že existuje Cloud Scheduler job portfyl-billing-reconcile (jinak /health hlásí billing_reconcile jako chybějící)."
   - "W7 a W8 sloučeno v kódu, zbývá: ručně ověřit na testovacím Firebase účtu změnu hesla a e-mailu (odkaz verifyAndChangeEmail), Firebase nastavení 16/19, MFA 17/156 vyžaduje Identity Platform; W8: 139 O nás (potřebuje ověřenou identitu provozovatele) a 117 EAA audit; zásady a souhlas doplnit o měření výkonu (web-vitals); ručně 375 px v přihlášené aplikaci."
   - "W3 (cloud konzole): zkontrolovat deletion protection na Neon projektu, nastavit zálohy mimo Neon a PITR okno (položky 38-40); rozhodnout, zda zdroj PITR nahradí záloha."
+  - "W4 (nasazení): projít CHECK.md oddíl 7 (migrace 0035, backfill a kontrola shody, zapnutí denní kontroly součtů a její alert, hodinové doplňování kurzů, limity na workspace); vlny 2 a 3 přechodu na Numeric (další migrace) až po čisté kontrole shody a po výslovném souhlasu před destruktivním krokem."
   - "W5: oslovit právníka a rozhodnout Z-body (např. „jen EU“, co s USA)."
   - "Z-rozhodnutí z opravených faktů auditu: má být přepínač tarifů /api/test-plans dostupný všem uživatelům bety, dokud jsou platby vypnuté?"
 ---
@@ -131,6 +132,27 @@ Zranitelnosti v Pythonu hlídá týdenní pip-audit.
 | 43 | Měkké mazání transakcí (nebo rozšířit undo z importu) |
 | 20 | Limity placených API per workspace (navazuje na 64) |
 | 81 | Odstranit backend Screeneru a router `options`, pokud je nic nevolá |
+
+**Stav W4 k 2026-12-08** (větve `feat/w4-money`, `feat/w4-checks`, `feat/w4-import`, sloučené):
+- **82** vlna 1 hotova (migrace `0035_money_numeric_shadow`, dvojí zápis, backfill a `check`:
+  `docs/operations/money-numeric-migration.md`); vlny 2 a 3 jen popsané (další migrace 0036, 0037).
+- **83** hotovo pro `fx.py`, `cash_ledger`, `analytics._to_czk`, `routers/cash|ibkr|portfolios`,
+  `allocation_targets`, `t212_sync`; zbývá prezentační zaokrouhlení v `routers/portfolio.py`,
+  `analytics.py`, `market.py`, `jobs.py` (záměrně nesahat bez testů).
+- **84** hotovo dřív (`tests/test_dst_transitions.py`, 76 testů).
+- **86** hotovo za vypínačem `PORTFYL_CONSISTENCY_CHECK` (výchozí vypnuto); chybí záznam
+  v `deploy/operations.json` a alert policy (CHECK.md 7.4, 7.5).
+- **56** hotovo (hlídače počtu dotazů, N+1 v alokaci a v kombinovaném `get_summary` opraveno).
+- **58** hotovo (`X-Total-Count`, limity, `getAllPages` ve frontendu); nezahrnuto: seznamy
+  pozic Polymarketu a brokerů.
+- **60** hotovo (omezený FX a OpenFIGI při importu, hodinové doplnění kurzů `fx_backfill`);
+  ruční `POST /portfolio/transactions` a cash zápisy volají FX dál bez stropu.
+- **43** jen návrh (`docs/operations/transaction-soft-delete-design.md`): doporučeno nezavádět
+  měkké mazání, případně druhý slot undo pro „smazat vše“.
+- **20** hotovo (denní rozpočet na workspace, `docs/operations/provider-daily-caps.md`).
+- **81** Screener backend odstraněn; router `options` zůstává záměrně (Pro funkce, izolační
+  matice, IBKR `options_trades`).
+- Opraveno při integraci: chybějící import v `market.py` a `fx_backfill` plní i stínový sloupec.
 
 Proč sám: migrace mění `backend/alembic/versions/` a
 `EXPECTED_ALEMBIC_HEAD` v `backend/database.py`. Ty smí měnit jen jeden

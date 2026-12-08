@@ -14,13 +14,14 @@ generated: true
 Per-transaction FX snapshots: rate from txn currency to CZK on txn date.
 
 **Hub:** [[Market data]] · [[Portfolio analytics]]
-**Source:** `backend/fx.py` (172 lines)
+**Source:** `backend/fx.py` (243 lines)
 
 ## Imports
 - [[cache]]
 - [[cash_ledger]]
 - [[currency_codes]]
 - [[market_data]]
+- [[money]]
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
@@ -32,6 +33,7 @@ Per-transaction FX snapshots: rate from txn currency to CZK on txn date.
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/specs/2026-07-24-dividend-growth-and-overview-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

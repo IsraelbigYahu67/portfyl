@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `backend/routers/portfolio.py` (3001 lines)
+**Source:** `backend/routers/portfolio.py` (3039 lines)
 **API prefix:** `/api/portfolio`
 
 ## Endpoints
@@ -55,10 +55,12 @@ generated: true
 - [[importers.openfigi]]
 - [[importers.registry]]
 - [[ledger_mutation]]
+- [[list_paging]]
 - [[market_data]]
 - [[models]]
 - [[money]]
 - [[portfolio_activation]]
+- [[provider_budget]]
 - [[routers.analytics]]
 - [[routers.market]]
 - [[routers.portfolios]]
@@ -101,6 +103,7 @@ generated: true
 - [[superpowers/plans/2026-11-22-free-trial-findings]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-04-portfyl-cash-model-design]]

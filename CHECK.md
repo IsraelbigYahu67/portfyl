@@ -392,3 +392,96 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Má vyjít:** první skutečná objednávka (tvou kartou, nejnižší tarif) projde body
   2.1, 2.3 a 3.1; po odstoupení dostaneš zpět celou zaplacenou částku.
 - **Stav:**
+
+
+## 7. Data, výkon a provoz (W4, 2026-12-08)
+
+### [ ] 7.1 Migrace 0035 (nové sloupce `_num`) na Neon
+- **Proč:** přidává 36 prázdných sloupců vedle peněz; ostrou databázi nejde otestovat
+  lokálně a chyba by zablokovala tabulku `transactions`.
+- **Postup:** (1) před nasazením služby spusť migrační Job (`deploy/run-migrations.ps1`);
+  (2) v Neon konzoli: `SELECT count(*) FROM information_schema.columns WHERE
+  table_name='transactions' AND column_name LIKE '%\_num';` a
+  `SELECT version_num FROM alembic_version;`.
+- **Má vyjít:** první dotaz vrátí 5, `alembic_version` je `0035_money_numeric_shadow`,
+  migrace doběhla do pár sekund a aplikace za běhu nehlásila chyby.
+- **Stav:**
+
+### [ ] 7.2 Doplnění starých řádků (backfill) a kontrola shody
+- **Proč:** řádky vzniklé před nasazením mají nové sloupce prázdné; než se začnou číst
+  (vlna 2), musí být všude stejné jako staré, jinak by uživatelé viděli jiná čísla.
+- **Postup:** po nasazení služby spusť jednorázový Cloud Run Job s migračním
+  `DATABASE_URL` a příkazem `python manage_money_numeric.py backfill`; až poběží jen
+  nová revize, spusť ho znovu; potom `python manage_money_numeric.py check`.
+  Podrobně `docs/operations/money-numeric-migration.md`.
+- **Má vyjít:** při druhém backfillu je u každé tabulky `0 rows updated`; `check` vypíše
+  `OK: every shadow column agrees with its Float column` a skončí kódem 0. Jakýkoli řádek
+  `MISMATCH` znamená, že vlnu 2 nenasazovat. Zapiš si dobu běhu na ostrých datech.
+- **Stav:**
+
+### [ ] 7.3 Nový zápis plní oba sloupce
+- **Proč:** ověří, že se nové sloupce plní i při běžné práci a při hodinovém doplňování kurzů.
+- **Postup:** (1) v aplikaci přidej ručně transakci v USD; (2) v Neon konzoli
+  `SELECT price, price_num, fx_to_czk, fx_to_czk_num FROM transactions ORDER BY id DESC
+  LIMIT 1;`.
+- **Má vyjít:** dvojice hodnot se shodují (`price_num` má 10 desetinných míst,
+  `fx_to_czk_num` 12).
+- **Stav:**
+
+### [ ] 7.4 Denní kontrola součtů: zapnutí v cloudu
+- **Proč:** ztracený nebo zdvojený řádek z importu poznáme dřív než uživatel; bez zapnutí
+  nic nehlídá (výchozí stav je vypnuto, aby nasazení nezpůsobilo degradovaný `/health`).
+- **Postup:** (1) po nasazení vytvoř v Cloud Scheduler job `portfyl-consistency-check`
+  (příkaz v `deploy/cloudrun.md`, „Daily consistency check“); (2) `gcloud run services
+  update $SERVICE --region=$REGION --update-env-vars=PORTFYL_CONSISTENCY_CHECK=1`;
+  (3) `gcloud scheduler jobs run portfyl-consistency-check --location=$REGION`;
+  (4) otevři `/health`.
+- **Má vyjít:** job vrátí `{"job":"consistency_check","events":N}`; v `/health` je
+  `consistency_check` v pořádku s čerstvým `last_success_at`.
+- **Stav:**
+
+### [ ] 7.5 První nálezy kontroly součtů a ladění tolerance
+- **Proč:** hotovost z Trading 212 může obsahovat „pies“ nebo rezervace a legitimně se lišit
+  od ledgeru (falešné poplachy).
+- **Postup:** v Cloud Run logu najdi `consistency_check_mismatch`; u každého nálezu
+  zkontroluj tentýž workspace; jsou-li nálezy jen kolem hotovosti, uvolni
+  `CASH_TOLERANCE_REL` v `backend/consistency_check.py`. Pak přidej log-based alert do
+  `deploy/monitoring-policies.json` a záznam do `deploy/operations.json` (zatím záměrně chybí).
+- **Má vyjít:** nálezy odpovídají skutečným chybám v datech, nebo je tolerance upravená
+  a opakovaný běh je čistý.
+- **Stav:**
+
+### [ ] 7.6 Oprava heartbeatu `billing_reconcile`
+- **Proč:** endpoint dosud padal na „Unknown recurring job“ a 26h heartbeat v `/health`
+  se nikdy nezapsal.
+- **Postup:** po nasazení `gcloud scheduler jobs run portfyl-billing-reconcile
+  --location=$REGION`, pak `/health`.
+- **Má vyjít:** job vrátí 200 a `billing_reconcile` má čerstvé `last_success_at`.
+- **Stav:**
+
+### [ ] 7.7 Import se nezasekne na pomalém Yahoo; kurzy se doplní samy
+- **Proč:** při pomalém Yahoo nesmí import držet spojení ani zámek pracovního prostoru;
+  řádky bez kurzu se mají doplnit hodinovým jobem.
+- **Postup:** (1) na stagingu nebo lokálně nastav `PORTFYL_IMPORT_FX_BUDGET_SECONDS=1`;
+  (2) importuj soubor s transakcemi v USD bez kurzu a potvrď import; (3) spusť job
+  `broker_backfill`; (4) `SELECT count(*) FROM transactions WHERE fx_to_czk IS NULL AND
+  currency <> 'CZK'`; (5) znovu otevři Import.
+- **Má vyjít:** import skončí do pár sekund, odpověď má `fx_pending` větší než 0 a tlačítko
+  Zpět je dostupné; po jobu počet klesne na 0 (nebo na řádky, které Yahoo nezná) a Zpět
+  pořád platí.
+- **Stav:**
+
+### [ ] 7.8 Limit placených API na pracovní prostor
+- **Proč:** jeden uživatel nesmí vyčerpat sdílenou kvótu placeného API.
+- **Postup:** (1) na stagingu `PORTFYL_WORKSPACE_DAILY_CAP_OPENFIGI=1`; (2) importuj Degiro
+  soubor s více než 10 ISIN; (3) druhý uživatel (jiný workspace) zkusí import.
+- **Má vyjít:** první dostane chybu „Your workspace reached its daily limit…“, druhý projde;
+  v logu je `provider=openfigi workspace=… daily workspace budget reached`.
+- **Stav:**
+
+### [ ] 7.9 Dlouhé seznamy se nezkrátí
+- **Proč:** seznamy mají strop a UI musí donačíst zbytek.
+- **Postup:** v síťovém panelu prohlížeče otevři Cash nebo Alerts u účtu s mnoha záznamy
+  (nebo lokálně sniž `*_LIST_MAX`) a najdi hlavičku `X-Total-Count`.
+- **Má vyjít:** hlavička je v odpovědi a UI ukazuje všechny záznamy.
+- **Stav:**

@@ -14,7 +14,7 @@ generated: true
 Client for Alpha Vantage's free REST API -- used only for the on-demand Congress/political-trades feature (see PLAN.md, phase 1g). Unlike shibui_client.py, Alpha Vantage has a plain REST API (no MCP), so this uses a plain httpx.AsyncClient rather than shibui_client's MCP session dance.
 
 **Hub:** [[Market data]]
-**Source:** `backend/alphavantage_client.py` (71 lines)
+**Source:** `backend/alphavantage_client.py` (74 lines)
 
 ## Imports
 - [[provider_budget]]

@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Market data]]
-**Source:** `backend/routers/market.py` (2713 lines)
+**Source:** `backend/routers/market.py` (2271 lines)
 **API prefix:** `/api/market`
 
 ## Endpoints
@@ -40,11 +40,11 @@ generated: true
 - [[edgar_client]]
 - [[entitlements]]
 - [[market_data]]
-- [[services.screener_jobs]]
+- [[private_loop]]
+- [[provider_budget]]
 - [[shibui_client]]
 - [[tenancy]]
 - [[ticker_map]]
-- [[universes]]
 
 ## Mentioned in docs
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
@@ -56,6 +56,7 @@ generated: true
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-24-dividend-growth-and-overview-design]]
 - [[superpowers/specs/2026-08-01-insider-transactions-weekly-dot-chart-design]]

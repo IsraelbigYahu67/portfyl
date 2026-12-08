@@ -14,7 +14,10 @@ generated: true
 Cash ledger: pure balance/interest math + the trade/cash type discriminator.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `backend/cash_ledger.py` (130 lines)
+**Source:** `backend/cash_ledger.py` (132 lines)
+
+## Imports
+- [[money]]
 
 ## Mentioned in docs
 - [[research/t212-cash-transaction-encoding]]

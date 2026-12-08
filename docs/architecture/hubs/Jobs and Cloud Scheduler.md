@@ -12,8 +12,10 @@ Some work has to happen without a user clicking: checking price alerts, syncing 
 - **Local edition.** `main.py` starts periodic loops for alerts, autosync (60 second heartbeat), broker backfill and dividends, only when the edition is local.
 - **Cloud edition.** [[routers.internal_jobs]] is mounted only in cloud and lives outside `/api`, so it has no cookie or CSRF. Every call must carry a Google-signed OIDC token for the dedicated scheduler service account (`PORTFYL_SERVICE_URL`, `PORTFYL_SCHEDULER_SERVICE_ACCOUNT`). There is no shared static secret.
 - **One run at a time.** `with_job_lock` takes a non-blocking, session-level advisory lock on its own non-pooled connection. A second overlapping call returns `skipped: already running`. Jobs use `JOB_DATABASE_URL`, which must be the direct (not `-pooler`) database URL, because pooled connections cannot hold such a lock.
-- **Job endpoints** (all `POST /internal/jobs/<name>`): `alerts`, `autosync`, `dividends`, `broker_backfill`, `rate_limit_cleanup`, `account_deletion_cleanup`, `billing_reconcile`. The passes live in [[jobs]], except `billing_reconcile`, which is `billing_reconcile_pass` in [[billing_sync]].
+- **Job endpoints** (all `POST /internal/jobs/<name>`): `alerts`, `autosync`, `dividends`, `broker_backfill`, `rate_limit_cleanup`, `account_deletion_cleanup`, `billing_reconcile`, `consistency_check`. The passes live in [[jobs]], except `billing_reconcile` (`billing_reconcile_pass` in [[billing_sync]]) and `consistency_check` ([[consistency_check]]).
+- **FX fill.** The hourly `broker_backfill` job also runs [[fx_backfill]] per workspace: it completes `fx_to_czk` on ledger rows a file import stored without a rate (bounded by `PORTFYL_FX_BACKFILL_*`, never raises).
 - **Schedules** (UTC, in `deploy/operations.json`): hourly for alerts, autosync, broker_backfill and rate_limit_cleanup; every 12 hours for dividends; daily 03:17 for account_deletion_cleanup (which also runs [[data_retention]] and the trial-record purge); daily 04:43 for billing_reconcile. Retries are bounded (3 retries, 5 minute deadline).
+- **Daily consistency check.** [[consistency_check]] is a read-only job (daily 05:37 UTC, switched on by `PORTFYL_CONSISTENCY_CHECK=1`, not yet in `deploy/operations.json`) that compares, per workspace, the ledger's open shares and implied cash with the Trading 212 snapshots and counts oversells. It logs `consistency_check_mismatch` with the workspace public id and counts only, and a workspace it cannot check fails the pass, so the heartbeat goes stale and `/health` degrades. See `deploy/cloudrun.md`.
 - **Never block the event loop.** SQLAlchemy is synchronous, so endpoints and job runners are plain `def`. Passes that mix `await` and database work run through [[private_loop]] `run_on_private_loop`, a fresh event loop in the worker thread. It raises if called from a running loop.
 - **Per-workspace passes.** Passes list active workspaces and set the RLS context for each one (see [[Tenancy and RLS]], [[0003_job_workspace_enumeration]]). In cloud, each workspace is also checked against its plan (see [[entitlements]]), so a Free workspace is skipped for broker sync and notifications.
 - **Heartbeat.** After a clean pass, `mark_job_succeeded` stores the time in [[job_runs (table)]]. `/health` compares those times with `_JOB_MAX_AGES` in [[main]] and reports a stale job. Failed passes never update it.
@@ -28,6 +30,7 @@ Some work has to happen without a user clicking: checking price alerts, syncing 
 - [[backfill_trigger]]: Cloud Tasks wake-up for history backfill
 - [[notifications]]: outbox delivery
 - [[billing_sync]]: daily `billing_reconcile_pass`
+- [[consistency_check]]: daily ledger-versus-snapshot comparison
 - [[purge_account_deletions]]: command twin of the deletion cleanup
 - [[data_retention]]: retention sweep inside the daily job
 - [[demo_cleanup]]: sample data removal

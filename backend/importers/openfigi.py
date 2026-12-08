@@ -45,6 +45,11 @@ class OpenFigiClient:
             ]
             try:
                 provider_budget.consume("openfigi")
+            except provider_budget.WorkspaceBudgetExceeded as exc:
+                raise OpenFigiUnavailable(
+                    "Your workspace reached its daily limit for instrument lookups; "
+                    "try the import again tomorrow"
+                ) from exc
             except provider_budget.ProviderBudgetExceeded as exc:
                 raise OpenFigiUnavailable(
                     "Instrument lookup reached its daily limit; try the import again tomorrow"

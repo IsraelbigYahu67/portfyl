@@ -14,7 +14,7 @@ generated: true
 Edition and capability classification for the shared Portfyl codebase.
 
 **Hub:** [[Edition boundary]]
-**Source:** `backend/edition.py` (103 lines)
+**Source:** `backend/edition.py` (102 lines)
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]

@@ -9,6 +9,7 @@ import httpx
 import xml.etree.ElementTree as ET
 import os
 
+import money
 from audit import record_audit_event
 from database import get_db, release_connection, release_request_connections
 from entitlements import (
@@ -278,8 +279,8 @@ def _pair_trades(trades: list[dict]) -> list[dict]:
                 "status": "closed",
                 "multiplier": multiplier,
                 "currency": open_trade["currency"],
-                "pnl": round(pnl, 2),
-                "commission": round(commission, 2),
+                "pnl": money.round_money(pnl),
+                "commission": money.round_money(commission),
             })
 
     return paired
@@ -657,8 +658,10 @@ async def _run_ibkr_sync(
     from ibkr_ledger import apply_flex_ledger
     from importers.instruments import DefaultInstrumentResolver
     from importers.openfigi import OpenFigiUnavailable
+    import provider_budget
     try:
-        ledger = apply_flex_ledger(db, portfolio, xml_text, resolver=DefaultInstrumentResolver.from_env())
+        with provider_budget.for_workspace(portfolio.workspace_id):
+            ledger = apply_flex_ledger(db, portfolio, xml_text, resolver=DefaultInstrumentResolver.from_env())
     except OpenFigiUnavailable as exc:
         # Transient: the next sync re-reads the same statement window.
         ledger = {"status": "deferred", "imported": 0, "already_present": 0, "errors": [str(exc)]}

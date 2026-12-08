@@ -12,10 +12,11 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Backend]] · [[Database and migrations]]
-**Source:** `backend/models.py` (1582 lines)
+**Source:** `backend/models.py` (1625 lines)
 
 ## Imports
 - [[database]]
+- [[money_numeric]]
 - [[secrets_crypto]]
 
 ## Mentioned in docs
@@ -25,6 +26,7 @@ generated: true
 - [[compliance/2026-12-06-legal-review/overeni/02-odstoupeni]]
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[operations/billing-verification-2026-09-05]]
+- [[operations/money-numeric-migration]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]

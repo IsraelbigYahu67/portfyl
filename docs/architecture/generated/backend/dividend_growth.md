@@ -14,11 +14,12 @@ generated: true
 Per-ticker dividend-growth analytics: annual DPS series, growth streak, CAGR, YoY, and payout ratio. Prefers Shibui's quarterly `dividends_per_share` (one point per fiscal quarter, NYSE/NASDAQ common stock only); falls back to yfinance's per-payment `.dividends` history for anything Shibui doesn't cover. Cached in-process. Leaf module — must not import from routers.*.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `backend/dividend_growth.py` (186 lines)
+**Source:** `backend/dividend_growth.py` (187 lines)
 
 ## Imports
 - [[cache]]
 - [[market_data]]
+- [[money]]
 - [[shibui_client]]
 - [[ticker_map]]
 

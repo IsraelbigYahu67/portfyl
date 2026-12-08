@@ -14,7 +14,7 @@ generated: true
 Daily call caps for outside APIs that are paid or have a small free quota.
 
 **Hub:** [[Backend]]
-**Source:** `backend/provider_budget.py` (102 lines)
+**Source:** `backend/provider_budget.py` (185 lines)
 
 ## Imports
 - [[rate_limit]]

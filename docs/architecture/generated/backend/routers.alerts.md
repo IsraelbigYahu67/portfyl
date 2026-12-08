@@ -14,7 +14,7 @@ generated: true
 Price alerts: user-armed thresholds that fire a Discord notification when a ticker's live price crosses them.
 
 **Hub:** [[Alerts and integrations]]
-**Source:** `backend/routers/alerts.py` (261 lines)
+**Source:** `backend/routers/alerts.py` (276 lines)
 **API prefix:** `/api/alerts`
 
 ## Endpoints
@@ -27,8 +27,10 @@ Price alerts: user-armed thresholds that fire a Discord notification when a tick
 ## Imports
 - [[database]]
 - [[entitlements]]
+- [[list_paging]]
 - [[market_data]]
 - [[models]]
+- [[money]]
 - [[private_loop]]
 - [[routers.discord]]
 - [[routers.portfolios]]

@@ -362,9 +362,7 @@ def _build_lot_queue(transactions: list) -> dict[str, list[dict]]:
 def _to_czk(amount: float, fx: float | None) -> float | None:
     """Return the amount in CZK, or None if FX is unknown so callers can flag
     the data gap rather than silently emitting wrong totals."""
-    if fx is None:
-        return None
-    return amount * fx
+    return money.to_czk(amount, fx)
 
 
 def _add_years(d: date, years: int) -> date:
@@ -577,7 +575,7 @@ def tax_report(
         if paid_ccy == "CZK":
             div_czk_by_ticker[t.ticker] += paid_amount
         elif paid_ccy == (t.currency or "USD").upper() and t.fx_to_czk is not None:
-            div_czk_by_ticker[t.ticker] += paid_amount * t.fx_to_czk
+            div_czk_by_ticker[t.ticker] += money.to_czk(paid_amount, t.fx_to_czk)
         else:
             div_fx_complete = False
 
@@ -1566,29 +1564,35 @@ def _weighted(totals: dict, profit: dict | None = None) -> list:
 
 
 def _cash_currency_breakdown(
-    db: Session, portfolio: Portfolio, txns: list, cash, display_ccy: str
+    db: Session, portfolio: Portfolio, txns: list, cash, display_ccy: str,
+    inputs=None,
 ) -> dict[str, float]:
     """One portfolio's cash split by native currency (value in `display_ccy`),
     for the FX-exposure ("currencies") dimension. `cash` is that portfolio's
     `networth_cash` result, so the split follows the same rule (T212 snapshot,
     else ledger, else none) and its parts add up to `cash.amount`."""
-    from broker_cash import current_t212_cash
+    from broker_cash import current_t212_cash, interest_rate_config
     from cash_ledger import cash_balance_by_currency, accrued_interest
     from fx import cash_amount_to_display
     from models import CashInterestRate
 
     if cash.source == "broker":
-        snapshot = current_t212_cash(db, portfolio, display_ccy)
+        snapshot = current_t212_cash(
+            db, portfolio, display_ccy,
+            **({"balance": inputs.balances.get(portfolio.id)} if inputs else {}),
+        )
         if snapshot is not None and abs(cash.amount) > 0.005:
             return {snapshot.currency: cash.amount}
         return {}
     if cash.source != "ledger":
         return {}
-    rates = {r.currency: {"annual_rate": r.annual_rate, "enabled": r.enabled, "start_date": r.start_date}
-             for r in db.query(CashInterestRate).filter(
-                 CashInterestRate.portfolio_id == portfolio.id,
-                 CashInterestRate.workspace_id == portfolio.workspace_id,
-             ).all()}
+    rates = interest_rate_config(
+        inputs.rates.get(portfolio.id, []) if inputs else
+        db.query(CashInterestRate).filter(
+            CashInterestRate.portfolio_id == portfolio.id,
+            CashInterestRate.workspace_id == portfolio.workspace_id,
+        ).all()
+    )
     balances = cash_balance_by_currency(txns)
     accrued = accrued_interest(txns, rates)
     out: dict[str, float] = {}
@@ -1608,7 +1612,7 @@ def _allocation_totals(db: Session, scope: PortfolioScope, display_ccy: str) -> 
     combined scope each portfolio's cash follows its own rule and is then added.
     This is the shared core behind both /sector-breakdown and the
     cross-portfolio Overview."""
-    from broker_cash import networth_cash
+    from broker_cash import networth_cash, preload_cash_inputs
     from currency_codes import normalize_currency
 
     if isinstance(scope, Portfolio):  # a bare portfolio is a one-portfolio scope
@@ -1638,11 +1642,14 @@ def _allocation_totals(db: Session, scope: PortfolioScope, display_ccy: str) -> 
     # bucket; the sum of these equals cash_total so the dimensions reconcile.
     cash_by_ccy_display: dict[str, float] = {}
     cash_total = 0.0
+    cash_inputs = preload_cash_inputs(db, scope.portfolios)  # two statements, not three per portfolio
     for portfolio in scope.portfolios:
         own_txns = txns_by_portfolio.get(portfolio.id, [])
-        cash = networth_cash(db, portfolio, own_txns, display_ccy)
+        cash = networth_cash(db, portfolio, own_txns, display_ccy, inputs=cash_inputs)
         cash_total += cash.amount
-        for ccy, v in _cash_currency_breakdown(db, portfolio, own_txns, cash, display_ccy).items():
+        for ccy, v in _cash_currency_breakdown(
+            db, portfolio, own_txns, cash, display_ccy, inputs=cash_inputs,
+        ).items():
             cash_by_ccy_display[ccy] = cash_by_ccy_display.get(ccy, 0.0) + v
     has_cash = abs(cash_total) > 0.005
 

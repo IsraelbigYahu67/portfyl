@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Backend]]
-**Source:** `backend/main.py` (567 lines)
+**Source:** `backend/main.py` (573 lines)
 
 ## Mounts routers
 - [[routers.account]]
@@ -46,6 +46,7 @@ generated: true
 ## Imports
 - [[billing_config]]
 - [[cloud_gate]]
+- [[consistency_check]]
 - [[database]]
 - [[edition]]
 - [[emails.notify]]

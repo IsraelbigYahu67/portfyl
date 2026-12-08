@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `backend/routers/ibkr.py` (799 lines)
+**Source:** `backend/routers/ibkr.py` (802 lines)
 **API prefix:** `/api/broker/ibkr`
 
 ## Endpoints
@@ -33,7 +33,9 @@ generated: true
 - [[importers.openfigi]]
 - [[logging_setup]]
 - [[models]]
+- [[money]]
 - [[private_loop]]
+- [[provider_budget]]
 - [[rate_limit]]
 - [[safe_xml]]
 - [[tenancy]]

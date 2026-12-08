@@ -314,9 +314,36 @@ export async function downloadWorkspaceExport(format = "json") {
   };
 }
 
+// ----- Long lists -------------------------------------------------------------
+
+// Plain-array list endpoints stop at a server-side maximum and report the size
+// of the whole list in the X-Total-Count header. This reads on (offset = rows
+// already received) until everything is loaded, so a long list never stops at
+// the cap without anyone noticing. A normal list is still one request, and a
+// response without the header (an older server) is returned as it came.
+const MAX_LIST_PAGES = 20;
+
+export async function getAllPages(url, config = {}) {
+  const first = await api.get(url, config);
+  if (!Array.isArray(first.data)) return first.data;
+  const items = [...first.data];
+  const total = Number(first.headers?.["x-total-count"]);
+  let pages = 1;
+  while (Number.isFinite(total) && items.length < total && pages < MAX_LIST_PAGES) {
+    const next = await api.get(url, {
+      ...config,
+      params: { ...config.params, offset: items.length },
+    });
+    if (!Array.isArray(next.data) || next.data.length === 0) break;
+    items.push(...next.data);
+    pages += 1;
+  }
+  return items;
+}
+
 // ----- Portfolios CRUD (not portfolio-scoped) ---------------------------------
 
-export const fetchPortfolios = () => api.get("/portfolios").then((r) => r.data);
+export const fetchPortfolios = () => getAllPages("/portfolios");
 export const createPortfolio = (data) => api.post("/portfolios", data).then((r) => r.data);
 export const createDemoPortfolio = () => api.post("/portfolios/demo").then((r) => r.data);
 // `name` is the UI's own translation of "My portfolio"; without it the server
@@ -339,7 +366,7 @@ export const fetchAllocationTargetDrift = (currency = "USD") =>
   api.get("/allocation-targets/drift", { params: { currency } }).then((r) => r.data);
 export const saveAllocationTargets = (targets) =>
   api.put("/allocation-targets", { targets }).then((r) => r.data);
-export const fetchTransactions = () => api.get("/portfolio/transactions").then((r) => r.data);
+export const fetchTransactions = () => getAllPages("/portfolio/transactions");
 export const fetchTransactionsPage = ({ offset = 0, limit = 50, q = "", type = "", ticker = "", sort = "-date" } = {}) =>
   api
     .get("/portfolio/transactions/page", {
@@ -412,7 +439,7 @@ export const fetchPoliticianTrades = (ticker) =>
   api.get(`/market/politician-trades/${ticker}`).then((r) => r.data);
 
 // ----- Watchlists (global, not portfolio-scoped) ----------------------------
-export const fetchWatchlists = () => api.get("/watchlists").then((r) => r.data);
+export const fetchWatchlists = () => getAllPages("/watchlists");
 export const createWatchlist = (data) =>
   api.post("/watchlists", data).then((r) => r.data);
 export const updateWatchlist = (id, data) =>
@@ -535,10 +562,10 @@ export const upsertTradeNote = (transactionId, data, portfolioId) =>
   api.put(`/notes/transaction/${transactionId}`, data, forPortfolio(portfolioId)).then((r) => r.data);
 export const deleteTradeNote = (transactionId, portfolioId) =>
   api.delete(`/notes/transaction/${transactionId}`, forPortfolio(portfolioId)).then((r) => r.data);
-export const fetchAllTradeNotes = () => api.get("/notes/all").then((r) => r.data);
+export const fetchAllTradeNotes = () => getAllPages("/notes/all");
 
 // ----- Cash (portfolio-scoped) ------------------------------------------------
-export const fetchCash = () => api.get("/cash").then((r) => r.data);
+export const fetchCash = () => getAllPages("/cash");
 export const createCash = (data, portfolioId) =>
   api.post("/cash", data, forPortfolio(portfolioId)).then((r) => r.data);
 export const updateCash = (id, data, portfolioId) =>
@@ -556,7 +583,7 @@ export const saveInterestRates = (rates) =>
   api.put("/cash/interest-rates", { rates }).then((r) => r.data);
 
 // ----- Price alerts (portfolio-scoped) ---------------------------------------
-export const fetchAlerts = () => api.get("/alerts").then((r) => r.data);
+export const fetchAlerts = () => getAllPages("/alerts");
 export const createAlert = (data) => api.post("/alerts", data).then((r) => r.data);
 export const updateAlert = (id, data) => api.patch(`/alerts/${id}`, data).then((r) => r.data);
 export const deleteAlert = (id) => api.delete(`/alerts/${id}`).then((r) => r.data);

@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Market data]]
-**Source:** `backend/routers/watchlists.py` (269 lines)
+**Source:** `backend/routers/watchlists.py` (288 lines)
 **API prefix:** `/api/watchlists`
 
 ## Endpoints
@@ -26,6 +26,7 @@ generated: true
 ## Imports
 - [[database]]
 - [[entitlements]]
+- [[list_paging]]
 - [[market_data]]
 - [[models]]
 - [[tenancy]]

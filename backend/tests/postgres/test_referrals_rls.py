@@ -148,7 +148,7 @@ def _full_flow(rt: Session, tenants: MatrixTenants, label="friend"):
 
 def test_there_is_one_head_and_0030_sits_under_it():
     script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
-    assert script.get_heads() == [EXPECTED_ALEMBIC_HEAD] == ["0034_retention_grants"]
+    assert script.get_heads() == [EXPECTED_ALEMBIC_HEAD] == ["0035_money_numeric_shadow"]
     assert script.get_revision("0030_referrals").down_revision == "0029_terms_acceptances"
 
 

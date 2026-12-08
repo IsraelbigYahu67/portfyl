@@ -37,6 +37,7 @@ Operator CLI for private-beta invitations.
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
+- [[operations/money-numeric-migration]]
 - [[operations/private-beta-access]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]

@@ -16,16 +16,18 @@ from __future__ import annotations
 
 import asyncio
 from datetime import datetime
-from typing import Optional, List
+from typing import Annotated, Optional, List
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 import market_data
+import money
 from database import get_db
+from list_paging import expose_total
 from entitlements import (
     EffectiveEntitlements,
     enforce_capacity_locked,
@@ -163,7 +165,7 @@ async def run_check(
             continue
         a.status = "triggered"
         a.last_triggered_at = datetime.utcnow()
-        a.triggered_price = round(price, 4)
+        a.triggered_price = money.round_price(price)
         fired.append(_serialize(a, price))
 
     db.commit()
@@ -172,14 +174,27 @@ async def run_check(
 
 # -------- Endpoints --------------------------------------------------------
 
+# The alerts of one portfolio come back as one array: at most this many, newest
+# first (the Pro plan allows 100). `X-Total-Count` carries the real size.
+ALERTS_LIST_MAX = 500
+
+
 @router.get("")
-def list_alerts(db: Session = Depends(get_db), portfolio: Portfolio = Depends(require_portfolio)):
-    """All alerts for the active portfolio, annotated with the live price."""
-    alerts = (db.query(PriceAlert)
-                .filter(PriceAlert.workspace_id == portfolio.workspace_id,
-                        PriceAlert.portfolio_id == portfolio.id)
-                .order_by(PriceAlert.created_at.desc())
-                .all())
+def list_alerts(
+    db: Session = Depends(get_db),
+    portfolio: Portfolio = Depends(require_portfolio),
+    limit: Annotated[int, Query(ge=1, le=ALERTS_LIST_MAX)] = ALERTS_LIST_MAX,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    response: Response = None,
+):
+    """The alerts of the active portfolio (newest first, at most `limit`),
+    annotated with the live price."""
+    query = (db.query(PriceAlert)
+               .filter(PriceAlert.workspace_id == portfolio.workspace_id,
+                       PriceAlert.portfolio_id == portfolio.id))
+    expose_total(response, query.count())
+    alerts = (query.order_by(PriceAlert.created_at.desc(), PriceAlert.id.desc())
+                   .offset(offset).limit(limit).all())
     prices: dict[str, float] = {}
     tickers = sorted({a.ticker for a in alerts})
     if tickers:
