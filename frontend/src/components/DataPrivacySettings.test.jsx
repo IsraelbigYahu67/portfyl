@@ -111,7 +111,7 @@ describe("DataPrivacySettings", () => {
     mocks.fetchDeletionStatus.mockReset().mockResolvedValue({ scheduled: false });
     mocks.fetchBillingStatus.mockReset().mockResolvedValue({ subscription: null });
     mocks.fetchWithdrawalPreview.mockReset().mockResolvedValue({
-      withdrawal_open: true, refund_cents: 850, retained_cents: 149, paid_cents: 999,
+      withdrawal_open: true, refund_cents: 999, paid_cents: 999,
       currency: "eur", computed_at: "2026-11-24T12:00:00+00:00",
     });
     mocks.accountDeleted.mockReset();
@@ -625,7 +625,7 @@ describe("DataPrivacySettings", () => {
       });
     });
 
-    it("shows the refunded and the retained amount, and only then lets the person continue", async () => {
+    it("shows the full refunded amount, and only then lets the person continue", async () => {
       let release;
       mocks.fetchWithdrawalPreview.mockReset().mockReturnValue(new Promise((resolve) => { release = resolve; }));
       mocks.fetchBillingStatus.mockResolvedValue({ subscription });
@@ -635,17 +635,17 @@ describe("DataPrivacySettings", () => {
       expect(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeDisabled();
 
       release({
-        withdrawal_open: true, refund_cents: 850, retained_cents: 149, paid_cents: 999,
+        withdrawal_open: true, refund_cents: 999, paid_cents: 999,
         currency: "eur", computed_at: "2026-11-24T12:00:00+00:00",
       });
-      expect(await screen.findByText(/we refund you .8\.50 and keep .1\.49 for the time you used the subscription/i)).toBeInTheDocument();
-      expect(screen.getByText(/amounts as of/i)).toBeInTheDocument();
+      expect(await screen.findByText(/we refund you the full amount you paid: .9\.99/i)).toBeInTheDocument();
+      expect(screen.queryByText(/and keep|proportionate/i)).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeEnabled();
 
-      // The same two amounts are on screen at the final step.
+      // The same amount is on screen at the final step.
       fireEvent.click(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i }));
       await screen.findByLabelText(/type alice workspace/i);
-      expect(screen.getByText(/we refund you .8\.50 and keep .1\.49/i)).toBeInTheDocument();
+      expect(screen.getByText(/we refund you the full amount you paid: .9\.99/i)).toBeInTheDocument();
     });
 
     it("cannot continue when the amounts could not be calculated", async () => {
@@ -657,17 +657,17 @@ describe("DataPrivacySettings", () => {
       expect(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeDisabled();
 
       mocks.fetchWithdrawalPreview.mockResolvedValue({
-        withdrawal_open: true, refund_cents: 999, retained_cents: 0, paid_cents: 999,
+        withdrawal_open: true, refund_cents: 999, paid_cents: 999,
         currency: "eur", computed_at: "2026-11-24T12:00:00+00:00",
       });
       fireEvent.click(screen.getByRole("button", { name: /^try again$/i }));
-      expect(await screen.findByText(/we refund you .9\.99 and keep .0\.00/i)).toBeInTheDocument();
+      expect(await screen.findByText(/we refund you the full amount you paid: .9\.99/i)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /^delete and withdraw from the contract$/i })).toBeEnabled();
     });
 
     it("says there is nothing to refund when nothing was paid", async () => {
       mocks.fetchWithdrawalPreview.mockReset().mockResolvedValue({
-        withdrawal_open: true, refund_cents: null, retained_cents: null, paid_cents: null,
+        withdrawal_open: true, refund_cents: null, paid_cents: null,
         currency: null, computed_at: "2026-11-24T12:00:00+00:00",
       });
       mocks.fetchBillingStatus.mockResolvedValue({ subscription });
@@ -884,17 +884,11 @@ describe("DataPrivacySettings", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
-    it("shows both the refunded and the retained amount when part of the price was kept", async () => {
-      await deleteWith({ deleted: true, account_deleted: true, refunded: true, refunded_amount_cents: 450, retained_cents: 149, currency: "eur" });
-
-      expect(await screen.findByText(/we refunded .4\.50 and kept .1\.49 for the time you used the subscription\. The money returns to your original payment method/i)).toBeInTheDocument();
-      expect(screen.getByRole("dialog")).toHaveAccessibleDescription(/we refunded .4\.50 and kept .1\.49/i);
-    });
-
-    it("keeps the plain refund sentence when nothing was retained", async () => {
-      await deleteWith({ deleted: true, account_deleted: true, refunded: true, refunded_amount_cents: 599, retained_cents: 0, currency: "eur" });
+    it("shows the refunded amount", async () => {
+      await deleteWith({ deleted: true, account_deleted: true, refunded: true, refunded_amount_cents: 599, currency: "eur" });
 
       expect(await screen.findByText(/we refunded .5\.99\. The money returns to your original payment method/i)).toBeInTheDocument();
+      expect(screen.getByRole("dialog")).toHaveAccessibleDescription(/we refunded .5\.99/i);
       expect(screen.queryByText(/and kept/i)).not.toBeInTheDocument();
     });
 

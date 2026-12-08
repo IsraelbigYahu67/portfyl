@@ -20,11 +20,12 @@ from zoneinfo import ZoneInfo
 LANGUAGES: tuple[str, ...] = ("cs", "en", "de", "fr", "es", "it", "pt", "pl", "nl")
 SOURCE_LANGUAGE = "en"
 
-# Placeholder names a template may use.
+# Placeholder names a template may use. (Callers may still pass a leftover
+# ``retained`` param: render ignores params no template uses; nothing is retained now.)
 PLACEHOLDERS: frozenset[str] = frozenset(
     {
         "email", "date", "plan", "price", "broker", "datetime", "device", "country", "amount",
-        "order_date", "retained", "terms_version", "consent_datetime", "consent_version", "reason",
+        "order_date", "terms_version", "consent_datetime", "consent_version", "reason",
     }
 )
 
@@ -186,9 +187,8 @@ ENGLISH = Locale(
             paragraphs=(
                 "We received your withdrawal from the **{plan}** subscription contract "
                 "for **{email}**. The subscription is cancelled and we asked the payment "
-                "provider to refund the amount shown below: everything you paid minus a "
-                "proportionate part for the time you used the subscription (section 6.3 "
-                "of the Terms).",
+                "provider to refund the amount shown below: the full amount you paid. "
+                "Nothing is retained.",
                 "The money returns to your original payment method, usually within 5 to 10 "
                 "business days. The payment provider sends its own receipt. Your workspace "
                 "stays on the Free plan unless you deleted it as part of the withdrawal.",
@@ -198,7 +198,6 @@ ENGLISH = Locale(
                 ("Ordered", "{order_date}"),
                 ("Withdrawal received", "{datetime}"),
                 ("Refund", "{amount}"),
-                ("Retained for the time used", "{retained}"),
             ),
             note="Questions about this? Write to support@portfyl.com.",
             footer_reason="account",
@@ -260,19 +259,18 @@ ENGLISH = Locale(
                         "also withdraw by any clear statement sent to support@portfyl.com, for "
                         "example with the model form below.",
                         "You asked for the subscription to start immediately. If you withdraw within "
-                        "the 14 days, you pay the proportionate part of the price for the time you "
-                        "used it (Section 6.3 of the Terms) and we refund the rest to your original "
-                        "payment method without undue delay, at the latest within 14 days of "
-                        "receiving your withdrawal.",
+                        "the 14 days, we refund the full amount you paid, retaining nothing, to "
+                        "your original payment method without undue delay, at the latest within "
+                        "14 days of receiving your withdrawal.",
                     ),
                 ),
                 EmailSection(
                     heading="Your request to start immediately",
                     paragraphs=(
                         "Before you paid, you expressly asked us to start the subscription "
-                        "immediately and took note that, if you withdraw, you pay a proportionate "
-                        "part of the price for the time used. We recorded this request on "
-                        "**{consent_datetime}** (wording version {consent_version}).",
+                        "immediately. If you withdraw within the 14 days, we refund the full amount "
+                        "you paid. We recorded this request on **{consent_datetime}** (wording "
+                        "version {consent_version}).",
                     ),
                 ),
                 EmailSection(

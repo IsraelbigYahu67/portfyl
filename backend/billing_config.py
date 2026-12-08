@@ -32,21 +32,16 @@ MONTHLY_PRICE_CENTS = MappingProxyType({
 # changes, so the audit log records which text the customer accepted.
 #
 # 2026-11-24: the text promised a FULL refund on withdrawal within 14 days.
-# 2026-12-07: pro-rata wording (variant A): on withdrawal the customer pays a
-#   proportionate part for the time already used (Directive 2011/83 art. 14(3),
-#   CZ civil code s. 1834) and the rest is refunded.
-CHECKOUT_CONSENT_VERSION = "2026-12-07"
-
-# First consent version whose wording told the customer about the pro-rata
-# part. An order placed under an older wording was promised the full refund,
-# so nothing is retained from it (art. 14(4)(a) and art. 6(5): the customer
-# bears no cost they were not clearly told about). Versions are ISO dates.
-PRO_RATA_CONSENT_FROM = "2026-12-07"
+# 2026-12-07: pro-rata wording (a proportionate part kept for the time used).
+#   Superseded: Portfyl no longer keeps anything.
+# 2026-12-08: the text promises a FULL refund of everything paid on withdrawal
+#   within 14 days, whatever the time used. The refund does not depend on the
+#   version stored with the order; it is recorded only for the audit trail.
+CHECKOUT_CONSENT_VERSION = "2026-12-08"
 
 # Withdrawal window: within WITHDRAWAL_DAYS of the first paid ORDER of a
 # subscription, deleting the workspace counts as a withdrawal (the
-# subscription is cancelled and every payment refunded, minus the proportionate
-# part for the time used: see ``withdrawal_retained_cents``). After it,
+# subscription is cancelled and every payment refunded in full). After it,
 # deletion only cancels. One rule for the status payload, the withdrawal
 # function and the deletion.
 #
@@ -180,52 +175,6 @@ def withdrawal_open(ordered_at: datetime | None, now: datetime) -> bool:
     """True while ``now`` (always the SERVER clock) is before the window end."""
     ends_at = withdrawal_ends_at(ordered_at)
     return ends_at is not None and as_utc(now) < ends_at
-
-
-def consent_allows_retention(consent_version: str | None) -> bool:
-    """True when the stored immediate-start consent carries the pro-rata
-    wording. No stored consent, or one given under the older "full refund"
-    wording, means nothing may be retained."""
-    if not consent_version or not isinstance(consent_version, str):
-        return False
-    if len(consent_version) != 10 or consent_version[4] != "-" or consent_version[7] != "-":
-        return False
-    return consent_version >= PRO_RATA_CONSENT_FROM
-
-
-def withdrawal_retained_cents(
-    paid_cents: int,
-    period_start: datetime,
-    period_end: datetime,
-    service_started_at: datetime,
-    withdrawal_sent_at: datetime,
-    consent_version: str | None,
-) -> int:
-    """Part of ``paid_cents`` Portfyl keeps on a withdrawal: the price times the
-    share of the paid period that elapsed between the start of the service and
-    the moment the customer SENT the withdrawal (Directive 2011/83 art. 14(3);
-    CZ civil code s. 1834).
-
-    ``period_s`` is the real length of the paid period, ``elapsed_s`` is
-    clamped to ``[0, period_s]`` (a withdrawal sent before the service started
-    keeps nothing; one sent after the period keeps at most the whole price) and
-    the result is floored to whole cents in the customer's favour. It is 0 when
-    there is no stored consent with the pro-rata wording (art. 14(4)(a); see
-    ``consent_allows_retention``) or when the amount or the period is empty,
-    and never negative nor above ``paid_cents``. Example: 999 cents, 4.5 of 30
-    days elapsed -> 149.
-    """
-    if not consent_allows_retention(consent_version):
-        return 0
-    paid = int(paid_cents)
-    if paid <= 0:
-        return 0
-    period_s = int((as_utc(period_end) - as_utc(period_start)).total_seconds())
-    if period_s <= 0:
-        return 0
-    elapsed_s = int((as_utc(withdrawal_sent_at) - as_utc(service_started_at)).total_seconds())
-    elapsed_s = max(0, min(elapsed_s, period_s))
-    return max(0, min(paid, paid * elapsed_s // period_s))
 
 
 def billing_enabled(env: Mapping[str, str]) -> bool:

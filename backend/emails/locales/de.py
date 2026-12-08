@@ -86,10 +86,10 @@ LOCALE = Locale(
             preheader="Ihr Abonnement ist beendet und die Zahlung wird erstattet.",
             heading="Widerruf bestätigt",
             paragraphs=(
-                "Wir haben Ihren Widerruf des Abonnementvertrags **{plan}** für **{email}** erhalten. Das Abonnement ist beendet, und wir haben den Zahlungsanbieter gebeten, den unten genannten Betrag zu erstatten, also alles, was Sie gezahlt haben, abzüglich eines anteiligen Betrags für die Zeit, in der Sie das Abonnement genutzt haben (Abschnitt 6.3 der Bedingungen).",
+                "Wir haben Ihren Widerruf des Abonnementvertrags **{plan}** für **{email}** erhalten. Das Abonnement ist beendet, und wir haben den Zahlungsanbieter gebeten, den unten genannten Betrag zu erstatten, also den vollen Betrag, den Sie gezahlt haben. Es wird nichts einbehalten.",
                 "Das Geld geht auf Ihr ursprüngliches Zahlungsmittel zurück, in der Regel innerhalb von 5 bis 10 Werktagen. Der Zahlungsanbieter sendet einen eigenen Beleg. Ihr Arbeitsbereich bleibt im Tarif Free bestehen, sofern Sie ihn nicht im Zuge des Widerrufs gelöscht haben.",
             ),
-            facts=(("Vertrag", "Portfyl {plan}"), ("Bestellt am", "{order_date}"), ("Widerruf eingegangen", "{datetime}"), ("Erstattung", "{amount}"), ("Einbehalten für die Nutzungszeit", "{retained}")),
+            facts=(("Vertrag", "Portfyl {plan}"), ("Bestellt am", "{order_date}"), ("Widerruf eingegangen", "{datetime}"), ("Erstattung", "{amount}")),
             note="Fragen dazu? Schreiben Sie an support@portfyl.com.",
             footer_reason="account",
         ),
@@ -145,20 +145,18 @@ LOCALE = Locale(
                         "gesamten Widerrufsfrist dort, auch wenn Sie das Abo zwischenzeitlich kündigen. "
                         "Sie können auch mit jeder eindeutigen Erklärung an support@portfyl.com "
                         "widerrufen, zum Beispiel mit dem untenstehenden Muster-Widerrufsformular.",
-                        "Sie haben verlangt, dass das Abo sofort beginnt. Wenn Sie innerhalb der "
-                        "14 Tage widerrufen, zahlen Sie den verhältnismäßigen Teil des Preises für den "
-                        "Zeitraum, in dem Sie es genutzt haben (Art. 6.3 der Bedingungen), und wir "
-                        "erstatten Ihnen den Rest unverzüglich, spätestens binnen 14 Tagen nach Eingang "
-                        "Ihres Widerrufs, auf das ursprüngliche Zahlungsmittel.",
+                        "Sie haben verlangt, dass das Abo sofort beginnt. Wenn Sie innerhalb der 14 Tage "
+                        "widerrufen, erstatten wir Ihnen den vollen gezahlten Betrag, ohne etwas einzubehalten, "
+                        "unverzüglich, spätestens binnen 14 Tagen nach Eingang Ihres Widerrufs, auf das "
+                        "ursprüngliche Zahlungsmittel.",
                     ),
                 ),
                 EmailSection(
                     heading="Ihr Verlangen nach sofortigem Beginn",
                     paragraphs=(
-                        "Vor Ihrer Zahlung haben Sie ausdrücklich verlangt, dass das Abo sofort "
-                        "beginnt, und zur Kenntnis genommen, dass Sie im Fall eines Widerrufs einen "
-                        "verhältnismäßigen Teil des Preises für den Nutzungszeitraum zahlen. Wir haben "
-                        "dieses Verlangen am **{consent_datetime}** erfasst (Textversion "
+                        "Vor Ihrer Zahlung haben Sie ausdrücklich verlangt, dass das Abo sofort beginnt. Wenn "
+                        "Sie innerhalb der 14 Tage widerrufen, erstatten wir Ihnen den vollen gezahlten Betrag. "
+                        "Wir haben dieses Verlangen am **{consent_datetime}** erfasst (Textversion "
                         "{consent_version}).",
                     ),
                 ),

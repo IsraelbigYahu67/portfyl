@@ -16,6 +16,20 @@ Technická kontrola zásad proti kódu a GDPR/ZEK (2026-11-06), včetně rozpor�
 které je nutné opravit před zveřejněním:
 [../compliance/2026-11-06-privacy-notice-review.md](../compliance/2026-11-06-privacy-notice-review.md).
 
+## Rozhodnutí provozovatele (2026-12-08): plná náhrada do 14 dnů
+
+Rozhodl provozovatel (vlastník) 2026-12-08 a **nahrazuje** rozhodnutí o variantě A
+(poměrná část) ze dne 2026-12-07: při odstoupení od smlouvy nebo smazání účtu s
+placeným tarifem **do 14 dnů od první placené objednávky** Portfyl vrací
+**100 % zaplacené ceny**, nic nezadržuje, bez ohledu na verzi souhlasu u
+objednávky. Po 14 dnech se nic nemění: smazání pracovního prostoru ihned zruší
+předplatné, zbytek zaplaceného období se nevrací (s výjimkami čl. 8.3a písm. c)).
+Okno, tolerance 15 minut a pořadí vrácení, zrušení a výmazu se nemění. Verze
+souhlasu v pokladně je `2026-12-08` a slibuje plné vrácení. Text podmínek (čl. 6.1,
+6.3, 8.3a, 15.1), zásad a kód jsou upraveny. Otázky pro právníka k poměrné části
+(otázka 34) jsou touto změnou překonané; přibyla otázka 38 (slučitelnost plné
+náhrady se zněním souhlasu s okamžitým zahájením).
+
 ## Rozhodnutí provozovatele (2026-12-06)
 
 Odpovědi provozovatele na otevřené body; texty jsou podle nich upraveny.
@@ -231,7 +245,8 @@ Zabezpečení (verze 0.3).
 
 - **Podmínky, nový čl. 8.3a** shrnuje do jednoho místa, co se děje při smazání
   účtu nebo zrušení uprostřed zaplaceného období: do 14 dnů celá cena (varianta
-  B, dnešní stav), po 14 dnech zbytek období nevrací, výjimky (vada, změna
+  B; 2026-12-07 nakrátko nahrazena variantou A, od 2026-12-08 je celá cena
+  znovu platným pravidlem), po 14 dnech zbytek období nevrací, výjimky (vada, změna
   služby nebo ceny, zrušení účtu ze strany Portfylu), výmaz údajů není
   podmíněn platbou. Čl. 6.5, 8.3 a 15.1 na něj jen odkazují.
 - **Čl. 8.6 (Data Act, kapitola VI):** export dat bez poplatků, po ukončení
@@ -683,11 +698,15 @@ record; ověřit právníkem, zda to platí i vůči spotřebiteli):
     příjmy zahrnou do přiznání a obratu? Do vyjasnění se v textech nic dalšího
     o DPH netvrdí.
 
-34. **NOVÉ (2026-12-07)** **Rozhodnuto: varianta A (poměrná část), vlastník
-    2026-12-07** (plán `2026-12-07-portfyl-legal-update-2`, A5; texty a kód se
-    teprve upravují, nasazené znění v0.3 je dosud varianta B). Smazání účtu
+34. **NOVÉ (2026-12-07), PŘEKONÁNO rozhodnutím provozovatele z 2026-12-08**
+    (plná náhrada 100 % do 14 dnů, viz oddíl „Rozhodnutí provozovatele
+    (2026-12-08)“ nahoře; níže zůstává záznam původního rozboru varianty A a jeho
+    otázky o jmenovateli poměrné části a o platnosti „zbytek se nevrací“ po 14
+    dnech jsou už jen historické, pokud vlastník poměrnou část znovu nezavede).
+    Původně: **Rozhodnuto: varianta A (poměrná část), vlastník
+    2026-12-07** (plán `2026-12-07-portfyl-legal-update-2`, A5). Smazání účtu
     uprostřed zaplaceného období (čl. 8.3a). Do 14 dnů se dosud vrací celá
-    cena (varianta B). **Varianta A**
+    cena (varianta B). **Varianta A (zrušena)**
     (zákonné minimum, § 1834 OZ a čl. 14 odst. 3 směrnice 2011/83): vrátit
     cenu sníženou o poměrnou část za dobu užívání. Opravený vzorec:
     zadrženo = zaplacená cena v centech × uplynulé sekundy / sekundy
@@ -722,6 +741,15 @@ record; ověřit právníkem, zda to platí i vůči spotřebiteli):
 37. **NOVÉ (2026-12-07)** Hodnocení analytiků (Strong Buy/Buy/Sell) a cílové
     ceny: je zobrazení s uvedením zdroje a data dostatečné s ohledem na čl. 20
     MAR a nařízení 2016/958, nebo je skrýt v cloud edici?
+38. **NOVÉ (2026-12-08)** Je plné vrácení ceny do 14 dnů i po plném nebo
+    částečném užívání placeného tarifu (rozhodnutí provozovatele 2026-12-08,
+    politika nad zákonné minimum) slučitelné se zněním souhlasu s okamžitým
+    zahájením služby v pokladně a v čl. 6.1 podmínek (§ 1824a odst. 3 OZ,
+    čl. 8 odst. 8 směrnice 2011/83)? Zejména: nemění slib plné náhrady
+    povahu souhlasu, nebo ho dokonce činí zbytečným, a může být plná náhrada
+    po využití služby pro někoho zneužitelná způsobem, který by měl vliv na
+    právní posouzení (např. opakované objednávky a odstoupení, viz
+    `docs/operations/withdrawal-refund.md`, „Known, accepted risk“)?
 
 ## Co musí doplnit provozovatel
 

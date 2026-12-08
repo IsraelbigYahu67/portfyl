@@ -4,6 +4,12 @@ Stav k 7. 12. 2026. Nejde o právní poradenství. Je to návrh pro rozhodnutí 
 advokátem. V repu zatím nic změněno není. Číslování článků odpovídá `docs/legal/podminky-uzivani-cs.md` v0.2.
 Navazuje na [posouzení](2026-12-07-posouzeni-pravnich-dokumentu.md).
 
+> **Pozn. 2026-12-08:** rozhodnutí vlastníka z 2026-12-07 (varianta A, poměrná část) bylo
+> následující den **nahrazeno plnou náhradou 100 % do 14 dnů** (varianta B). Tento dokument
+> zůstává jako záznam původního rozboru; části o variantě A (a výpočtu poměrné části) už
+> neplatí. Platné znění je v `docs/legal/podminky-uzivani-cs.md` (čl. 6.3, 8.3a) a rozhodnutí je
+> zapsáno v `docs/legal/poznamky-pro-pravnika.md`.
+
 ---
 
 ## A. Smazání účtu uprostřed zaplaceného měsíce

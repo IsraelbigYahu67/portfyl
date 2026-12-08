@@ -85,12 +85,7 @@ class StripeClientProtocol(Protocol):
         self, *, payment_intent: str | None = None, charge: str | None = None
     ) -> list[dict]: ...
     def create_refund(
-        self,
-        *,
-        payment_intent: str | None = None,
-        charge: str | None = None,
-        amount: int | None = None,
-        idempotency_key: str,
+        self, *, payment_intent: str | None = None, charge: str | None = None, idempotency_key: str
     ) -> dict: ...
 
 
@@ -226,11 +221,7 @@ class StripeClient:
     def list_paid_payments(self, subscription_id: str) -> list[dict]:
         """Every successful payment of a subscription's paid invoices, as
         ``{"kind": "payment_intent"|"charge", "id", "amount_cents", "currency",
-        "invoice", "period_start", "period_end"}`` (zero-amount payments left
-        out). The period (Unix seconds, ``None`` when Stripe did not say) is the
-        service period the invoice paid for, read from the subscription lines,
-        not from the invoice's own ``period_*`` fields (those describe the
-        usage window and are equal on the first invoice of a subscription).
+        "invoice"}`` (zero-amount payments left out).
 
         Since API version 2025-03-31 an Invoice no longer carries
         ``payment_intent``/``charge``; the money lives in InvoicePayments
@@ -255,7 +246,6 @@ class StripeClient:
                 "GET", "/invoice_payments",
                 params={"invoice": invoice_id, "status": "paid", "limit": 100},
             ).get("data") or []
-            period_start, period_end = _invoice_service_period(invoice)
             entries = []
             for item in payments:
                 payment = item.get("payment") or {}
@@ -280,8 +270,6 @@ class StripeClient:
                     "amount_cents": int(amount),
                     "currency": currency or invoice.get("currency"),
                     "invoice": invoice_id,
-                    "period_start": period_start,
-                    "period_end": period_end,
                 })
         return list(found.values())
 
@@ -289,7 +277,7 @@ class StripeClient:
         self, *, payment_intent: str | None = None, charge: str | None = None
     ) -> list[dict]:
         """Refunds already created for one payment (any status), so a retried
-        withdrawal tops up to the amount it owes instead of refunding twice."""
+        withdrawal refunds only what is still missing instead of refunding twice."""
         if bool(payment_intent) == bool(charge):
             raise ValueError("exactly one of payment_intent or charge")
         body = self._request(
@@ -300,48 +288,22 @@ class StripeClient:
         return list(body.get("data") or [])
 
     def create_refund(
-        self,
-        *,
-        payment_intent: str | None = None,
-        charge: str | None = None,
-        amount: int | None = None,
-        idempotency_key: str,
+        self, *, payment_intent: str | None = None, charge: str | None = None, idempotency_key: str
     ) -> dict:
-        """Refund one payment. Without ``amount`` the whole remaining amount is
-        refunded; with it (smallest currency unit) only that part, which is how
-        a withdrawal keeps the proportionate part for the time used. Under
-        Managed Payments the refund includes the sales tax share."""
+        """Refund the whole remaining amount of one payment (no ``amount``).
+        Under Managed Payments the refund includes the sales tax."""
         if bool(payment_intent) == bool(charge):
             raise ValueError("exactly one of payment_intent or charge")
-        if amount is not None and int(amount) <= 0:
-            raise ValueError("refund amount must be positive")
         return self._request(
             "POST",
             "/refunds",
             params={
                 "payment_intent": payment_intent,
                 "charge": charge,
-                "amount": None if amount is None else int(amount),
                 "reason": "requested_by_customer",
             },
             idempotency_key=idempotency_key,
         )
-
-
-def _invoice_service_period(invoice: Mapping[str, Any]) -> tuple[int | None, int | None]:
-    """Earliest start and latest end (Unix seconds) of the invoice's lines, i.e.
-    the period the customer paid for. ``(None, None)`` when no line has one."""
-    starts: list[int] = []
-    ends: list[int] = []
-    for line in (invoice.get("lines") or {}).get("data") or []:
-        period = line.get("period") or {}
-        start, end = period.get("start"), period.get("end")
-        if isinstance(start, int) and isinstance(end, int) and end > start:
-            starts.append(start)
-            ends.append(end)
-    if not starts:
-        return None, None
-    return min(starts), max(ends)
 
 
 def verify_webhook(

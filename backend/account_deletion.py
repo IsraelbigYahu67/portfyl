@@ -5,10 +5,9 @@ guards as before (owner, typed name, fresh re-authentication, sole member, and
 either no live subscription or the owner's explicit consent to cancel it now)
 and then erases the data in the same request. Within the withdrawal
 window (``billing_config.WITHDRAWAL_DAYS`` after the order) that cancel is a
-withdrawal: every payment of the subscription is refunded first (minus the
-proportionate part for the time used, ``billing_config.withdrawal_retained_cents``;
-the whole payment when the customer did not accept that wording at checkout),
-then the subscription is cancelled, then the workspace is erased. There is
+withdrawal: every payment of the subscription is refunded in full first
+(nothing is kept back, whatever the time used), then the subscription is
+cancelled, then the workspace is erased. There is
 no grace period and no undo. The deferred state machine below
 (``get_workspace_deletion``, ``cancel_workspace_deletion`` and
 ``purge_due_workspace_deletions``) remains only to finish requests that were
@@ -34,7 +33,7 @@ from firebase_identity import VerifiedIdentity
 from beta_access import normalize_email
 from billing_config import as_utc, withdrawal_ends_at, withdrawal_open
 from billing_notices import withdrawal_notice_params
-from billing_withdrawal import checkout_consent_version, split_payments
+from billing_withdrawal import refund_payments
 from database import release_connection
 from erasure_records import record_erasure
 from models import (
@@ -139,10 +138,7 @@ class SubscriptionTeardown:
 
     stripe_subscription_id: str
     refund: bool  # withdrawal window still open: refund every payment first
-    # The facts the pro-rata part is computed from (see ``billing_withdrawal``).
-    # Read before anything is erased; the defaults mean "retain nothing".
-    service_started_at: datetime | None = None
-    consent_version: str | None = None
+    # Contract facts for the confirmation e-mail, read before anything is erased.
     plan: str | None = None
     ordered_at: datetime | None = None
 
@@ -154,9 +150,6 @@ class RefundOutcome:
     # already refunded elsewhere, so Stripe told us nothing about the sum).
     amount_cents: int | None = None
     currency: str | None = None
-    # The proportionate part Portfyl kept for the time used (0 when the whole
-    # payment went back). ``None`` when it is not known or nothing was paid.
-    retained_cents: int | None = None
 
 
 # Refund statuses Stripe can answer a 200 with. ``succeeded`` and ``pending``
@@ -168,9 +161,8 @@ _REFUND_FAILED_STATUSES = frozenset({"failed", "canceled", "requires_action"})
 # errors included, so a permanent key would replay a 500 / lock timeout to every
 # retry for a day. One key per minute bounds that replay to the same minute; a
 # double refund is prevented anyway: a retry first lists the refunds already
-# made for the payment and only tops up to what is owed (the amount is part of
-# the key), and a second attempt on a fully refunded payment is
-# ``charge_already_refunded``.
+# made for the payment and only refunds what is still missing, and a second
+# attempt on a fully refunded payment is ``charge_already_refunded``.
 _REFUND_KEY_BUCKET_SECONDS = 60
 
 # The window the browser saw when the dialog opened may close a few minutes
@@ -245,12 +237,6 @@ def _validate_deletion_request(
         return SubscriptionTeardown(
             subscription.stripe_subscription_id,
             refund=refund,
-            service_started_at=ordered_at,
-            # Only read when a refund happens; the audit trail is the record of
-            # which consent wording the customer accepted before paying.
-            consent_version=(
-                checkout_consent_version(db, context.workspace.id, ordered_at) if refund else None
-            ),
             plan=subscription.plan,
             ordered_at=ordered_at,
         )
@@ -283,60 +269,37 @@ def _refund_subscription_payments(
     subscription_id: str,
     *,
     now: datetime,
-    service_started_at: datetime | None = None,
-    consent_version: str | None = None,
-    withdrawal_sent_at: datetime | None = None,
 ) -> RefundOutcome:
-    """Refund every successful payment of the subscription, minus the
-    proportionate part for the time used (``billing_withdrawal.split_payment``).
+    """Refund every successful payment of the subscription IN FULL (inside the
+    withdrawal window nothing is kept back, whatever the time used).
 
-    ``withdrawal_sent_at`` (default ``now``) is when the customer SENT the
-    withdrawal, not when it is processed. Without a stored consent with the
-    pro-rata wording (``consent_version``) or an order time, nothing is
-    retained and the whole payment goes back. A payment that is wholly retained
-    is not refunded and does not block anything.
-
-    Retry-safe: the refunds already made for a payment are subtracted, so a
-    retry (a later step failed) tops up to what is owed instead of refunding
-    twice, Stripe's "already fully refunded" counts as done, and the
-    idempotency key (subscription, payment, amount, minute) only guards against
-    concurrent duplicates and never replays a stored error for a day. Anything
+    Retry-safe: the refunds already made for a payment are counted, so a retry
+    (a later step failed) refunds only what is still missing instead of
+    refunding twice, Stripe's "already fully refunded" counts as done, and the
+    idempotency key (subscription, payment, minute) only guards against
+    concurrent duplicates and never replays a stored error for a day. The Stripe
+    refund is created without ``amount``, i.e. "the whole remainder". Anything
     else aborts the deletion (nothing cancelled, nothing erased).
     """
-    sent_at = _as_utc(withdrawal_sent_at or now)
     bucket = int(_as_utc(now).timestamp()) // _REFUND_KEY_BUCKET_SECONDS
     try:
         payments = client.list_paid_payments(subscription_id)
-        splits = split_payments(
-            payments,
-            service_started_at=service_started_at,
-            withdrawal_sent_at=sent_at,
-            consent_version=consent_version,
-        )
         refunded_total = 0
-        retained_total = 0
         any_refund = False
         amount_known = True
         currency: str | None = None
-        for split in splits:
-            payment = split.payment
+        for item in refund_payments(payments):
+            payment = item.payment
             if payment["kind"] == "charge":
                 refs = {"charge": payment["id"]}
             else:
                 refs = {"payment_intent": payment["id"]}
-            already = _already_refunded(client, refs) if split.retained_cents > 0 else 0
-            to_create = split.refund_cents - already
+            already = _already_refunded(client, refs)
             created = 0
-            if to_create > 0:
-                # No ``amount`` = "the whole remainder": the old behaviour when
-                # nothing is retained.
-                amount = None if split.retained_cents == 0 else to_create
-                key = (
-                    f"withdrawal-refund-{subscription_id}-{payment['id']}-"
-                    f"{'full' if amount is None else amount}-{bucket}"
-                )
+            if item.refund_cents - already > 0:
+                key = f"withdrawal-refund-{subscription_id}-{payment['id']}-full-{bucket}"
                 try:
-                    refund = client.create_refund(idempotency_key=key, amount=amount, **refs)
+                    refund = client.create_refund(idempotency_key=key, **refs)
                 except StripeError as exc:
                     if exc.code != "charge_already_refunded":
                         raise
@@ -351,13 +314,12 @@ def _refund_subscription_payments(
                         raise StripeError(
                             "refund not completed", code=f"refund_{status}"
                         )
-                    created = int(refund.get("amount") or amount or split.paid_cents)
+                    created = int(refund.get("amount") or (item.refund_cents - already))
                     any_refund = True
             final = already + created
             if final > 0:
                 any_refund = True
             refunded_total += final
-            retained_total += max(split.paid_cents - final, 0)
             currency = currency or payment.get("currency")
     except StripeError as exc:
         logger.warning(
@@ -375,7 +337,6 @@ def _refund_subscription_payments(
         refunded=any_refund,
         amount_cents=refunded_total if amount_known else None,
         currency=currency,
-        retained_cents=retained_total if amount_known else None,
     )
 
 
@@ -464,16 +425,15 @@ def _read_trace(db: Session, workspace_id: UUID, *, now: datetime) -> RefundTrac
         data = json.loads(row.value)
         at = _as_utc(datetime.fromisoformat(data["at"]))
         amount = data.get("amount_cents")
-        retained = data.get("retained_cents")
         ordered_raw = data.get("ordered_at")
         trace = RefundTrace(
             outcome=RefundOutcome(
-                # Old traces (before the pro-rata part) have no ``refunded``
-                # key: they were only written for a refund that happened.
+                # Old traces have no ``refunded`` key: they were only written
+                # for a refund that happened. Old keys for a kept part are
+                # ignored.
                 refunded=bool(data.get("refunded", True)),
                 amount_cents=None if amount is None else int(amount),
                 currency=data.get("currency"),
-                retained_cents=None if retained is None else int(retained),
             ),
             at=at,
             plan=data.get("plan") if isinstance(data.get("plan"), str) else None,
@@ -522,7 +482,6 @@ def _persist_refund_trace(
     value = json.dumps({
         "refunded": outcome.refunded,
         "amount_cents": outcome.amount_cents,
-        "retained_cents": outcome.retained_cents,
         "currency": outcome.currency,
         "at": _as_utc(now).isoformat(),
         "plan": plan,
@@ -582,18 +541,14 @@ def _teardown_subscription_before_erasure(
                 client,
                 teardown.stripe_subscription_id,
                 now=now,
-                service_started_at=teardown.service_started_at,
-                consent_version=teardown.consent_version,
-                withdrawal_sent_at=now,
             )
-            if outcome.refunded or (outcome.retained_cents or 0) > 0:
+            if outcome.refunded:
                 prior = _read_refund_trace(db, workspace_id, now=now)
                 if outcome.amount_cents is None and prior is not None:
                     outcome = replace(
                         outcome,
                         amount_cents=prior.amount_cents,
                         currency=outcome.currency or prior.currency,
-                        retained_cents=prior.retained_cents,
                     )
                 _persist_refund_trace(
                     db, workspace_id, outcome, now=now,
@@ -732,7 +687,6 @@ def send_withdrawal_notice(
             amount_cents=refund.amount_cents,
             currency=refund.currency,
             ordered_at=notice.ordered_at,
-            retained_cents=refund.retained_cents,
             refunded=refund.refunded,
         )
         return send_account_notice(
@@ -793,12 +747,11 @@ def delete_workspace_now(
     ``cancel_subscription`` is the owner's consent to end a paid subscription:
     it is then cancelled in Stripe (through ``stripe_client_factory``, only
     called when there is one) after all other checks pass and before anything
-    is erased. Inside the withdrawal window the payments are refunded first,
-    minus the proportionate part for the time used (``DeletionResult.refund``,
-    ``retained_cents``); after it the rest of the period is lost. ``now`` is
+    is erased. Inside the withdrawal window the payments are refunded in full
+    first (``DeletionResult.refund``); after it the rest of the period is lost. ``now`` is
     when the request arrived, i.e. when the customer sent the withdrawal.
     Inside the window the confirmation of the withdrawal (contract, date and
-    time, refunded and retained amount; Directive 2011/83 art. 11(3)) is
+    time and refunded amount; Directive 2011/83 art. 11(3)) is
     e-mailed after the commit, to the address read before the erasure, even
     though the account is gone by then (``mailer``: the application's, by
     default).

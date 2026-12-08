@@ -52,8 +52,7 @@ class DeletionRequestPayload(BaseModel):
     # garbage value gives English, never a 422.
     lang: Any = None
     # The owner's explicit consent to end a paid subscription immediately:
-    # within 14 days of the order it is a withdrawal (refund minus the
-    # proportionate part for the time used), later the
+    # within 14 days of the order it is a withdrawal (full refund), later the
     # rest of the paid period is lost. Without it a renewing subscription
     # still answers 409 active_subscription (also a paid cancel_at_period_end
     # or past_due one while the withdrawal window is open).
@@ -223,11 +222,9 @@ def delete_workspace(
     return {
         "deleted": True,
         "account_deleted": result.account_deleted,
-        # Withdrawal inside the first 14 days: what was paid, minus the
-        # proportionate part for the time used (retained_cents), was refunded.
+        # Withdrawal inside the first 14 days: everything paid was refunded.
         "refunded": refund.refunded,
         "refunded_amount_cents": refund.amount_cents if refund.refunded else None,
-        "retained_cents": refund.retained_cents if refund.refunded else None,
         "currency": refund.currency if refund.refunded else None,
     }
 

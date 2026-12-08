@@ -144,16 +144,15 @@ describe("Pricing with Stripe payments", () => {
     await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("https://checkout.stripe.test/cs_1"));
   });
 
-  it("words the consent as the explicit immediate-start request with the proportionate payment and the loss of the right", async () => {
+  it("words the consent as the explicit immediate-start request with the full refund and the loss of the right", async () => {
     fetchBillingStatus.mockResolvedValue(billingStatus());
     render(<Pricing />);
 
     const consent = await screen.findByRole("checkbox", {
-      name: "I want my subscription to start immediately after payment. I understand that if I withdraw from the contract within 14 days, I will pay a proportionate part of the price for the time I used the subscription (Article 6.3 of the Terms), and Portfyl will refund the rest. I understand that my right of withdrawal would only be lost once the service has been fully provided, which for a monthly subscription does not happen within 14 days.",
+      name: "I want my subscription to start immediately after payment. I understand that if I withdraw from the contract within 14 days, Portfyl will refund the full amount I paid. I understand that my right of withdrawal would only be lost once the service has been fully provided, which for a monthly subscription does not happen within 14 days.",
     });
     // Unticked by default: ordering needs a deliberate tick.
     expect(consent).not.toBeChecked();
-    expect(screen.queryByText(/refunds the full amount/i)).not.toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /Order with obligation to pay/ })).toHaveLength(2);
     for (const button of screen.getAllByRole("button", { name: /Order with obligation to pay/ })) {
       expect(button).toBeDisabled();

@@ -85,10 +85,10 @@ LOCALE = Locale(
             preheader="L'abbonamento è annullato e il pagamento viene rimborsato.",
             heading="Recesso confermato",
             paragraphs=(
-                "Abbiamo ricevuto il tuo recesso dal contratto di abbonamento **{plan}** per **{email}**. L'abbonamento è annullato e abbiamo chiesto al fornitore di pagamenti di rimborsarti l'importo indicato sotto, cioè tutto ciò che hai pagato meno una quota proporzionale al tempo in cui hai usato l'abbonamento (articolo 6.3 delle condizioni).",
+                "Abbiamo ricevuto il tuo recesso dal contratto di abbonamento **{plan}** per **{email}**. L'abbonamento è annullato e abbiamo chiesto al fornitore di pagamenti di rimborsarti l'importo indicato sotto, cioè l'intero importo che hai pagato. Non tratteniamo nulla.",
                 "Il denaro torna al tuo metodo di pagamento originale, di solito entro 5-10 giorni lavorativi. Il fornitore di pagamenti invia una propria ricevuta. Il tuo spazio di lavoro resta nel piano Free, a meno che tu non lo abbia eliminato come parte del recesso.",
             ),
-            facts=(("Contratto", "Portfyl {plan}"), ("Ordinato il", "{order_date}"), ("Recesso ricevuto", "{datetime}"), ("Rimborso", "{amount}"), ("Trattenuto per il tempo di utilizzo", "{retained}")),
+            facts=(("Contratto", "Portfyl {plan}"), ("Ordinato il", "{order_date}"), ("Recesso ricevuto", "{datetime}"), ("Rimborso", "{amount}")),
             note="Domande? Scrivi a support@portfyl.com.",
             footer_reason="account",
         ),
@@ -145,21 +145,18 @@ LOCALE = Locale(
                         "tutto il periodo di recesso, anche se nel frattempo annulli l'abbonamento. "
                         "Puoi recedere anche con qualsiasi dichiarazione esplicita inviata a "
                         "support@portfyl.com, ad esempio con il modulo tipo qui sotto.",
-                        "Hai chiesto che l'abbonamento iniziasse subito. Se recedi entro i 14 "
-                        "giorni, paghi la parte proporzionale del prezzo per il tempo in cui hai "
-                        "usato l'abbonamento (articolo 6.3 delle condizioni) e ti rimborsiamo il "
-                        "resto sul tuo metodo di pagamento originale senza indebito ritardo, al più "
-                        "tardi entro 14 giorni dal ricevimento del tuo recesso.",
+                        "Hai chiesto che l'abbonamento iniziasse subito. Se recedi entro i 14 giorni, ti "
+                        "rimborsiamo l'intero importo pagato, senza trattenere nulla, sul tuo metodo di "
+                        "pagamento originale senza indebito ritardo, al più tardi entro 14 giorni dal "
+                        "ricevimento del tuo recesso.",
                     ),
                 ),
                 EmailSection(
                     heading="La tua richiesta di avvio immediato",
                     paragraphs=(
-                        "Prima di pagare hai chiesto espressamente di iniziare subito "
-                        "l'abbonamento e hai preso atto che, se recedi, paghi una parte "
-                        "proporzionale del prezzo per il tempo di utilizzo. Abbiamo registrato "
-                        "questa richiesta il **{consent_datetime}** (versione del testo "
-                        "{consent_version}).",
+                        "Prima di pagare hai chiesto espressamente di iniziare subito l'abbonamento. Se recedi "
+                        "entro i 14 giorni, ti rimborsiamo l'intero importo pagato. Abbiamo registrato questa "
+                        "richiesta il **{consent_datetime}** (versione del testo {consent_version}).",
                     ),
                 ),
                 EmailSection(

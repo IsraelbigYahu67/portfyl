@@ -120,7 +120,6 @@ def test_immediate_deletion_erases_alice_completely_and_leaves_bob_alone(
         "account_deleted": True,
         "refunded": False,
         "refunded_amount_cents": None,
-        "retained_cents": None,
         "currency": None,
     }
     assert deleted_uids == [uid]
@@ -252,7 +251,6 @@ def test_refund_trace_survives_a_failed_erase_under_rls(
         "account_deleted": True,
         "refunded": True,
         "refunded_amount_cents": 599,
-        "retained_cents": 0,
         "currency": "eur",
     }
     assert stripe.calls == ["list", "refund", "cancel"]  # untouched on the retry

@@ -309,7 +309,7 @@ def test_the_czech_confirmation_has_every_required_part():
         "Zde odstoupit od smlouvy",         # the withdrawal button, UI label
         "Vaše předplatné",                  # the card it sits in
         "Tarify",                           # the page
-        "poměrnou část",                    # pro-rata on withdrawal
+        "celou zaplacenou částku",           # full refund on withdrawal
         "Vzorový formulář pro odstoupení od smlouvy",
         "Jakub Zoubek",
         "7. prosince 2026, 10:14 CET",      # the immediate-start request, Prague time
@@ -335,7 +335,7 @@ def test_the_english_confirmation_has_every_required_part():
         "Withdraw from the contract here",
         "Your subscription",
         "Plans page",
-        "proportionate part",
+        "full amount you paid",
         "Model withdrawal form",
         "Jakub Zoubek",
         "7 December 2026, 10:14 CET",

@@ -6,7 +6,7 @@
 > mirrors [podminky-uzivani-cs.md](podminky-uzivani-cs.md).
 
 Effective from: `[[TODO: publication date]]` \
-Text last updated: 7 December 2026 \
+Text last updated: 8 December 2026 \
 Version: 0.3 (draft)
 
 ## 1. Who operates the service
@@ -311,9 +311,9 @@ your place of residence, the period ends at the end of the next working day.
 **Consent to an immediate start does not remove the right.** When you order,
 we ask for your express consent for the Service to start at once (we provide
 the paid service before the period ends only at your express request,
-Section 1824a(3) of the Czech Civil Code), and for your acknowledgement that
-on withdrawal you will pay a proportionate part of the price (Section 6.3).
-This consent does **not** remove the
+Section 1824a(3) of the Czech Civil Code), and we point out that even after
+the start you get the full price paid back if you withdraw within the period
+(Section 6.3). This consent does **not** remove the
 right to withdraw from a monthly subscription: the right would be lost only
 once the service has been fully performed (Section 1837(a) of the Civil Code),
 which does not happen within 14 days for a subscription of indefinite duration.
@@ -346,18 +346,15 @@ period expires. We will confirm receipt of your withdrawal by e-mail.
 6.3 **Effects of withdrawal: refund.** If you withdraw from this contract, we
 will reimburse to you without undue delay, and at the latest within 14 days of
 the day on which the Operator or the Payment Partner receives your withdrawal,
-the price paid **less a proportionate part** for the time up to the withdrawal
-(Section 1834 of the Czech Civil Code). If you requested that the provision of
-services should begin during the withdrawal period, you shall pay us an amount
-proportionate to what has been provided until the time you informed us of your
-withdrawal, in comparison with the total scope of the services for the paid
-monthly billing period. The proportionate part is the price paid
-multiplied by the share that the time from the start of the paid plan until you
-sent the withdrawal represents of the length of the paid period (rounded down
-to whole cents, in your favour); the calculation with an example is in
-Section 8.3a(a). If you did not request an immediate start, we will refund the
-full price; we will also refund the full price if we did not properly inform you
-of the right of withdrawal before the order. We will use the same means of
+the price paid **in full**, even if you have already used the Service in the
+meantime and asked for it to start at once. We do not retain or charge anything
+for the time you used the paid plan before withdrawing; the refund is
+voluntary, above the statutory minimum, which would allow a proportionate
+deduction where the legal conditions are met (Section 1834 of the Czech Civil
+Code). This applies to every paid order whatever wording of the consent was
+shown for it. `[[VERIFY with a lawyer: is a full refund after (partial) use of
+the service compatible with the wording of the consent to an immediate start in
+Section 6.1 (notes, question 38)?]]` We will use the same means of
 payment you used for the payment, unless you expressly agree otherwise; you
 will not incur any fees as a result. On withdrawal the subscription ends and
 the account moves to the Free plan (your data is kept, as in Section 4.4),
@@ -388,8 +385,8 @@ period in Section 6.1 runs again. If you order a higher plan during the
 subscription, this creates a new contract and a new 14-day period under
 Section 6.1 runs from the day of that order. `[[VERIFY owner: new period on an
 upgrade; conservative wording, the decision of the owner or a lawyer is pending
-(notes, question 25). If it applies, the calculation of the proportionate part
-under Sections 6.3 and 8.3a must also cover the payment for the upgrade.]]`
+(notes, question 25). If it applies, the refund under Sections 6.3 and 8.3a must
+also cover the payment for the upgrade.]]`
 
 `[[LAWYER: open questions (not to be resolved without a lawyer): (a) confirm
 that under the Stripe Managed Payments terms (Link is merchant of record, not
@@ -397,8 +394,7 @@ the seller) the Operator is the seller towards the consumer and that the
 consumer gets the identity of both; who sends the confirmation of the contract
 on a durable medium (Article 8(7) of Directive 2011/83/EU) and how Link
 support passes withdrawals on to the Operator; (b) whether the paid
-subscription is a "service" (Article 16(a) of the Directive, proportionate
-payment) or "digital content" (Article 16(m)); the press release in case
+subscription is a "service" (Article 16(a) of the Directive) or "digital content" (Article 16(m)); the press release in case
 C-234/25 Sky Österreich (9 July 2026) speaks of a service, the full judgment
 has not been read; (c) whether an in-app tick box before the redirect to
 Stripe is enough for the express request for immediate start (Article 8(8) of
@@ -507,16 +503,10 @@ use of the trial) and for how long is described in the
 
 (a) **Within 14 days of your order** (the period under Section 6.1), deleting
 your workspace counts as withdrawal from the contract. We refund the price you
-paid **less a proportionate part** for the time you used the paid plan, because
-you expressly asked for the subscription to start at once (Section 1834 of the
-Czech Civil Code; Section 6.3). The proportionate part is calculated as: price
-paid × time elapsed ÷ length of the paid period. The time elapsed is the time
-from the start of the paid plan until you sent the withdrawal (at most the
-length of the paid period); the proportionate part is rounded down to whole
-cents, that is in your favour. Example: you paid EUR 9.99 (999 cents) for a
-30-day period and withdraw after 4.5 days; the proportionate part is
-999 × 4.5 ÷ 30 = 149.85, that is 149 cents (EUR 1.49), and we refund EUR 8.50.
-If you did not request an immediate start, we refund the full price paid.
+paid **in full** (Section 6.3): we retain nothing for the time you used the paid
+plan until then and calculate no proportionate part. Example: you paid
+EUR 9.99 for a 30-day period and delete your workspace after 4.5 days; we
+refund EUR 9.99.
 
 (b) **After the withdrawal period** (including any extension of it under the
 law), deleting your workspace or cancelling your
@@ -728,7 +718,7 @@ Closing the account means deleting the account and data, which is
 **immediate and irreversible** (Section 8.3); we recommend exporting your
 data first (Section 8.2). If you have a paid subscription, it ends at once
 on deletion; whether the price paid is refunded is governed by Section 8.3a
-(within the period in Section 6.1 less a proportionate part, afterwards not,
+(in full within the period in Section 6.1, afterwards not,
 with the exceptions in Section 8.3a(c)) and Section 6.
 
 15.2 We may suspend or close your account if you materially breach these

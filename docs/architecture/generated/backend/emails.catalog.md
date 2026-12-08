@@ -14,7 +14,7 @@ generated: true
 E-mail copy model: kinds, content shape, languages, English source copy.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/catalog.py` (425 lines)
+**Source:** `backend/emails/catalog.py` (423 lines)
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]

@@ -109,11 +109,11 @@ describe("ConnectStep", () => {
     expect(connect.onUpgrade).toHaveBeenCalledWith({ acceptImmediateStart: true });
   });
 
-  it("no longer promises a full refund in the consent", () => {
+  it("promises the full refund in the consent", () => {
     renderStep("trading212", connectProps({ phase: "gated", billingEnabled: true, canManageBilling: true, investorMonthlyCents: 599 }));
 
-    expect(screen.queryByText(/refunds the full amount/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/I will pay a proportionate part of the price for the time I used the subscription/)).toBeInTheDocument();
+    expect(screen.queryByText(/proportionate/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Portfyl will refund the full amount I paid/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Upgrade to Investor" })).not.toBeInTheDocument();
   });
 

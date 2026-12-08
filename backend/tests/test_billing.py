@@ -502,7 +502,7 @@ def test_checkout_creates_a_managed_payments_session(db_session, request_context
     assert customer.stripe_customer_id == "cus_new"
     audit = db_session.scalar(select(AuditLog).where(AuditLog.action == "billing.checkout.created"))
     assert audit.event_metadata["immediate_start_consent"] is True
-    assert audit.event_metadata["consent_version"] == "2026-12-07"
+    assert audit.event_metadata["consent_version"] == "2026-12-08"
     assert audit.event_metadata["plan"] == "pro"
 
     # A second checkout reuses the stored customer.
@@ -795,7 +795,7 @@ def test_withdrawal_rule_is_14_calendar_days_on_the_server_clock():
 def test_checkout_consent_version_was_bumped_for_the_withdrawal_text():
     from billing_config import CHECKOUT_CONSENT_VERSION
 
-    assert CHECKOUT_CONSENT_VERSION == "2026-12-07"
+    assert CHECKOUT_CONSENT_VERSION == "2026-12-08"
 
 
 def test_status_has_null_order_fields_without_a_subscription(db_session, request_context, config):
@@ -803,7 +803,7 @@ def test_status_has_null_order_fields_without_a_subscription(db_session, request
         db_session, _fake_request(config), request_context, now=NOW,
     )
     assert payload["subscription"] is None
-    assert payload["consent_version"] == "2026-12-07"
+    assert payload["consent_version"] == "2026-12-08"
 
 
 def test_status_reports_ordered_at_and_the_open_window(db_session, request_context, config):
@@ -868,7 +868,6 @@ def test_client_lists_paid_payments_through_invoice_payments():
     assert client.list_paid_payments("sub_1") == [{
         "kind": "payment_intent", "id": "pi_1", "amount_cents": 599,
         "currency": "eur", "invoice": "in_1",
-        "period_start": 1_700_000_000, "period_end": 1_702_592_000,
     }]
     assert seen[0][2]["subscription"] == "sub_1"
     assert seen[0][2]["status"] == "paid"

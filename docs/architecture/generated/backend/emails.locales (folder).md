@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/locales/` (1872 lines)
+**Source:** `backend/emails/locales/` (1855 lines)
 
 ## Files
 - `backend/emails/locales/cs.py`: Czech e-mail copy (the reviewed text from the design spec, formal address).

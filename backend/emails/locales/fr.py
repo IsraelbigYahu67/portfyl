@@ -86,10 +86,10 @@ LOCALE = Locale(
             preheader="Votre abonnement est résilié et votre paiement est remboursé.",
             heading="Rétractation confirmée",
             paragraphs=(
-                "Nous avons reçu votre rétractation du contrat d'abonnement **{plan}** pour **{email}**. L'abonnement est résilié et nous avons demandé au prestataire de paiement de vous rembourser le montant indiqué ci-dessous, c'est-à-dire tout ce que vous avez payé moins une part proportionnelle au temps pendant lequel vous avez utilisé l'abonnement (article 6.3 des conditions).",
+                "Nous avons reçu votre rétractation du contrat d'abonnement **{plan}** pour **{email}**. L'abonnement est résilié et nous avons demandé au prestataire de paiement de vous rembourser le montant indiqué ci-dessous, c'est-à-dire l'intégralité de ce que vous avez payé. Nous ne retenons rien.",
                 "L'argent revient sur votre moyen de paiement d'origine, en général sous 5 à 10 jours ouvrés. Le prestataire de paiement envoie son propre reçu. Votre espace de travail est conservé dans l'offre Free, sauf si vous l'avez supprimé dans le cadre de la rétractation.",
             ),
-            facts=(("Contrat", "Portfyl {plan}"), ("Commandé le", "{order_date}"), ("Rétractation reçue", "{datetime}"), ("Remboursement", "{amount}"), ("Retenu pour la durée d'utilisation", "{retained}")),
+            facts=(("Contrat", "Portfyl {plan}"), ("Commandé le", "{order_date}"), ("Rétractation reçue", "{datetime}"), ("Remboursement", "{amount}")),
             note="Des questions ? Écrivez à support@portfyl.com.",
             footer_reason="account",
         ),
@@ -147,22 +147,19 @@ LOCALE = Locale(
                         "vous résiliez entre-temps l'abonnement. Vous pouvez aussi vous rétracter par "
                         "toute déclaration dénuée d'ambiguïté envoyée à support@portfyl.com, par "
                         "exemple avec le formulaire type ci-dessous.",
-                        "Vous avez demandé que l'abonnement commence immédiatement. Si vous vous "
-                        "rétractez dans les 14 jours, vous payez la part proportionnelle du prix "
-                        "correspondant à la durée d'utilisation (article 6.3 des conditions) et nous "
-                        "remboursons le reste sur votre moyen de paiement d'origine sans retard "
-                        "excessif, au plus tard dans les 14 jours suivant la réception de votre "
-                        "rétractation.",
+                        "Vous avez demandé que l'abonnement commence immédiatement. Si vous vous rétractez dans "
+                        "les 14 jours, nous vous remboursons l'intégralité du montant payé, sans rien retenir, "
+                        "sur votre moyen de paiement d'origine sans retard excessif, au plus tard dans les 14 "
+                        "jours suivant la réception de votre rétractation.",
                     ),
                 ),
                 EmailSection(
                     heading="Votre demande de commencement immédiat",
                     paragraphs=(
-                        "Avant de payer, vous nous avez expressément demandé de commencer "
-                        "l'abonnement immédiatement et avez pris acte que, si vous vous rétractez, vous "
-                        "payez une part proportionnelle du prix pour la durée d'utilisation. Nous avons "
-                        "enregistré cette demande le **{consent_datetime}** (version du texte "
-                        "{consent_version}).",
+                        "Avant de payer, vous nous avez expressément demandé de commencer l'abonnement "
+                        "immédiatement. Si vous vous rétractez dans les 14 jours, nous vous remboursons "
+                        "l'intégralité du montant payé. Nous avons enregistré cette demande le "
+                        "**{consent_datetime}** (version du texte {consent_version}).",
                     ),
                 ),
                 EmailSection(

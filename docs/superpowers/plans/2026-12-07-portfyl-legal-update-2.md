@@ -1,10 +1,10 @@
 ---
 plan_format: 1
-title: "Právní aktualizace 2: poměrná část při odstoupení a návrhy z posouzení 2026-12-07"
+title: "Právní aktualizace 2: odstoupení (poměrná část nahrazena plnou náhradou 2026-12-08) a návrhy z posouzení 2026-12-07"
 status: in-progress
 approved: 2026-12-07
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 spec: ../../compliance/2026-12-07-posouzeni/2026-12-07-navrhy-zneni-podminek.md
 branch: claude/project-thread-68lcta
 phases:
@@ -21,6 +21,7 @@ phases:
   - name: "Fáze E – ověření ve Stripe test režimu, testy a rozhodnutí vlastníka"
     status: todo
 needs_user:
+  - "Advokát: je plné vrácení ceny do 14 dnů i po využití služby (rozhodnutí vlastníka 2026-12-08) slučitelné se zněním souhlasu s okamžitým zahájením (poznámky, otázka 38)?"
   - "Advokát: stačí v potvrzení smlouvy (A4) hlavní obsah podmínek + odkaz, nebo přiložit PDF/plný text (trvalý nosič)?"
   - "Dodat telefonní číslo do kontaktů (A1); vlastník 2026-12-07: přidáme později, do té doby zůstává [[DOPLNIT]] a platby se nezapínají. Podle čl. 6 odst. 1 písm. c) směrnice 2011/83 je povinné; samotná hlasová schránka nemusí stačit."
   - "Rozhodnout o hodnocení analytiků (ponechat se zdrojem a datem, nebo skrýt v cloud edici)."
@@ -31,11 +32,32 @@ needs_user:
 
 # Právní aktualizace 2
 
+## Změna rozhodnutí 2026-12-08: varianta A nahrazena plnou náhradou
+
+**Rozhodnutí vlastníka z 2026-12-08 nahrazuje variantu A (poměrná část, 2026-12-07).**
+Při odstoupení od smlouvy nebo smazání účtu s placeným tarifem do 14 dnů od první placené
+objednávky Portfyl vrací **100 % zaplacené ceny**, nic nezadržuje, bez ohledu na verzi
+souhlasu. Po 14 dnech se nic nemění (smazání ihned zruší předplatné, zbytek období se
+nevrací). Okno, tolerance 15 minut a pořadí vrácení, zrušení a výmazu platí dál. Verze
+souhlasu v pokladně je `2026-12-08` a slibuje plné vrácení. Kód odstraňuje
+`billing_config.withdrawal_retained_cents`, `consent_allows_retention`,
+`PRO_RATA_CONSENT_FROM`, pole `retained_cents` ve `GET /billing/withdrawal-preview` a řádky
+se zadrženou částkou v oknech i e-mailech; texty čl. 6.1, 6.3, 8.3a a 15.1, zásady,
+`poznamky-pro-pravnika.md` (otázka 34 překonána, nová otázka 38), `CHECK.md`,
+`deploy/cloudrun.md` a `docs/operations/withdrawal-refund.md` jsou upraveny. **Všechny
+části níže, které popisují poměrnou část (oddíl „Rozhodnutí: smazání nebo odstoupení do 14
+dnů“, A5, B14, B15 se zadrženou částkou, Fáze E bod 1 o částečném vrácení), jsou historické
+a platí pro ně toto rozhodnutí.** Zůstává platné vše ostatní z A5 a B14 (tlačítko, políčko
+jako výslovná žádost o okamžité zahájení, okamžik odeslání odstoupení, vrácení do 14 dnů
+stejným platebním prostředkem, zobrazení částky v okně). Nová otevřená otázka pro právníka:
+je plné vrácení po využití služby slučitelné se zněním souhlasu s okamžitým zahájením
+(`poznamky-pro-pravnika.md`, otázka 38)?
+
 ## Stav k 2026-12-07 (implementace, vlny 1–3)
 
 Hotovo na větvi (commity od `0c8c89d`):
 - **Texty** A2, A3, A4, A5, B4–B13, B17–B19, C1–C8; **podklady** D1–D6.
-- **Kód A5 + B15:** `billing_config.withdrawal_retained_cents`, `billing_withdrawal.py`,
+- **Kód A5 + B15 (stav k 2026-12-07; od 2026-12-08 nahrazeno plnou náhradou, viz výše):** `billing_config.withdrawal_retained_cents`, `billing_withdrawal.py`,
   částečný refund (`create_refund(amount=…)`), `GET /billing/withdrawal-preview`, částky
   v okně odstoupení i smazání, e-mail `withdrawal_confirmed` s vrácenou a zadrženou částkou,
   `CHECKOUT_CONSENT_VERSION = 2026-12-07` (starší objednávky = celé vrácení).
@@ -77,6 +99,9 @@ pro **CS i EN** verzi (`podminky-uzivani-cs.md` + `terms-of-service-en.md`, resp
 pokud není řečeno jinak.
 
 ## Rozhodnutí: smazání nebo odstoupení do 14 dnů
+
+> **Historické (2026-12-07), nahrazeno plnou náhradou 2026-12-08.** Níže je původní úvaha
+> o variantě A; neplatí.
 
 Zákon umožňuje zadržet jen poměrnou část ceny za dobu užívání (čl. 14 odst. 3 směrnice
 2011/83, § 1834 OZ). Doporučená a předběžně zvolená **varianta A**: vrátit cenu sníženou
@@ -169,6 +194,8 @@ vráceno 850 centů. `retained = 0`, pokud chybí platná žádost o okamžitý 
   (hotspot billing – stejný task jako A5), `docs/legal/*`.
 
 ### A5. Varianta A: poměrná část při odstoupení (text + kód)
+> **Nahrazeno 2026-12-08 plnou náhradou (viz začátek plánu).** Text a kód poměrné části se neprovádějí; zůstává tlačítko, políčko a okamžik odeslání.
+
 Nahrazuje dřívější Fáze 1 a 2. Body označené (B) jsou z kategorie riziko, ale patří do
 stejného balíku.
 
@@ -358,9 +385,11 @@ Provozovatel **nebo Platební partner**…“
 > lhůta podle čl. 6.1 vám běží ode dne této objednávky. Automatické měsíční obnovení stejného
 > tarifu novou lhůtu nezakládá.
 
-Odstranit `[[PRÁVNÍK]]`. Pokud platí, musí A5 počítat poměrnou část i pro platbu za upgrade.
+Odstranit `[[PRÁVNÍK]]`. Pokud platí, musí vrácení (plné, od 2026-12-08) zahrnovat i platbu za upgrade.
 
 ### B14. Varianta A – souhlas, poučení, starší objednávky
+> **Nahrazeno 2026-12-08:** verze souhlasu se už nepoužívá pro výpočet, jen pro audit.
+
 Zapracováno do A5 (políčko, věta z přílohy I A bod 6, verze souhlasu, okamžik odeslání).
 
 ### B15. Smazání účtu jako odstoupení (čl. 6.2, 8.3) – kód
@@ -466,9 +495,10 @@ Soubory: `docs/compliance/2026-12-07-posouzeni/*.md`, `docs/legal/poznamky-pro-p
 
 ## Fáze E – ověření
 
-1. **Stripe test režim (Managed Payments):** vytvořit předplatné, zavolat částečné vrácení
-   s `amount` a ověřit: (a) částka se projeví tak, jak čekáme (včetně daně, kterou Managed
-   Payments do vrácení zahrnuje), (b) dopad na doklad/účtenku, (c) idempotenci při
+1. **Stripe test režim (Managed Payments):** vytvořit předplatné, zavolat vrácení **bez
+   `amount`** (od 2026-12-08 plné vrácení; dřívější částečné s `amount` se neprovádí) a
+   ověřit: (a) vrátí se celá zaplacená částka včetně daně, kterou Managed
+   Payments do vrácení zahrnuje, (b) dopad na doklad/účtenku, (c) idempotenci při
    opakování. Do ověření **nezapínat** `PORTFYL_BILLING_ENABLED`.
 2. Ověřit pořadí: potvrzovací e-mail (A4) odejde dřív, než se aktivují placené funkce.
 3. Ověřit tlačítko pro odstoupení end-to-end (B6): dostupnost po celou lhůtu, potvrzení
@@ -495,12 +525,12 @@ Soubory: `docs/compliance/2026-12-07-posouzeni/*.md`, `docs/legal/poznamky-pro-p
 
 ## Otevřená rizika
 
-- **Stripe Managed Payments a částečné vrácení**: chování `amount` s daní nepotvrzeno
-  (Fáze E bod 1).
+- **Stripe Managed Payments a vrácení**: od 2026-12-08 se refund posílá bez `amount`
+  (plné vrácení); zda vrátí i daň a co ukáže účtenka Link, je nepotvrzeno (Fáze E bod 1).
 - **Spor u banky** není omezen našimi podmínkami; pomáhá čl. 5.6 a upozornění při smazání.
 - **Data Act** se na spotřebitelský tracker nemusí vztahovat; čl. 8.6 je preventivní.
 - **Hodnocení analytiků** (MAR, 2016/958): nutné rozhodnutí vlastníka.
-- **„Celkový rozsah smlouvy“** u předplatného na dobu neurčitou (čl. 14 odst. 3): jmenovatel
+- **„Celkový rozsah smlouvy“** (historické, týkalo se varianty A) u předplatného na dobu neurčitou (čl. 14 odst. 3): jmenovatel
   = zaplacené měsíční období je rozumný, ale nepotvrzený (advokát, C-234/25).
 - **Rozsah kontroly:** jen směrnice 2011/83 a 2019/770; ostatní předpisy neověřeny proti textu.
 

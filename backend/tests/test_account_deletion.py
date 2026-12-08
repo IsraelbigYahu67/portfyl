@@ -578,7 +578,6 @@ def test_delete_endpoint_erases_now_and_clears_the_session_cookie(db_session, re
         "account_deleted": True,
         "refunded": False,
         "refunded_amount_cents": None,
-        "retained_cents": None,
         "currency": None,
     }
     assert db_session.get(Workspace, workspace_id) is None
@@ -1162,7 +1161,6 @@ def test_endpoint_reports_the_refund(db_session, request_context):
         "account_deleted": True,
         "refunded": True,
         "refunded_amount_cents": 599,
-        "retained_cents": 0,
         "currency": "eur",
     }
 
@@ -1589,7 +1587,6 @@ def test_endpoint_retry_after_a_failed_erase_answers_refunded_true(db_session, r
         "account_deleted": True,
         "refunded": True,
         "refunded_amount_cents": 599,
-        "retained_cents": 0,
         "currency": "eur",
     }
     assert db_session.get(Workspace, workspace_id) is None

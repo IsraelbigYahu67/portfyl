@@ -85,10 +85,10 @@ LOCALE = Locale(
             preheader="A sua subscrição foi cancelada e o pagamento está a ser reembolsado.",
             heading="Desistência confirmada",
             paragraphs=(
-                "Recebemos a sua desistência do contrato de subscrição **{plan}** de **{email}**. A subscrição foi cancelada e pedimos ao prestador de pagamentos que lhe reembolse o valor indicado abaixo, ou seja, tudo o que pagou menos uma parte proporcional ao tempo em que usou a subscrição (cláusula 6.3 das condições).",
+                "Recebemos a sua desistência do contrato de subscrição **{plan}** de **{email}**. A subscrição foi cancelada e pedimos ao prestador de pagamentos que lhe reembolse o valor indicado abaixo, ou seja, o valor total que pagou. Não retemos nada.",
                 "O dinheiro regressa ao seu método de pagamento original, normalmente em 5 a 10 dias úteis. O prestador de pagamentos envia o seu próprio recibo. O seu espaço de trabalho mantém-se no plano Free, a menos que o tenha eliminado no âmbito da desistência.",
             ),
-            facts=(("Contrato", "Portfyl {plan}"), ("Pedido feito em", "{order_date}"), ("Desistência recebida", "{datetime}"), ("Reembolso", "{amount}"), ("Retido pelo tempo de utilização", "{retained}")),
+            facts=(("Contrato", "Portfyl {plan}"), ("Pedido feito em", "{order_date}"), ("Desistência recebida", "{datetime}"), ("Reembolso", "{amount}")),
             note="Dúvidas? Escreva para support@portfyl.com.",
             footer_reason="account",
         ),
@@ -144,20 +144,18 @@ LOCALE = Locale(
                         "prazo de resolução, mesmo que entretanto cancele a subscrição. Pode também "
                         "resolver o contrato por qualquer declaração inequívoca enviada para "
                         "support@portfyl.com, por exemplo com o formulário-modelo abaixo.",
-                        "Pediu que a subscrição começasse de imediato. Se resolver o contrato nos 14 "
-                        "dias, paga a parte proporcional do preço correspondente ao tempo em que usou "
-                        "a subscrição (cláusula 6.3 das condições) e reembolsamos o restante no seu "
-                        "método de pagamento original sem demora injustificada e, o mais tardar, no "
-                        "prazo de 14 dias a contar da receção da sua resolução.",
+                        "Pediu que a subscrição começasse de imediato. Se resolver o contrato nos 14 dias, "
+                        "reembolsamos o valor total que pagou, sem reter nada, no seu método de pagamento "
+                        "original sem demora injustificada e, o mais tardar, no prazo de 14 dias a contar da "
+                        "receção da sua resolução.",
                     ),
                 ),
                 EmailSection(
                     heading="O seu pedido de início imediato",
                     paragraphs=(
-                        "Antes de pagar, pediu-nos expressamente que iniciássemos a subscrição de "
-                        "imediato e tomou conhecimento de que, se resolver o contrato, paga uma parte "
-                        "proporcional do preço pelo tempo de utilização. Registámos este pedido em "
-                        "**{consent_datetime}** (versão do texto {consent_version}).",
+                        "Antes de pagar, pediu-nos expressamente que iniciássemos a subscrição de imediato. Se "
+                        "resolver o contrato nos 14 dias, reembolsamos o valor total que pagou. Registámos este "
+                        "pedido em **{consent_datetime}** (versão do texto {consent_version}).",
                     ),
                 ),
                 EmailSection(

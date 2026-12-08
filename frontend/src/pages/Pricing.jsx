@@ -435,7 +435,7 @@ function PaidPlans({ status, onStatusChange, onWithdrawn, onRefresh }) {
             {summary && <p className="mt-0.5 text-sm text-muted">{summary}</p>}
             {withdrawalDeadline && (
               <p className="mt-0.5 text-sm text-muted">
-                {t("You can withdraw from the contract until {date}. A proportionate part of the price for the time you used the subscription is deducted from the refund.", { date: withdrawalDeadline })}
+                {t("You can withdraw from the contract until {date}. If you withdraw, we refund the full amount you paid.", { date: withdrawalDeadline })}
               </p>
             )}
           </div>
