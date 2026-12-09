@@ -271,3 +271,179 @@ class TestInsiderBuysRounding:
              patch("routers.market._build_insider_transactions", return_value=filings):
             out = rp.get_insider_buys(db=db_session, portfolio=default_portfolio)
         assert [(r["buy_price"], r["pnl"], r["pnl_pct"]) for r in out] == INSIDER_EXPECTED
+
+
+# --- routers/analytics.py ------------------------------------------------------
+
+import pandas as pd  # noqa: E402,F811  (already imported above; kept for section locality)
+
+from routers import analytics as ra  # noqa: E402
+
+
+class _FrozenToday(date):
+    @classmethod
+    def today(cls):
+        return date(2024, 2, 1)
+
+
+_CZECH_2024 = {
+    "tax_year": 2024, "gross_proceeds_czk": 18564.35, "value_test_threshold_czk": 100000,
+    "value_test_passed": True, "time_test_exempt_gain_czk": 1443.85, "time_test_cap_active": True,
+    "time_test_cap_czk": 40000000, "time_test_cap_excess_czk": 0.0,
+    "taxable_gain_czk_pre_cap": 3190.59, "exempt_total_czk": 4634.45, "taxable_total_czk": 0.0,
+    "incomplete_fx": False, "trades": 3,
+}
+TAX_REPORT_EXPECTED = {
+    "summary": {
+        "total_realized": 180.51, "short_term_gains": 118.78, "long_term_gains": 61.73,
+        "short_term_count": 2, "long_term_count": 1, "total_trades": 3, "total_dividends": 2.28,
+        "total_realized_czk": 4634.45, "short_term_gains_czk": 3190.59, "long_term_gains_czk": 1443.85,
+        "total_dividends_czk": 51.28, "fx_complete": True,
+    },
+    "dividend_income": [{"ticker": "MSFT", "amount": 2.28, "amount_czk": 51.28}],
+    "czech_tax": [_CZECH_2024],
+}
+CZECH_TAX_EXPECTED = [
+    {"tax_year": 2023, "gross_proceeds_czk": 50000.12, "value_test_threshold_czk": 100000,
+     "value_test_passed": True, "time_test_exempt_gain_czk": 1234.57, "time_test_cap_active": False,
+     "time_test_cap_czk": None, "time_test_cap_excess_czk": 0.0, "taxable_gain_czk_pre_cap": 0,
+     "exempt_total_czk": 1234.57, "taxable_total_czk": 0.0, "incomplete_fx": False, "trades": 1},
+    {"tax_year": 2024, "gross_proceeds_czk": 50001235.25, "value_test_threshold_czk": 100000,
+     "value_test_passed": False, "time_test_exempt_gain_czk": 41000001.43, "time_test_cap_active": True,
+     "time_test_cap_czk": 40000000, "time_test_cap_excess_czk": 1000001.43,
+     "taxable_gain_czk_pre_cap": 345.68, "exempt_total_czk": 40000000.0, "taxable_total_czk": 1000347.11,
+     "incomplete_fx": False, "trades": 3},
+]
+LIFETIME_EXPECTED = {
+    "currency": "USD", "current_value": 1234.57, "total_invested": 647.86, "cum_buys_cost": 1046.54,
+    "realized_pnl": 45.76, "dividends": 8.12, "unrealized_pnl": 586.71, "net_profit": 640.59,
+    "simple_roi": 61.21, "xirr": 93154.93,
+}
+LIFETIME_SCOPE_EXPECTED = {
+    "currency": "USD", "current_value": 1345.68, "total_invested": 748.97, "cum_buys_cost": 1147.65,
+    "realized_pnl": 45.76, "dividends": 8.12, "unrealized_pnl": 596.71, "net_profit": 650.59,
+    "simple_roi": 56.69, "xirr": 58130.85,
+}
+WEIGHTED_EXPECTED = [
+    {"name": "A", "value": 30.12, "weight": 70.57, "profit": 5.56},
+    {"name": "B", "value": 10.56, "weight": 24.73, "profit": -1.0},
+    {"name": "Cash", "value": 2.0, "weight": 4.7, "profit": None},
+]
+SECTOR_HOLDINGS_EXPECTED = {
+    "currency": "CZK",
+    "sectors": [{"name": "Technology", "value": 1314.9, "weight": 87.61, "profit": 584.0},
+                {"name": "Software", "value": 185.96, "weight": 12.39, "profit": 19.3}],
+    "countries": [{"name": "United States", "value": 1314.9, "weight": 87.61, "profit": 584.0},
+                  {"name": "Germany", "value": 185.96, "weight": 12.39, "profit": 19.3}],
+    "asset_types": [{"name": "Stocks", "value": 1500.86, "weight": 100.0, "profit": 603.3}],
+    "currencies": [{"name": "USD", "value": 1500.86, "weight": 100.0, "profit": 603.3}],
+    "total_value": 1500.86,
+}
+SECTOR_CASH_EXPECTED = {
+    "currency": "USD",
+    "sectors": [{"name": "Cash", "value": 2000.56, "weight": 100.0, "profit": None}],
+    "countries": [],
+    "asset_types": [{"name": "Cash", "value": 2000.56, "weight": 100.0, "profit": None}],
+    "currencies": [{"name": "USD", "value": 2000.56, "weight": 100.0, "profit": None}],
+    "total_value": 0.0,
+}
+
+
+class TestTaxReportRounding:
+    def test_summary_dividends_and_gains(self, db_session, default_portfolio, pid):
+        d1 = make_txn("MSFT", "dividend", 5, 0.3333333, fx_to_czk=22.4, portfolio_id=pid,
+                      date=date(2024, 5, 5))
+        d1.cash_amount, d1.cash_currency = 1.6666665, "USD"
+        d2 = make_txn("MSFT", "dividend", 5, 0.1234567, fx_to_czk=22.6, portfolio_id=pid,
+                      date=date(2024, 8, 5))
+        d2.cash_amount, d2.cash_currency = 0.6172835, "USD"
+        db_session.add_all([
+            make_txn("AAPL", "buy", 3, 101.33335, fx_to_czk=22.2222, portfolio_id=pid, date=date(2024, 1, 2)),
+            make_txn("AAPL", "buy", 4.5, 99.98765, fx_to_czk=22.5, portfolio_id=pid, date=date(2024, 2, 3)),
+            make_txn("AAPL", "sell", 6, 120.45678, fx_to_czk=23.1, portfolio_id=pid, date=date(2024, 6, 3)),
+            make_txn("NVDA", "buy", 2, 10.123456, fx_to_czk=21.0, portfolio_id=pid, date=date(2019, 1, 2)),
+            make_txn("NVDA", "sell", 2, 40.987654, fx_to_czk=22.8, portfolio_id=pid, date=date(2024, 7, 2)),
+            d1, d2,
+        ])
+        db_session.commit()
+        r = ra.tax_report(year=None, db=db_session, portfolio=default_portfolio)
+        got = {
+            "summary": r["summary"],
+            "dividend_income": r["dividend_income"],
+            "czech_tax": r["czech_tax"],
+        }
+        assert got == TAX_REPORT_EXPECTED
+
+
+class TestCzechTaxRounding:
+    def test_cents_after_cap_split(self):
+        def gain(sell_date, proceeds, gain_, exempt):
+            return {"sell_date": sell_date, "proceeds_czk": proceeds, "gain_czk": gain_,
+                    "cz_exempt_time_test": exempt}
+
+        gains = [
+            gain("2024-03-01", 30_000_000.123456, 29_000_000.987654, True),
+            gain("2024-04-01", 20_000_000.555555, 12_000_000.444444, True),
+            gain("2024-05-01", 1_234.567891, 345.678912, False),
+            gain("2023-05-01", 50_000.123456, 1_234.5678, True),
+        ]
+        assert ra._compute_czech_tax_by_year(gains) == CZECH_TAX_EXPECTED
+
+
+class TestLifetimeRounding:
+    def _txns(self, pid):
+        div = make_txn("AAPL", "dividend", 10, 1.0, currency="USD", date=date(2024, 1, 20), portfolio_id=pid)
+        div.cash_amount, div.cash_currency = 8.123456, "USD"
+        return [
+            make_txn("AAPL", "buy", 7, 100.123456, currency="USD", date=date(2024, 1, 2), portfolio_id=pid),
+            make_txn("AAPL", "buy", 3.5, 98.7654321, currency="USD", date=date(2024, 1, 10), portfolio_id=pid),
+            make_txn("AAPL", "sell", 4, 111.11115, currency="USD", date=date(2024, 1, 25), portfolio_id=pid),
+            div,
+        ]
+
+    def test_single_portfolio(self, pid):
+        with patch("routers.analytics.date", _FrozenToday):
+            out = ra._lifetime_money_weighted(self._txns(pid), pd.Series([1234.5678]))
+        assert out == LIFETIME_EXPECTED
+
+    def test_several_portfolios_are_summed_and_rounded(self, pid):
+        mine = self._txns(pid)
+        other = [make_txn("AAPL", "buy", 2, 50.55555, currency="USD", date=date(2024, 1, 3), portfolio_id=pid + 1)]
+        with patch("routers.analytics.date", _FrozenToday), \
+             patch("routers.analytics._build_value_cashflow_series",
+                   side_effect=lambda rows, start: (
+                       pd.Series([1234.5678 if rows[0].portfolio_id == pid else 111.11115]), None, None)):
+            out = ra._lifetime_money_weighted_scope(mine + other, pd.Series([1.0]), date(2024, 1, 1))
+        assert out == LIFETIME_SCOPE_EXPECTED
+
+
+class TestAllocationRounding:
+    def test_weighted_rows(self):
+        out = ra._weighted({"A": 30.123456, "B": 10.555555, "Cash": 2.005}, {"A": 5.55555, "B": -1.005})
+        assert out == WEIGHTED_EXPECTED
+
+    def test_cash_only_sector_breakdown(self, db_session, default_portfolio):
+        from routers.cash import CashCreate, create_cash
+        from tenancy import PortfolioScope
+        with patch("routers.cash.fetch_fx_to_czk", return_value=23.0):
+            create_cash(CashCreate(type="deposit", amount=2000.555, currency="USD", date=date(2024, 1, 1)),
+                        db_session, default_portfolio)
+        scope = PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False)
+        out = ra.sector_breakdown(currency="USD", db=db_session, scope=scope)
+        assert out == SECTOR_CASH_EXPECTED
+
+    def test_holdings_sector_breakdown(self, db_session, default_portfolio, pid):
+        db_session.add_all([
+            make_txn("AAPL", "buy", 7.3, 100.123, date=date(2024, 1, 1), portfolio_id=pid, fx_to_czk=1),
+            make_txn("SAP", "buy", 3, 55.5555, date=date(2024, 1, 1), portfolio_id=pid, fx_to_czk=1),
+        ])
+        db_session.commit()
+        tech = {"currency": "USD", "quoteType": "EQUITY"}
+        with patch("market_data.get_infos", return_value={
+            "AAPL": {**tech, "sector": "Technology", "country": "United States", "currentPrice": 180.123456},
+            "SAP": {**tech, "sector": "Software", "country": "Germany", "currentPrice": 61.987654},
+        }), patch("routers.portfolio._live_fx_to_czk", return_value=1.0):
+            from tenancy import PortfolioScope
+            scope = PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False)
+            out = ra.sector_breakdown(currency="CZK", db=db_session, scope=scope)
+        assert out == SECTOR_HOLDINGS_EXPECTED
