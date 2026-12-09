@@ -4,7 +4,7 @@ title: "Portfyl: plán oprav mezer z auditu (roadmapa)"
 status: in-progress
 created: 2026-12-03
 approved: 2026-12-04
-updated: 2026-12-08
+updated: 2026-12-09
 phases:
   - name: "W1 Bezpečnostní rychlé opravy (K)"
     status: done
@@ -137,8 +137,11 @@ Zranitelnosti v Pythonu hlídá týdenní pip-audit.
 - **82** vlna 1 hotova (migrace `0035_money_numeric_shadow`, dvojí zápis, backfill a `check`:
   `docs/operations/money-numeric-migration.md`); vlny 2 a 3 jen popsané (další migrace 0036, 0037).
 - **83** hotovo pro `fx.py`, `cash_ledger`, `analytics._to_czk`, `routers/cash|ibkr|portfolios`,
-  `allocation_targets`, `t212_sync`; zbývá prezentační zaokrouhlení v `routers/portfolio.py`,
-  `analytics.py`, `market.py`, `jobs.py` (záměrně nesahat bez testů).
+  `allocation_targets`, `t212_sync`. Dokončeno 2026-12-09 (merge f83db87): peněžní zaokrouhlení
+  v `routers/portfolio.py`, `routers/analytics.py`, `routers/market.py` a `jobs.py` jde přes
+  `money.round_money` / `round_price` (92 volání; chování beze změny, pinuje ho
+  `tests/test_money_rounding_presentation.py`). Procenta, poměry, počty akcií a kurzy
+  zůstávají záměrně inline.
 - **84** hotovo dřív (`tests/test_dst_transitions.py`, 76 testů).
 - **86** hotovo za vypínačem `PORTFYL_CONSISTENCY_CHECK` (výchozí vypnuto); chybí záznam
   v `deploy/operations.json` a alert policy (CHECK.md 7.4, 7.5).
