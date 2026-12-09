@@ -512,16 +512,16 @@ def _compute_czech_tax_by_year(gains: list) -> list[dict]:
 
         out.append({
             "tax_year": yr,
-            "gross_proceeds_czk": round(gross_proceeds_czk, 2),
+            "gross_proceeds_czk": money.round_money(gross_proceeds_czk),
             "value_test_threshold_czk": CZ_VALUE_TEST_LIMIT_CZK,
             "value_test_passed": value_test_passed,
-            "time_test_exempt_gain_czk": round(time_test_exempt_gain_czk, 2),
+            "time_test_exempt_gain_czk": money.round_money(time_test_exempt_gain_czk),
             "time_test_cap_active": cap_active,
             "time_test_cap_czk": CZ_TIME_TEST_CAP_CZK if cap_active else None,
-            "time_test_cap_excess_czk": round(cap_excess, 2),
-            "taxable_gain_czk_pre_cap": round(taxable_gain_czk_pre_cap, 2),
-            "exempt_total_czk": round(exempt_total, 2),
-            "taxable_total_czk": round(taxable_total, 2),
+            "time_test_cap_excess_czk": money.round_money(cap_excess),
+            "taxable_gain_czk_pre_cap": money.round_money(taxable_gain_czk_pre_cap),
+            "exempt_total_czk": money.round_money(exempt_total),
+            "taxable_total_czk": money.round_money(taxable_total),
             "incomplete_fx": incomplete,
             "trades": len(ygains),
         })
@@ -584,8 +584,8 @@ def tax_report(
     dividend_income = [
         {
             "ticker": ticker,
-            "amount": round(amount, 2),
-            "amount_czk": round(div_czk_by_ticker[ticker], 2) if ticker in div_czk_by_ticker else None,
+            "amount": money.round_money(amount),
+            "amount_czk": money.round_money(div_czk_by_ticker[ticker]) if ticker in div_czk_by_ticker else None,
         }
         for ticker, amount in sorted(div_by_ticker.items(), key=lambda x: -x[1])
     ]
@@ -608,18 +608,18 @@ def tax_report(
         "available_years": all_years,
         "gains": response_gains,
         "summary": {
-            "total_realized": round(total_short + total_long, 2),
-            "short_term_gains": round(total_short, 2),
-            "long_term_gains": round(total_long, 2),
+            "total_realized": money.round_money(total_short + total_long),
+            "short_term_gains": money.round_money(total_short),
+            "long_term_gains": money.round_money(total_long),
             "short_term_count": len(short_gains),
             "long_term_count": len(long_gains),
             "total_trades": len(gains),
-            "total_dividends": round(total_dividends, 2),
+            "total_dividends": money.round_money(total_dividends),
             # CZK figures use trade-time FX; prefer these for Czech filing.
-            "total_realized_czk": round(total_short_czk + total_long_czk, 2),
-            "short_term_gains_czk": round(total_short_czk, 2),
-            "long_term_gains_czk": round(total_long_czk, 2),
-            "total_dividends_czk": round(total_dividends_czk, 2),
+            "total_realized_czk": money.round_money(total_short_czk + total_long_czk),
+            "short_term_gains_czk": money.round_money(total_short_czk),
+            "long_term_gains_czk": money.round_money(total_long_czk),
+            "total_dividends_czk": money.round_money(total_dividends_czk),
             "fx_complete": realized_fx_complete and div_fx_complete,
         },
         "dividend_income": dividend_income,
@@ -1463,13 +1463,13 @@ def _lifetime_money_weighted(transactions, V_usd: pd.Series, flows_out: list | N
 
     return {
         "currency": "USD",
-        "current_value": round(current_value_usd, 2),
-        "total_invested": round(total_invested_usd, 2),
-        "cum_buys_cost": round(cum_buys_cost_usd, 2),
-        "realized_pnl": round(realized_pnl_usd, 2),
-        "dividends": round(dividends_usd, 2),
-        "unrealized_pnl": round(unrealized_pnl_usd, 2),
-        "net_profit": round(net_profit_usd, 2),
+        "current_value": money.round_money(current_value_usd),
+        "total_invested": money.round_money(total_invested_usd),
+        "cum_buys_cost": money.round_money(cum_buys_cost_usd),
+        "realized_pnl": money.round_money(realized_pnl_usd),
+        "dividends": money.round_money(dividends_usd),
+        "unrealized_pnl": money.round_money(unrealized_pnl_usd),
+        "net_profit": money.round_money(net_profit_usd),
         "simple_roi": round(simple_roi * 100, 2),
         "xirr": round(xirr_rate * 100, 2) if xirr_rate is not None else None,
     }
@@ -1503,7 +1503,7 @@ def _lifetime_money_weighted_scope(transactions, V_usd: pd.Series, start_date: d
     xirr_rate = _xirr(flows)
     return {
         "currency": "USD",
-        **{k: round(v, 2) for k, v in totals.items()},
+        **{k: money.round_money(v) for k, v in totals.items()},
         "simple_roi": round(totals["net_profit"] / totals["cum_buys_cost"] * 100, 2)
         if totals["cum_buys_cost"] > 0 else 0.0,
         "xirr": round(xirr_rate * 100, 2) if xirr_rate is not None else None,
@@ -1558,9 +1558,9 @@ def _weighted(totals: dict, profit: dict | None = None) -> list:
     denom = sum(totals.values())
     profit = profit or {}
     return [
-        {"name": name, "value": round(value, 2),
+        {"name": name, "value": money.round_money(value),
          "weight": round(value / denom * 100, 2) if denom > 0 else 0,
-         "profit": round(profit[name], 2) if name in profit else None}
+         "profit": money.round_money(profit[name]) if name in profit else None}
         for name, value in sorted(totals.items(), key=lambda x: -x[1])
     ]
 
@@ -1652,7 +1652,7 @@ def _allocation_totals(db: Session, scope: PortfolioScope, display_ccy: str) -> 
         # above found an actual deposit/withdrawal (has_cash already reflects it).
         # Countries stays empty: cash has no country, so it's excluded from that
         # dimension entirely (holdings-only pie).
-        sectors = {"Cash": round(cash_total, 2)} if has_cash else {}
+        sectors = {"Cash": money.round_money(cash_total)} if has_cash else {}
         return {"sectors": sectors, "countries": {}, "asset_types": dict(sectors),
                 "currencies": dict(cash_by_ccy_display) if has_cash else {},
                 "total_value": 0.0, "profit": {}}
@@ -1779,7 +1779,7 @@ def sector_breakdown(
         "countries": _weighted(raw["countries"], raw["profit"].get("countries")),
         "asset_types": _weighted(raw["asset_types"], raw["profit"].get("asset_types")),
         "currencies": _weighted(raw["currencies"], raw["profit"].get("currencies")),
-        "total_value": round(raw["total_value"], 2),
+        "total_value": money.round_money(raw["total_value"]),
     }
 
 
