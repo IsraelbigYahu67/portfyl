@@ -1536,15 +1536,15 @@ def get_holdings(
             "ticker": ticker,
             "name": name,
             "shares": round(data["shares"], 4),
-            "avg_cost": round(avg_cost, 2),
-            "current_price": round(price, 2),
-            "market_value": round(market_value, 2),
-            "cost_basis": round(cost_basis, 2),
-            "pnl": round(pnl, 2),
+            "avg_cost": money.round_money(avg_cost),
+            "current_price": money.round_money(price),
+            "market_value": money.round_money(market_value),
+            "cost_basis": money.round_money(cost_basis),
+            "pnl": money.round_money(pnl),
             "pnl_percent": round(pnl_pct, 2),
             "weight": 0.0,
             "currency": ticker_ccy,
-            "dividends": round(data["dividends"], 2),
+            "dividends": money.round_money(data["dividends"]),
             "closed": False,
             **market_data.price_freshness(market_data.get_info(ticker), price),
         })
@@ -1608,21 +1608,21 @@ def get_holdings(
                 "ticker": ticker,
                 "name": txn_names.get(ticker, ticker),
                 "shares": 0,
-                "avg_cost": round(avg_buy, 2),
-                "current_price": round(avg_sell, 2),
+                "avg_cost": money.round_money(avg_buy),
+                "current_price": money.round_money(avg_sell),
                 "market_value": 0,
-                "cost_basis": round(cost, 2),
-                "pnl": round(realized, 2),
+                "cost_basis": money.round_money(cost),
+                "pnl": money.round_money(realized),
                 "pnl_percent": round(pnl_pct, 2),
                 "weight": 0.0,
                 "currency": data.get("currency", "USD"),
-                "dividends": round(data["dividends"], 2),
+                "dividends": money.round_money(data["dividends"]),
                 "closed": True,
                 # live_price shown natively (USD), alongside the native avg buy/sell.
-                "live_price": round(live_price, 2) if live_price else None,
-                "pnl_if_held": round(pnl_if_held, 2) if pnl_if_held is not None else None,
+                "live_price": money.round_money(live_price) if live_price else None,
+                "pnl_if_held": money.round_money(pnl_if_held) if pnl_if_held is not None else None,
                 "pnl_if_held_pct": round(pnl_if_held_pct, 2) if pnl_if_held_pct is not None else None,
-                "pnl_if_held_delta": round(pnl_if_held_delta, 2) if pnl_if_held_delta is not None else None,
+                "pnl_if_held_delta": money.round_money(pnl_if_held_delta) if pnl_if_held_delta is not None else None,
             })
 
     return sorted(result, key=lambda x: (x.get("closed", False), -x["market_value"]))
@@ -1713,7 +1713,7 @@ def get_summary(
             rows.append({"shares": shares, "start": start_px, "end": end_px, "fx": fx})
         if rows:
             change, prev_value = aggregate_day_change(rows)
-            day_change = round(change, 2)
+            day_change = money.round_money(change)
             day_change_pct = round(change / prev_value * 100, 2) if prev_value > 0 else None
 
     # Cash: guarded on external cashflows (deposit/withdrawal rows). A portfolio
@@ -1762,18 +1762,18 @@ def get_summary(
     ]
 
     return {
-        "total_value": round(total_value, 2),
-        "total_invested": round(total_invested, 2),
-        "total_pnl": round(total_pnl, 2),
+        "total_value": money.round_money(total_value),
+        "total_invested": money.round_money(total_invested),
+        "total_pnl": money.round_money(total_pnl),
         "total_pnl_percent": round(total_pnl_pct, 2),
         "day_change": day_change,
         "day_change_percent": day_change_pct,
-        "total_dividends": round(total_dividends, 2),
+        "total_dividends": money.round_money(total_dividends),
         "holdings_count": len(holdings),
         "last_updated": datetime.now().isoformat(),
-        "cash": round(cash_total, 2),
-        "accrued_interest": round(accrued_total, 2),
-        "net_worth": round(net_worth, 2),
+        "cash": money.round_money(cash_total),
+        "accrued_interest": money.round_money(accrued_total),
+        "net_worth": money.round_money(net_worth),
         "cash_source": cash_source,
         "cash_as_of": cash_as_of,
         "cash_updated_at": cash_updated_at,
@@ -1893,9 +1893,9 @@ def _normalize_dividend_row(
         "name": name,
         "shares": money.round_qty(float(shares)),
         "currency": currency,
-        "dividend_rate": round(rate, 4) if rate else None,
+        "dividend_rate": money.round_price(rate) if rate else None,
         "dividend_yield": round(quoted_yield, 2) if quoted_yield else None,
-        "annual_income": round(annual_income, 2) if annual_income is not None else None,
+        "annual_income": money.round_money(annual_income) if annual_income is not None else None,
         "ex_date": ex_date,
         "pay_date": pay_date,
         "date_status": date_status,
@@ -2175,14 +2175,14 @@ def _build_outlook(window: list[tuple[int, int]], entries: dict[tuple[int, int],
         months.append({
             "month": names[m - 1],
             "year": y,
-            "confirmed": round(sum(e["amount"] for e in rows if e["status"] == "confirmed"), 2),
-            "forecasted": round(sum(e["amount"] for e in rows if e["status"] == "forecasted"), 2),
+            "confirmed": money.round_money(sum(e["amount"] for e in rows if e["status"] == "confirmed")),
+            "forecasted": money.round_money(sum(e["amount"] for e in rows if e["status"] == "forecasted")),
             "entries": rows,
         })
     return {
         "months": months,
-        "total_confirmed": round(sum(r["confirmed"] for r in months), 2),
-        "total_forecasted": round(sum(r["forecasted"] for r in months), 2),
+        "total_confirmed": money.round_money(sum(r["confirmed"] for r in months)),
+        "total_forecasted": money.round_money(sum(r["forecasted"] for r in months)),
     }
 
 
@@ -2259,7 +2259,7 @@ def get_dividend_forecast(
         entries_by_month[month - 1].append({
             "ticker": ticker,
             "name": paid_names.get(ticker, ticker),
-            "amount": round(amount, 2),
+            "amount": money.round_money(amount),
             "status": "paid",
         })
 
@@ -2315,7 +2315,7 @@ def get_dividend_forecast(
                 outlook_entries.setdefault(ym, []).append({
                     "ticker": ticker,
                     "name": display_name,
-                    "amount": round(amount, 2),
+                    "amount": money.round_money(amount),
                     "status": event["status"],
                 })
                 if ym[0] == year:
@@ -2323,7 +2323,7 @@ def get_dividend_forecast(
                     entries_by_month[ym[1] - 1].append({
                         "ticker": ticker,
                         "name": display_name,
-                        "amount": round(amount, 2),
+                        "amount": money.round_money(amount),
                         "status": "estimated",
                     })
         except Exception:
@@ -2332,8 +2332,8 @@ def get_dividend_forecast(
     months = [
         {
             "month": month_names[i],
-            "paid": round(paid_by_month[i], 2),
-            "estimated": round(estimated_by_month[i], 2),
+            "paid": money.round_money(paid_by_month[i]),
+            "estimated": money.round_money(estimated_by_month[i]),
             "entries": sorted(entries_by_month[i], key=lambda e: -e["amount"]),
         }
         for i in range(12)
@@ -2343,9 +2343,9 @@ def get_dividend_forecast(
         "year": year,
         "currency": "USD",
         "months": months,
-        "total_paid": round(sum(paid_by_month), 2),
-        "total_paid_all_time": round(paid_all_time, 2),
-        "total_estimated": round(sum(estimated_by_month), 2),
+        "total_paid": money.round_money(sum(paid_by_month)),
+        "total_paid_all_time": money.round_money(paid_all_time),
+        "total_estimated": money.round_money(sum(estimated_by_month)),
         "outlook": _build_outlook(window, outlook_entries),
     }
 
@@ -2535,9 +2535,9 @@ def get_performance(
             pnl = float(value) - baseline - cumulative_external
             rows.append({
                 "date": str(date_idx.date()),
-                "value": round(float(value), 2),
-                "invested": round(baseline + cumulative_external, 2),
-                "pnl": round(pnl, 2),
+                "value": money.round_money(float(value)),
+                "invested": money.round_money(baseline + cumulative_external),
+                "pnl": money.round_money(pnl),
                 "pnl_pct": round((cumulative_twr - 1.0) * 100.0, 2),
             })
         return rows
@@ -2739,11 +2739,11 @@ def get_movers(
         results.append({
             "ticker": ticker,
             "name": name,
-            "current_price": round(end_price, 2),
+            "current_price": money.round_money(end_price),
             "change_pct": change_pct,
-            "period_pnl": round(period_pnl, 2),
-            "period_pnl_czk": round(pnl_czk, 2),
-            "period_pnl_display": round(pnl_czk / disp_rate, 2) if disp_rate else None,
+            "period_pnl": money.round_money(period_pnl),
+            "period_pnl_czk": money.round_money(pnl_czk),
+            "period_pnl_display": money.round_money(pnl_czk / disp_rate) if disp_rate else None,
             "display_currency": display_ccy,
             "currency": quote_ccy,
         })
@@ -2968,13 +2968,13 @@ def get_insider_buys(
                 value = txn["value"]
                 buy_price = None
                 if shares and shares > 0 and value is not None:
-                    buy_price = round(abs(value) / abs(shares), 2)
+                    buy_price = money.round_money(abs(value) / abs(shares))
 
                 pnl = None
                 pnl_pct = None
                 cp = prices.get(ticker)
                 if buy_price and buy_price > 0 and cp is not None and shares:
-                    pnl = round((cp - buy_price) * abs(shares), 2)
+                    pnl = money.round_money((cp - buy_price) * abs(shares))
                     pnl_pct = round((cp / buy_price - 1) * 100, 2)
 
                 results.append({
