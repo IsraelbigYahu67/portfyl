@@ -12,6 +12,7 @@ import yfinance as yf
 
 from ticker_map import yf_symbol
 import market_data
+import money
 import shibui_client
 import alphavantage_client
 import provider_budget
@@ -452,10 +453,10 @@ def _build_valuation(
             year_tag = f" {eps_year}" if eps_year is not None else ""
             methods.append({
                 "method": f"P/E{year_tag} ({mult_tag})",
-                "fair_value": round(fv, 2),
+                "fair_value": money.round_money(fv),
                 "upside": _upside(fv),
                 "inputs": {
-                    "eps": round(eps_val, 2),
+                    "eps": money.round_money(eps_val),
                     "eps_basis": eps_label,
                     "multiple": round(mult_val, 2),
                     "multiple_source": mult_src,
@@ -471,13 +472,13 @@ def _build_valuation(
             fv = (ev - net_debt) / shares
             methods.append({
                 "method": "EV/EBITDA (current multiple)",
-                "fair_value": round(fv, 2),
+                "fair_value": money.round_money(fv),
                 "upside": _upside(fv),
                 "inputs": {
-                    "ebitda": round(ebitda, 2),
+                    "ebitda": money.round_money(ebitda),
                     "multiple": round(eve_curr, 2),
                     "multiple_source": "current",
-                    "net_debt": round(net_debt, 2),
+                    "net_debt": money.round_money(net_debt),
                 },
             })
         if eve_sect and eve_sect > 0:
@@ -485,13 +486,13 @@ def _build_valuation(
             fv = (ev - net_debt) / shares
             methods.append({
                 "method": "EV/EBITDA (sector median)",
-                "fair_value": round(fv, 2),
+                "fair_value": money.round_money(fv),
                 "upside": _upside(fv),
                 "inputs": {
-                    "ebitda": round(ebitda, 2),
+                    "ebitda": money.round_money(ebitda),
                     "multiple": round(eve_sect, 2),
                     "multiple_source": "sector median",
-                    "net_debt": round(net_debt, 2),
+                    "net_debt": money.round_money(net_debt),
                 },
             })
 
@@ -522,15 +523,15 @@ def _build_valuation(
             fv_base = (ev_base - net_debt) / shares
             methods.append({
                 "method": "2-stage FCF DCF",
-                "fair_value": round(fv_base, 2),
+                "fair_value": money.round_money(fv_base),
                 "upside": _upside(fv_base),
                 "inputs": {
-                    "fcf0": round(last_fcf, 2),
+                    "fcf0": money.round_money(last_fcf),
                     "growth_pct": round(growth_assumed, 2),
                     "terminal_growth_pct": round(terminal_g_default * 100, 2),
                     "wacc_pct": round(wacc_default * 100, 2),
                     "years": years_default,
-                    "net_debt": round(net_debt, 2),
+                    "net_debt": money.round_money(net_debt),
                     "growth_source": "FCF CAGR" if fcf_cagr is not None else "default 5%",
                 },
             })
@@ -547,7 +548,7 @@ def _build_valuation(
                     if ev is None:
                         row.append(None)
                     else:
-                        row.append(round((ev - net_debt) / shares, 2))
+                        row.append(money.round_money((ev - net_debt) / shares))
                 grid.append(row)
             sensitivity = {
                 "wacc_pct": [round(w * 100, 1) for w in wacc_axis],
@@ -1025,8 +1026,8 @@ def get_quote(ticker: str):
         return {
             "ticker": ticker.upper(),
             "name": info.get("shortName", ticker.upper()),
-            "price": round(price, 2),
-            "change": round(info.get("regularMarketChange", 0), 2),
+            "price": money.round_money(price),
+            "change": money.round_money(info.get("regularMarketChange", 0)),
             "change_percent": round(info.get("regularMarketChangePercent", 0), 2),
             "market_cap": info.get("marketCap"),
             "pe_ratio": info.get("trailingPE"),
@@ -1052,7 +1053,7 @@ def get_history(ticker: str, period: str = "1y"):
             close = _f(row["Close"])
             if close is None:
                 continue
-            points.append({"date": str(idx.date()), "close": round(close, 2)})
+            points.append({"date": str(idx.date()), "close": money.round_money(close)})
         if not points:
             raise ValueError("No finite historical data")
         return {"ticker": ticker.upper(), "data": points}
