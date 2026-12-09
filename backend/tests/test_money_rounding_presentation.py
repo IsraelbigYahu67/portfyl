@@ -447,3 +447,81 @@ class TestAllocationRounding:
             scope = PortfolioScope((default_portfolio,), default_portfolio.workspace_id, False)
             out = ra.sector_breakdown(currency="CZK", db=db_session, scope=scope)
         assert out == SECTOR_HOLDINGS_EXPECTED
+
+
+# --- routers/market.py ---------------------------------------------------------
+
+import routers.market as rm  # noqa: E402
+
+VALUATION_EXPECTED = {
+    "methods": [
+        {"method": "P/E 2026 (current multiple)", "fair_value": 117.97, "upside": -4.44,
+         "inputs": {"eps": 5.56, "eps_basis": "FY2026E", "multiple": 21.23, "multiple_source": "current"}},
+        {"method": "P/E 2027 (current multiple)", "fair_value": 141.56, "upside": 14.67,
+         "inputs": {"eps": 6.67, "eps_basis": "FY2027E", "multiple": 21.23, "multiple_source": "current"}},
+        {"method": "P/E 2026 (sector median)", "fair_value": 105.49, "upside": -14.56,
+         "inputs": {"eps": 5.56, "eps_basis": "FY2026E", "multiple": 18.99,
+                    "multiple_source": "sector median"}},
+        {"method": "P/E 2027 (sector median)", "fair_value": 126.58, "upside": 2.53,
+         "inputs": {"eps": 6.67, "eps_basis": "FY2027E", "multiple": 18.99,
+                    "multiple_source": "sector median"}},
+        {"method": "EV/EBITDA (current multiple)", "fair_value": 3674.55, "upside": 2876.38,
+         "inputs": {"ebitda": 345678901.23, "multiple": 13.37, "multiple_source": "current",
+                    "net_debt": 86419753.14}},
+        {"method": "EV/EBITDA (sector median)", "fair_value": 3041.12, "upside": 2363.31,
+         "inputs": {"ebitda": 345678901.23, "multiple": 11.11, "multiple_source": "sector median",
+                    "net_debt": 86419753.14}},
+        {"method": "2-stage FCF DCF", "fair_value": 3483.03, "upside": 2721.25,
+         "inputs": {"fcf0": 222222222.22, "growth_pct": 7.78, "terminal_growth_pct": 2.5, "wacc_pct": 9.0,
+                    "years": 5, "net_debt": 86419753.14, "growth_source": "FCF CAGR"}},
+    ],
+    "sensitivity": {
+        "wacc_pct": [6.0, 7.5, 9.0, 10.5, 12.0],
+        "terminal_growth_pct": [1.0, 2.0, 2.5, 3.0, 4.0],
+        "grid": [
+            [4827.62, 5864.35, 6604.87, 7592.23, 11048.0],
+            [3670.25, 4218.54, 4574.93, 5010.51, 6255.04],
+            [2948.09, 3279.24, 3483.03, 3720.78, 4338.92],
+            [2454.92, 2672.36, 2801.46, 2947.77, 3307.93],
+            [2097.01, 2248.25, 2335.8, 2433.09, 2664.14],
+        ],
+        "growth_pct": 7.78, "years": 5, "base_wacc_pct": 9.0, "base_terminal_pct": 2.5,
+    },
+    "price": 123.456789,
+}
+QUOTE_EXPECTED = (123.46, -1.23, 2.35)
+HISTORY_EXPECTED = [100.12, 101.88, 100.0]
+
+
+class TestMarketValuationRounding:
+    def test_methods_and_sensitivity(self):
+        info = {"currentPrice": 123.456789, "sharesOutstanding": 1_234_567.0, "totalDebt": 98_765_432.1234,
+                "totalCash": 12_345_678.9876, "ebitda": 345_678_901.23456, "forwardEps": 4.56789,
+                "trailingEps": 3.21098}
+        financials = {"fcf": {"values": [111_111_111.111, 222_222_222.2225], "cagr": 7.777777}}
+        ratios = {"pe": 21.23456, "ev_ebitda": 13.37337}
+        sector_avg = {"pe": 18.98765, "ev_ebitda": 11.11115}
+        fwd = [{"avg": 5.55555, "year": 2026}, {"avg": 6.66665, "year": 2027}]
+        out = rm._build_valuation(info, financials, ratios, sector_avg, fwd)
+        assert out == VALUATION_EXPECTED
+
+
+class TestMarketQuoteRounding:
+    def test_quote_price_and_change(self):
+        class FakeTicker:
+            info = {"currentPrice": 123.4567, "regularMarketChange": -1.2349,
+                    "regularMarketChangePercent": 2.34567, "shortName": "Acme"}
+
+        with patch.object(rm.yf, "Ticker", lambda _t: FakeTicker()):
+            out = rm.get_quote.__wrapped__("acme")
+        assert (out["price"], out["change"], out["change_percent"]) == QUOTE_EXPECTED
+
+    def test_history_close(self):
+        class FakeTicker:
+            def history(self, period):
+                return pd.DataFrame({"Close": [100.12345, 101.87654, 99.995]},
+                                    index=pd.to_datetime(["2026-01-01", "2026-01-02", "2026-01-03"]))
+
+        with patch.object(rm.yf, "Ticker", lambda _t: FakeTicker()):
+            out = rm.get_history.__wrapped__("acme")
+        assert [p["close"] for p in out["data"]] == HISTORY_EXPECTED
