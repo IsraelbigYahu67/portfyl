@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/operations.json` (22 lines)
+**Source:** `deploy/operations.json` (23 lines)
 
 ## Mentioned in docs
 - [[operations/operational-remediation-2026-09-09]]

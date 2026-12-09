@@ -196,5 +196,64 @@
       },
       "autoClose": "1800s"
     }
+  },
+  {
+    "displayName": "Portfyl consistency check mismatch",
+    "combiner": "OR",
+    "enabled": true,
+    "notificationChannels": [
+      "__NOTIFICATION_CHANNEL__"
+    ],
+    "documentation": {
+      "mimeType": "text/markdown",
+      "content": "The daily consistency check (backend/consistency_check.py, job consistency_check) found a workspace whose ledger disagrees with the broker snapshot: open shares differ, the cash balance the ledger implies differs, or a sell is larger than the position (a lost or doubled import row). The log line is consistency_check_mismatch and carries only counts and the `workspace` public id (flagged_portfolios, position_mismatches, cash_mismatches, negative_positions), never tickers or amounts. Open Cloud Run logs for that workspace id, then inspect the affected portfolio in the app or the database under the normal access rules: compare its transactions with the latest broker snapshot and the last import or sync run. A cash-only finding for Trading 212 can be a false alarm (pies or reserved orders); if so, widen CASH_TOLERANCE_REL in backend/consistency_check.py instead of ignoring the alert. Do not copy raw portfolio data (tickers, amounts, names, e-mails) into the incident or ticket; record the workspace public id and the counts only."
+    },
+    "conditions": [
+      {
+        "displayName": "Consistency check mismatch log line",
+        "conditionMatchedLog": {
+          "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"portfyl\" AND textPayload:\"consistency_check_mismatch\"",
+          "labelExtractors": {
+            "workspace": "REGEXP_EXTRACT(textPayload, \"workspace=(\\S+)\")"
+          }
+        }
+      }
+    ],
+    "alertStrategy": {
+      "notificationRateLimit": {
+        "period": "300s"
+      },
+      "autoClose": "1800s"
+    }
+  },
+  {
+    "displayName": "Portfyl consistency check failed",
+    "combiner": "OR",
+    "enabled": true,
+    "notificationChannels": [
+      "__NOTIFICATION_CHANNEL__"
+    ],
+    "documentation": {
+      "mimeType": "text/markdown",
+      "content": "The daily consistency check could not examine at least one workspace (log line consistency_check_failed, severity ERROR, with the `workspace` public id and the exception class `error_type`). The job answers HTTP 500 and does not record its heartbeat, so /health reports consistency_check as stale and the scheduler subsystem as degraded until a run succeeds. Find the full stack trace in Cloud Run logs by the workspace id, fix the cause (database connectivity, a schema or data change, a code bug), deploy, then re-run the job with `gcloud scheduler jobs run portfyl-consistency-check --location=$REGION` and confirm a fresh last_success_at in /health. Do not copy raw portfolio data into the incident or ticket; record the workspace public id and the error type only."
+    },
+    "conditions": [
+      {
+        "displayName": "Consistency check failed log line",
+        "conditionMatchedLog": {
+          "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"portfyl\" AND textPayload:\"consistency_check_failed\" AND severity>=ERROR",
+          "labelExtractors": {
+            "workspace": "REGEXP_EXTRACT(textPayload, \"workspace=(\\S+)\")",
+            "error_type": "REGEXP_EXTRACT(textPayload, \"error_type=(\\S+)\")"
+          }
+        }
+      }
+    ],
+    "alertStrategy": {
+      "notificationRateLimit": {
+        "period": "300s"
+      },
+      "autoClose": "1800s"
+    }
   }
 ]

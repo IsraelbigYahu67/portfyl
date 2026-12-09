@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/monitoring-policies.json` (201 lines)
+**Source:** `deploy/monitoring-policies.json` (260 lines)
 
 ## Mentioned in docs
 - [[operations/free-tier-limits]]

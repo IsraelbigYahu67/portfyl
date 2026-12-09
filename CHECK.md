@@ -445,10 +445,19 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   od ledgeru (falešné poplachy).
 - **Postup:** v Cloud Run logu najdi `consistency_check_mismatch`; u každého nálezu
   zkontroluj tentýž workspace; jsou-li nálezy jen kolem hotovosti, uvolni
-  `CASH_TOLERANCE_REL` v `backend/consistency_check.py`. Pak přidej log-based alert do
-  `deploy/monitoring-policies.json` a záznam do `deploy/operations.json` (zatím záměrně chybí).
+  `CASH_TOLERANCE_REL` v `backend/consistency_check.py`. Log-based alert je už definovaný
+  v repozitáři: dvě politiky „Portfyl consistency check mismatch“ a „Portfyl consistency
+  check failed“ v `deploy/monitoring-policies.json` a plán jobu `consistency_check`
+  v `deploy/operations.json`. V cloudu je ještě nutné politiky nasadit: v každé
+  nahraď `__NOTIFICATION_CHANNEL__` názvem svého notifikačního kanálu a každou pošli do
+  Cloud Monitoring (např. `gcloud alpha monitoring policies create
+  --policy-from-file=<upravený soubor jedné politiky>`; postup viz
+  `docs/operations/scheduler-monitoring.md` a „Daily consistency check“ v
+  `deploy/cloudrun.md`). Do ticketů nikdy nekopíruj syrová data portfolia, jen id
+  workspace a počty.
 - **Má vyjít:** nálezy odpovídají skutečným chybám v datech, nebo je tolerance upravená
-  a opakovaný běh je čistý.
+  a opakovaný běh je čistý; obě politiky jsou v Cloud Monitoring zapnuté
+  (`gcloud alpha monitoring policies list --filter='displayName:"consistency check"'`).
 - **Stav:**
 
 ### [ ] 7.6 Oprava heartbeatu `billing_reconcile`

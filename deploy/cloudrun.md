@@ -541,11 +541,26 @@ Rollout order (the flag keeps `/health` green until you are ready):
    `/health` shows `missing` for it, so run it right after setting the flag.
 4. Read the first findings in Cloud Run logs (filter
    `jsonPayload.message:"consistency_check_mismatch"` or the text equivalent)
-   before building an alert on them: a Trading 212 cash figure that includes
-   pies or reserved orders can legitimately differ from the ledger, and the
-   tolerance may need to be widened. Then add a log-based alert on
-   `consistency_check_mismatch` (like "billing sync quarantined" in
-   `deploy/monitoring-policies.json`) and on `consistency_check_failed`.
+   before relying on the alert: a Trading 212 cash figure that includes pies or
+   reserved orders can legitimately differ from the ledger, and the tolerance
+   may need to be widened.
+
+Alerts: two log-based Cloud Monitoring policies, "Portfyl consistency check
+mismatch" (the `consistency_check_mismatch` warning) and "Portfyl consistency
+check failed" (the `consistency_check_failed` error), are defined in
+`deploy/monitoring-policies.json`, built like "Portfyl billing sync
+quarantined". Each extracts the `workspace` public id as a label (the failed
+one also `error_type`) and says in its documentation what to inspect: the
+workspace's logs and the affected portfolio's transactions against the latest
+broker snapshot and import/sync run. Never paste raw portfolio data (tickers,
+amounts, names, e-mails) into an incident or ticket, only the workspace public
+id and the counts. A defined policy is not an applied one: apply them like the
+other policies (see `docs/operations/scheduler-monitoring.md`: substitute the
+operator notification channel resource name for `__NOTIFICATION_CHANNEL__`, then
+submit each of the two policies to the Monitoring API, for example `gcloud alpha
+monitoring policies create --policy-from-file=<substituted policy file>` per
+policy). The scheduler schedule is recorded in `deploy/operations.json`
+(`consistency_check`, `37 5 * * *`).
 
 Verify: `gcloud scheduler jobs run portfyl-alerts --location=$REGION` should
 return success and produce an `alerts pass: N event(s)` (or nothing, if
