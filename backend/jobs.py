@@ -76,6 +76,7 @@ from models import (
     Transaction,
     Workspace,
 )
+from money import round_money, round_price
 from routers.discord import send_discord_notification
 from ticker_map import yf_symbol
 
@@ -951,13 +952,13 @@ def _next_dividend_info(symbol: str) -> dict[str, Any]:
 
     # Fallback amount from yfinance rate if history is empty
     if amount is None and div_rate is not None:
-        amount = round(div_rate / 4, 4) if frequency == "quarterly" else round(div_rate, 4)
+        amount = round_price(div_rate / 4) if frequency == "quarterly" else round_price(div_rate)
 
     return {
         "ticker": symbol,
         "ex_date": ex_date.isoformat() if ex_date else None,
         "pay_date": pay_date_val.isoformat() if pay_date_val else None,
-        "amount_per_share": round(amount, 4) if amount is not None else None,
+        "amount_per_share": round_price(amount) if amount is not None else None,
         "frequency": frequency,
         "trailing_yield_pct": div_yield,
         "dividend_rate_annual": div_rate,
@@ -1023,7 +1024,7 @@ def _upcoming_dividends(db: Session, workspace_id: UUID, pid: int, today: date, 
             "ex_date": ex,
             "amount_per_share": amount,
             "shares": shares,
-            "est_payment": round(shares * amount, 2) if amount else None,
+            "est_payment": round_money(shares * amount) if amount else None,
         })
     return upcoming
 
