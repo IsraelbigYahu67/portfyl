@@ -545,6 +545,10 @@ export const disconnectEtoro = () => api.delete("/broker/etoro/connect").then((r
 export const fetchSyncSchedule = () => api.get("/settings/sync-schedule").then((r) => r.data);
 export const updateSyncSchedule = (data) => api.put("/settings/sync-schedule", data).then((r) => r.data);
 
+// The caller's own optional e-mail switches ({ lifecycle_emails, product_updates }).
+export const fetchEmailPreferences = () => api.get("/settings/email-preferences").then((r) => r.data);
+export const updateEmailPreferences = (data) => api.put("/settings/email-preferences", data).then((r) => r.data);
+
 
 
 // ----- Discord Webhook -------------------------------------------------------

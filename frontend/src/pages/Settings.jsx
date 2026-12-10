@@ -11,6 +11,7 @@ import CombinedViewNotice from "../components/CombinedViewNotice";
 import HelpLink from "../components/HelpLink";
 import DataPrivacySettings from "../components/DataPrivacySettings";
 import DiscordSettings from "../components/DiscordSettings";
+import EmailNotificationsCard from "../components/settings/EmailNotificationsCard";
 import EtoroConnectionCard from "../components/settings/EtoroConnectionCard";
 import IBKRConnectionCard from "../components/settings/IBKRConnectionCard";
 import PreferencesSettings from "../components/settings/PreferencesSettings";
@@ -345,6 +346,7 @@ function NotificationsSettings({ headingRef }) {
   return (
     <section aria-labelledby="settings-notifications-heading" className="space-y-6">
       <SectionHeading id="settings-notifications-heading" headingRef={headingRef} description={t("Choose where price alerts and other enabled notifications are delivered.")}>{t("Notifications")}</SectionHeading>
+      <EmailNotificationsCard />
       {isCombined ? <CombinedViewNotice /> : <DiscordSettings />}
     </section>
   );

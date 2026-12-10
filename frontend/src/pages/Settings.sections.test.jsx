@@ -45,6 +45,7 @@ vi.mock("../App", () => ({
 }));
 vi.mock("../components/SyncScheduleSettings", () => ({ default: () => <div>Sync schedule</div> }));
 vi.mock("../components/DiscordSettings", () => ({ default: () => { mocks.discordMount(); return <div>Discord destination</div>; } }));
+vi.mock("../components/settings/EmailNotificationsCard", () => ({ default: () => <div>E-mail notification switches</div> }));
 vi.mock("../components/DataPrivacySettings", () => ({ default: () => { mocks.dataMount(); return <div>Privacy controls</div>; } }));
 vi.mock("../components/settings/IBKRConnectionCard", () => ({ default: ({ portfolioName }) => <div>IBKR card for {portfolioName}</div> }));
 vi.mock("../components/settings/EtoroConnectionCard", () => ({ default: ({ portfolioName }) => <div>eToro card for {portfolioName}</div> }));
