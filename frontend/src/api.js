@@ -44,7 +44,7 @@ export const api = axios.create({ baseURL: "/api" });
 
 // Endpoints that are NOT portfolio-scoped — these must not receive portfolio_id
 // or they'd 404 / mis-route.
-const PORTFOLIO_AGNOSTIC_PREFIXES = ["/portfolios", "/market", "/watchlists", "/settings", "/auth", "/capabilities", "/test-plans", "/billing", "/broker-requests", "/referrals", "/admin"];
+const PORTFOLIO_AGNOSTIC_PREFIXES = ["/portfolios", "/market", "/watchlists", "/settings", "/auth", "/capabilities", "/test-plans", "/billing", "/broker-requests", "/referrals", "/admin", "/feedback"];
 
 function isPortfolioAgnostic(url) {
   if (!url) return false;
@@ -281,6 +281,9 @@ export const fetchDowngradePreview = (plan) =>
 // 201 = stored, 200 = already requested (case-insensitive), 422/429 = rejected.
 export const requestBrokerSupport = (brokerName) =>
   api.post("/broker-requests", { broker_name: brokerName }).then((r) => r.data);
+
+// In-app feedback (write-only): { category, message, page_path? } -> { ok, public_id }.
+export const sendFeedback = (payload) => api.post("/feedback", payload).then((r) => r.data);
 
 export const fetchDeletionStatus = () =>
   api.get("/settings/account/deletion").then((r) => r.data);

@@ -22,10 +22,15 @@ describe("Help & contact page", () => {
     expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(4);
   });
 
-  it("links the privacy and terms pages and has no form", () => {
-    const { container } = renderHelp();
+  it("links the privacy and terms pages", () => {
+    renderHelp();
     expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
     expect(screen.getByRole("link", { name: "Terms of service" })).toHaveAttribute("href", "/terms");
-    expect(container.querySelector("form")).toBeNull();
+  });
+
+  it("offers the in-app feedback form", () => {
+    const { container } = renderHelp();
+    expect(screen.getByRole("heading", { name: "Send feedback" })).toBeInTheDocument();
+    expect(container.querySelectorAll("form")).toHaveLength(1);
   });
 });

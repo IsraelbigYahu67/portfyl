@@ -15,8 +15,15 @@ describe("What's new page", () => {
     const months = screen.getAllByRole("heading", { level: 2 });
     expect(months.length).toBeGreaterThanOrEqual(2);
     expect(months[0]).toHaveTextContent("December 2026");
-    const titles = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    const titles = screen.getAllByRole("article").map((a) => within(a).getByRole("heading", { level: 3 }).textContent);
     expect(titles).toEqual(CHANGELOG.map((entry) => entry.title));
+  });
+
+  it("ends with the roadmap section", () => {
+    render(<MemoryRouter><WhatsNew /></MemoryRouter>);
+    const headings = screen.getAllByRole("heading", { level: 2 });
+    expect(headings[headings.length - 1]).toHaveTextContent("Roadmap");
+    expect(screen.getByText(/direction, not a promise/i)).toBeInTheDocument();
   });
 
   it("shows a translated tag on each entry", () => {
@@ -32,7 +39,8 @@ describe("What's new page", () => {
 
   it("shows the Czech text in Czech", async () => {
     render(<I18nProvider initial="cs"><MemoryRouter><WhatsNew /></MemoryRouter></I18nProvider>);
-    const titles = (await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent);
+    const articles = await screen.findAllByRole("article");
+    const titles = articles.map((a) => within(a).getByRole("heading", { level: 3 }).textContent);
     expect(titles).toEqual(CHANGELOG.map((entry) => entry.cs.title));
   });
 });

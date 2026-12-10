@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { Mail } from "lucide-react";
 import { useT } from "../i18n/I18nProvider";
+import FeedbackForm from "../components/FeedbackForm";
 import { SUPPORT_EMAIL, SUPPORT_RESPONSE_BUSINESS_DAYS, supportMailto } from "../lib/support";
 
-// Help & contact: a mailto link only, no form. The address and the promised
+// Help & contact: a mailto link plus the in-app feedback form. The address and the promised
 // response time come from lib/support.js.
 export default function Help() {
   const t = useT();
@@ -54,6 +55,8 @@ export default function Help() {
         </ul>
         <p className="text-sm text-muted">{t("Never send your password, broker login or API keys. We will never ask for them.")}</p>
       </section>
+
+      <FeedbackForm />
 
       <section aria-labelledby="help-legal" className="card space-y-3">
         <h2 id="help-legal" className="text-base font-semibold">{t("Your data and our terms")}</h2>

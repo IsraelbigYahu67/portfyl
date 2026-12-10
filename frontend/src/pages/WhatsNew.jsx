@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useI18n, msg } from "../i18n/I18nProvider";
 import { Badge } from "../components/ui";
+import RoadmapSection from "../components/RoadmapSection";
 import { CHANGELOG, groupByMonth, localizedEntry, markChangelogSeen } from "../lib/changelog";
 import { dateLocale, formatLongDate } from "../lib/format";
 
@@ -15,7 +16,8 @@ function monthTitle(month) {
   return new Date(year, number - 1, 1).toLocaleDateString(dateLocale(), { month: "long", year: "numeric" });
 }
 
-// In-app changelog, fed by lib/changelog.js. Opening it clears the "new" dot.
+// In-app changelog, fed by lib/changelog.js, followed by the public roadmap.
+// Opening it clears the "new" dot.
 export default function WhatsNew() {
   const { t, language } = useI18n();
 
@@ -51,6 +53,8 @@ export default function WhatsNew() {
           </div>
         </section>
       ))}
+
+      <RoadmapSection />
     </div>
   );
 }
