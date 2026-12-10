@@ -39,7 +39,7 @@ from rate_limit import (
     rate_limit_unavailable_handler,
 )
 from emails import notify as email_notify
-from routers import portfolio, market, analytics, broker, portfolios, watchlists, benchmarks, ibkr, etoro, options, polymarket, discord, notes, cash, alerts, settings, allocation_targets, broker_requests, capabilities, auth as auth_router, auth_email
+from routers import portfolio, market, analytics, broker, portfolios, watchlists, benchmarks, ibkr, etoro, options, polymarket, discord, notes, cash, alerts, settings, allocation_targets, broker_requests, feedback, capabilities, auth as auth_router, auth_email
 from tenancy import (
     RequestContextError,
     csrf_guard,
@@ -260,6 +260,7 @@ app.include_router(notes.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
 app.include_router(cash.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
 app.include_router(allocation_targets.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
 app.include_router(broker_requests.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
+app.include_router(feedback.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
 app.include_router(alerts.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
 app.include_router(
     settings.router,
