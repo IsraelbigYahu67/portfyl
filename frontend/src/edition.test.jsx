@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { editionManifestPath, resolveFrontendEdition } from "../edition.config.js";
 import {
+  EDITION_ADMIN as CLOUD_ADMIN,
   EDITION_HELP_LINKS as CLOUD_HELP_LINKS,
   EDITION_NAVIGATION as CLOUD_NAVIGATION,
   EDITION_ROUTES as CLOUD_ROUTES,
@@ -12,6 +13,7 @@ import {
 import cloudManifestSource from "./editions/cloud.jsx?raw";
 import localManifestSource from "./editions/local.jsx?raw";
 import {
+  EDITION_ADMIN as LOCAL_ADMIN,
   EDITION_HELP_LINKS as LOCAL_HELP_LINKS,
   EDITION_NAVIGATION as LOCAL_NAVIGATION,
   EDITION_ROUTES as LOCAL_ROUTES,
@@ -64,6 +66,8 @@ describe("edition manifests", () => {
     for (const [routes, navigation] of [[LOCAL_ROUTES, LOCAL_NAVIGATION], [CLOUD_ROUTES, CLOUD_NAVIGATION]]) {
       for (const route of routes) {
         expect(route.Component.$$typeof).toBe(Symbol.for('react.lazy'));
+        // The operator panel is reached from the account menu only, so it has no navigation entry.
+        if (route.path === "/admin") continue;
         expect(navigation.find(item => item.to === route.path).preload).toBe(route.preload);
       }
     }
@@ -82,10 +86,18 @@ describe("edition manifests", () => {
     expect(LOCAL_ROUTES.map((entry) => entry.path)).toEqual(["/tax-report", "/pricing"]);
     expect(LOCAL_NAVIGATION.map((entry) => entry.to)).toEqual(["/tax-report", "/pricing"]);
     expect(LOCAL_NAVIGATION.find((entry) => entry.to === "/pricing").label).toBe("Plans");
-    expect(CLOUD_ROUTES.map((entry) => entry.path)).toEqual(["/pricing"]);
+    expect(CLOUD_ROUTES.map((entry) => entry.path)).toEqual(["/pricing", "/admin"]);
     expect(CLOUD_NAVIGATION.map((entry) => entry.to)).toEqual(["/pricing"]);
     expect(CLOUD_NAVIGATION.map((entry) => entry.label)).toEqual(["Plans"]);
     expect(CLOUD_ROUTES.some((entry) => ["/tax-report", "/screener"].includes(entry.path))).toBe(false);
+  });
+
+  it("keeps the operator admin panel in the cloud manifest only, with no navigation entry", () => {
+    expect(CLOUD_ADMIN).toBe(true);
+    expect(LOCAL_ADMIN).toBe(false);
+    expect(LOCAL_ROUTES.some((entry) => entry.path === "/admin")).toBe(false);
+    expect(CLOUD_NAVIGATION.some((entry) => entry.to === "/admin")).toBe(false);
+    expect(localManifestSource).not.toContain("pages/Admin");
   });
 
   it("fails closed until the backend explicitly returns a capability", () => {

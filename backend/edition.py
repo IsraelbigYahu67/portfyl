@@ -61,6 +61,23 @@ CAPABILITY_REGISTRY: Mapping[str, Capability] = MappingProxyType({
 })
 
 
+# Operator surfaces are internal tools of the cloud operator, not product
+# capabilities: they have no plan, are never listed in /api/capabilities (a
+# public endpoint must not advertise them) and are mounted only in the editions
+# named here. An unknown key raises, an unlisted edition is refused (fail closed).
+OPERATOR_SURFACES: Mapping[str, frozenset[Edition]] = MappingProxyType({
+    "admin_panel": frozenset({Edition.CLOUD}),
+})
+
+
+def operator_surface_allowed(edition: Edition, surface_key: str) -> bool:
+    try:
+        editions = OPERATOR_SURFACES[surface_key]
+    except KeyError as exc:
+        raise KeyError(f"Unknown operator surface: {surface_key}") from exc
+    return edition in editions
+
+
 def edition_from_env(env: Mapping[str, str]) -> Edition:
     raw = env.get("PORTFYL_EDITION", "").strip().lower()
     if not raw:

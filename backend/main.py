@@ -23,7 +23,7 @@ logging.getLogger("yfinance").setLevel(logging.CRITICAL)
 
 from billing_config import BillingConfig
 from database import SessionLocal, assert_alembic_head, get_db
-from edition import Edition, edition_from_env
+from edition import Edition, edition_from_env, operator_surface_allowed
 from entitlements import EntitlementDenied, entitlement_denied_handler
 from error_monitoring import configure_sentry
 from cloud_gate import CloudApiGateMiddleware
@@ -222,6 +222,13 @@ if PORTFYL_EDITION is Edition.CLOUD:
         from routers import test_plans
 
         app.include_router(test_plans.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
+if operator_surface_allowed(PORTFYL_EDITION, "admin_panel"):
+    # Read-only operator panel: cloud only, allowlisted identities only, 404 to
+    # everyone else (routers/admin.py). It is GET-only, so the CSRF dependency
+    # is only here to keep every /api router covered the same way.
+    from routers import admin as admin_router
+
+    app.include_router(admin_router.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
 app.include_router(portfolios.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
 app.include_router(portfolio.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
 app.include_router(
@@ -297,6 +304,9 @@ if PORTFYL_EDITION is Edition.CLOUD:
 
     if consistency_check_enabled():
         _JOB_MAX_AGES["consistency_check"] = timedelta(hours=26)
+
+# The admin panel reuses the same freshness limits as /health.
+app.state.job_max_ages = _JOB_MAX_AGES
 
 
 def _as_utc(value: datetime) -> datetime:
