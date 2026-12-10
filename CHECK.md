@@ -494,3 +494,186 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   (nebo lokálně sniž `*_LIST_MAX`) a najdi hlavičku `X-Total-Count`.
 - **Má vyjít:** hlavička je v odpovědi a UI ukazuje všechny záznamy.
 - **Stav:**
+
+## 8. Platby: dunning, pozastavení, důvod zrušení, ceník (W6, 2026-12-10)
+
+Kód W6 byl z velké části hotový už 6. 12. (odstoupení 3.1–3.8). Tady je to, co jde
+dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
+
+### [ ] 8.1 Dunning a SCA u obnovy (roadmapa 127, 128)
+- **Proč:** karta se u měsíční obnovy může zeptat na 3-D Secure nebo selhat; zákazník musí
+  dostat e-mail i upozornění v aplikaci, jinak přijde o placené funkce bez vysvětlení. Bez
+  zapnutého nastavení ve Stripe platba tiše selže.
+- **Postup:**
+  1. Stripe Dashboard v test režimu: Settings → Billing → Subscriptions and emails. Zapni
+     „Send emails when card payments require 3D Secure“ a nastav Smart Retries.
+  2. V lokální cloud edici (viz 1.1) si předplať Investor testovací kartou
+     `4000 0025 0000 3155`.
+  3. V test clocks posuň čas za konec měsíce.
+  4. Ve Stripi otevři fakturu. V aplikaci otevři Tarify.
+  5. Zaplať fakturu přes odkaz ve Stripe e-mailu.
+  6. V DB: `SELECT status, past_due_notified_at FROM subscriptions;`
+- **Má vyjít:** po kroku 3 přijde Stripe e-mail s ověřovacím odkazem a jeden e-mail od
+  Portfylu „payment_failed“ (druhý se neposílá, ani když čas posuneš znovu).
+  `GET /api/billing/status` vrací `"past_due": true` a v aplikaci je banner, který jde
+  zavřít jen do konce session. Po kroku 5 je `past_due` false, banner zmizí a
+  `past_due_notified_at` je prázdné. Při dalším selhání přijde nový e-mail.
+- **Stav:**
+
+### [ ] 8.2 Pozastavené předplatné a refund bez zrušení (roadmapa 133)
+- **Proč:** Portfyl reaguje jen na stav předplatného. Pozastavení nebo ruční refund ve
+  Stripi nesmí nechat zákazníka na placeném tarifu zdarma ani ho omylem smazat.
+- **Postup:**
+  1. U testovacího předplatného ve Stripe Dashboardu zvol „Pause payment collection“.
+  2. Po příchodu webhooku otevři Tarify a zkontroluj `GET /api/billing/status`.
+  3. Pokračuj v placení („Resume subscription“).
+  4. Ve Stripi udělej částečný refund jedné platby, předplatné nerušit.
+- **Má vyjít:** po kroku 1 přijde `customer.subscription.paused`,
+  `subscriptions.status = 'paused'`, workspace je na Free (`plan: free`,
+  `past_due: false`). Po kroku 3 je zpět placený tarif. Po kroku 4 se v Portfylu nic
+  nezmění a `stripe_events` nemá chybové záznamy.
+- **Stav:**
+
+### [ ] 8.3 Důvod zrušení (roadmapa 190)
+- **Proč:** jedna nepovinná otázka při rušení; kód důvodu se ukládá bez volného textu
+  kvůli osobním údajům (komentář jde jen do Stripe, max 500 znaků).
+- **Postup:**
+  1. Na Tarifech klikni na „Zrušit předplatné“, vyber důvod, napiš krátký komentář a potvrď.
+  2. Zopakuj bez výběru důvodu (přeskoč).
+  3. `SELECT metadata FROM audit_logs WHERE action = 'billing.cancellation.requested' ORDER BY created_at DESC LIMIT 2;`
+- **Má vyjít:** předplatné má `cancel_at_period_end`. Ve Stripi je v detailu předplatného
+  zrušení s důvodem (`cancellation_details`). V `audit_logs` je `reason` jako kód (nebo
+  `skipped`) a `has_comment`, text komentáře tam není.
+- **Stav:**
+
+### [ ] 8.4 Odstoupení: refund proti Stripe a výsledek zapsat do dokumentace (roadmapa 111, 130)
+- **Proč:** doplňuje 3.1 a 3.2. Pokud Stripe Managed Payments odmítne
+  `DELETE /v1/subscriptions` nebo `POST /v1/refunds`, odstoupení skončí chybou a vrácení
+  peněz musí udělat majitel ručně.
+- **Postup:** po odstoupení otevři ve Stripe test Dashboardu refund a porovnej částku s
+  e-mailem `withdrawal_confirmed`. Pak zkus „Odstoupit“ ještě jednou. Výsledek zapiš do
+  tabulky v `deploy/cloudrun.md` (řádky 128, 130, 133, 190 jsou tam „not run“).
+- **Má vyjít:** částka refundu je přesně zaplacená cena minus poměrná část, včetně DPH, bez
+  druhého refundu. Opakovaný pokus vrátí 409 `withdrawal_already_done`. Když Stripe
+  odmítne, vrátí 503 `subscription_refund_failed` nebo `subscription_cancel_failed`, audit
+  `billing.withdrawal.requested` zůstane a `.completed` ne; majitel pak vrátí peníze a
+  zruší předplatné ručně a zákazníkovi to potvrdí e-mailem.
+- **Stav:**
+
+### [ ] 8.5 Banner při neúspěšné platbě v aplikaci (roadmapa 191)
+- **Proč:** uživatel se musí včas dozvědět, že platba selhala, jinak přijde o plán.
+- **Postup:**
+  1. Ve Stripe test mode vytvoř předplatné kartou `4000 0000 0000 0341` (první platba
+     projde, obnova selže).
+  2. Vyvolej obnovu (Test clock, posun o měsíc) nebo ručně nastav stav na `past_due`.
+  3. `GET /api/billing/status` musí mít `past_due: true`.
+  4. Otevři aplikaci jako vlastník workspace na šířce 375 px i na desktopu.
+- **Má vyjít:** nahoře je banner „Payment failed“ s termínem; „Update payment method“
+  otevře Stripe Customer Portal; křížek banner skryje jen do konce session; člen, který
+  není vlastník, vidí text bez tlačítka; v local edici banner není.
+- **Stav:**
+
+### [ ] 8.6 Ceník: doporučený plán, limity, podmínky, tlačítko objednávky (roadmapa 112, 134)
+- **Proč:** EU „button solution“ (tlačítko musí říkat, že objednávka zavazuje k platbě) a
+  srozumitelné limity před koupí.
+- **Postup:** otevři `/pricing` jako vlastník bez předplatného, na 375 px i na desktopu;
+  zaškrtni souhlas se zahájením; projdi karty a odkaz na podmínky.
+- **Má vyjít:** karta Investor má štítek „Recommended“ a tenký obrys, aktuální plán silnější;
+  každá karta má seznam limitů; nad tlačítkem je cena, obnova a odkaz „Terms of Service“
+  (`/terms`); tlačítko říká „Order with obligation to pay“ (česky „Objednat s povinností
+  platby“); nic nepřetéká na 375 px. Překlad tlačítka v de, es, fr, it, nl, pl, pt
+  zkontroluje rodilý mluvčí.
+- **Stav:**
+
+### [ ] 8.7 Downgrade a zrušení: náhled, co přejde do read-only (roadmapa 129)
+- **Proč:** uživatel má před snížením plánu vidět, co ztratí.
+- **Postup:** ve Stripe test mode předplať Pro, vytvoř víc portfolií nebo alertů, než
+  dovoluje Investor; na `/pricing` klikni na přechod na Investor a pak na „Cancel
+  subscription“.
+- **Má vyjít:** dialog ukáže „No longer available“ a „Becomes read-only“ s počty (použito,
+  limit). Při chybě načtení náhledu je hláška a „Try again“, potvrdit jde dál. Nic se
+  nezmění, dokud uživatel nepotvrdí.
+- **Stav:**
+
+## 9. CI a okraj sítě (W2, W9, 2026-12-10)
+
+### [ ] 9.1 Kontrola mapy architektury v CI (roadmapa 79)
+- **Proč:** CI má blokovat změny kódu, u kterých někdo zapomněl přegenerovat
+  `docs/architecture/generated/`, jinak mapa zastará.
+- **Postup:**
+  1. Na GitHubu otevři PR s touto změnou, záložka Actions, workflow CI, job „Architecture
+     notes are current“. Ověř, že je zelený.
+  2. Na zkušební větvi změň libovolný backendový `.py` soubor (třeba přidej import),
+     nepřegeneruj poznámky a pushni.
+  3. Zkušební větev smaž.
+- **Má vyjít:** v kroku 1 zelený job; v kroku 2 červený job s výpisem
+  `architecture graph is out of date` a seznamem souborů.
+- **Stav:**
+
+### [ ] 9.2 Report duplicitního kódu (roadmapa 77, jen měření)
+- **Proč:** chceme sledovat, kolik kódu se opakuje, zatím bez blokování buildu.
+- **Postup:** v Actions otevři běh CI a job „Duplicate code report (not a gate)“; dole v
+  sekci Artifacts stáhni `jscpd-report`, otevři `jscpd-report.json` a najdi
+  `statistics.total.percentage`.
+- **Má vyjít:** job je zelený nebo žlutý (nezablokuje merge), artefakt existuje a procento
+  je blízko lokálních 0,13 %.
+- **Stav:**
+
+### [ ] 9.3 Přesměrování HTTP na HTTPS v Cloudflare (roadmapa 173)
+- **Proč:** bez něj jde web otevřít přes nešifrované `http://` a vyhledávač může indexovat
+  dvě verze adresy.
+- **Postup:** (1) Cloudflare, zóna portfyl.com, SSL/TLS, Edge Certificates, zapni „Always
+  Use HTTPS“; (2) HSTS zapni až později, když je jisté, že HTTPS běží všude (špatně se
+  vrací); (3) `curl -sI http://portfyl.com/`.
+- **Má vyjít:** `301` (nebo `308`) s `location: https://portfyl.com/`.
+- **Stav:**
+
+### [ ] 9.4 Přesměrování www na apex v Cloudflare (roadmapa 173)
+- **Proč:** `www.portfyl.com` a `portfyl.com` jsou pro vyhledávač dva různé weby.
+- **Postup:** (1) Cloudflare, DNS: musí existovat záznam `www` (CNAME na portfyl.com) s
+  oranžovým obláčkem (Proxied); (2) Rules, Redirect Rules, nové pravidlo „www to apex“;
+  (3) Když: Hostname equals `www.portfyl.com`; (4) Pak: Dynamic,
+  `concat("https://portfyl.com", http.request.uri.path)`, kód 301, zaškrtnout „Preserve
+  query string“; (5) `curl -sI "https://www.portfyl.com/pricing?a=1"`.
+- **Má vyjít:** `301` a `location: https://portfyl.com/pricing?a=1` (cesta i dotaz zůstaly).
+- **Stav:**
+
+### [ ] 9.5 Skutečná 404 pro neexistující adresy po nasazení (roadmapa 173)
+- **Proč:** dřív web vracel 200 s prázdnou aplikací (měkká 404), vyhledávače pak indexují
+  nesmysly.
+- **Postup:** po nasazení `curl -sI https://portfyl.com/neexistuje-xyz`, pak
+  `curl -sI https://portfyl.com/` a `curl -sI https://portfyl.com/en/`.
+- **Má vyjít:** u neexistující cesty `HTTP/2 404` a `x-robots-tag: noindex, nofollow`; u `/`
+  a `/en/` `HTTP/2 200`. Aplikace za Cloudflare Access (`/dashboard`) odpoví 302 na
+  přihlášení, to je v pořádku.
+- **Stav:**
+
+### [ ] 9.6 Cache `/assets` je immutable, HTML není (po nasazení)
+- **Proč:** hashované soubory se mají cachovat rok, `index.html` a prerenderované stránky
+  nikdy, jinak lidé dostanou starou verzi.
+- **Postup:** (1) `view-source:https://portfyl.com/` a najdi `/assets/index-XXXX.js`;
+  (2) `curl -sI` na tento soubor; (3) `curl -sI https://portfyl.com/`;
+  (4) `curl -sI https://portfyl.com/assets/neexistuje-123.js`.
+- **Má vyjít:** u 2. `cache-control: public, max-age=31536000, immutable`; u 3. `no-cache`
+  a ne `immutable`; u 4. status 404 bez `immutable`. Když Cloudflare hlavičku přepíše,
+  zapiš skutečnou hodnotu a zkontroluj zónu Caching, Browser Cache TTL.
+- **Stav:**
+
+### [ ] 9.7 Veřejné `/pricing` bez Cloudflare Access (až se zveřejní ceník, roadmapa 177)
+- **Proč:** Access dnes přesměrovává anonymy i roboty na přihlášení, stránku nikdo nevidí.
+- **Postup:** až ve chvíli, kdy má být ceník veřejný. Přesný postup je v `deploy/cloudrun.md`,
+  sekce „Public /pricing on portfyl.com (Cloudflare Access path list)“: uložit si aplikaci
+  „Portfyl testing“ pro návrat, smazat jen řádek destinace `portfyl.com/pricing`, žádný
+  wildcard ani apex bypass; `curl -sI https://portfyl.com/pricing` bez cookies.
+- **Má vyjít:** `200` a `x-robots-tag: noindex, nofollow` (indexovatelné až po přidání do
+  `frontend/src/seo/publicPages.js`); `/dashboard`, `/login`, `/api/auth/me`, `/settings`
+  dál 302 na Access.
+- **Stav:**
+
+### [ ] 9.8 JSON-LD bez Offer při vypnutých platbách (po nasazení, roadmapa 175)
+- **Proč:** nabídka s cenou ve strukturovaných datech, která nejde koupit, by byla zavádějící.
+- **Postup:** `curl -s https://portfyl.com/ | grep -o '"offers"'`, případně Google Rich
+  Results Test.
+- **Má vyjít:** žádný výskyt `"offers"`; Offer přidat až po zapnutí plateb a zveřejnění
+  `/pricing`.
+- **Stav:**

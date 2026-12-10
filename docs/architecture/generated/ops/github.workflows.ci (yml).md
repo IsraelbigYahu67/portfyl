@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Deploy and operations]] · [[Testing]]
-**Source:** `.github/workflows/ci.yml` (133 lines)
+**Source:** `.github/workflows/ci.yml` (174 lines)
 
 ## Mentioned in docs
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
@@ -21,3 +21,4 @@ generated: true
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
+- [[superpowers/plans/2026-12-10-portfyl-w2-ci-remainder]]

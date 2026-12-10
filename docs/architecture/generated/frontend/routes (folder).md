@@ -34,3 +34,6 @@ generated: true
 - [[pages.Stock]]
 - [[pages.Transactions]]
 - [[pages.Watchlists]]
+
+## Mentioned in docs
+- [[superpowers/plans/2026-12-10-portfyl-w9-seo-edge]]

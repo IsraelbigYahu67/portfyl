@@ -4,12 +4,12 @@ title: "Portfyl: plán oprav mezer z auditu (roadmapa)"
 status: in-progress
 created: 2026-12-03
 approved: 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-10
 phases:
   - name: "W1 Bezpečnostní rychlé opravy (K)"
     status: done
   - name: "W2 CI a dodavatelský řetězec (K)"
-    status: in-progress
+    status: done
   - name: "W3 Provoz a odolnost (C + K)"
     status: in-progress
   - name: "W4 Správnost dat a výkon (K)"
@@ -17,13 +17,13 @@ phases:
   - name: "W5 Právo a compliance (P + Z)"
     status: todo
   - name: "W6 Připravenost plateb (K)"
-    status: todo
+    status: in-progress
   - name: "W7 Účet a přihlášení v UI (K)"
     status: in-progress
   - name: "W8 Frontend: vzhled, přístupnost, rychlost (K)"
     status: in-progress
   - name: "W9 SEO a okraj sítě (C + K)"
-    status: todo
+    status: in-progress
   - name: "W10 Růst a interní nástroje (K + Z)"
     status: todo
 needs_user:
@@ -32,6 +32,8 @@ needs_user:
   - "W3 (cloud konzole): zkontrolovat deletion protection na Neon projektu, nastavit zálohy mimo Neon a PITR okno (položky 38-40); rozhodnout, zda zdroj PITR nahradí záloha."
   - "W4 (nasazení): projít CHECK.md oddíl 7 (migrace 0035, backfill a kontrola shody, zapnutí denní kontroly součtů a její alert, hodinové doplňování kurzů, limity na workspace); vlny 2 a 3 přechodu na Numeric (další migrace) až po čisté kontrole shody a po výslovném souhlasu před destruktivním krokem."
   - "W5: oslovit právníka a rozhodnout Z-body (např. „jen EU“, co s USA)."
+  - "W6 (Stripe test režim, CHECK.md 8.1–8.7 a 3.x): dunning a SCA (127, 128), pozastavení a refund (133), důvod zrušení (190), refund při odstoupení proti Stripe (111, 130), banner a ceník okem na 375 px a desktopu; překlad tlačítka objednávky v de/es/fr/it/nl/pl/pt zkontroluje rodilý mluvčí. Výsledky zapsat do tabulky v deploy/cloudrun.md."
+  - "W9 (Cloudflare, CHECK.md 9.3–9.9): Always Use HTTPS, přesměrování www na apex, po nasazení ověřit 404 a immutable cache, veřejné /pricing bez Access až se ceník zveřejní (177)."
   - "Z-rozhodnutí z opravených faktů auditu: má být přepínač tarifů /api/test-plans dostupný všem uživatelům bety, dokud jsou platby vypnuté?"
 ---
 # Portfyl: plán oprav mezer z auditu (roadmapa)
@@ -93,6 +95,10 @@ proměnné v cloudu (`RATE_LIMIT_*`), tedy změnu deploy konfigurace → W3.
 brána CI). Později ve vlně 2: 79 (`build_obsidian_architecture.py --verify`
 v CI), 77 (měření duplicit, např. jscpd jen jako report), 78 (mapa
 architektury už pomáhá, jen udržovat).
+
+**Stav W2 k 2026-12-10:** hotovo. Přibyly joby `architecture-graph` (79, blokující
+`--verify`) a `duplicate-code-report` (77, jscpd 4.0.5, jen report, 0,13 % duplicit).
+Detail: [[2026-12-10-portfyl-w2-ci-remainder]]; ruční ověření CHECK.md 9.1, 9.2.
 
 Pip Dependabot záměrně ne: neumí náš `uv pip compile` lock s hashi.
 Zranitelnosti v Pythonu hlídá týdenní pip-audit.
@@ -200,6 +206,17 @@ Proč sám: migrace mění `backend/alembic/versions/` a
 | 134 | Ceník: doporučený plán, limity tarifů, odkaz na podmínky |
 | 190 | Při rušení zjistit důvod (jedna otázka) |
 
+**Stav W6 k 2026-12-10:** kód je hotový, většina už od 2026-12-06 (commity 6c0e231,
+ec21233, 6cfabb9): 110 e-mail o odstoupení a opravený komentář, 111 endpoint
+`POST /api/billing/withdraw` s náhledem a tlačítkem, 112 text tlačítka objednávky v 9
+jazycích, 127 dunning e-mail jednou za epizodu `past_due` a pole `past_due` ve
+`GET /api/billing/status`, 129 náhled downgradu, 133 testy `paused` a `refunded`, 134
+doporučený plán a limity, 190 důvod zrušení (kód v auditu, volný text jen do Stripe, max
+500 znaků), 191 banner `past_due`. Zbývá jen běh ve Stripe test režimu a ruční kontrola
+(128, 130 a ověření ostatních): CHECK.md 8.1–8.7. Plány:
+[[2026-12-10-portfyl-w6-billing-backend]], [[2026-12-10-portfyl-w6-billing-frontend]].
+Migrace žádná, `EXPECTED_ALEMBIC_HEAD` zůstává `0035_money_numeric_shadow` (další vlny W4 jsou 0036, 0037).
+
 Brána před `PORTFYL_BILLING_ENABLED=1`: W6 hotové, 122 vyřešené, 87/88
 zrevidované, 89/118 vyplněné, 92 (Brevo DPA) podepsané, W1 nasazené,
 W3 body 39, 51, 54 hotové.
@@ -230,6 +247,12 @@ Před každou změnou platí `DESIGN.md`.
 173 (HTTP→HTTPS a `www` přesměrování v Cloudflare, skutečná 404 místo
 měkké v `spa_serving.py`), 175 (JSON-LD Offer až po spuštění plateb), 177
 (`/pricing` bez Cloudflare Access). Plus `/assets` s `immutable` cache.
+
+**Stav W9 k 2026-12-10:** kód byl hotový dřív (`is_unknown_app_path` → skutečná 404,
+`ImmutableStaticFiles` pro `/assets`), doplněn test pro HEAD a ověřeno, že JSON-LD
+nevydává `offers` (175, drží to `publicPages.test.js`). Zbývají jen kroky v Cloudflare
+(173 přesměrování, 177 Access) a kontroly po nasazení: CHECK.md 9.3–9.9. Plán:
+[[2026-12-10-portfyl-w9-seo-edge]].
 
 ### W10 Růst a interní nástroje (K + Z) — vlna 3
 

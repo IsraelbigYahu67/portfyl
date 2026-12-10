@@ -23,3 +23,4 @@ How the built SPA (frontend/dist) is served, and what search engines may index. 
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
 - [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/plans/2026-12-06-portfyl-w8-frontend-polish]]
+- [[superpowers/plans/2026-12-10-portfyl-w9-seo-edge]]

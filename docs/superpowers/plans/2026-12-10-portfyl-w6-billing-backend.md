@@ -38,4 +38,4 @@ Audit proti HEAD (37aa67b) ukázal, že většina backendu W6 je už hotová
    předplatné ve stavu `past_due`).
 2. `backend/tests/test_billing_past_due_flag.py`: pole `past_due`, stav `paused`.
 
-Migrace: žádná (`EXPECTED_ALEMBIC_HEAD` zůstává `0034_retention_grants`).
+Migrace: žádná (`EXPECTED_ALEMBIC_HEAD` zůstává `0035_money_numeric_shadow`).

@@ -27,3 +27,4 @@ Add billing_customers.notice_lang / notice_email and subscriptions.past_due_noti
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/sqlite-to-neon-migration]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
+- [[superpowers/plans/2026-12-10-portfyl-w6-billing-backend]]
