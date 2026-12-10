@@ -218,6 +218,9 @@ def _status_payload(
         "can_manage_billing": context.membership.role == "owner",
         "has_billing_account": has_customer,
         "consent_version": CHECKOUT_CONSENT_VERSION,
+        # Dunning (roadmap 127/191): the live subscription's last payment
+        # failed and Stripe is retrying. Plain boolean for the in-app banner.
+        "past_due": subscription is not None and subscription.status == "past_due",
         "prices": {
             "currency": "eur",
             "monthly_cents": {plan.value: cents for plan, cents in MONTHLY_PRICE_CENTS.items()},
