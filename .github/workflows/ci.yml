@@ -130,3 +130,44 @@ jobs:
       - name: Production build
         working-directory: frontend
         run: npm run ${{ matrix.edition == 'cloud' && 'build:cloud' || 'build' }}
+
+  architecture-graph:
+    name: Architecture notes are current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Standard library only. Exits 1 when docs/architecture/generated/ no
+      # longer matches the code; fix with
+      # `python scripts/build_obsidian_architecture.py` and commit the result.
+      - name: Verify generated architecture notes
+        run: python scripts/build_obsidian_architecture.py --verify
+
+  duplicate-code-report:
+    name: Duplicate code report (not a gate)
+    runs-on: ubuntu-latest
+    # Measurement only: never fails the build (roadmap W2, item 77).
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Measure duplicates with jscpd
+        run: >-
+          npx --yes jscpd@4.0.5 backend frontend/src
+          --format "python,javascript,jsx"
+          --ignore "**/tests/**,**/*.test.js,**/*.test.jsx,**/alembic/versions/**,**/node_modules/**,**/locales/**,**/.venv/**"
+          --min-lines 10 --min-tokens 100
+          --reporters console,json
+          --output jscpd-report
+          --exitCode 0
+      - name: Upload jscpd report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jscpd-report
+          path: jscpd-report/
+          if-no-files-found: warn
