@@ -66,6 +66,10 @@ for route in api_routes(main.app.routes):
         continue
     if route.path.startswith("/api/auth/"):
         continue
+    # Public one-click unsubscribe: no session, so no CSRF token exists; the signed
+    # per-user token in the URL is the credential (RFC 8058 mail-client POST).
+    if route.path == "/api/email/unsubscribe":
+        continue
     checked += 1
     if not PROTECTORS.intersection(calls(route.dependant)):
         unprotected.append(f"{sorted(methods)} {route.path}")

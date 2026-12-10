@@ -21,7 +21,7 @@ def test_locale_matches_english(lang):
     locale = locale_for(lang)
     assert locale is not ENGLISH
     assert set(locale.messages) == set(EmailKind)
-    assert set(locale.footer_reasons) == {"account", "address"}
+    assert set(locale.footer_reasons) == {"account", "address", "lifecycle"}
     for kind in EmailKind:
         assert _shape(locale.messages[kind]) == _shape(ENGLISH.messages[kind])
         assert locale.messages[kind].subject != ENGLISH.messages[kind].subject

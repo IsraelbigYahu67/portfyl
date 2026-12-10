@@ -303,3 +303,13 @@ def run_billing_reconcile_job(authorization: str | None = Header(default=None)) 
     from billing_sync import billing_reconcile_pass
 
     return _run_job("billing_reconcile", billing_reconcile_pass)
+
+
+@router.post("/lifecycle_emails")
+def run_lifecycle_emails_job(authorization: str | None = Header(default=None)) -> dict:
+    verify_scheduler_token(authorization)
+    from lifecycle_emails import lifecycle_emails_pass
+
+    # The pass is a no-op (0 events, one log line) while
+    # PORTFYL_LIFECYCLE_EMAILS_ENABLED is not 1.
+    return _run_job("lifecycle_emails", lifecycle_emails_pass)

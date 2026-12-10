@@ -497,6 +497,27 @@ gcloud scheduler jobs create http portfyl-billing-reconcile --location=$REGION -
 gcloud scheduler jobs create http portfyl-consistency-check --location=$REGION --schedule="37 5 * * *" --uri="https://portfyl-xxxxx.a.run.app/internal/jobs/consistency_check" --http-method=POST --oidc-service-account-email="portfyl-scheduler@$PROJECT_ID.iam.gserviceaccount.com" --oidc-token-audience="https://portfyl-xxxxx.a.run.app" --max-retry-attempts=3 --min-backoff=30s --max-backoff=300s
 ```
 
+### Lifecycle e-mails (`lifecycle_emails`)
+
+Optional tips and reminders (`welcome_tips`, `import_nudge`, `trial_ending`;
+`backend/lifecycle_emails.py`, plan `2026-12-10-portfyl-w10-lifecycle-emails`),
+sent only to users with `email_preferences.lifecycle_emails = true`. Daily at
+08:11 UTC, endpoint `POST /internal/jobs/lifecycle_emails`:
+
+```
+gcloud scheduler jobs create http portfyl-lifecycle-emails --location=$REGION --schedule="11 8 * * *" --uri="https://portfyl-xxxxx.a.run.app/internal/jobs/lifecycle_emails" --http-method=POST --oidc-service-account-email="portfyl-scheduler@$PROJECT_ID.iam.gserviceaccount.com" --oidc-token-audience="https://portfyl-xxxxx.a.run.app" --max-retry-attempts=3 --min-backoff=30s --max-backoff=300s
+```
+
+| Variable | Meaning |
+|---|---|
+| `PORTFYL_LIFECYCLE_EMAILS_ENABLED` | `1` switches sending on. Default off: the job does nothing (0 events, one log line) and `/health` does not expect its heartbeat. |
+| `PORTFYL_LIFECYCLE_EMAILS_MAX_PER_RUN` | Cap on e-mails per run, default 200. |
+
+It needs the mailer (`PORTFYL_BREVO_API_KEY`, `PORTFYL_EMAIL_APP_URL`) and the
+existing `PORTFYL_ACCOUNT_FINGERPRINT_KEY`, which signs the unsubscribe links.
+Do not rotate that key: links in e-mails already sent would stop working.
+If every send of a run fails, the job raises and keeps its heartbeat stale.
+
 ### Daily consistency check (`consistency_check`)
 
 A read-only job (`backend/consistency_check.py`, endpoint

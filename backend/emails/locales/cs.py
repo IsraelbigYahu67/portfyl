@@ -203,10 +203,58 @@ LOCALE = Locale(
             note="Dotazy? Napište na support@portfyl.com.",
             footer_reason="account",
         ),
+        EmailKind.WELCOME_TIPS: EmailContent(
+            subject="Tři tipy, jak začít s Portfylem",
+            preheader="Import, alokace a dividendy za pár minut.",
+            heading="Vítejte v Portfylu",
+            paragraphs=("Děkujeme za registraci. Tři drobné tipy, jak z Portfylu vytěžit co nejvíc:",),
+            bullets=(
+                "**Importujte historii.** Na stránce Import nahrajte export od svého brokera. "
+                "Před uložením uvidíte náhled.",
+                "**Zkontrolujte alokaci.** Stránka Alokace ukazuje, jak je vaše portfolio rozložené.",
+                "**Sledujte dividendy.** Stránka Dividendy vypisuje, co jste dostali a co vás čeká.",
+            ),
+            button="Otevřít Portfyl",
+            note="Tento e-mail dostáváte jen proto, že jste si tipy od Portfylu vyžádali.",
+            link="Odhlásit odběr těchto e-mailů",
+            footer_reason="lifecycle",
+        ),
+        EmailKind.IMPORT_NUDGE: EmailContent(
+            subject="Vaše portfolio v Portfylu je zatím prázdné",
+            preheader="Import zabere asi minutu.",
+            heading="Chcete vidět své portfolio?",
+            paragraphs=(
+                "Před pár dny jste se zaregistrovali, ale váš pracovní prostor zatím neobsahuje žádné "
+                "transakce. Import zabere asi minutu: stáhněte si historii od brokera a nahrajte ji "
+                "na stránce Import. Před uložením uvidíte náhled.",
+                "Nemáte soubor po ruce? Nejdřív se můžete rozhlédnout na ukázkových datech.",
+            ),
+            button="Importovat transakce",
+            note="Tento e-mail dostáváte jen proto, že jste si tipy od Portfylu vyžádali.",
+            link="Odhlásit odběr těchto e-mailů",
+            footer_reason="lifecycle",
+        ),
+        EmailKind.TRIAL_ENDING: EmailContent(
+            subject="Zkušební doba Portfyl Pro končí {date}",
+            preheader="Vyberte si tarif, ať si funkce Pro ponecháte.",
+            heading="Zkušební doba Pro brzy končí",
+            paragraphs=(
+                "Vaše bezplatná zkušební doba Pro končí **{date}**. Poté váš pracovní prostor přejde "
+                "na tarif Free. Nic se nemaže.",
+                "Chcete-li si funkce Pro ponechat, vyberte si do té doby tarif. Zkušební doba nevyžaduje "
+                "kartu, takže pokud neuděláte nic, nic se vám nestrhne.",
+            ),
+            button="Zobrazit tarify",
+            note="Tento e-mail dostáváte jen proto, že jste si upozornění od Portfylu vyžádali.",
+            link="Odhlásit odběr těchto e-mailů",
+            footer_reason="lifecycle",
+        ),
     },
     footer_reasons={
         "account": "Tento e-mail jste dostali, protože se týká vašeho účtu Portfyl.",
         "address": "Tento e-mail jste dostali, protože někdo zadal tuto adresu v Portfylu.",
+        "lifecycle": "Tipy a upozornění od Portfylu (Jakub Zoubek, Brusinková 1983, 252 28 Černošice, "
+        "Česká republika) jste si vyžádali. Kdykoli je můžete zastavit odkazem pro odhlášení výše.",
     },
     footer_help="Potřebujete pomoc? support@portfyl.com",
     unknown_device="Neznámé zařízení",

@@ -49,6 +49,11 @@ PUBLIC_API_ROUTES: dict[str, str] = {
         f"GET /api/admin/{page}": "require_admin resolves the session itself; 404 to everyone but the allowlist"
         for page in ("overview", "users", "health", "first-value")
     },
+    # One-click unsubscribe from the lifecycle e-mails (cloud only): a mail client
+    # calls it without a session. The HMAC token in the link names one user and is
+    # the only credential; every outcome answers the same; the global per-IP limit applies.
+    "GET /api/email/unsubscribe": "confirmation page only, changes nothing; token is signed (lifecycle_emails)",
+    "POST /api/email/unsubscribe": "signed per-user token is the credential (RFC 8058 one-click); uniform answer",
     # Stripe calls this without a session; mounted in the cloud edition only.
     "POST /api/billing/webhook": "Stripe signature verified in the handler (verify_webhook); 503 while billing is off",
 }

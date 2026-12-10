@@ -216,6 +216,11 @@ if PORTFYL_EDITION is Edition.CLOUD:
     from routers import referrals as referrals_router
 
     app.include_router(referrals_router.router, prefix="/api", dependencies=_CSRF_DEPENDENCIES)
+    # One-click unsubscribe from the lifecycle e-mails: public, authorised by
+    # the signed token in the link, so no session and no CSRF dependency.
+    from routers import email_unsubscribe
+
+    app.include_router(email_unsubscribe.router, prefix="/api")
     if not app.state.billing_config.enabled:
         # No-payment plan switching for the private test. Never mounted once
         # real payments are on (entitlements also ignores it then).
@@ -305,6 +310,10 @@ if PORTFYL_EDITION is Edition.CLOUD:
 
     if consistency_check_enabled():
         _JOB_MAX_AGES["consistency_check"] = timedelta(hours=26)
+    from lifecycle_emails import lifecycle_emails_enabled
+
+    if lifecycle_emails_enabled():
+        _JOB_MAX_AGES["lifecycle_emails"] = timedelta(hours=26)
 
 # The admin panel reuses the same freshness limits as /health.
 app.state.job_max_ages = _JOB_MAX_AGES

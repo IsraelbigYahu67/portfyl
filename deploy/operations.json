@@ -7,7 +7,8 @@
     {"name": "rate_limit_cleanup", "schedule": "0 * * * *"},
     {"name": "account_deletion_cleanup", "schedule": "17 3 * * *"},
     {"name": "billing_reconcile", "schedule": "43 4 * * *"},
-    {"name": "consistency_check", "schedule": "37 5 * * *"}
+    {"name": "consistency_check", "schedule": "37 5 * * *"},
+    {"name": "lifecycle_emails", "schedule": "11 8 * * *"}
   ],
   "timeZone": "Etc/UTC",
   "attemptDeadline": "300s",

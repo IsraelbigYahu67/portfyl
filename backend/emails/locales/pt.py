@@ -212,10 +212,58 @@ LOCALE = Locale(
             note="Dúvidas? Escreva para support@portfyl.com.",
             footer_reason="account",
         ),
+        EmailKind.WELCOME_TIPS: EmailContent(
+            subject="Três dicas para começar com o Portfyl",
+            preheader="Importação, alocação e dividendos em poucos minutos.",
+            heading="Bem-vindo ao Portfyl",
+            paragraphs=("Obrigado por se registar. Três pequenas dicas para tirar o máximo partido do Portfyl:",),
+            bullets=(
+                "**Importe o seu histórico.** Carregue uma exportação da sua corretora na página Importar. "
+                "Vê uma pré-visualização antes de qualquer coisa ser guardada.",
+                "**Verifique a sua alocação.** A página Alocação mostra como está dividida a sua carteira.",
+                "**Acompanhe os seus dividendos.** A página Dividendos lista os que recebeu e os que estão por vir.",
+            ),
+            button="Abrir o Portfyl",
+            note="Recebe este e-mail apenas porque escolheu receber dicas do Portfyl.",
+            link="Cancelar a subscrição destes e-mails",
+            footer_reason="lifecycle",
+        ),
+        EmailKind.IMPORT_NUDGE: EmailContent(
+            subject="A sua carteira Portfyl continua vazia",
+            preheader="Importar demora cerca de um minuto.",
+            heading="Pronto para ver a sua carteira?",
+            paragraphs=(
+                "Registou-se há alguns dias, mas o seu espaço de trabalho ainda não tem transações. "
+                "Importar demora cerca de um minuto: descarregue o seu histórico da sua corretora e "
+                "carregue-o na página Importar. Vê uma pré-visualização antes de qualquer coisa ser guardada.",
+                "Não tem um ficheiro à mão? Pode primeiro explorar com dados de demonstração.",
+            ),
+            button="Importar as minhas transações",
+            note="Recebe este e-mail apenas porque escolheu receber dicas do Portfyl.",
+            link="Cancelar a subscrição destes e-mails",
+            footer_reason="lifecycle",
+        ),
+        EmailKind.TRIAL_ENDING: EmailContent(
+            subject="O seu período de teste do Portfyl Pro termina em {date}",
+            preheader="Escolha um plano para manter as funcionalidades Pro.",
+            heading="O seu teste Pro está quase a terminar",
+            paragraphs=(
+                "O seu teste gratuito do Pro termina em **{date}**. Depois disso, o seu espaço de "
+                "trabalho passa para o plano Free. Nada é eliminado.",
+                "Para manter as funcionalidades Pro, escolha um plano antes dessa data. O teste não "
+                "exige cartão, por isso não lhe será cobrado nada se não fizer nada.",
+            ),
+            button="Ver os planos",
+            note="Recebe este e-mail apenas porque escolheu receber lembretes do Portfyl.",
+            link="Cancelar a subscrição destes e-mails",
+            footer_reason="lifecycle",
+        ),
     },
     footer_reasons={
         "account": "Recebeu este e-mail porque diz respeito à sua conta Portfyl.",
         "address": "Recebeu este e-mail porque alguém introduziu este endereço no Portfyl.",
+        "lifecycle": "Escolheu receber dicas e lembretes do Portfyl (Jakub Zoubek, Brusinková 1983, "
+        "252 28 Černošice, República Checa). Pode deixar de os receber a qualquer momento através da ligação de cancelamento acima.",
     },
     footer_help="Precisa de ajuda? support@portfyl.com",
     unknown_device="Dispositivo desconhecido",
