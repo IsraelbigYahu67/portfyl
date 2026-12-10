@@ -468,3 +468,23 @@ def test_a_missing_asset_is_a_plain_404_that_is_never_cached_as_immutable(assets
 def test_the_app_shell_and_other_files_still_revalidate(assets_client):
     for path in ("/", "/settings", "/logo.png"):
         assert assets_client.get(path).headers["cache-control"] == "no-cache", path
+
+
+def test_an_unknown_path_is_a_404_for_head_too_and_never_immutable(dist):
+    (pathlib.Path(dist) / "app-routes.json").write_text(json.dumps(["/", "/settings"]), encoding="utf-8")
+    assets = pathlib.Path(dist) / "assets"
+    assets.mkdir()
+    app = FastAPI()
+    app.mount("/assets", spa_serving.ImmutableStaticFiles(directory=str(assets)), name="assets")
+
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
+    def fallback(full_path: str, request: Request):
+        return _spa_file_response(full_path, dist, host=PUBLIC)
+
+    client = TestClient(app)
+    for method in ("get", "head"):
+        missing = getattr(client, method)("/wp-login.php")
+        assert missing.status_code == 404, method
+        assert missing.headers["cache-control"] == "no-cache", method
+        assert missing.headers["x-robots-tag"] == spa_serving.NOINDEX, method
+        assert getattr(client, method)("/settings").status_code == 200, method
