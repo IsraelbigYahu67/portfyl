@@ -12,8 +12,9 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/Help.jsx` (69 lines)
+**Source:** `frontend/src/pages/Help.jsx` (72 lines)
 
 ## Imports
+- [[components.FeedbackForm]]
 - [[i18n (folder)]]
 - [[lib.support]]

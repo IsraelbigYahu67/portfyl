@@ -25,4 +25,6 @@ Add the W10 tables: e-mail preferences, in-app feedback, lifecycle e-mail log.
 - [[lifecycle_email_log (table)]]
 
 ## Mentioned in docs
+- [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-feedback-roadmap]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-schema]]

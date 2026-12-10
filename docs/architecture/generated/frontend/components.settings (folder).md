@@ -12,13 +12,14 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/settings/` (1698 lines)
+**Source:** `frontend/src/components/settings/` (1849 lines)
 
 ## Files
 - `frontend/src/components/settings/AccountCredentialsCard.jsx`
 - `frontend/src/components/settings/BottomNavSetting.jsx`
 - `frontend/src/components/settings/brokerCredentialForms.jsx`: Credential fields for the three API brokers. Settings → Connections and the onboarding connect step both render these, so the markup lives here once.
 - `frontend/src/components/settings/BrokerKeyGuides.jsx`: "How to get the key" guides shown next to the broker credential forms, in Settings → Connections and in the onboarding connect step. Pure view code: it must stay importable by the onboarding view (no `api`, no `App`).
+- `frontend/src/components/settings/EmailNotificationsCard.jsx`
 - `frontend/src/components/settings/EtoroConnectionCard.jsx`
 - `frontend/src/components/settings/IBKRConnectionCard.jsx`
 - `frontend/src/components/settings/PortfolioDataManagement.jsx`
@@ -57,8 +58,10 @@ generated: true
 - [[routers.ibkr]]
 - [[routers.portfolio]]
 - [[routers.referrals]]
+- [[routers.settings]]
 
 ## Mentioned in docs
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-email-preferences]]

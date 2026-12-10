@@ -41,6 +41,8 @@ Some work has to happen without a user clicking: checking price alerts, syncing 
 ## Data
 - [[job_runs (table)]], [[notification_outbox (table)]], [[broker_sync_runs (table)]], [[rate_limit_buckets (table)]]
 
+**`lifecycle_emails` job (W10):** `POST /internal/jobs/lifecycle_emails`, daily; a no-op returning 0 events while `PORTFYL_LIFECYCLE_EMAILS_ENABLED` is not 1. The `/health` heartbeat is expected only when the flag is on.
+
 ## Related hubs
 - [[Deploy and operations]]
 - [[Tenancy and RLS]]

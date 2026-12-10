@@ -14,7 +14,7 @@ generated: true
 E-mail copy model: kinds, content shape, languages, English source copy.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/catalog.py` (423 lines)
+**Source:** `backend/emails/catalog.py` (477 lines)
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
@@ -28,4 +28,5 @@ E-mail copy model: kinds, content shape, languages, English source copy.
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-lifecycle-emails]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

@@ -25,7 +25,7 @@ phases:
   - name: "W9 SEO a okraj sítě (C + K)"
     status: in-progress
   - name: "W10 Růst a interní nástroje (K + Z)"
-    status: todo
+    status: in-progress
 needs_user:
   - "W3 hotovo v kódu (55, 63/64, 66, 71, 75, 76; deploy/cloudrun.md doplněno): zbývá C-část (38-40, 45, 48, 51, 54, 68/69, 74), jmenovat zástup pro pohotovost a schválit doby reakce z docs/operations/incident-postmortem-template.md, projít čísla UNVERIFIED v docs/operations/free-tier-limits.md. Ověřit, že existuje Cloud Scheduler job portfyl-billing-reconcile (jinak /health hlásí billing_reconcile jako chybějící)."
   - "W7 a W8 sloučeno v kódu, zbývá: ručně ověřit na testovacím Firebase účtu změnu hesla a e-mailu (odkaz verifyAndChangeEmail), Firebase nastavení 16/19, MFA 17/156 vyžaduje Identity Platform; W8: 139 O nás (potřebuje ověřenou identitu provozovatele) a 117 EAA audit; zásady a souhlas doplnit o měření výkonu (web-vitals); ručně 375 px v přihlášené aplikaci."
@@ -34,6 +34,7 @@ needs_user:
   - "W5: oslovit právníka a rozhodnout Z-body (např. „jen EU“, co s USA)."
   - "W6 (Stripe test režim, CHECK.md 8.1–8.7 a 3.x): dunning a SCA (127, 128), pozastavení a refund (133), důvod zrušení (190), refund při odstoupení proti Stripe (111, 130), banner a ceník okem na 375 px a desktopu; překlad tlačítka objednávky v de/es/fr/it/nl/pl/pt zkontroluje rodilý mluvčí. Výsledky zapsat do tabulky v deploy/cloudrun.md."
   - "W9 (Cloudflare, CHECK.md 9.3–9.9): Always Use HTTPS, přesměrování www na apex, po nasazení ověřit 404 a immutable cache, veřejné /pricing bez Access až se ceník zveřejní (177)."
+  - "W10 (CHECK.md oddíl 10): spustit migraci 0036 na Neonu před nasazením (10.1), nastavit PORTFYL_ADMIN_USER_IDS (10.3), schválit slib doby odpovědi, znění changelogu a roadmapy, rozhodnout opt-in u lifecycle e-mailů s právníkem a nechat překlady projít rodilými mluvčími, založit Cloud Scheduler job a zkušební běh na stagingu (10.9–10.11), doplnit zásady o zpětné vazbě a provozním přístupu administrátora. 178/179 (analytika po právní revizi) a 181 (DMARC z p=none na quarantine, vypnout přepis odkazů v Brevo) zatím čekají na tebe."
   - "Z-rozhodnutí z opravených faktů auditu: má být přepínač tarifů /api/test-plans dostupný všem uživatelům bety, dokud jsou platby vypnuté?"
 ---
 # Portfyl: plán oprav mezer z auditu (roadmapa)
@@ -141,7 +142,7 @@ Zranitelnosti v Pythonu hlídá týdenní pip-audit.
 
 **Stav W4 k 2026-12-08** (větve `feat/w4-money`, `feat/w4-checks`, `feat/w4-import`, sloučené):
 - **82** vlna 1 hotova (migrace `0035_money_numeric_shadow`, dvojí zápis, backfill a `check`:
-  `docs/operations/money-numeric-migration.md`); vlny 2 a 3 jen popsané (další migrace 0036, 0037).
+  `docs/operations/money-numeric-migration.md`); vlny 2 a 3 jen popsané (další migrace 0037, 0038; 0036 převzalo W10).
 - **83** hotovo pro `fx.py`, `cash_ledger`, `analytics._to_czk`, `routers/cash|ibkr|portfolios`,
   `allocation_targets`, `t212_sync`. Dokončeno 2026-12-09 (merge f83db87): peněžní zaokrouhlení
   v `routers/portfolio.py`, `routers/analytics.py`, `routers/market.py` a `jobs.py` jde přes
@@ -215,7 +216,7 @@ doporučený plán a limity, 190 důvod zrušení (kód v auditu, volný text je
 500 znaků), 191 banner `past_due`. Zbývá jen běh ve Stripe test režimu a ruční kontrola
 (128, 130 a ověření ostatních): CHECK.md 8.1–8.7. Plány:
 [[2026-12-10-portfyl-w6-billing-backend]], [[2026-12-10-portfyl-w6-billing-frontend]].
-Migrace žádná, `EXPECTED_ALEMBIC_HEAD` zůstává `0035_money_numeric_shadow` (další vlny W4 jsou 0036, 0037).
+Migrace žádná, `EXPECTED_ALEMBIC_HEAD` zůstává `0035_money_numeric_shadow` (další vlny W4 jsou 0037, 0038; 0036 převzalo W10).
 
 Brána před `PORTFYL_BILLING_ENABLED=1`: W6 hotové, 122 vyřešené, 87/88
 zrevidované, 89/118 vyplněné, 92 (Brevo DPA) podepsané, W1 nasazené,
@@ -263,6 +264,26 @@ upozornění), 183 (changelog), 184 (kontakt a doba odpovědi v aplikaci),
 185 (feedback a veřejná roadmapa), 192 (lifecycle e-maily: uvítání,
 nedokončený import, konec triálu), 195 (admin panel jen pro čtení:
 uživatelé, tarify, joby; s auditem každého pohledu).
+
+**Stav W10 k 2026-12-10:** kód hotový pro 160, 182, 183, 184, 185, 192 a 195; zbývá jen
+ruční ověření a rozhodnutí (CHECK.md oddíl 10). 178/179 a 181 zatím nezačaté (čekají na tebe).
+- **160, 195** admin panel jen pro čtení, jen cloud (`/admin`, `PORTFYL_ADMIN_USER_IDS`,
+  každý pohled auditovaný, bez nové role či migrace), součástí čas do první hodnoty
+  (median a p90 z vlastních dat). Po bezpečnostním review opraven (cache 60 s, rate limit,
+  `statement_timeout`, shodné 404/405 jako neznámá cesta, čerstvá session do 12 h).
+  Plán: [[2026-12-10-portfyl-w10-admin-panel]].
+- **183, 184** stránky `/whats-new` a `/help`: [[2026-12-10-portfyl-w10-changelog-contact]].
+- **182** předvolby e-mailových upozornění v Nastavení (výchozí vše vypnuto, opt-in):
+  [[2026-12-10-portfyl-w10-email-preferences]].
+- **185** formulář zpětné vazby (`POST /api/feedback`, jen zápis) a roadmapa na Co je nového:
+  [[2026-12-10-portfyl-w10-feedback-roadmap]].
+- **192** lifecycle e-maily (`welcome_tips`, `import_nudge`, `trial_ending`), vypnuté příznakem
+  `PORTFYL_LIFECYCLE_EMAILS_ENABLED`, odhlášení jedním kliknutím:
+  [[2026-12-10-portfyl-w10-lifecycle-emails]].
+- **Schéma:** migrace `0036_w10_notifications_feedback` (3 tabulky), [[2026-12-10-portfyl-w10-schema]].
+  `EXPECTED_ALEMBIC_HEAD` je nyní 0036; vlny 2 a 3 přechodu na Numeric (W4, dosud nezačaté) se
+  přečíslují na 0037 a 0038 s `down_revision` na tuto revizi.
+- Export dat (čl. 15/20) obsahuje nové tabulky, `EXPORT_SCHEMA_VERSION` = 11.
 
 ## Vlny a souběh
 

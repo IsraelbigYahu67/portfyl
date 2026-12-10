@@ -12,8 +12,8 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Edition boundary]]
-**Source:** `frontend/src/editions/local.jsx` (55 lines)
-**Exports:** `EDITION_ROUTES`, `EDITION_NAVIGATION`, `fetchEditionDashboardSignals`, `fetchEditionPlanCapabilities`, `EDITION_HELP_LINKS`, `EDITION_REFERRALS`, `fetchEditionOnboardingPlan`, `EditionShell`
+**Source:** `frontend/src/editions/local.jsx` (58 lines)
+**Exports:** `EDITION_ROUTES`, `EDITION_NAVIGATION`, `fetchEditionDashboardSignals`, `EDITION_ADMIN`, `fetchEditionPlanCapabilities`, `EDITION_HELP_LINKS`, `EDITION_REFERRALS`, `fetchEditionOnboardingPlan`, `EditionShell`
 
 ## Imports
 - [[editions.localApi]]

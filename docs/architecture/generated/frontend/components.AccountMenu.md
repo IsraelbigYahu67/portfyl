@@ -12,8 +12,9 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/AccountMenu.jsx` (130 lines)
+**Source:** `frontend/src/components/AccountMenu.jsx` (147 lines)
 
 ## Imports
 - [[auth.AuthProvider]]
+- [[editions.cloud]]
 - [[i18n (folder)]]

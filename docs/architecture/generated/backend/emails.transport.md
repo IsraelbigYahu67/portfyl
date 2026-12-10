@@ -14,7 +14,7 @@ generated: true
 E-mail transports: Brevo over HTTP (with a health flag) and a console stand-in.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/transport.py` (264 lines)
+**Source:** `backend/emails/transport.py` (281 lines)
 
 ## Imports
 - [[edition]]
@@ -26,4 +26,5 @@ E-mail transports: Brevo over HTTP (with a health flag) and a console stand-in.
 - [[compliance/data-processing-inventory]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/free-tier-limits]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-lifecycle-emails]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

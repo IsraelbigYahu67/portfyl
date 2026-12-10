@@ -14,7 +14,7 @@ generated: true
 Versioned, allow-listed workspace data portability export.
 
 **Hub:** [[Account deletion and data lifecycle]]
-**Source:** `backend/workspace_export.py` (635 lines)
+**Source:** `backend/workspace_export.py` (683 lines)
 
 ## Imports
 - [[models]]
@@ -35,6 +35,9 @@ Versioned, allow-listed workspace data portability export.
 - [[cash_interest_rates (table)]]
 - [[discord_webhooks (table)]]
 - [[dividend_notifications (table)]]
+- [[email_preferences (table)]]
+- [[feedback_messages (table)]]
+- [[lifecycle_email_log (table)]]
 - [[options_trades (table)]]
 - [[polymarket_positions (table)]]
 - [[portfolios (table)]]
@@ -61,4 +64,6 @@ Versioned, allow-listed workspace data portability export.
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-email-preferences]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-feedback-roadmap]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-schema]]

@@ -14,7 +14,7 @@ generated: true
 Best-effort account notices (wave 2): render one e-mail and hand it to Brevo.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/notify.py` (138 lines)
+**Source:** `backend/emails/notify.py` (143 lines)
 
 ## Imports
 - [[edition]]
@@ -28,3 +28,4 @@ Best-effort account notices (wave 2): render one e-mail and hand it to Brevo.
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-lifecycle-emails]]

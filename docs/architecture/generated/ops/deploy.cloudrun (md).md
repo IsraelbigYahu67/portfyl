@@ -14,7 +14,7 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/cloudrun.md` (1757 lines)
+**Source:** `deploy/cloudrun.md` (1796 lines)
 
 ## Headings
 - Cloud Run deploy — Neon PostgreSQL + Firebase identity, multi-instance
@@ -30,6 +30,7 @@ Markdown outside the vault; its top headings are listed below.
 - 9. Cloud Scheduler jobs (background work)
 - Routine redeploy (current production layout)
 - Stripe Managed Payments (paid plans)
+- Operator panel (read-only admin, cloud only)
 - Free trial (10 days of Pro, no card)
 - Referral program switches
 - Sign-up bot check (Cloudflare Turnstile)
@@ -68,6 +69,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[emails.catalog]]
 - [[error_monitoring]]
 - [[importers.openfigi]]
+- [[lifecycle_emails]]
 - [[main]]
 - [[migrations.sqlite_to_postgres]]
 - [[pages.AuthAction]]

@@ -1352,6 +1352,24 @@ secret) are run by the owner once and the result is written here.
 | Cancellation reason (item 190) | Cancel from the pricing page with a reason: the subscription shows `cancel_at_period_end` and the reason appears under Stripe's cancellation details and as `billing.cancellation.requested` (code only) in `audit_logs`. | not run |
 | Dunning e-mail language | `billing_customers.notice_email` / `notice_lang` are set at checkout, cancel and withdraw. A customer whose checkout predates migration `0032_billing_notice_state` has no address, so no `payment_failed` e-mail goes out until they next use a billing action (Stripe's own e-mails still do). | n/a |
 
+## Operator panel (read-only admin, cloud only)
+
+`/admin` and `/api/admin/{overview,users,health,first-value}` exist only in the
+cloud edition and answer 404 to everybody until the allowlist is set.
+
+- `PORTFYL_ADMIN_USER_IDS` (runtime env, not a secret): comma-separated `users.id`
+  UUIDs of the operators. Unset or empty = nobody gets in. E-mail addresses in the
+  list are ignored on purpose (ids only). The user must have a verified e-mail, must
+  not be disabled, and the session must be younger than 12 hours.
+- Find your id: `SELECT id, email_verified_at FROM users WHERE email = '<e-mail>';`
+  in the Neon SQL editor, then redeploy with the variable set.
+- Every view is audited (`admin.view.<page>`, metadata only `page` and `page_size`).
+  Limits: 30 requests per minute per admin, a 60 second cache of the cross-workspace
+  walk, at most 2000 workspaces per walk (`truncated` flag), `statement_timeout` 15 s.
+- No migration, role or SECURITY DEFINER function: the panel reads tenants with the same
+  job-context mechanism as the Cloud Scheduler jobs (read-only, transaction-local).
+- Roadmap W10 item 195; manual checks are in `CHECK.md` 10.3 to 10.5.
+
 ## Free trial (10 days of Pro, no card)
 
 Every new cloud workspace created by registration gets `PORTFYL_TRIAL_DAYS`

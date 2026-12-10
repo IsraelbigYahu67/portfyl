@@ -173,7 +173,7 @@ rollback to the previous release is still safe.
 
 Three separate releases, in this order; never combine them.
 
-1. **Relax** (expand, migration `0036`): `DROP NOT NULL` on the Float columns
+1. **Relax** (expand, migration `0037`; 0036 is taken by W10): `DROP NOT NULL` on the Float columns
    that have it (`transactions.shares/price`, `options_trades.strike/open_price`,
    `broker_positions.quantity/avg_price`, `polymarket_positions.size/avg_price`,
    `broker_corporate_action_applications.*`). Add
@@ -187,7 +187,7 @@ Three separate releases, in this order; never combine them.
    Gate: `check` clean before; after at least one release cycle, no reader of
    the Float columns (grep plus a `pg_stat_statements` look).
 3. **Contract** (destructive, explicit owner approval, take a Neon branch /
-   PITR point first): migration `0037` drops the Float columns. It is the only
+   PITR point first): migration `0038` drops the Float columns. It is the only
    step that cannot be undone by a rollback; do it only after step 2 has run in
    production with no incident. Renaming `<column>_num` back to the original
    name is optional and not recommended (a rename breaks any instance still

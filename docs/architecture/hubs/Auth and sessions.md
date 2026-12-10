@@ -46,6 +46,8 @@ Portfyl does not keep passwords. Firebase Authentication proves who a person is 
 - [[users (table)]], [[auth_sessions (table)]], [[beta_invites (table)]]
 - [[0013_private_beta_invites]], [[0028_password_changed_seen]], [[0031_session_country]]
 
+**Operator panel:** `/api/admin/*` and `/admin` are cloud-only, gated by `PORTFYL_ADMIN_USER_IDS` (ids, not e-mails), answer 404 to everybody else, need a session younger than 12 h, and audit every view (`admin.view.*`). `is_admin` in `/api/auth/me` only shows the menu link; the server re-checks. See `backend/admin_access.py` and `deploy/cloudrun.md` (Operator panel).
+
 ## Related hubs
 - [[Tenancy and RLS]]
 - [[Emails]]

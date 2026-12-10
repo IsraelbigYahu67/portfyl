@@ -1,4 +1,4 @@
-"""Account export v10: account, billing and sessions blocks, plus the CSV archive."""
+"""Account export v11: account, billing and sessions blocks, plus the CSV archive."""
 
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ from workspace_export_csv import build_csv_archive
 EXPORTED_AT = datetime(2026, 12, 6, 9, 0, tzinfo=timezone.utc)
 
 
-def test_schema_version_is_ten():
-    assert EXPORT_SCHEMA_VERSION == 10
+def test_schema_version_is_eleven():
+    assert EXPORT_SCHEMA_VERSION == 11
 
 
 def test_export_has_the_account_block(db_session, request_context):

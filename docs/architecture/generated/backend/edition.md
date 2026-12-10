@@ -14,7 +14,7 @@ generated: true
 Edition and capability classification for the shared Portfyl codebase.
 
 **Hub:** [[Edition boundary]]
-**Source:** `backend/edition.py` (102 lines)
+**Source:** `backend/edition.py` (119 lines)
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
@@ -29,4 +29,5 @@ Edition and capability classification for the shared Portfyl codebase.
 - [[seo/content-drafts/porovnani-portfyl-vs-snowball-analytics]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-admin-panel]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]

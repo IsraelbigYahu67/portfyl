@@ -35,6 +35,8 @@ Portfyl sends its own transactional e-mails through Brevo: the verification e-ma
 - [[pages.AuthAction]]: page that completes verify and reset links
 - [[pages.VerifyEmail]], [[pages.ForgotPassword]]: pages that request e-mails
 
+**Lifecycle e-mails (W10 192):** `backend/lifecycle_emails.py` sends `welcome_tips`, `import_nudge` and `trial_ending` only to users with `email_preferences.lifecycle_emails = true`; off by default (`PORTFYL_LIFECYCLE_EMAILS_ENABLED`), capped per run, idempotent through `lifecycle_email_log`. Every mail carries a one-click unsubscribe link (`/api/email/unsubscribe`, signed token) and `List-Unsubscribe` headers.
+
 ## Related hubs
 - [[Auth and sessions]]
 - [[Account deletion and data lifecycle]]

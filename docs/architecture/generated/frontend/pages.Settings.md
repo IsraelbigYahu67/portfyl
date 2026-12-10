@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/Settings.jsx` (451 lines)
+**Source:** `frontend/src/pages/Settings.jsx` (453 lines)
 **Exports:** `HistoryBackfillStatus`, `DataSettings`
 
 ## Imports
@@ -47,6 +47,7 @@ generated: true
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-11-06-portfyl-app-languages]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-email-preferences]]
 - [[superpowers/specs/2026-07-13-broker-sync-schedule-design]]
 - [[superpowers/specs/2026-07-30-neumorphism-theme-style-design]]
 - [[superpowers/specs/2026-11-14-onboarding-broker-connect-design]]

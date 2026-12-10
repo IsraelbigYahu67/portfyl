@@ -14,7 +14,7 @@ generated: true
 Cloud Scheduler-triggered job endpoints -- the cloud edition's replacement for the in-process asyncio pollers main.py runs in the local edition.
 
 **Hub:** [[Jobs and Cloud Scheduler]]
-**Source:** `backend/routers/internal_jobs.py` (306 lines)
+**Source:** `backend/routers/internal_jobs.py` (316 lines)
 **API prefix:** `/api/internal/jobs`
 
 ## Endpoints
@@ -25,6 +25,7 @@ Cloud Scheduler-triggered job endpoints -- the cloud edition's replacement for t
 - `POST /api/internal/jobs/broker_backfill`
 - `POST /api/internal/jobs/consistency_check`
 - `POST /api/internal/jobs/dividends`
+- `POST /api/internal/jobs/lifecycle_emails`
 - `POST /api/internal/jobs/rate_limit_cleanup`
 
 ## Imports
@@ -32,6 +33,7 @@ Cloud Scheduler-triggered job endpoints -- the cloud edition's replacement for t
 - [[consistency_check]]
 - [[database]]
 - [[jobs]]
+- [[lifecycle_emails]]
 - [[logging_setup]]
 - [[private_loop]]
 
@@ -41,6 +43,7 @@ Cloud Scheduler-triggered job endpoints -- the cloud edition's replacement for t
 - [[superpowers/plans/2026-09-20-t212-snapshot-first-sync]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
 - [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-lifecycle-emails]]
 - [[superpowers/specs/2026-09-05-portfyl-rate-limiting-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/routers/auth.py` (784 lines)
+**Source:** `backend/routers/auth.py` (788 lines)
 **API prefix:** `/api/auth`
 
 ## Endpoints
@@ -26,6 +26,7 @@ generated: true
 - `POST /api/auth/signup-acceptance`
 
 ## Imports
+- [[admin_access]]
 - [[audit]]
 - [[auth]]
 - [[beta_access]]

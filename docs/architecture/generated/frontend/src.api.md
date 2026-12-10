@@ -14,8 +14,8 @@ generated: true
 Axios client: injects `portfolio_id`, `X-Workspace-ID` and `X-CSRF-Token` (see PORTFOLIO_AGNOSTIC_PREFIXES); almost every backend call goes through here.
 
 **Hub:** [[Frontend structure]] · [[Backend]]
-**Source:** `frontend/src/api.js` (591 lines)
-**API helpers:** 134 exported, 110 mapped to a router
+**Source:** `frontend/src/api.js` (598 lines)
+**API helpers:** 137 exported, 113 mapped to a router
 
 ## Imports
 - [[lib.postLoginRedirect]]
@@ -36,6 +36,7 @@ Axios client: injects `portfolio_id`, `X-Workspace-ID` and `X-CSRF-Token` (see P
 - [[routers.cash]]
 - [[routers.discord]]
 - [[routers.etoro]]
+- [[routers.feedback]]
 - [[routers.ibkr]]
 - [[routers.market]]
 - [[routers.notes]]
@@ -73,6 +74,8 @@ Axios client: injects `portfolio_id`, `X-Workspace-ID` and `X-CSRF-Token` (see P
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-email-preferences]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-feedback-roadmap]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-13-broker-sync-schedule-design]]
 - [[superpowers/specs/2026-07-18-portfyl-mobile-design]]

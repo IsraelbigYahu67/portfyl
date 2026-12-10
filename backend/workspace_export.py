@@ -23,6 +23,9 @@ from models import (
     CashInterestRate,
     DiscordWebhook,
     DividendNotification,
+    EmailPreference,
+    FeedbackMessage,
+    LifecycleEmailLog,
     OptionsTrade,
     Portfolio,
     PolymarketPosition,
@@ -41,7 +44,8 @@ from tenancy import RequestContext
 
 
 # 10: account, billing and sessions blocks (audit 96/186).
-EXPORT_SCHEMA_VERSION = 10
+# 11: feedback_messages, email_preferences and lifecycle_emails_sent (W10).
+EXPORT_SCHEMA_VERSION = 11
 
 _WORKSPACE_PREFERENCE_KEYS = (
     "broker_sync_daily_time",
@@ -251,6 +255,21 @@ def build_workspace_export(
         select(AuthSession)
         .where(AuthSession.user_id == context.user.id)
         .order_by(AuthSession.created_at, AuthSession.id)
+    ).all()
+    feedback_messages = db.scalars(
+        select(FeedbackMessage)
+        .where(FeedbackMessage.workspace_id == workspace_id)
+        .order_by(FeedbackMessage.created_at, FeedbackMessage.id)
+    ).all()
+    # User-scoped tables have no row-level security: the user id filter is the
+    # only guard, so it must stay on every query.
+    email_preference = db.scalar(
+        select(EmailPreference).where(EmailPreference.user_id == context.user.id)
+    )
+    lifecycle_emails_sent = db.scalars(
+        select(LifecycleEmailLog)
+        .where(LifecycleEmailLog.user_id == context.user.id)
+        .order_by(LifecycleEmailLog.sent_at, LifecycleEmailLog.id)
     ).all()
     workspace_preferences = db.scalars(
         select(WorkspaceSetting)
@@ -631,4 +650,33 @@ def build_workspace_export(
         "workspace_preferences": {
             preference.key: preference.value for preference in workspace_preferences
         },
+        # Free-text feedback this workspace sent through the in-app form
+        # (the status is the operator's triage state).
+        "feedback_messages": [
+            {
+                "id": str(message.public_id),
+                "category": message.category,
+                "message": message.message,
+                "page_path": message.page_path,
+                "status": message.status,
+                "created_at": _iso(message.created_at),
+            }
+            for message in feedback_messages
+        ],
+        # Optional e-mail settings of the signed-in person (null = never saved,
+        # which means everything optional is off) and which optional e-mails
+        # were already sent to them.
+        "email_preferences": None if email_preference is None else {
+            "lifecycle_emails": email_preference.lifecycle_emails,
+            "product_updates": email_preference.product_updates,
+            "updated_at": _iso(email_preference.updated_at),
+        },
+        "lifecycle_emails_sent": [
+            {
+                "kind": entry.kind,
+                "period_key": entry.period_key,
+                "sent_at": _iso(entry.sent_at),
+            }
+            for entry in lifecycle_emails_sent
+        ],
     }

@@ -12,10 +12,14 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/WhatsNew.jsx` (57 lines)
+**Source:** `frontend/src/pages/WhatsNew.jsx` (61 lines)
 
 ## Imports
+- [[components.RoadmapSection]]
 - [[components.ui (folder)]]
 - [[i18n (folder)]]
 - [[lib.changelog]]
 - [[lib.format]]
+
+## Mentioned in docs
+- [[superpowers/plans/2026-12-10-portfyl-w10-feedback-roadmap]]

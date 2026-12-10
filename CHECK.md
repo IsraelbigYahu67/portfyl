@@ -677,3 +677,146 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Má vyjít:** žádný výskyt `"offers"`; Offer přidat až po zapnutí plateb a zveřejnění
   `/pricing`.
 - **Stav:**
+
+## 10. Růst a interní nástroje (W10, 2026-12-10)
+
+Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce na ni spoléhají.
+
+### [ ] 10.1 Migrace 0036 na Neonu
+- **Proč:** tabulky `email_preferences`, `feedback_messages`, `lifecycle_email_log` musí existovat dřív,
+  než se nasadí kód, který je používá. Aplikace při startu ověří `alembic_version` a při neshodě
+  se nespustí.
+- **Postup:** (1) `deploy/run-migrations.ps1` (migrační údaje, ne runtime); (2) v Neon SQL editoru
+  `SELECT version_num FROM alembic_version;`; (3) `SELECT relname, relrowsecurity, relforcerowsecurity
+  FROM pg_class WHERE relname IN ('email_preferences','feedback_messages','lifecycle_email_log');`
+- **Má vyjít:** `0036_w10_notifications_feedback`; `feedback_messages` má obě hodnoty `true`, zbylé dvě `false`.
+- **Stav:**
+
+### [ ] 10.2 PostgreSQL sada s novými testy RLS
+- **Proč:** izolaci tenantů, forced RLS a admin čtení přes workspaces lze ověřit jen na skutečném
+  PostgreSQL. Testy `test_admin_panel_rls.py` a `test_feedback_rls.py` psali agenti bez možnosti
+  je spustit; při integraci 2026-12-10 prošla celá sada (592 testů, 0 selhání), tady ji
+  zopakuj nad nasazenou verzí.
+- **Postup:** `docker compose -f deploy/docker-compose.postgres-test.yml up -d --wait`, pak
+  `cd backend && python -m pytest tests/postgres/ -v`.
+- **Má vyjít:** vše zelené, bez skipů. Případnou chybu v nově napsaných testech oprav v testu, ne v asercích o RLS.
+- **Stav:**
+
+### [ ] 10.3 Admin panel: nastavení a přístup (195)
+- **Proč:** panel je jen pro provozovatele; bez proměnné prostředí nikomu neodpoví. Překlep v ID by
+  zamkl provozovatele nebo dal přístup jinému.
+- **Postup:** (1) `SELECT id, email_verified_at FROM users WHERE email = '<tvůj e-mail>';`; (2) v Cloud Run
+  nastav `PORTFYL_ADMIN_USER_IDS` na toto UUID, nasaď revizi; (3) jako admin otevři menu účtu → Admin
+  (`/admin`); (4) jako běžný uživatel `/admin` a `/api/admin/overview`; (5) po nasazení
+  `curl -i -X POST https://portfyl.com/api/admin/overview` a `curl -i -X POST https://portfyl.com/api/nope`
+  (a totéž pro GET).
+- **Má vyjít:** admin vidí Overview, Time to first value, Health a Users s e-maily jako `a***@domena`
+  a bez dat portfolií, tokenů a IP; běžný uživatel nevidí položku Admin a API dá 404 (nikdy 403) shodné
+  s `/api/admin/nope`; nenastavená proměnná znamená 404 i pro admina; u (5) shodný status, `Allow` a tělo.
+- **Stav:**
+
+### [ ] 10.4 Admin panel: audit, čerstvá session, rate limit, rychlost
+- **Proč:** každé zobrazení musí být dohledatelné; limity chrání databázi před zahlcením.
+- **Postup:** (1) otevři panel a přepni stránku v Users; (2) `SELECT created_at, actor_user_id, action,
+  metadata FROM audit_logs WHERE action LIKE 'admin.view.%' ORDER BY created_at DESC LIMIT 20;`;
+  (3) jako běžný uživatel zkus `/api/admin/users` a dotaz zopakuj; (4) obnov stránku víc než 30× za
+  minutu; (5) session starší než 12 h (odhlásit a přihlásit, případně v DB posunout
+  `auth_sessions.created_at` o 13 h zpět); (6) změř dobu odpovědi overview při velkém počtu workspaců.
+- **Má vyjít:** po každém zobrazení řádek `admin.view.*` s tvým ID a metadaty nejvýše `page`, `page_size`;
+  pokus běžného uživatele řádek nevytvoří; nad 30 požadavků/min 429 s `Retry-After`; stará session dá
+  404 a po novém přihlášení panel funguje; první načtení pod 15 s, další do 60 s z cache.
+- **Stav:**
+
+### [ ] 10.5 Admin panel: lokální edice a zásady
+- **Proč:** panel je jen cloud; admin vidí pseudonymizované údaje uživatelů, což může vyžadovat zmínku
+  v zásadách.
+- **Postup:** (1) lokálně (`start.bat`) s nastaveným `PORTFYL_ADMIN_USER_IDS` otevři `/api/admin/overview`
+  a `/admin` a menu účtu; (2) s právníkem rozhodni, zda doplnit privacy text (maskovaný e-mail, datum
+  registrace, tarif, poslední aktivita, souhrnná čísla), zapiš do `docs/legal`.
+- **Má vyjít:** API 404, `/admin` nenalezeno, v menu není Admin, `openapi.json` nemá `/api/admin`;
+  rozhodnutí o textu je zapsané s datem.
+- **Stav:**
+
+### [ ] 10.6 What's new a Help & contact (183, 184)
+- **Proč:** uživatel má vědět, co je nového, a mít jasný kontakt a slíbenou dobu odpovědi (závazek vůči
+  zákazníkům, musí ho potvrdit majitel). Texty changelogu jsou veřejné tvrzení o produktu.
+- **Postup:** (1) v obou editionách otevři `/whats-new` a `/help`; (2) tečka „New“ zmizí po otevření,
+  `localStorage.removeItem("portfyl_changelog_seen")` ji vrátí; (3) mailto předvyplní předmět; (4) šířka
+  375 px a desktop, všech 9 jazyků, motiv Premium a jeden Classic; (5) majitel potvrdí slib „do 2
+  pracovních dnů“ (`SUPPORT_RESPONSE_BUSINESS_DAYS` v `frontend/src/lib/support.js`), že
+  `support@portfyl.com` někdo čte, a přečte 6 záznamů v `frontend/src/lib/changelog.js`.
+- **Má vyjít:** obě stránky bez chyb v konzoli, čistý layout, mailto funguje, majitel slib i znění schválil.
+- **Stav:**
+
+### [ ] 10.7 E-mailová upozornění v Nastavení (182)
+- **Proč:** volitelné e-maily smíme posílat jen na výslovný souhlas; uživatel ho musí kdykoli vypnout a
+  nesmí vypnout povinné zprávy (bezpečnost, platby, účet). Tabulka nemá RLS, izolace stojí na filtru
+  `user_id` v kódu.
+- **Postup:** (1) Nastavení → Oznámení → „E-mail notifications“: čerstvý účet má oba přepínače vypnuté;
+  (2) zapni, obnov stránku (F5), stav zůstane; (3) zablokuj v DevTools požadavek `email-preferences` a
+  klikni, přepínač se vrátí a objeví se chyba; (4) 375 px, desktop, 9 jazyků; (5) SQL:
+  `SELECT ep.lifecycle_emails, ep.product_updates FROM email_preferences ep JOIN users u ON u.id = ep.user_id
+  WHERE u.email = '<e-mail>';` a audit `settings.email_preferences.updated`; (6) druhý uživatel vidí
+  vlastní nastavení, ne cizí.
+- **Má vyjít:** všechno podle popisu; audit má jen `true/false` a bez e-mailu, `workspace_id` je NULL.
+  Majitel rozhodne, zda zůstane opt-in a kde se souhlas nabízí (jen Nastavení, nebo i onboarding).
+- **Stav:**
+
+### [ ] 10.8 Zpětná vazba a roadmapa (185)
+- **Proč:** formulář ukládá volný text uživatele (osobní údaj); musí skončit ve správném workspace, v
+  auditu je jen kategorie, a roadmapa je veřejný příslib produktu.
+- **Postup:** (1) Nápověda → „Send feedback“, kategorie Bug, text `check-185 <script>alert(1)</script>`,
+  odeslat; (2) `SELECT category, message, page_path, status, workspace_id, user_id FROM feedback_messages
+  ORDER BY id DESC LIMIT 1;` a `SELECT action, target_id, metadata FROM audit_logs WHERE
+  action='feedback.created' ORDER BY id DESC LIMIT 1;`; (3) v cloudu odešli 5 zpráv a šestou; (4) 375 px a
+  desktop, Tab klávesnicí, čeština a jiný jazyk; (5) majitel přečte 7 položek v
+  `frontend/src/lib/roadmap.js` (anglicky i česky) a škrtne, co nechce slíbit; (6) doplnit zásady
+  ochrany osobních údajů o uchovávání zpětné vazby a rozhodnout, jak často se čte
+  (`SELECT created_at, category, page_path, message FROM feedback_messages WHERE status='new' ORDER BY created_at;`).
+- **Má vyjít:** potvrzení „Thank you!“, jeden řádek se `status = new` a správným workspace; zpráva jako
+  prostý text; audit `{"category": "bug"}` bez textu; šestá zpráva dá 429 a nevznikne řádek; roadmapa
+  schválená; zásady zmiňují zpětnou vazbu.
+- **Stav:**
+
+### [ ] 10.9 Lifecycle e-maily: právní základ, překlady, Scheduler (192)
+- **Proč:** zákon č. 480/2004 Sb. § 7 a ePrivacy vyžadují souhlas nebo jiný platný základ; texty
+  v 9 jazycích psal Claude a nerevidoval je rodilý mluvčí; bez Scheduler jobu se nic neodešle.
+- **Postup:** (1) předej právníkovi tři e-maily (`backend/emails/catalog.py`: WELCOME_TIPS, IMPORT_NUDGE,
+  TRIAL_ENDING) a plán `2026-12-10-portfyl-w10-lifecycle-emails.md`, ověř zásady; (2) rodilí mluvčí projdou
+  `backend/emails/locales/<jazyk>.py` a texty stránky odhlášení (`_TEXTS` v
+  `backend/routers/email_unsubscribe.py`); (3) vytvoř Cloud Scheduler job `portfyl-lifecycle-emails` podle
+  sekce „Lifecycle e-mails“ v `deploy/cloudrun.md` a spusť ho ručně.
+- **Má vyjít:** písemné potvrzení základu (opt-in stačí, nebo jiný základ); opravy překladů zapracované;
+  odpověď `{"job":"lifecycle_emails","events":0}` a v logu „skipped, PORTFYL_LIFECYCLE_EMAILS_ENABLED is
+  not 1“ (příznak je zatím vypnutý).
+- **Stav:**
+
+### [ ] 10.10 Lifecycle e-maily: zkušební běh a odhlášení z reálného klienta (192)
+- **Proč:** ověřit skutečné odeslání přes Brevo, odkaz pro odhlášení, hlavičky `List-Unsubscribe` a že
+  předčítání odkazu klientem nikoho neodhlásí. Teprve potom se příznak zapíná všem.
+- **Postup:** (1) na stagingu mít migraci 0036, `PORTFYL_BREVO_API_KEY`, `PORTFYL_EMAIL_APP_URL`,
+  `PORTFYL_ACCOUNT_FINGERPRINT_KEY`; (2) testovací účet s vlastní adresou, ověřený e-mail, v
+  `email_preferences` `lifecycle_emails = true`; (3) `users.created_at` posunout na před 36 hodinami;
+  (4) `PORTFYL_LIFECYCLE_EMAILS_ENABLED=1`, `PORTFYL_LIFECYCLE_EMAILS_MAX_PER_RUN=5`, spusť job dvakrát;
+  (5) v e-mailu klikni na „Unsubscribe“ (nejdřív jen stránka s tlačítkem, hodnota se nemění), pak na
+  tlačítko; (6) v Gmailu „Zobrazit originál“: hlavičky `List-Unsubscribe` a `List-Unsubscribe-Post`,
+  nativní „Odhlásit odběr“; (7) job znovu.
+- **Má vyjít:** přijde právě jeden e-mail `welcome_tips`, v `lifecycle_email_log` je jeden řádek, druhý
+  běh nepošle nic; po tlačítku je `lifecycle_emails = false`, audit `email.unsubscribed` a další e-mail
+  nepřijde; obě hlavičky jsou přítomné. Pokud je Brevo odmítne nebo přepíše, je to nový nález.
+- **Stav:**
+
+### [ ] 10.11 Zapnutí lifecycle e-mailů v produkci (192)
+- **Proč:** příznak je výchozí vypnutý, aby se nikomu neposlalo nic předčasně.
+- **Postup:** až po 10.9 a 10.10 nastav `PORTFYL_LIFECYCLE_EMAILS_ENABLED=1`, spusť job jednou ručně a
+  zkontroluj `/health`.
+- **Má vyjít:** `/health` ukazuje `lifecycle_emails` s čerstvým `last_success_at` (limit 26 h) a počet
+  odeslaných odpovídá stropu a okénkům.
+- **Stav:**
+
+### [ ] 10.12 Export dat obsahuje zpětnou vazbu a předvolby (čl. 15 a 20 GDPR)
+- **Proč:** nové osobní údaje musí být v exportu (schéma verze 11).
+- **Postup:** Nastavení → Export dat (JSON i CSV) u účtu, který odeslal zpětnou vazbu a uložil předvolby.
+- **Má vyjít:** JSON má `schema_version: 11` a bloky `feedback_messages`, `email_preferences`,
+  `lifecycle_emails_sent`; CSV archiv má tabulku zpětné vazby; nikde nejsou cizí údaje.
+- **Stav:**

@@ -14,7 +14,7 @@ generated: true
 Background job passes, driven by the periodic pollers in main.py.
 
 **Hub:** [[Jobs and Cloud Scheduler]]
-**Source:** `backend/jobs.py` (1508 lines)
+**Source:** `backend/jobs.py` (1514 lines)
 
 ## Imports
 - [[account_deletion]]
@@ -78,6 +78,7 @@ Background job passes, driven by the periodic pollers in main.py.
 - [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-lifecycle-emails]]
 - [[superpowers/specs/2026-07-13-broker-sync-schedule-design]]
 - [[superpowers/specs/2026-07-24-dividend-growth-and-overview-design]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]
