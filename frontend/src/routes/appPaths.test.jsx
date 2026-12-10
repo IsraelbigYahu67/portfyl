@@ -29,6 +29,13 @@ describe("app path list", () => {
     expect(appPathsFor("local")).not.toContain("/en");
   });
 
+  it("lists What's new and Help & contact in both editions", () => {
+    for (const edition of ["local", "cloud"]) {
+      expect(appPathsFor(edition)).toContain("/whats-new");
+      expect(appPathsFor(edition)).toContain("/help");
+    }
+  });
+
   it("keeps the editions' own routes apart", () => {
     expect(APP_PATHS.local).toContain("/tax-report");
     expect(APP_PATHS.cloud).not.toContain("/tax-report");
