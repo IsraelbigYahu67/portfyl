@@ -124,6 +124,62 @@ class TermsAcceptance(Base):
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
+class EmailPreference(Base):
+    """One user's optional e-mail switches (roadmap W10, item 182).
+
+    User-level, like `terms_acceptances`: no workspace key and no tenant policy
+    (the lifecycle job and the one-click unsubscribe run without a user
+    context; the `user_id` predicate in the code is the control). Both
+    switches are opt-in, so a missing row means both are off. Billing,
+    security and account notices are mandatory and have no column here.
+    """
+
+    __tablename__ = "email_preferences"
+
+    id = _uuid_primary_key()
+    user_id = Column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+    lifecycle_emails = Column(Boolean, nullable=False, default=False, server_default="false")
+    product_updates = Column(Boolean, nullable=False, default=False, server_default="false")
+    updated_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+
+class LifecycleEmailLog(Base):
+    """Which lifecycle e-mail (`kind`) went to which user for which period
+    (`period_key`, e.g. "once" or "2026-12"). UNIQUE (user, kind, period) makes
+    sending idempotent: claim with INSERT ... ON CONFLICT DO NOTHING before
+    sending, delete the claim if the send fails. User-level, append-only (the
+    runtime role has no UPDATE), no tenant policy; see `EmailPreference`."""
+
+    __tablename__ = "lifecycle_email_log"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id", "kind", "period_key",
+            name="uq_lifecycle_email_log_user_kind_period",
+        ),
+    )
+
+    id = _uuid_primary_key()
+    user_id = Column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    kind = Column(String(32), nullable=False)
+    period_key = Column(String(64), nullable=False)
+    sent_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
 class BetaInvite(Base):
     """Global admission record for the invitation-only cloud beta."""
 
@@ -1565,6 +1621,52 @@ Index(
     func.lower(BrokerRequest.broker_name),
     unique=True,
 )
+
+
+FEEDBACK_CATEGORIES = ("bug", "idea", "question", "other")
+FEEDBACK_STATUSES = ("new", "seen", "planned", "done")
+FEEDBACK_MESSAGE_MAX_LENGTH = 2000
+FEEDBACK_PAGE_PATH_MAX_LENGTH = 200
+
+
+class FeedbackMessage(Base):
+    """A message typed into the in-app feedback form (roadmap W10, item 185).
+
+    Tenant table with forced RLS. Free text from the user, so personal data:
+    it is erased with the workspace (cascade) and with the user, and must be
+    rendered as plain text only. `status` is changed by the operator, never by
+    the tenant through the API."""
+
+    __tablename__ = "feedback_messages"
+    __table_args__ = (
+        CheckConstraint(
+            "category IN ('bug', 'idea', 'question', 'other')",
+            name="ck_feedback_category",
+        ),
+        CheckConstraint(
+            "length(message) BETWEEN 1 AND 2000",
+            name="ck_feedback_message_length",
+        ),
+        CheckConstraint(
+            "status IN ('new', 'seen', 'planned', 'done')",
+            name="ck_feedback_status",
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    public_id = _public_id()
+    workspace_id = _workspace_id()
+    user_id = Column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    category = Column(String(16), nullable=False)
+    message = Column(Text, nullable=False)
+    page_path = Column(String(FEEDBACK_PAGE_PATH_MAX_LENGTH), nullable=True)
+    status = Column(String(16), nullable=False, default="new", server_default="new")
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
 class DividendNotification(Base):
