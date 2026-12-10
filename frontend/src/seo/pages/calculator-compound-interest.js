@@ -7,7 +7,7 @@ export default {
   group: "kalkulacka-slozene-uroceni",
   title: "Compound Interest Calculator with Monthly Deposits",
   heading: "Compound Interest Calculator with Regular Deposits",
-  description: "See how a starting amount and regular deposits grow at a yearly return you choose. Year-by-year table, chart and formula explained. Amounts in CZK. Free, no sign-up.",
+  description: "See how a starting amount and regular deposits grow at a yearly return you choose. Year-by-year table, chart and formula explained. In CZK. Free, no sign-up.",
   targetQuery: "compound interest calculator with monthly deposits (growth of regular investments, amounts in CZK) - keyword check still missing",
   lastmod: "2026-11-29",
   body: "calculator-compound-interest",

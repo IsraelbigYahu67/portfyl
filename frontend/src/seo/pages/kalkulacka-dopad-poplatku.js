@@ -8,7 +8,7 @@ export default {
   group: "kalkulacka-dopad-poplatku", // hreflang group shared with /en/calculators/fee-impact/
   title: "Kalkulačka dopadu poplatků na investice (TER, platforma)",
   heading: "Kalkulačka dopadu poplatků na investice",
-  description: "Kolik vás za desítky let stojí poplatek fondu TER, poplatek platformy a přeměna měny? Zadejte vklady a poplatky a porovnejte investici s poplatky a bez nich. Zdarma.",
+  description: "Kolik vás za desítky let stojí poplatek fondu TER, poplatek platformy a přeměna měny? Zadejte vklady a poplatky a porovnejte investici s poplatky a bez. Zdarma.",
   targetQuery: "vliv poplatků na investice kalkulačka TER (kolik korun stojí poplatky za 20 let)",
   lastmod: "2026-11-29",
   body: "kalkulacka-dopad-poplatku",

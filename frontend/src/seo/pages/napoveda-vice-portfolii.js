@@ -6,7 +6,7 @@
 export default {
   path: "/napoveda/vice-portfolii/",
   language: "cs",
-  title: "Více portfolií v Portfylu: vytvoření, přepnutí, společný přehled",
+  title: "Více portfolií v Portfylu: vytvoření, přepnutí, přehled",
   description: "Jak v Portfylu vytvořit, přepnout, přejmenovat a smazat portfolio, jak funguje společný přehled Všechna portfolia a kolik portfolií dovolují jednotlivé plány.",
   targetQuery: "více portfolií v jedné aplikaci více brokerů",
   lastmod: "2026-12-04",

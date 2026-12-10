@@ -6,7 +6,7 @@
 export default {
   path: "/napoveda/nepodporovany-broker/",
   language: "cs",
-  title: "Broker, který Portfyl nepodporuje: co dělat a jak o něj požádat",
+  title: "Broker, který Portfyl nepodporuje: co dělat a jak požádat",
   description: "Váš broker v Portfylu není? Jak zjistit, co Portfyl podporuje, jak o brokera požádat a jak mezitím nahrát data vlastním souborem CSV nebo ručně.",
   targetQuery: "nepodporovaný broker portfolio tracker požádat o podporu",
   lastmod: "2026-11-29",
