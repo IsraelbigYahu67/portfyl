@@ -29,6 +29,8 @@ from __future__ import annotations
 import math
 import os
 import statistics
+import threading
+import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
@@ -36,7 +38,7 @@ from uuid import UUID
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from database import set_rls_context
+from database import _RLS_CONTEXT_INFO_KEY, set_rls_context
 from edition import Edition
 from models import (
     AuditLog,
@@ -53,8 +55,11 @@ from models import (
     Workspace,
 )
 
-# A hard stop for the per-workspace walk; above it the figures say `truncated`.
-MAX_WORKSPACES = 5000
+# A hard stop for the per-workspace walk (about 15 queries per workspace); above
+# it the figures say `truncated`.
+MAX_WORKSPACES = 2000
+# The walk's result is shared by every admin page and every admin for this long.
+FACTS_CACHE_TTL_SECONDS = 60
 MAX_PAGE_SIZE = 100
 FIRST_VALUE_WINDOWS = (30, 90)
 IMPORT_ACTION = "portfolio.import.committed"
@@ -96,6 +101,18 @@ def _scope_to_user(db: Session, user_id: UUID) -> None:
     on SQLite, which has no RLS)."""
     if _rls_enforced(db):
         set_rls_context(db, user_id=user_id, workspace_id=None)
+
+
+def clear_scope(db: Session) -> None:
+    """Drop every RLS identity this session was given (workspace, user, job
+    flag) so nothing after a walk can read under a leftover scope. The session
+    is rolled back by its owner anyway; this keeps that from being the only
+    thing between a scope and the next query. No-op on SQLite."""
+    if not _rls_enforced(db):
+        return
+    db.info.pop(_RLS_CONTEXT_INFO_KEY, None)
+    for key in ("portfyl.workspace_id", "portfyl.user_id", "portfyl.job_context"):
+        db.execute(text("SELECT set_config(:key, '', true)"), {"key": key})
 
 
 @dataclass(frozen=True)
@@ -171,16 +188,50 @@ def collect_workspace_facts(db: Session, now: datetime) -> tuple[list[WorkspaceF
     ids = _active_workspace_ids(db)
     truncated = len(ids) > MAX_WORKSPACES
     facts = []
-    for workspace_id in ids[:MAX_WORKSPACES]:
-        _set_job_workspace_context(db, workspace_id)
-        facts.append(workspace_facts(db, workspace_id, now))
+    try:
+        for workspace_id in ids[:MAX_WORKSPACES]:
+            _set_job_workspace_context(db, workspace_id)
+            facts.append(workspace_facts(db, workspace_id, now))
+    finally:
+        try:
+            clear_scope(db)
+        except Exception:  # an aborted transaction (statement timeout) has no scope left to clear
+            pass
     return facts, truncated
+
+
+# One walk per process serves overview, health and first-value (the page asks
+# for all three at once) and every admin for FACTS_CACHE_TTL_SECONDS. The key is
+# global on purpose: the figures are the same whoever asks, and the cache holds
+# aggregates only, never rows. The lock is held across the walk so concurrent
+# callers wait for the one walk instead of starting their own; a failed walk is
+# not cached.
+_monotonic = time.monotonic
+_facts_lock = threading.Lock()
+_facts_cache: tuple[float, tuple[WorkspaceFacts, ...], bool] | None = None
+
+
+def clear_facts_cache() -> None:
+    global _facts_cache
+    with _facts_lock:
+        _facts_cache = None
+
+
+def cached_workspace_facts(db: Session, now: datetime) -> tuple[list[WorkspaceFacts], bool]:
+    global _facts_cache
+    with _facts_lock:
+        cached = _facts_cache
+        if cached is not None and _monotonic() - cached[0] < FACTS_CACHE_TTL_SECONDS:
+            return list(cached[1]), cached[2]
+        facts, truncated = collect_workspace_facts(db, now)
+        _facts_cache = (_monotonic(), tuple(facts), truncated)
+        return list(facts), truncated
 
 
 # --- overview ------------------------------------------------------------------
 
 def overview(db: Session, now: datetime) -> dict:
-    facts, truncated = collect_workspace_facts(db, now)
+    facts, truncated = cached_workspace_facts(db, now)
     distribution = {"free": 0, "investor": 0, "pro": 0}
     sources: dict[str, int] = {}
     statuses: dict[str, int] = {}
@@ -258,6 +309,7 @@ def users_page(db: Session, page: int, page_size: int, now: datetime) -> dict:
             "plan_source": plan_source,
             "last_seen_at": _iso(last_seen.get(row.id)),
         })
+    clear_scope(db)
     return {"page": page, "page_size": page_size, "total": total, "items": items}
 
 
@@ -297,7 +349,7 @@ def health(db: Session, now: datetime, *, job_max_ages: dict[str, timedelta], tu
             "max_age_seconds": int(max_age.total_seconds()) if max_age else None,
         }
 
-    facts, truncated = collect_workspace_facts(db, now)
+    facts, truncated = cached_workspace_facts(db, now)
     event_counts = dict(db.execute(
         select(StripeEvent.status, func.count()).group_by(StripeEvent.status)
     ).all())
@@ -358,7 +410,7 @@ def first_value_windows(facts: list[WorkspaceFacts], now: datetime) -> list[dict
 
 
 def first_value(db: Session, now: datetime) -> dict:
-    facts, truncated = collect_workspace_facts(db, now)
+    facts, truncated = cached_workspace_facts(db, now)
     return {
         "generated_at": now.isoformat(),
         "definition": FIRST_VALUE_DEFINITION,

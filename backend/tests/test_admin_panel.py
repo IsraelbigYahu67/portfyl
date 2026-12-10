@@ -9,14 +9,18 @@ container was not available in this wave."""
 from __future__ import annotations
 
 import importlib
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
+import admin_access
+import admin_metrics
 import edge_trust
 import rate_limit
 import tenancy
@@ -35,7 +39,7 @@ from models import (
     User,
     Workspace,
 )
-from rate_limit import RateLimitRule
+from rate_limit import RateLimitExceeded, RateLimitRule
 from routers import admin as admin_router
 
 NOW = datetime.now(timezone.utc)
@@ -49,15 +53,52 @@ def _cloud_and_no_rls(monkeypatch):
     monkeypatch.delenv("PORTFYL_BILLING_ENABLED", raising=False)
     monkeypatch.delenv("PORTFYL_ADMIN_USER_IDS", raising=False)
     monkeypatch.setattr(tenancy, "set_rls_context", lambda *a, **k: None)
+    # The facts cache is per process: never let one test see another's walk.
+    admin_metrics.clear_facts_cache()
+    yield
+    admin_metrics.clear_facts_cache()
 
 
-def make_app(db_session) -> FastAPI:
+class FakeLimiter:
+    """In-memory stand-in for rate_limit.consume_rate_limit (the real one needs
+    the cloud secret and the rate_limit_buckets table): same fixed-window rule."""
+
+    def __init__(self):
+        self.calls: list[tuple[str, str]] = []
+        self.counts: dict[tuple[str, str], int] = {}
+
+    def __call__(self, *, rule, identity, now=None):
+        self.calls.append((rule.name, identity))
+        key = (rule.name, identity)
+        self.counts[key] = self.counts.get(key, 0) + 1
+        if self.counts[key] > rule.limit:
+            raise RateLimitExceeded(rule.name, 30)
+
+
+@pytest.fixture(autouse=True)
+def limiter(monkeypatch):
+    fake = FakeLimiter()
+    monkeypatch.setattr(rate_limit, "consume_rate_limit", fake)
+    return fake
+
+
+def make_app(db_session, *, with_spa_fallback: bool = True) -> FastAPI:
     app = FastAPI()
     app.state.portfyl_edition = Edition.CLOUD
     app.state.job_max_ages = {"alerts": timedelta(hours=4), "billing_reconcile": timedelta(hours=26)}
+    app.add_exception_handler(RateLimitExceeded, rate_limit.rate_limit_exceeded_handler)
     app.include_router(admin_router.router, prefix="/api")
     app.dependency_overrides[get_db] = lambda: db_session
     app.dependency_overrides[admin_router.get_admin_data_db] = lambda: db_session
+    if with_spa_fallback:
+        # The same catch-all main.py registers last: in production, where the
+        # built SPA exists, it is what answers an unknown /api path.
+        @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+        def spa_fallback(full_path: str):
+            if full_path == "api" or full_path.startswith("api/") or full_path == "health":
+                raise HTTPException(status_code=404)
+            return {"spa": True}
+
     return app
 
 
@@ -257,9 +298,9 @@ def test_cloud_edition_mounts_the_admin_routes_and_hides_them_from_anonymous(mon
         main = _reload_main(monkeypatch, "cloud")
         paths = set(main.app.openapi()["paths"])
         assert {f"/api/admin/{name}" for name in PAGES} <= paths
-        # Documented methods: GET only.
+        # Documented methods: GET (and its HEAD twin) only.
         for name in PAGES:
-            assert set(main.app.openapi()["paths"][f"/api/admin/{name}"]) == {"get"}
+            assert set(main.app.openapi()["paths"][f"/api/admin/{name}"]) <= {"get", "head"}
         headers = {"X-Portfyl-Edge-Token": "test-edge-token", "CF-Connecting-IP": "203.0.113.9"}
         client = TestClient(main.app)
         anonymous = client.get("/api/admin/overview", headers=headers)
@@ -480,3 +521,291 @@ def test_responses_never_contain_secrets_ips_or_full_emails(client, db_session, 
     assert "Secret portfolio name" not in blob
     assert admin.email not in blob
     assert "203.0.113" not in blob
+
+
+# --- review fixes: existence leak, session age, cost limits ----------------------
+
+def _answer(response):
+    return (response.status_code, response.headers.get("allow"), response.content)
+
+
+@pytest.mark.parametrize("method", ["get", "head", "post", "put", "delete", "patch"])
+@pytest.mark.parametrize("who", ["anonymous", "non_admin"])
+@pytest.mark.parametrize("page", PAGES)
+def test_admin_paths_answer_exactly_like_an_unknown_api_path_for_every_method(
+    client, db_session, monkeypatch, method, who, page,
+):
+    boss, _ = person(db_session, "boss")
+    normal, _ = person(db_session, "normal")
+    allow(monkeypatch, boss)
+    if who == "non_admin":
+        log_in(client, db_session, normal)
+    call = getattr(client, method)
+
+    admin_path = _answer(call(PAGES[page]))
+    unknown_under_admin = _answer(call("/api/admin/nope"))
+    unknown = _answer(call("/api/nope"))
+
+    assert admin_path == unknown_under_admin == unknown
+    assert admin_actions(db_session) == []
+
+
+def test_admin_post_is_405_with_the_allow_header_of_an_unknown_path_not_get_only(client, db_session):
+    response = client.post(PAGES["overview"])
+    assert response.status_code == 405
+    assert response.headers["allow"] == client.post("/api/nope").headers["allow"]
+    assert "HEAD" in response.headers["allow"]
+
+
+def test_an_allowlisted_admin_still_gets_get_and_head(client, db_session, monkeypatch):
+    admin, _ = person(db_session, "boss")
+    allow(monkeypatch, admin)
+    log_in(client, db_session, admin)
+    assert client.get(PAGES["overview"]).status_code == 200
+    assert client.head(PAGES["overview"]).status_code == 200
+    assert admin_actions(db_session) == ["admin.view.overview"] * 2
+
+
+def test_the_admin_session_age_limit_is_twelve_hours():
+    assert admin_access.ADMIN_SESSION_MAX_AGE == timedelta(hours=12)
+
+
+def _age_session(db, user, created_at):
+    from models import AuthSession
+
+    for row in db.scalars(select(AuthSession).where(AuthSession.user_id == user.id)):
+        row.created_at = created_at
+    db.flush()
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_an_old_session_is_404_like_a_non_admin_even_for_an_admin(client, db_session, monkeypatch, page):
+    admin, _ = person(db_session, "boss")
+    allow(monkeypatch, admin)
+    log_in(client, db_session, admin)
+    _age_session(db_session, admin, datetime.now(timezone.utc) - timedelta(hours=12, minutes=1))
+
+    response = client.get(PAGES[page])
+
+    assert response.status_code == 404
+    assert response.json() == client.get("/api/admin/does-not-exist").json()
+    assert admin_actions(db_session) == []
+
+
+def test_a_recent_session_still_works_and_a_naive_timestamp_is_read_as_utc(client, db_session, monkeypatch):
+    admin, _ = person(db_session, "boss")
+    allow(monkeypatch, admin)
+    log_in(client, db_session, admin)
+    _age_session(db_session, admin, datetime.now(timezone.utc) - timedelta(hours=11, minutes=50))
+    assert client.get(PAGES["overview"]).status_code == 200
+    # SQLite hands back naive datetimes; they are UTC.
+    _age_session(db_session, admin, (datetime.now(timezone.utc) - timedelta(hours=13)).replace(tzinfo=None))
+    db_session.expire_all()
+    assert client.get(PAGES["overview"]).status_code == 404
+
+
+def test_a_session_without_a_creation_time_is_refused():
+    class _Session:
+        created_at = None
+
+    assert admin_access.session_is_recent(_Session(), datetime.now(timezone.utc)) is False
+
+
+# --- cost limits: one shared walk, rate limit, statement timeout ----------------
+
+class _CountingWalk:
+    def __init__(self, monkeypatch, *, delay: float = 0.0, fail_first: bool = False):
+        self.count = 0
+        self.delay = delay
+        self.fail_first = fail_first
+        self.real = admin_metrics.collect_workspace_facts
+        monkeypatch.setattr(admin_metrics, "collect_workspace_facts", self)
+
+    def __call__(self, db, now):
+        self.count += 1
+        if self.delay:
+            time.sleep(self.delay)
+        if self.fail_first and self.count == 1:
+            raise RuntimeError("boom")
+        return self.real(db, now)
+
+
+def test_the_three_pages_share_one_walk_and_every_view_is_still_audited(client, db_session, monkeypatch):
+    admin, _ = person(db_session, "boss")
+    allow(monkeypatch, admin)
+    log_in(client, db_session, admin)
+    walk = _CountingWalk(monkeypatch)
+
+    for name in ("overview", "health", "first-value"):
+        assert client.get(PAGES[name]).status_code == 200
+
+    assert walk.count == 1
+    # Same-second timestamps tie on SQLite, so compare without the order.
+    assert sorted(admin_actions(db_session)) == ["admin.view.first-value", "admin.view.health", "admin.view.overview"]
+
+
+def test_cached_figures_are_global_so_another_admin_reuses_them(client, db_session, monkeypatch):
+    first, _ = person(db_session, "boss")
+    second, _ = person(db_session, "second")
+    allow(monkeypatch, first, second)
+    walk = _CountingWalk(monkeypatch)
+    log_in(client, db_session, first)
+    assert client.get(PAGES["overview"]).status_code == 200
+    log_in(client, db_session, second)
+    assert client.get(PAGES["overview"]).status_code == 200
+    assert walk.count == 1
+    assert admin_actions(db_session) == ["admin.view.overview"] * 2
+
+
+def test_the_cache_expires_after_sixty_seconds(client, db_session, monkeypatch):
+    assert admin_metrics.FACTS_CACHE_TTL_SECONDS == 60
+    admin, _ = person(db_session, "boss")
+    allow(monkeypatch, admin)
+    log_in(client, db_session, admin)
+    walk = _CountingWalk(monkeypatch)
+    clock = {"now": 1000.0}
+    monkeypatch.setattr(admin_metrics, "_monotonic", lambda: clock["now"])
+
+    client.get(PAGES["overview"])
+    clock["now"] += 59
+    client.get(PAGES["overview"])
+    assert walk.count == 1
+    clock["now"] += 2
+    client.get(PAGES["overview"])
+    assert walk.count == 2
+
+
+def test_new_data_shows_after_the_cache_is_cleared(client, db_session, monkeypatch):
+    admin, _ = person(db_session, "boss")
+    allow(monkeypatch, admin)
+    log_in(client, db_session, admin)
+    assert client.get(PAGES["overview"]).json()["workspaces"]["total"] == 1
+    person(db_session, "late")
+    assert client.get(PAGES["overview"]).json()["workspaces"]["total"] == 1  # still the cached walk
+    admin_metrics.clear_facts_cache()
+    assert client.get(PAGES["overview"]).json()["workspaces"]["total"] == 2
+
+
+def test_concurrent_callers_trigger_a_single_walk(monkeypatch):
+    walk = _CountingWalk(monkeypatch, delay=0.2)
+    monkeypatch.setattr(walk, "real", lambda db, now: ([], False))
+    results = []
+
+    def call():
+        results.append(admin_metrics.cached_workspace_facts(None, datetime.now(timezone.utc)))
+
+    threads = [threading.Thread(target=call) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+
+    assert walk.count == 1
+    assert results == [([], False)] * 8
+
+
+def test_a_failed_walk_is_not_cached(monkeypatch):
+    walk = _CountingWalk(monkeypatch, fail_first=True)
+    monkeypatch.setattr(walk, "real", lambda db, now: ([], False))
+    with pytest.raises(RuntimeError):
+        admin_metrics.cached_workspace_facts(None, datetime.now(timezone.utc))
+    assert admin_metrics.cached_workspace_facts(None, datetime.now(timezone.utc)) == ([], False)
+    assert walk.count == 2
+
+
+def test_callers_cannot_poison_the_cached_list(monkeypatch):
+    monkeypatch.setattr(admin_metrics, "collect_workspace_facts", lambda db, now: (["x"], False))
+    first, _ = admin_metrics.cached_workspace_facts(None, datetime.now(timezone.utc))
+    first.append("tampered")
+    second, _ = admin_metrics.cached_workspace_facts(None, datetime.now(timezone.utc))
+    assert second == ["x"]
+
+
+def test_the_walk_is_capped_at_2000_workspaces_and_says_truncated(db_session, monkeypatch):
+    assert admin_metrics.MAX_WORKSPACES == 2000
+    monkeypatch.setattr(admin_metrics, "MAX_WORKSPACES", 2)
+    for index in range(3):
+        person(db_session, f"cap{index}")
+    facts, truncated = admin_metrics.collect_workspace_facts(db_session, datetime.now(timezone.utc))
+    assert len(facts) == 2
+    assert truncated is True
+
+
+def test_each_admin_has_their_own_rate_limit_and_non_admins_never_consume_it(
+    client, db_session, monkeypatch, limiter,
+):
+    rule = admin_router.ADMIN_RATE_RULE
+    assert rule.name == "admin" and rule.limit >= 10 and rule.window_seconds == 60
+    boss, _ = person(db_session, "boss")
+    other, _ = person(db_session, "other")
+    normal, _ = person(db_session, "normal")
+    allow(monkeypatch, boss, other)
+
+    log_in(client, db_session, normal)
+    for _ in range(rule.limit + 5):
+        assert client.get(PAGES["overview"]).status_code == 404
+    assert limiter.calls == []
+
+    log_in(client, db_session, boss)
+    for _ in range(rule.limit):
+        assert client.get(PAGES["overview"]).status_code == 200
+    blocked = client.get(PAGES["overview"])
+    assert blocked.status_code == 429
+    assert blocked.headers["retry-after"]
+    assert admin_actions(db_session) == ["admin.view.overview"] * rule.limit  # no audit, no data when limited
+
+    log_in(client, db_session, other)
+    assert client.get(PAGES["overview"]).status_code == 200
+    assert {identity for _name, identity in limiter.calls} == {f"admin:{boss.id}", f"admin:{other.id}"}
+
+
+class _FakeBind:
+    def __init__(self, name):
+        self.dialect = type("D", (), {"name": name})()
+
+
+class _FakeDb:
+    def __init__(self, dialect):
+        self._bind = _FakeBind(dialect)
+        self.statements: list[str] = []
+        self.params: list[dict | None] = []
+        self.info: dict = {"portfyl_rls_context": {"portfyl.user_id": "u"}}
+
+    def get_bind(self):
+        return self._bind
+
+    def execute(self, statement, params=None):
+        self.statements.append(str(statement))
+        self.params.append(params)
+
+
+def test_clear_scope_resets_every_rls_setting_on_postgres_and_is_a_noop_elsewhere():
+    postgres = _FakeDb("postgresql")
+    admin_metrics.clear_scope(postgres)
+    assert {p["key"] for p in postgres.params} == {"portfyl.workspace_id", "portfyl.user_id", "portfyl.job_context"}
+    assert all("set_config" in s for s in postgres.statements)
+    assert postgres.info == {}
+    sqlite = _FakeDb("sqlite")
+    admin_metrics.clear_scope(sqlite)
+    assert sqlite.statements == [] and sqlite.info
+
+
+def test_statement_timeout_is_set_locally_on_postgres_only():
+    assert admin_router.ADMIN_STATEMENT_TIMEOUT_MS == 15_000
+    postgres = _FakeDb("postgresql")
+    admin_router.apply_statement_timeout(postgres)
+    assert postgres.statements == ["SET LOCAL statement_timeout = 15000"]
+    sqlite = _FakeDb("sqlite")
+    admin_router.apply_statement_timeout(sqlite)
+    assert sqlite.statements == []
+
+
+def test_the_dedicated_data_session_applies_the_timeout(monkeypatch):
+    seen = []
+    monkeypatch.setattr(admin_router, "apply_statement_timeout", lambda db: seen.append(db))
+    generator = admin_router.get_admin_data_db()
+    db = next(generator)
+    try:
+        assert seen == [db]
+    finally:
+        generator.close()

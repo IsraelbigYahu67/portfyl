@@ -1129,8 +1129,13 @@ def _active_workspace_ids(db: Session) -> list[UUID]:
     separate `portfyl.job_context` flag; Postgres combines permissive
     policies for the same command with OR, so this only ever *adds*
     visibility for this one SELECT, and only while the flag below is set --
-    it never weakens per-request tenant isolation (no HTTP handler sets the
-    flag) and never grants INSERT/UPDATE/DELETE on `workspaces`."""
+    it never weakens per-request tenant isolation and never grants
+    INSERT/UPDATE/DELETE on `workspaces`. No ordinary tenant request handler
+    sets the flag. Two HTTP paths do, both read-only: the admin panel
+    (`admin_metrics.collect_workspace_facts`, behind `PORTFYL_ADMIN_USER_IDS`)
+    and `billing_sync`'s webhook lookup. In both it is transaction-local
+    (`set_config(..., true)`) and cleared again in the `finally` below right
+    after the one enumeration query."""
     if not _rls_enforced(db):
         return list(db.scalars(
             select(Workspace.id).where(Workspace.archived_at.is_(None))
