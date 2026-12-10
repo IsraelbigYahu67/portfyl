@@ -130,6 +130,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[superpowers/plans/2026-12-06-portfyl-w3-ops-code]]
 - [[superpowers/plans/2026-12-06-portfyl-w7-account-ui]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
+- [[superpowers/plans/2026-12-10-portfyl-handoff-co-zbyva-ty]]
 - [[superpowers/plans/2026-12-10-portfyl-w6-billing-backend]]
 - [[superpowers/plans/2026-12-10-portfyl-w9-seo-edge]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]

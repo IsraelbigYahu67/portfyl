@@ -25,3 +25,6 @@ One-click unsubscribe from the optional lifecycle e-mails (cloud only).
 - [[database]]
 - [[emails.catalog]]
 - [[lifecycle_emails]]
+
+## Mentioned in docs
+- [[superpowers/plans/2026-12-10-portfyl-handoff-co-zbyva-ty]]

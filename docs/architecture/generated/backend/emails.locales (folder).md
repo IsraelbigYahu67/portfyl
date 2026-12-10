@@ -31,3 +31,4 @@ generated: true
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
+- [[superpowers/plans/2026-12-10-portfyl-handoff-co-zbyva-ty]]

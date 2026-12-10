@@ -18,4 +18,5 @@ The "What's new" page's content, edited by hand. To announce a change, add an en
 **Exports:** `CHANGELOG_SEEN_KEY`, `CHANGELOG`, `localizedEntry`, `groupByMonth`, `latestChangelogDate`, `hasUnseenChangelog`, `markChangelogSeen`, `subscribeChangelogSeen`
 
 ## Mentioned in docs
+- [[superpowers/plans/2026-12-10-portfyl-handoff-co-zbyva-ty]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-changelog-contact]]

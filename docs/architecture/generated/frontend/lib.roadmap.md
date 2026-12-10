@@ -18,4 +18,5 @@ The public roadmap on the "What's new" page, edited by hand. Write for investors
 **Exports:** `ROADMAP_STATUSES`, `ROADMAP`, `localizedRoadmapItem`
 
 ## Mentioned in docs
+- [[superpowers/plans/2026-12-10-portfyl-handoff-co-zbyva-ty]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-feedback-roadmap]]
