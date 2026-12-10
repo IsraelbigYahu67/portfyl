@@ -87,7 +87,14 @@ function PlanCard({ plan, price, isCurrent, badge, action }) {
   return (
     <section
       aria-labelledby={headingId}
-      className={`card flex flex-col p-6 ${isCurrent ? "outline outline-2 outline-offset-4 outline-brand" : ""}`}
+      data-recommended={plan.recommended ? "true" : undefined}
+      className={`card flex flex-col p-6 ${
+        isCurrent
+          ? "outline outline-2 outline-offset-4 outline-brand"
+          : plan.recommended
+            ? "outline outline-1 outline-offset-4 outline-brand/60"
+            : ""
+      }`}
     >
       <div className="flex items-center justify-between gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-light text-brand">
