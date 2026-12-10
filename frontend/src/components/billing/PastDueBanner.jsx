@@ -46,10 +46,13 @@ export default function PastDueBanner() {
     setHidden(readHidden(workspaceId));
   }, [workspaceId]);
 
+  // `past_due` is the server's own boolean on the billing status; an absent
+  // field counts as false. The subscription's status stays a second source.
   const subscription = status?.subscription;
-  if (subscription?.status !== "past_due" || hidden) return null;
+  const pastDue = status?.past_due === true || subscription?.status === "past_due";
+  if (!pastDue || hidden) return null;
 
-  const deadline = longDate(subscription.grace_ends_at, language);
+  const deadline = longDate(subscription?.grace_ends_at, language);
   const canManage = status.can_manage_billing === true;
   let message;
   if (canManage) {

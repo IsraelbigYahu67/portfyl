@@ -106,6 +106,31 @@ describe("PastDueBanner", () => {
     expect(await screen.findByRole("status")).toBeInTheDocument();
   });
 
+  it("shows for the top-level past_due flag even when the subscription block is thin", async () => {
+    fetchBillingStatus.mockResolvedValue({
+      plan: "pro",
+      can_manage_billing: true,
+      past_due: true,
+      subscription: { plan: "pro", status: "active", grace_ends_at: "2026-12-20T12:00:00+00:00" },
+    });
+    renderBanner();
+
+    expect(await screen.findByRole("button", { name: "Update payment method" })).toBeInTheDocument();
+  });
+
+  it("stays hidden when past_due is explicitly false", async () => {
+    fetchBillingStatus.mockResolvedValue({
+      plan: "pro",
+      can_manage_billing: true,
+      past_due: false,
+      subscription: { plan: "pro", status: "active" },
+    });
+    const { container } = renderBanner();
+
+    await waitFor(() => expect(fetchBillingStatus).toHaveBeenCalled());
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it.each([
     ["active", { status: "active" }],
     ["no subscription", null],

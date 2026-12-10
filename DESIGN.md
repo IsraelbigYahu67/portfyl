@@ -437,6 +437,9 @@ colors (a test enforces it); hairlines and shadows are `color-mix()` of `--muted
 - **Pricing** is shown even while billing is off; the numbers come from
   `lib/planPrices.js` (`PLAN_PRICES_CENTS`, `formatPlanPrice`), shared with
   `Pricing.jsx`. Three plans sit in one hairline-bordered strip.
+- The in-app plan page (`pages/Pricing.jsx`) marks the recommended plan
+  (Investor) with the "Recommended" badge and a thin `outline-brand/60`
+  outline; the current plan keeps the thicker full-strength `outline-brand`.
 - Motion is minimal: smooth in-page scrolling and a 150ms button color change,
   both off under `prefers-reduced-motion`.
 

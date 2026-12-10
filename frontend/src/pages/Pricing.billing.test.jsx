@@ -208,6 +208,16 @@ describe("order button, plan limits and terms (roadmap 112, 134)", () => {
     expect(screen.getAllByText("Recommended")).toHaveLength(1);
   });
 
+  it("highlights the recommended card itself, not only its badge", async () => {
+    fetchBillingStatus.mockResolvedValue(billingStatus());
+    render(<Pricing />);
+
+    const investor = await screen.findByRole("region", { name: "Investor" });
+    expect(investor).toHaveAttribute("data-recommended", "true");
+    expect(investor.className).toContain("outline-brand");
+    expect(screen.getByRole("region", { name: "Pro" })).not.toHaveAttribute("data-recommended");
+  });
+
   it.each([
     ["Free", ["1", "0", "3", "1", "Manual import"]],
     ["Investor", ["5", "2", "20", "5", "Daily"]],
