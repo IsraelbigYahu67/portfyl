@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/routes/` (80 lines)
+**Source:** `frontend/src/routes/` (82 lines)
 
 ## Files
 - `frontend/src/routes/appPaths.js`: Every path the SPA really serves, as plain data (no React, no lazy imports) so three readers share one list: the signed-in and signed-out routers (routes/knownPaths.js), the build, which writes it to dist/app-routes.json (vite.config.js), and the server, which answers any other path with a real HTT…
@@ -26,6 +26,7 @@ generated: true
 - [[pages.Cash]]
 - [[pages.Dashboard]]
 - [[pages.Dividends]]
+- [[pages.Help]]
 - [[pages.Import]]
 - [[pages.Onboarding]]
 - [[pages.OnboardingPreview]]
@@ -34,6 +35,7 @@ generated: true
 - [[pages.Stock]]
 - [[pages.Transactions]]
 - [[pages.Watchlists]]
+- [[pages.WhatsNew]]
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-12-10-portfyl-w9-seo-edge]]

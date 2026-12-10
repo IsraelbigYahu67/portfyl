@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/portfolio-analytics, hub/alerts-and-integrations, hub/database-and-migrations]
-source: "backend/models.py:1570"
+source: "backend/models.py:1672"
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]] · [[Alerts and integrations]] · [[Database and migrations]]
-**Source:** `backend/models.py:1570`
+**Source:** `backend/models.py:1672`
 **SQLAlchemy model:** `DividendNotification`
 
 ## Defined in

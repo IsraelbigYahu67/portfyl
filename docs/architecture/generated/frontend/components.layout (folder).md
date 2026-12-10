@@ -12,11 +12,12 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/layout/` (906 lines)
+**Source:** `frontend/src/components/layout/` (933 lines)
 
 ## Files
 - `frontend/src/components/layout/AppShell.jsx`
 - `frontend/src/components/layout/BottomNavBar.jsx`
+- `frontend/src/components/layout/ChangelogDot.jsx`
 - `frontend/src/components/layout/DesktopSidebar.jsx`
 - `frontend/src/components/layout/MobileBottomNav.jsx`
 - `frontend/src/components/layout/MobileNavDrawer.jsx`
@@ -34,6 +35,7 @@ generated: true
 - [[hooks.useRouteFocusAnnouncer]]
 - [[i18n (folder)]]
 - [[lib.bottomNavPrefs]]
+- [[lib.changelog]]
 - [[lib.routes]]
 - [[lib.staleBuild]]
 - [[src.errorMonitoring]]

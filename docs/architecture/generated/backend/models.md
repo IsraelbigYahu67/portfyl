@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Backend]] · [[Database and migrations]]
-**Source:** `backend/models.py` (1625 lines)
+**Source:** `backend/models.py` (1727 lines)
 
 ## Imports
 - [[database]]
@@ -39,6 +39,7 @@ generated: true
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-schema]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-04-portfyl-cash-model-design]]
 - [[superpowers/specs/2026-09-07-portfyl-onboarding-import-safety-design]]

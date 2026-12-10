@@ -13,10 +13,10 @@ generated: true
 
 **Hub:** [[Backend]] · [[Database and migrations]]
 **Source:** `backend/database.py` (229 lines)
-`EXPECTED_ALEMBIC_HEAD` = `0035_money_numeric_shadow`
+`EXPECTED_ALEMBIC_HEAD` = `0036_w10_notifications_feedback`
 
 ## Expected Alembic head
-- [[0035_money_numeric_shadow]]
+- [[0036_w10_notifications_feedback]]
 
 ## Mentioned in docs
 - [[operations/sqlite-to-neon-migration]]

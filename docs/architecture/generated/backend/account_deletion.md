@@ -14,7 +14,7 @@ generated: true
 Verified, immediate workspace (and, with its last workspace, account) deletion.
 
 **Hub:** [[Account deletion and data lifecycle]]
-**Source:** `backend/account_deletion.py` (1122 lines)
+**Source:** `backend/account_deletion.py` (1132 lines)
 
 ## Imports
 - [[audit]]
@@ -34,6 +34,9 @@ Verified, immediate workspace (and, with its last workspace, account) deletion.
 ## Tables used
 - [[beta_invites (table)]]
 - [[billing_customers (table)]]
+- [[email_preferences (table)]]
+- [[feedback_messages (table)]]
+- [[lifecycle_email_log (table)]]
 - [[memberships (table)]]
 - [[subscriptions (table)]]
 - [[terms_acceptances (table)]]

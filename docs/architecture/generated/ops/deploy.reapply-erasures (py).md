@@ -18,3 +18,4 @@ generated: true
 - [[compliance/data-processing-inventory]]
 - [[operations/neon-backup-restore]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-schema]]

@@ -39,3 +39,4 @@ Bounded cleanup for operational records with an approved private-test TTL.
 - [[superpowers/plans/2026-09-24-t212-corporate-actions-incremental-sync]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
+- [[superpowers/plans/2026-12-10-portfyl-w10-schema]]

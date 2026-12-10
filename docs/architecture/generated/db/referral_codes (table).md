@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/referrals, hub/database-and-migrations]
-source: "backend/models.py:409"
+source: "backend/models.py:465"
 generated: true
 ---
 
@@ -14,7 +14,7 @@ generated: true
 Global, non-tenant: the opaque referral code of one user (referral program, `backend/referrals.py` is the only module that writes it). Only the keyed hash of the code is stored (`code_hash`, looked up when someone registers); the code itself is re-derived from the user id and a secret key when its …
 
 **Hub:** [[Referrals]] · [[Database and migrations]]
-**Source:** `backend/models.py:409`
+**Source:** `backend/models.py:465`
 **SQLAlchemy model:** `ReferralCode`
 
 ## Defined in
