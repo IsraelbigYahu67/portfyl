@@ -4,8 +4,10 @@ import {
   CalendarDays,
   LayoutDashboard,
   PieChart,
+  LifeBuoy,
   Search,
   Settings as SettingsIcon,
+  Sparkles,
   Star,
   Upload,
   Wallet,
@@ -49,6 +51,8 @@ export const NAV_GROUPS = Object.freeze([
     items: [
       { to: "/import", label: msg("Import"), icon: Upload },
       { to: "/settings", label: msg("Settings"), icon: SettingsIcon },
+      { to: "/whats-new", label: msg("What's new"), icon: Sparkles, dot: true },
+      { to: "/help", label: msg("Help & contact"), icon: LifeBuoy },
     ],
   },
 ]);

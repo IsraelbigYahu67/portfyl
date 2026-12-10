@@ -65,6 +65,14 @@ describe("NAV_GROUPS", () => {
   });
 });
 
+describe("System group", () => {
+  it("lists What's new and Help & contact after Settings", () => {
+    const system = NAV_GROUPS.find((group) => group.id === "system");
+    expect(system.items.map((item) => item.to)).toEqual(["/import", "/settings", "/whats-new", "/help"]);
+    expect(system.items.map((item) => item.label).slice(2)).toEqual(["What's new", "Help & contact"]);
+  });
+});
+
 describe("buildNavGroups", () => {
   const taxReportEntry = { to: "/tax-report", label: "Tax Report", icon: () => null, capability: "tax_report" };
   const pricingEntry = { to: "/pricing", label: "Plans", icon: () => null, capability: "settings" };

@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useT } from "../../i18n/I18nProvider";
 import AccountMenu from "../AccountMenu";
 import PortfolioSwitcher from "../PortfolioSwitcher";
+import ChangelogDot from "./ChangelogDot";
 import { preloadRoute } from "./navigation";
 
 // Same liquid-pour timing as SegmentedControl (DESIGN.md, motion rules).
@@ -96,7 +97,7 @@ export default function DesktopSidebar({ groups }) {
                 {t(group.label)}
               </h2>
               <div className="space-y-0.5">
-                {group.items.map(({ to, label, icon: Icon, preload }) => (
+                {group.items.map(({ to, label, icon: Icon, preload, dot }) => (
                   <NavLink
                     key={to}
                     to={to}
@@ -113,6 +114,7 @@ export default function DesktopSidebar({ groups }) {
                   >
                     <Icon size={16} aria-hidden="true" />
                     {t(label)}
+                    {dot && <ChangelogDot />}
                   </NavLink>
                 ))}
               </div>
