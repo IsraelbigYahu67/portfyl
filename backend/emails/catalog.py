@@ -41,6 +41,10 @@ class EmailKind(str, Enum):
     PAYMENT_FAILED = "payment_failed"
     SUBSCRIPTION_CONFIRMED = "subscription_confirmed"
     ACCOUNT_RESTRICTED = "account_restricted"
+    # Optional lifecycle e-mails (roadmap 192); sent only to users who opted in.
+    WELCOME_TIPS = "welcome_tips"
+    IMPORT_NUDGE = "import_nudge"
+    TRIAL_ENDING = "trial_ending"
 
 
 @dataclass(frozen=True)
@@ -69,7 +73,7 @@ class EmailContent:
     button: str | None = None  # label; the URL comes from the caller
     note: str = ""  # grey line under the button
     link: str | None = None  # label of a text link under the note; URL from the caller
-    footer_reason: Literal["account", "address"] = "account"
+    footer_reason: Literal["account", "address", "lifecycle"] = "account"
 
 
 @dataclass(frozen=True)
@@ -77,7 +81,7 @@ class Locale:
     """All copy of one language."""
 
     messages: Mapping[EmailKind, EmailContent]
-    footer_reasons: Mapping[str, str]  # keys "account" and "address"
+    footer_reasons: Mapping[str, str]  # keys "account", "address" and "lifecycle"
     footer_help: str
     # Date formatting (see ``format_date``). ``date_pattern`` uses {day},
     # {month} (a name from ``months``) and {year}; ``datetime_pattern`` uses
@@ -325,10 +329,60 @@ ENGLISH = Locale(
             note="Questions about this? Write to support@portfyl.com.",
             footer_reason="account",
         ),
+        # Optional lifecycle e-mails (roadmap 192). The button is the app, the text
+        # link is the one-click unsubscribe page; both URLs come from the caller.
+        EmailKind.WELCOME_TIPS: EmailContent(
+            subject="Three tips to get started with Portfyl",
+            preheader="Import, allocation and dividends in a few minutes.",
+            heading="Welcome to Portfyl",
+            paragraphs=("Thanks for signing up. Three small tips to get the most out of Portfyl:",),
+            bullets=(
+                "**Import your history.** Upload an export from your broker on the Import page. "
+                "You see a preview before anything is saved.",
+                "**Check your allocation.** The Allocation page shows how your portfolio is split.",
+                "**Follow your dividends.** The Dividends page lists what you received and what is coming.",
+            ),
+            button="Open Portfyl",
+            note="You get this e-mail only because you chose to receive tips from Portfyl.",
+            link="Unsubscribe from these e-mails",
+            footer_reason="lifecycle",
+        ),
+        EmailKind.IMPORT_NUDGE: EmailContent(
+            subject="Your Portfyl portfolio is still empty",
+            preheader="Importing takes about a minute.",
+            heading="Ready to see your portfolio?",
+            paragraphs=(
+                "You signed up a few days ago, but your workspace has no transactions yet. "
+                "Importing takes about a minute: download your history from your broker and upload it "
+                "on the Import page. You see a preview before anything is saved.",
+                "No file at hand? You can look around with demo data first.",
+            ),
+            button="Import my transactions",
+            note="You get this e-mail only because you chose to receive tips from Portfyl.",
+            link="Unsubscribe from these e-mails",
+            footer_reason="lifecycle",
+        ),
+        EmailKind.TRIAL_ENDING: EmailContent(
+            subject="Your Portfyl Pro trial ends on {date}",
+            preheader="Choose a plan to keep the Pro features.",
+            heading="Your Pro trial ends soon",
+            paragraphs=(
+                "Your free Pro trial ends on **{date}**. After that your workspace moves to the Free "
+                "plan. Nothing is deleted.",
+                "To keep the Pro features, choose a plan before then. The trial needs no card, so "
+                "you will not be charged if you do nothing.",
+            ),
+            button="See plans",
+            note="You get this e-mail only because you chose to receive reminders from Portfyl.",
+            link="Unsubscribe from these e-mails",
+            footer_reason="lifecycle",
+        ),
     },
     footer_reasons={
         "account": "You got this e-mail because it is about your Portfyl account.",
         "address": "You got this e-mail because someone entered this address at Portfyl.",
+        "lifecycle": "You chose to get tips and reminders from Portfyl (Jakub Zoubek, Brusinková 1983, "
+        "252 28 Černošice, Czech Republic). You can stop them any time with the unsubscribe link above.",
     },
     footer_help="Need help? support@portfyl.com",
 )

@@ -112,8 +112,14 @@ def load_mailer_settings(env: Mapping[str, str], edition: Edition) -> MailerSett
 class EmailTransport(Protocol):
     def available(self) -> bool: ...
 
-    def send(self, *, to: str, email: RenderedEmailLike, tag: str) -> str | None:
-        """Send one e-mail. Returns the provider's message id, if it gave one."""
+    def send(
+        self, *, to: str, email: RenderedEmailLike, tag: str,
+        headers: Mapping[str, str] | None = None,
+    ) -> str | None:
+        """Send one e-mail. Returns the provider's message id, if it gave one.
+        ``headers`` are extra message headers (``List-Unsubscribe``); callers
+        pass the argument only when they have headers, so transports written
+        before it existed keep working."""
 
     def probe(self) -> None:
         """Check the provider without sending; a failure moves the health
@@ -154,7 +160,10 @@ class BrevoTransport:
                 return True
             return False
 
-    def send(self, *, to: str, email: RenderedEmailLike, tag: str) -> str | None:
+    def send(
+        self, *, to: str, email: RenderedEmailLike, tag: str,
+        headers: Mapping[str, str] | None = None,
+    ) -> str | None:
         settings = self._settings
         payload = {
             "sender": {"email": settings.sender_email, "name": settings.sender_name},
@@ -165,9 +174,13 @@ class BrevoTransport:
             "textContent": email.text,
             "tags": [tag],
         }
-        headers = {"api-key": settings.api_key or "", "accept": "application/json"}
+        if headers:
+            payload["headers"] = dict(headers)
+        request_headers = {"api-key": settings.api_key or "", "accept": "application/json"}
         try:
-            response = self._client.post(BREVO_URL, json=payload, headers=headers, timeout=_TIMEOUT)
+            response = self._client.post(
+                BREVO_URL, json=payload, headers=request_headers, timeout=_TIMEOUT
+            )
         except httpx.TimeoutException:
             self._record_failure("brevo_timeout")
             raise EmailSendError("brevo_timeout") from None
@@ -254,8 +267,12 @@ class ConsoleTransport:
     def available(self) -> bool:
         return True
 
-    def send(self, *, to: str, email: RenderedEmailLike, tag: str) -> str | None:
-        print(f"--- e-mail [{tag}] to {to} ---\nSubject: {email.subject}\n\n{email.text}\n---",
+    def send(
+        self, *, to: str, email: RenderedEmailLike, tag: str,
+        headers: Mapping[str, str] | None = None,
+    ) -> str | None:
+        extra = "".join(f"{name}: {value}\n" for name, value in (headers or {}).items())
+        print(f"--- e-mail [{tag}] to {to} ---\n{extra}Subject: {email.subject}\n\n{email.text}\n---",
               file=self._out, flush=True)
         return None
 

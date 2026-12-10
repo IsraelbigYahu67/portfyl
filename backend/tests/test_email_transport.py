@@ -392,3 +392,26 @@ class _ExplodingEnv(dict):
 @pytest.mark.parametrize("edition", [Edition.CLOUD, Edition.LOCAL])
 def test_load_mailer_settings_never_raises(env, edition):
     load_mailer_settings(env, edition)
+
+
+def test_extra_headers_go_to_brevo_only_when_given():
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(201, json={"messageId": "<m1>"})
+
+    transport = _transport(handler)
+    transport.send(to="a@example.com", email=Mail, tag="t")
+    transport.send(to="a@example.com", email=Mail, tag="t",
+                   headers={"List-Unsubscribe": "<https://x.test/u>",
+                            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"})
+    assert "headers" not in seen[0]
+    assert seen[1]["headers"] == {"List-Unsubscribe": "<https://x.test/u>",
+                                  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}
+
+
+def test_console_transport_prints_the_headers():
+    out = io.StringIO()
+    ConsoleTransport(out=out).send(to="a@example.com", email=Mail, tag="t", headers={"List-Unsubscribe": "<u>"})
+    assert "List-Unsubscribe: <u>" in out.getvalue()

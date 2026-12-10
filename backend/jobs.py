@@ -102,6 +102,7 @@ RECURRING_JOB_NAMES = (
     # "Unknown recurring job", never recording the heartbeat /health waits for.
     "billing_reconcile",
     "consistency_check",
+    "lifecycle_emails",
 )
 
 # broker_backfill's per-tick budget: how many due BrokerSyncRuns one pass

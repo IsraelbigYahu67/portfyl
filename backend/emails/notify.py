@@ -101,12 +101,14 @@ def send_account_notice(
     action_url: str | None = None,
     link_url: str | None = None,
     mailer: Any = None,
+    headers: Mapping[str, str] | None = None,
 ) -> bool:
     """Render ``kind`` in ``lang`` and send it to ``to``. Never raises.
 
     Returns ``True`` only when the provider accepted the message. ``mailer``
     is the app's ``Mailer`` (anything with ``.transport``); ``None`` uses the
-    process-wide default.
+    process-wide default. ``headers`` are extra message headers (the lifecycle
+    e-mails' ``List-Unsubscribe``).
     """
     kind_name = kind.value if isinstance(kind, EmailKind) else "unknown"
     code = normalize_language(lang)
@@ -123,7 +125,10 @@ def send_account_notice(
             kind, code, params=_prepare_params(code, params),
             action_url=action_url, link_url=link_url,
         )
-        message_id = transport.send(to=to, email=rendered, tag=kind.value)
+        if headers:
+            message_id = transport.send(to=to, email=rendered, tag=kind.value, headers=headers)
+        else:
+            message_id = transport.send(to=to, email=rendered, tag=kind.value)
     except Exception as exc:  # noqa: BLE001 - a notice must never break its caller
         logger.error(
             "account_notice kind=%s lang=%s outcome=failed error=%s",

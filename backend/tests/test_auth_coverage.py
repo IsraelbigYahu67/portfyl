@@ -42,6 +42,11 @@ PUBLIC_API_ROUTES: dict[str, str] = {
     "POST /api/auth/email/password-reset-done": "pre-login by design; trusts only Firebase's own password-change time; uniform answer, rate limited",
     # Public edition information, no tenant data.
     "GET /api/capabilities": "static edition capability flags, no tenant data",
+    # One-click unsubscribe from the lifecycle e-mails (cloud only): a mail client
+    # calls it without a session. The HMAC token in the link names one user and is
+    # the only credential; every outcome answers the same; the global per-IP limit applies.
+    "GET /api/email/unsubscribe": "confirmation page only, changes nothing; token is signed (lifecycle_emails)",
+    "POST /api/email/unsubscribe": "signed per-user token is the credential (RFC 8058 one-click); uniform answer",
     # Stripe calls this without a session; mounted in the cloud edition only.
     "POST /api/billing/webhook": "Stripe signature verified in the handler (verify_webhook); 503 while billing is off",
 }

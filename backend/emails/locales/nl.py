@@ -216,10 +216,58 @@ LOCALE = Locale(
             note="Vragen hierover? Schrijf naar support@portfyl.com.",
             footer_reason="account",
         ),
+        EmailKind.WELCOME_TIPS: EmailContent(
+            subject="Drie tips om met Portfyl te beginnen",
+            preheader="Import, allocatie en dividenden in een paar minuten.",
+            heading="Welkom bij Portfyl",
+            paragraphs=("Bedankt voor je aanmelding. Drie kleine tips om het meeste uit Portfyl te halen:",),
+            bullets=(
+                "**Importeer je geschiedenis.** Upload op de pagina Importeren een export van je broker. "
+                "Je ziet een voorbeeld voordat er iets wordt opgeslagen.",
+                "**Controleer je allocatie.** De pagina Allocatie laat zien hoe je portfolio is verdeeld.",
+                "**Volg je dividenden.** De pagina Dividenden toont wat je hebt ontvangen en wat er nog aankomt.",
+            ),
+            button="Portfyl openen",
+            note="Je ontvangt deze e-mail alleen omdat je ervoor hebt gekozen tips van Portfyl te krijgen.",
+            link="Afmelden voor deze e-mails",
+            footer_reason="lifecycle",
+        ),
+        EmailKind.IMPORT_NUDGE: EmailContent(
+            subject="Je Portfyl-portfolio is nog leeg",
+            preheader="Importeren duurt ongeveer een minuut.",
+            heading="Klaar om je portfolio te zien?",
+            paragraphs=(
+                "Je hebt je een paar dagen geleden aangemeld, maar je werkruimte bevat nog geen "
+                "transacties. Importeren duurt ongeveer een minuut: download je geschiedenis bij je broker "
+                "en upload die op de pagina Importeren. Je ziet een voorbeeld voordat er iets wordt opgeslagen.",
+                "Geen bestand bij de hand? Je kunt eerst rondkijken met demodata.",
+            ),
+            button="Mijn transacties importeren",
+            note="Je ontvangt deze e-mail alleen omdat je ervoor hebt gekozen tips van Portfyl te krijgen.",
+            link="Afmelden voor deze e-mails",
+            footer_reason="lifecycle",
+        ),
+        EmailKind.TRIAL_ENDING: EmailContent(
+            subject="Je Portfyl Pro-proefperiode eindigt op {date}",
+            preheader="Kies een abonnement om de Pro-functies te behouden.",
+            heading="Je Pro-proefperiode eindigt binnenkort",
+            paragraphs=(
+                "Je gratis Pro-proefperiode eindigt op **{date}**. Daarna gaat je werkruimte over naar "
+                "het Free-abonnement. Er wordt niets verwijderd.",
+                "Kies vóór die datum een abonnement als je de Pro-functies wilt behouden. De proefperiode "
+                "vraagt geen kaart, dus als je niets doet, wordt er niets van je afgeschreven.",
+            ),
+            button="Abonnementen bekijken",
+            note="Je ontvangt deze e-mail alleen omdat je ervoor hebt gekozen herinneringen van Portfyl te krijgen.",
+            link="Afmelden voor deze e-mails",
+            footer_reason="lifecycle",
+        ),
     },
     footer_reasons={
         "account": "Je ontvangt deze e-mail omdat deze over je Portfyl-account gaat.",
         "address": "Je ontvangt deze e-mail omdat iemand dit adres heeft ingevoerd bij Portfyl.",
+        "lifecycle": "Je hebt ervoor gekozen tips en herinneringen van Portfyl te ontvangen (Jakub Zoubek, Brusinková 1983, "
+        "252 28 Černošice, Tsjechië). Je kunt ze op elk moment stoppen met de afmeldlink hierboven.",
     },
     footer_help="Hulp nodig? support@portfyl.com",
     unknown_device="Onbekend apparaat",
