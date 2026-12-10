@@ -13,6 +13,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from rate_limit import client_ip as _client_ip, rate_limit
+import admin_access
 import legal_acceptance
 import referrals
 import session_devices
@@ -436,6 +437,9 @@ def _account_payload(db: Session, user: User, csrf_token: str) -> dict:
             "id": str(user.id),
             "email": user.email,
             "display_name": user.display_name,
+            # Only the admin panel's menu entry reads this; the server decides
+            # access again on every /api/admin request.
+            "is_admin": admin_access.is_admin(user),
         },
         "workspaces": workspaces,
         "csrf_token": csrf_token,

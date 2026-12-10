@@ -29,7 +29,8 @@ const COMMON_PATHS = [
 export const APP_PATHS = Object.freeze({
   local: Object.freeze(["/", ...COMMON_PATHS, "/tax-report"]),
   // "/" and "/en", "/de" are the public landing pages in cloud.
-  cloud: Object.freeze(["/", "/dashboard", "/en", "/de", ...COMMON_PATHS]),
+  // "/admin" is the operator panel (editions/cloud.jsx), cloud only.
+  cloud: Object.freeze(["/", "/dashboard", "/en", "/de", "/admin", ...COMMON_PATHS]),
 });
 
 export function appPathsFor(edition) {

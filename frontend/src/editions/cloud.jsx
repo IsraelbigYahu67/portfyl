@@ -7,9 +7,17 @@ import { msg } from "../i18n/I18nProvider";
 // Plan comparison, Stripe billing and the private-test plan switch. The local
 // edition shows the same page read-only (see editions/local.jsx).
 const loadPricing = () => import("../pages/Pricing");
+// Read-only operator panel (backend/routers/admin.py). Cloud manifest only; the
+// route is reachable by URL for every signed-in user, but the page shows "not
+// found" unless the server says `user.is_admin`, and the server answers 404 to
+// everyone off the allowlist. No navigation entry: the account menu links to it
+// for admins only (components/AccountMenu.jsx).
+const loadAdmin = () => import("../pages/Admin");
 export const EDITION_ROUTES = Object.freeze([
   { path: "/pricing", capability: "settings", Component: lazy(loadPricing), preload: loadPricing },
+  { path: "/admin", capability: "settings", Component: lazy(loadAdmin), preload: loadAdmin },
 ]);
+export const EDITION_ADMIN = true;
 export const EDITION_NAVIGATION = Object.freeze([
   { to: "/pricing", label: msg("Plans"), icon: Layers3, capability: "settings", preload: loadPricing },
 ]);

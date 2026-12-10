@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, User } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ChevronDown, LogOut, ShieldCheck, User } from "lucide-react";
+import { EDITION_ADMIN } from "@edition-manifest";
 import { useAuth } from "../auth/AuthProvider";
 import { useT } from "../i18n/I18nProvider";
 
@@ -55,6 +57,8 @@ export default function AccountMenu({ compact = false }) {
     }
   }
 
+  // Only the cloud build has the panel and only the server says who may open it.
+  const showAdmin = EDITION_ADMIN && user.is_admin === true;
   const handleLogout = () => runSignOut(logout);
   const handleLogoutAll = () => runSignOut(logoutAll);
 
@@ -101,8 +105,21 @@ export default function AccountMenu({ compact = false }) {
               {user.email}
             </p>
           )}
+          {showAdmin && (
+            <Link
+              ref={firstItemRef}
+              role="menuitem"
+              to="/admin"
+              onClick={() => setOpen(false)}
+              className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-sm text-ink hover:bg-surface-hover transition-colors"
+            >
+              <ShieldCheck size={13} />
+              {/* Internal operator tool: English only. */}
+              Admin
+            </Link>
+          )}
           <button
-            ref={firstItemRef}
+            ref={showAdmin ? undefined : firstItemRef}
             role="menuitem"
             type="button"
             onClick={handleLogout}

@@ -26,6 +26,9 @@ export const fetchEditionDashboardSignals = async () => ({
   taxReport: await fetchLocalTaxReport(),
 });
 
+// The operator admin panel exists only in the cloud edition.
+export const EDITION_ADMIN = false;
+
 // The local edition has no plans (it always resolves to Pro), so nothing
 // narrows the capabilities /api/capabilities returns.
 export const fetchEditionPlanCapabilities = async () => null;

@@ -42,6 +42,13 @@ PUBLIC_API_ROUTES: dict[str, str] = {
     "POST /api/auth/email/password-reset-done": "pre-login by design; trusts only Firebase's own password-change time; uniform answer, rate limited",
     # Public edition information, no tenant data.
     "GET /api/capabilities": "static edition capability flags, no tenant data",
+    # Read-only operator panel, cloud only. routers.admin.require_admin calls
+    # tenancy.get_request_context itself so that a missing or invalid session
+    # also answers 404 (not 401); only PORTFYL_ADMIN_USER_IDS identities get 200.
+    **{
+        f"GET /api/admin/{page}": "require_admin resolves the session itself; 404 to everyone but the allowlist"
+        for page in ("overview", "users", "health", "first-value")
+    },
     # Stripe calls this without a session; mounted in the cloud edition only.
     "POST /api/billing/webhook": "Stripe signature verified in the handler (verify_webhook); 503 while billing is off",
 }
