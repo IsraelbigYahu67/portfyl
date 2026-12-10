@@ -20,7 +20,10 @@ from firebase_identity import VerifiedIdentity
 from models import (
     BetaInvite,
     BillingCustomer,
+    EmailPreference,
     ErasureRecord,
+    FeedbackMessage,
+    LifecycleEmailLog,
     Membership,
     Subscription,
     User,
@@ -372,6 +375,73 @@ def test_delete_keeps_account_when_another_workspace_remains(db_session, request
     assert db_session.get(Workspace, kept.id) is not None
     assert db_session.get(User, request_context.user.id) is not None
     assert admin.deleted_uids == []
+
+
+def _add_w10_rows(db, user_id, workspace_id):
+    db.add_all([
+        FeedbackMessage(
+            workspace_id=workspace_id, user_id=user_id, category="idea",
+            message="Please add a dark mode for the charts.", page_path="/dashboard",
+        ),
+        EmailPreference(user_id=user_id, lifecycle_emails=True),
+        LifecycleEmailLog(user_id=user_id, kind="welcome", period_key="once"),
+    ])
+    db.commit()
+
+
+def _w10_counts(db):
+    return tuple(
+        db.scalar(select(func.count()).select_from(model))
+        for model in (FeedbackMessage, EmailPreference, LifecycleEmailLog)
+    )
+
+
+def test_deleting_the_last_workspace_erases_feedback_preferences_and_lifecycle_log(
+    db_session, request_context,
+):
+    _add_w10_rows(db_session, request_context.user.id, request_context.workspace.id)
+    other = User(id=uuid4(), email="other.person@example.com", firebase_uid="other-uid")
+    other_ws = Workspace(id=uuid4(), name="Other workspace")
+    db_session.add_all([other, other_ws])
+    db_session.flush()
+    _add_w10_rows(db_session, other.id, other_ws.id)
+    assert _w10_counts(db_session) == (2, 2, 2)
+
+    result = _delete_now(db_session, request_context)
+    db_session.commit()
+
+    assert result.account_deleted is True
+    # Only the other person's rows are left.
+    assert _w10_counts(db_session) == (1, 1, 1)
+    assert db_session.scalar(select(FeedbackMessage.user_id)) == other.id
+    assert db_session.scalar(select(EmailPreference.user_id)) == other.id
+    assert db_session.scalar(select(LifecycleEmailLog.user_id)) == other.id
+
+
+def test_deleting_one_of_two_workspaces_erases_its_feedback_but_keeps_the_user_level_rows(
+    db_session, request_context,
+):
+    kept = Workspace(id=uuid4(), name="Kept workspace")
+    db_session.add(kept)
+    db_session.flush()
+    db_session.add(Membership(
+        user_id=request_context.user.id, workspace_id=kept.id, role="owner", status="active",
+    ))
+    _add_w10_rows(db_session, request_context.user.id, request_context.workspace.id)
+    db_session.add(FeedbackMessage(
+        workspace_id=kept.id, user_id=request_context.user.id,
+        category="bug", message="Feedback written from the workspace that stays.",
+    ))
+    db_session.commit()
+    assert _w10_counts(db_session) == (2, 1, 1)
+
+    result = _delete_now(db_session, request_context)
+    db_session.commit()
+
+    assert result.account_deleted is False
+    assert db_session.scalars(select(FeedbackMessage.workspace_id)).all() == [kept.id]
+    # The account stays, so does what belongs to the account.
+    assert _w10_counts(db_session)[1:] == (1, 1)
 
 
 def _add_invite(db, email):

@@ -72,6 +72,7 @@ WORKSPACE_SCOPED_TABLES: tuple[str, ...] = (
     "billing_customers",
     "subscriptions",
     "trial_grants",
+    "feedback_messages",
 )
 
 

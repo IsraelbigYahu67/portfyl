@@ -43,6 +43,9 @@ from erasure_records import record_erasure
 from models import (
     BetaInvite,
     BillingCustomer,
+    EmailPreference,
+    FeedbackMessage,
+    LifecycleEmailLog,
     Membership,
     Subscription,
     TermsAcceptance,
@@ -716,6 +719,9 @@ def _erase_workspace(
     user_id = user.id
 
     farewell: tuple[str, str] | None = None
+    # Free-text feedback is personal data. It also cascades with the workspace
+    # in PostgreSQL; explicit so it never outlives the workspace on any backend.
+    db.execute(delete(FeedbackMessage).where(FeedbackMessage.workspace_id == workspace_id))
     db.delete(workspace)
     db.flush()
     # Written before the Firebase delete: nothing that can fail may sit between
@@ -737,6 +743,10 @@ def _erase_workspace(
         # Also cascades in PostgreSQL (ON DELETE CASCADE); explicit so the
         # sign-up acceptance never outlives the account on any backend.
         db.execute(delete(TermsAcceptance).where(TermsAcceptance.user_id == user.id))
+        # The same holds for the optional e-mail switches and the lifecycle
+        # e-mail log (user-level tables, ON DELETE CASCADE from users).
+        db.execute(delete(EmailPreference).where(EmailPreference.user_id == user.id))
+        db.execute(delete(LifecycleEmailLog).where(LifecycleEmailLog.user_id == user.id))
         # The private-beta invite is keyed by the same e-mail: once the account
         # is gone it is a leftover personal record. Same transaction as the
         # user row. (No age-based purge of other invites: that retention is an

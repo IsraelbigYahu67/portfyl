@@ -57,6 +57,7 @@ RLS_TABLES = {
     "billing_customers",
     "subscriptions",
     "trial_grants",
+    "feedback_messages",
 }
 
 
