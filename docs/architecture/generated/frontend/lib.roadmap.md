@@ -14,7 +14,7 @@ generated: true
 The public roadmap on the "What's new" page, edited by hand. Write for investors, not engineers: what the user will be able to do. User-visible features only: no infrastructure, no legal or compliance internals, no dates, no prices. It is a direction, not a commitment (the page says so); the owner …
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/lib/roadmap.js` (74 lines)
+**Source:** `frontend/src/lib/roadmap.js` (218 lines)
 **Exports:** `ROADMAP_STATUSES`, `ROADMAP`, `localizedRoadmapItem`
 
 ## Mentioned in docs
