@@ -17,7 +17,13 @@ const OFF = { lifecycle_emails: false, product_updates: false };
 
 function PreferenceRow({ id, label, description, checked, disabled, onChange }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-lg p-3 hover:bg-surface-hover">
+    // A <label> around the switch: a click anywhere on the row (the text too)
+    // presses the switch, and a click on the switch itself still counts once.
+    <label
+      className={`flex items-center justify-between gap-4 rounded-lg p-3 transition-colors duration-200 hover:bg-surface-hover ${
+        disabled ? "cursor-default" : "cursor-pointer"
+      }`}
+    >
       <div className="min-w-0">
         <p id={`${id}-label`} className="text-sm font-medium text-ink">{label}</p>
         <p id={`${id}-desc`} className="mt-0.5 text-xs text-muted">{description}</p>
@@ -26,7 +32,7 @@ function PreferenceRow({ id, label, description, checked, disabled, onChange }) 
       <span className="flex min-h-11 min-w-11 shrink-0 items-center justify-end md:min-h-0 md:min-w-0">
         <Toggle checked={checked} disabled={disabled} onChange={onChange} aria-label={label} />
       </span>
-    </div>
+    </label>
   );
 }
 
@@ -50,6 +56,8 @@ export default function EmailNotificationsCard() {
   const t = useT();
   const queryClient = useQueryClient();
   const [saved, setSaved] = useState(false);
+  // Bumped on every successful save so the "Saved." line replays its animation.
+  const [saveCount, setSaveCount] = useState(0);
   const [saveError, setSaveError] = useState(false);
 
   const query = useQuery({ queryKey: PREFERENCES_KEY, queryFn: fetchEmailPreferences, retry: false });
@@ -63,6 +71,7 @@ export default function EmailNotificationsCard() {
         product_updates: Boolean(data?.product_updates),
       });
       setSaved(true);
+      setSaveCount((n) => n + 1);
     },
     // The switch was never changed in the cache, so it falls back by itself.
     onError: () => setSaveError(true),
@@ -126,7 +135,7 @@ export default function EmailNotificationsCard() {
           </p>
         )}
         {saved && !save.isPending && (
-          <p className="flex items-center gap-2 text-sm text-gain">
+          <p key={saveCount} className="flex animate-fade-up items-center gap-2 text-sm text-gain">
             <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />{t("Saved.")}
           </p>
         )}

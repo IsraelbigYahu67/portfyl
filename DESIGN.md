@@ -220,6 +220,12 @@ cards and tiles still (Allocation does this: its data/text blocks do not move).
   liquid pouring across. No animation on first render. Keep spring overshoot
   small (`cubic-bezier(0.34, 1.1, 0.64, 1)`) so the pill never pokes out of
   the trough.
+- **Switch** (`components/ui/Toggle.jsx`): the knob slides with `translate-x`
+  (not `left`, which cannot be transitioned) over 0.3s on the spring easing
+  above and squeezes to 0.9 while pressed; the track colour fades over 0.2s.
+  A settings row with a switch is a `<label>` around it
+  (`EmailNotificationsCard`), so a click on the row's text flips the switch too,
+  and the "Saved." line fades up again after every save.
 - **Phone bottom bar** (`components/layout/BottomNavBar.jsx`) uses the same
   liquid pill (`--sidebar-active`; Clay: `--brand-light` + inset shadow via
   `.bottomnav-pill`). Adding or removing a page grows / collapses its slot

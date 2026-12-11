@@ -71,6 +71,23 @@ describe("EmailNotificationsCard", () => {
     expect(screen.getByRole("switch", { name: LIFECYCLE })).toHaveAttribute("aria-checked", "false");
   });
 
+  it("switches when the text of the row is clicked, not only the pill", async () => {
+    mount();
+    await screen.findByRole("switch", { name: UPDATES });
+    fireEvent.click(screen.getByText("News about new features and improvements."));
+    await waitFor(() => expect(mocks.updatePrefs).toHaveBeenCalledWith({ lifecycle_emails: false, product_updates: true }));
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: UPDATES })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("switch", { name: LIFECYCLE })).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("counts a click on the pill itself once, even though the row is a label", async () => {
+    mount();
+    fireEvent.click(await screen.findByRole("switch", { name: UPDATES }));
+    await screen.findByText("Saved.");
+    expect(mocks.updatePrefs).toHaveBeenCalledTimes(1);
+  });
+
   it("sends both values on the second change too", async () => {
     mount();
     fireEvent.click(await screen.findByRole("switch", { name: UPDATES }));

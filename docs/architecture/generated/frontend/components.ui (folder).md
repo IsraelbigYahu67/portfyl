@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/ui/` (1320 lines)
+**Source:** `frontend/src/components/ui/` (1322 lines)
 
 ## Files
 - `frontend/src/components/ui/AsyncSection.jsx`

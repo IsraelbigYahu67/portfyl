@@ -16,14 +16,16 @@ export default function Toggle({
       aria-label={ariaLabel}
       onClick={() => onChange(!checked)}
       disabled={disabled}
-      className={`w-9 h-5 rounded-full transition-colors relative ${checked ? activeClassName : ""}`}
+      className={`group w-9 h-5 rounded-full transition-colors duration-200 relative ${checked ? activeClassName : ""}`}
       style={{
         boxShadow: "var(--clay-inset-sm, var(--shadow-inset, none))",
         ...(checked ? null : { background: "var(--bg-subtle)" }),
       }}
     >
       <span
-        className={`absolute top-0.5 w-4 h-4 rounded-full bg-surface-card-elevated transition-transform ${checked ? "left-[18px]" : "left-0.5"}`}
+        // The knob slides with translate (the old `left` change was never animated)
+        // on the spring easing from DESIGN.md section 7; pressing squeezes it a little.
+        className={`absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-surface-card-elevated transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-90 ${checked ? "translate-x-4" : "translate-x-0"}`}
         style={{ boxShadow: "var(--clay-raise-sm, 0 1px 2px rgba(16, 22, 43, 0.25))" }}
       />
     </button>
