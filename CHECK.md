@@ -627,8 +627,8 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   vrací); (3) `curl -sI http://portfyl.com/`.
 - **Má vyjít:** `301` (nebo `308`) s `location: https://portfyl.com/`.
 - **Stav:** 2026-12-11, Claude: `curl -sI http://portfyl.com/` → `301`, `location: https://portfyl.com/`
-  (přesměrování už funguje, v Cloudflare nic měněno). Zbývá jen ověřit v dashboardu, že je to
-  „Always Use HTTPS“ a ne jiné pravidlo.
+  (přesměrování už funguje, v Cloudflare nic měněno). Dashboard: „Always Use HTTPS“ je zapnuté
+  (naposledy změněno před 19 dny). HSTS zatím vypnuté, jak postup říká. OK.
 
 ### [ ] 9.4 Přesměrování www na apex v Cloudflare (roadmapa 173)
 - **Proč:** `www.portfyl.com` a `portfyl.com` jsou pro vyhledávač dva různé weby.
@@ -638,8 +638,10 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   `concat("https://portfyl.com", http.request.uri.path)`, kód 301, zaškrtnout „Preserve
   query string“; (5) `curl -sI "https://www.portfyl.com/pricing?a=1"`.
 - **Má vyjít:** `301` a `location: https://portfyl.com/pricing?a=1` (cesta i dotaz zůstaly).
-- **Stav:** 2026-12-11, Claude: NEPROŠLO, `www.portfyl.com` nemá DNS záznam (curl: could not
-  resolve host). Je potřeba krok (1) i (2); Claude nemá přístup do Cloudflare (vyžaduje přihlášení).
+- **Stav:** 2026-12-11, Claude: ráno NEPROŠLO (`www` bez DNS záznamu). Majitel přidal CNAME `www`
+  (Proxied) a pravidlo „www to apex“; Claude v pravidle zaškrtl „Preserve query string“. Ověřeno:
+  `https://www.portfyl.com/pricing?a=1` → `301`, `location: https://portfyl.com/pricing?a=1`;
+  `http://www.portfyl.com/en/?x=2` → `301` na `https://portfyl.com/en/?x=2`. OK.
 
 ### [ ] 9.5 Skutečná 404 pro neexistující adresy po nasazení (roadmapa 173)
 - **Proč:** dřív web vracel 200 s prázdnou aplikací (měkká 404), vyhledávače pak indexují
