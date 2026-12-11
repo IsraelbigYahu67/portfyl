@@ -745,6 +745,10 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Stav:** 2026-12-11, Claude: (2) OK, po otevření panelu majitelem 4 řádky `admin.view.overview`,
   `.health`, `.users` (`{"page": 1, "page_size": 25}`), `.first-value` s ID majitele. Zbývá (1)
   stránkování (jen 1 stránka uživatelů), (3) až (6).
+  2026-12-11 odpoledne, Claude (read-only SQL): `audit_logs` má 8 řádků `admin.view.*`, všechny s
+  ID majitele (jiný aktér žádný), metadata jen `page`, `page_size`. Pokus běžného uživatele
+  z kroku (3) je ještě potřeba udělat ručně a dotaz zopakovat. Krok (5), posun
+  `auth_sessions.created_at`, je zápis do produkce; Claude ho bez výslovného souhlasu neudělal.
 
 ### [ ] 10.5 Admin panel: lokální edice a zásady
 - **Proč:** panel je jen cloud; admin vidí pseudonymizované údaje uživatelů, což může vyžadovat zmínku
