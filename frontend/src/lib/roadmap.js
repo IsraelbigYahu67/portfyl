@@ -19,7 +19,7 @@ export const ROADMAP_STATUSES = Object.freeze(["in-progress", "planned", "done"]
 
 export const ROADMAP = Object.freeze([
   {
-    status: "in-progress",
+    status: "planned",
     title: "Invite friends, earn Pro time",
     body: "Share your personal invite code. When a friend you invited becomes a paying customer, you earn a month of Pro. You only see how many people joined, never who.",
     cs: {
@@ -52,24 +52,6 @@ export const ROADMAP = Object.freeze([
     cs: {
       title: "Další brokeři",
       body: "Podpora dalších brokerů v pořadí, v jakém o ně lidé žádají. Pokud ten váš chybí, napište nám to při nastavení, ať se započítá.",
-    },
-  },
-  {
-    status: "planned",
-    title: "Dividend goals and scenarios",
-    body: "Set a yearly dividend income goal and see how different amounts of saving and reinvesting could move you towards it.",
-    cs: {
-      title: "Dividendové cíle a scénáře",
-      body: "Nastavte si cíl ročního dividendového příjmu a zjistěte, jak by se k němu mohly přiblížit různé částky spoření a reinvestice.",
-    },
-  },
-  {
-    status: "planned",
-    title: "Wording checked by native speakers",
-    body: "Portfyl speaks nine languages today. We want people who speak each one natively to read the wording and make it sound natural.",
-    cs: {
-      title: "Texty zkontrolované rodilými mluvčími",
-      body: "Portfyl dnes mluví devíti jazyky. Chceme, aby texty prošli lidé, pro které je daný jazyk mateřský, a zněly přirozeně.",
     },
   },
   {
