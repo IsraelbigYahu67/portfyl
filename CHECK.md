@@ -820,6 +820,17 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   Majitel dále požádal o strop výšky pole zprávy (měří se pro 2000 znaků + 10 %, commit ef08b31, zatím
   nenasazeno). ZBÝVÁ (1) zpráva se `<script>` jako prostý text, (3) šestá zpráva dá 429, (4) 375 px a
   Tab klávesnicí, (5) schválení 7 položek roadmapy, (6) zásady a četnost čtení zpětné vazby.
+  2026-12-11 (později), Claude (read-only SQL): (1) a (3) OK. `feedback_messages` má 5 řádků, text se
+  `<script>` je uložený jako prostý text, šestý POST dal 429 a řádek nevznikl, audit má jen
+  `{"category": ...}`. (5) OK: majitel roadmapu prošel a rozhodl. Zůstalo 5 položek (pozvánky = plánováno,
+  „Týdenní nebo měsíční přehled e-mailem“ nahradil „Upozornění e-mailem“, volitelné užitečné e-maily,
+  další brokeři, všechna portfolia v jednom pohledu = hotovo). Položky „Cíle dividend a scénáře“ a
+  „Texty zkontrolované rodilými mluvčími“ jsou smazané a test hlídá, že žádný text netvrdí kontrolu
+  rodilým mluvčím. Roadmapa je ve všech 9 jazycích (commity 9f7b82d, 3f7b8a6, zatím nenasazeno). Pod
+  formulářem je věta „Ideálně se ozveme do 48 hodin.“ (commit 8f07c92). Tab v poli zprávy: majitel
+  rozhodl nechat standardní chování (přesun na další prvek, kvůli přístupnosti). ZBÝVÁ (4) kontrola na
+  375 px a v jiném jazyce po nasazení, (6) zásady ochrany osobních údajů o zpětné vazbě (právník) a
+  rozhodnutí, jak často se zpětná vazba čte.
 
 ### [ ] 10.9 Lifecycle e-maily: právní základ, překlady, Scheduler (192)
 - **Proč:** zákon č. 480/2004 Sb. § 7 a ePrivacy vyžadují souhlas nebo jiný platný základ; texty
