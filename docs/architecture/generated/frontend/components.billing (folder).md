@@ -22,11 +22,11 @@ generated: true
 - `frontend/src/components/billing/ImmediateStartConsent.jsx`
 - `frontend/src/components/billing/PastDueBanner.jsx`
 - `frontend/src/components/billing/TrialBanner.jsx`
+- `frontend/src/components/billing/WithdrawDialog.jsx`
+- `frontend/src/components/billing/WithdrawalAmounts.jsx`
 - `frontend/src/components/billing/useEntitlementRefresh.js`
 - `frontend/src/components/billing/useWithdrawalPreview.js`
-- `frontend/src/components/billing/WithdrawalAmounts.jsx`
 - `frontend/src/components/billing/withdrawalFormat.js`: Date formatting for the right of withdrawal.
-- `frontend/src/components/billing/WithdrawDialog.jsx`
 
 ## Imports
 - [[auth.AuthProvider]]

@@ -255,7 +255,7 @@ def safe_text(s: str) -> str:
 
 def backend_files() -> list[Path]:
     out = []
-    for p in sorted(BACKEND.rglob("*.py")):
+    for p in sorted(BACKEND.rglob("*.py"), key=lambda p: p.as_posix()):
         if not visible(p):
             continue
         r = p.relative_to(BACKEND).as_posix()
@@ -477,7 +477,7 @@ def build_db(notes: dict[str, Note], cls_to_table, table_doc, table_line) -> Non
         )
         notes[table_note(t)].link("Defined in", "models")
 
-    versions = sorted(p for p in (BACKEND / "alembic" / "versions").glob("*.py") if visible(p))
+    versions = sorted((p for p in (BACKEND / "alembic" / "versions").glob("*.py") if visible(p)), key=lambda p: p.as_posix())
     tables = set(cls_to_table.values())
     for p in versions:
         text = p.read_text(encoding="utf-8", errors="replace")
@@ -535,7 +535,7 @@ LEAD_COMMENT = re.compile(r"^\s*(?:/\*\*?(.*?)\*/|((?:[ \t]*//[^\n]*\n)+))", re.
 
 def frontend_files() -> list[Path]:
     out = []
-    for p in sorted(FRONTEND_SRC.rglob("*")):
+    for p in sorted(FRONTEND_SRC.rglob("*"), key=lambda p: p.as_posix()):
         if p.suffix not in (".js", ".jsx") or ".test." in p.name or not visible(p):
             continue
         r = p.relative_to(FRONTEND_SRC).as_posix()
@@ -713,9 +713,10 @@ def build_ops(notes: dict[str, Note]) -> list[tuple[Note, Path]]:
                   ROOT / "README.md", ROOT / "frontend" / "vite.config.js",
                   BACKEND / "alembic.ini", BACKEND / "tests" / "conftest.py",
                   BACKEND / "tests" / "postgres" / "conftest.py"]
-    candidates += sorted((ROOT / ".github" / "workflows").glob("*.y*ml"))
-    candidates += sorted(p for p in (ROOT / "deploy").rglob("*")
-                         if p.is_file() and "node_modules" not in p.parts and p.name not in OPS_SKIP)
+    candidates += sorted((ROOT / ".github" / "workflows").glob("*.y*ml"), key=lambda p: p.as_posix())
+    candidates += sorted((p for p in (ROOT / "deploy").rglob("*")
+                          if p.is_file() and "node_modules" not in p.parts and p.name not in OPS_SKIP),
+                         key=lambda p: p.as_posix())
     scan: list[tuple[Note, Path]] = []
     for p in candidates:
         if not p.exists() or not visible(p):
@@ -798,7 +799,7 @@ def doc_targets(notes: dict[str, Note]) -> list[tuple[str, re.Pattern, str]]:
 
 def scan_docs(notes: dict[str, Note], extra: list[tuple[Note, Path]]) -> int:
     pats = doc_targets(notes)
-    docs = [p for p in sorted(DOCS.rglob("*.md"))
+    docs = [p for p in sorted(DOCS.rglob("*.md"), key=lambda p: p.as_posix())
             if not p.relative_to(DOCS).as_posix().startswith(("architecture/", ".obsidian")) and visible(p)]
     for p in docs:
         text = p.read_text(encoding="utf-8", errors="replace")
