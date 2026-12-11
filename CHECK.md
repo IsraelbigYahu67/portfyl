@@ -619,7 +619,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   je blízko lokálních 0,13 %.
 - **Stav:**
 
-### [ ] 9.3 Přesměrování HTTP na HTTPS v Cloudflare (roadmapa 173)
+### [x] 9.3 Přesměrování HTTP na HTTPS v Cloudflare (roadmapa 173)
 - **Proč:** bez něj jde web otevřít přes nešifrované `http://` a vyhledávač může indexovat
   dvě verze adresy.
 - **Postup:** (1) Cloudflare, zóna portfyl.com, SSL/TLS, Edge Certificates, zapni „Always
@@ -630,7 +630,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   (přesměrování už funguje, v Cloudflare nic měněno). Dashboard: „Always Use HTTPS“ je zapnuté
   (naposledy změněno před 19 dny). HSTS zatím vypnuté, jak postup říká. OK.
 
-### [ ] 9.4 Přesměrování www na apex v Cloudflare (roadmapa 173)
+### [x] 9.4 Přesměrování www na apex v Cloudflare (roadmapa 173)
 - **Proč:** `www.portfyl.com` a `portfyl.com` jsou pro vyhledávač dva různé weby.
 - **Postup:** (1) Cloudflare, DNS: musí existovat záznam `www` (CNAME na portfyl.com) s
   oranžovým obláčkem (Proxied); (2) Rules, Redirect Rules, nové pravidlo „www to apex“;
@@ -643,7 +643,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   `https://www.portfyl.com/pricing?a=1` → `301`, `location: https://portfyl.com/pricing?a=1`;
   `http://www.portfyl.com/en/?x=2` → `301` na `https://portfyl.com/en/?x=2`. OK.
 
-### [ ] 9.5 Skutečná 404 pro neexistující adresy po nasazení (roadmapa 173)
+### [x] 9.5 Skutečná 404 pro neexistující adresy po nasazení (roadmapa 173)
 - **Proč:** dřív web vracel 200 s prázdnou aplikací (měkká 404), vyhledávače pak indexují
   nesmysly.
 - **Postup:** po nasazení `curl -sI https://portfyl.com/neexistuje-xyz`, pak
@@ -654,7 +654,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Stav:** 2026-12-11, Claude: OK. `/neexistuje-xyz` → 404 + `x-robots-tag: noindex, nofollow`;
   `/` a `/en/` → 200; `/dashboard` → 302 na Cloudflare Access.
 
-### [ ] 9.6 Cache `/assets` je immutable, HTML není (po nasazení)
+### [x] 9.6 Cache `/assets` je immutable, HTML není (po nasazení)
 - **Proč:** hashované soubory se mají cachovat rok, `index.html` a prerenderované stránky
   nikdy, jinak lidé dostanou starou verzi.
 - **Postup:** (1) `view-source:https://portfyl.com/` a najdi `/assets/index-XXXX.js`;
@@ -678,7 +678,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   dál 302 na Access.
 - **Stav:**
 
-### [ ] 9.8 JSON-LD bez Offer při vypnutých platbách (po nasazení, roadmapa 175)
+### [x] 9.8 JSON-LD bez Offer při vypnutých platbách (po nasazení, roadmapa 175)
 - **Proč:** nabídka s cenou ve strukturovaných datech, která nejde koupit, by byla zavádějící.
 - **Postup:** `curl -s https://portfyl.com/ | grep -o '"offers"'`, případně Google Rich
   Results Test.
@@ -690,7 +690,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 
 Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce na ni spoléhají.
 
-### [ ] 10.1 Migrace 0036 na Neonu
+### [x] 10.1 Migrace 0036 na Neonu
 - **Proč:** tabulky `email_preferences`, `feedback_messages`, `lifecycle_email_log` musí existovat dřív,
   než se nasadí kód, který je používá. Aplikace při startu ověří `alembic_version` a při neshodě
   se nespustí.
@@ -702,7 +702,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   `0036_w10_notifications_feedback`; `feedback_messages` true/true, `email_preferences` a
   `lifecycle_email_log` false/false.
 
-### [ ] 10.2 PostgreSQL sada s novými testy RLS
+### [x] 10.2 PostgreSQL sada s novými testy RLS
 - **Proč:** izolaci tenantů, forced RLS a admin čtení přes workspaces lze ověřit jen na skutečném
   PostgreSQL. Testy `test_admin_panel_rls.py` a `test_feedback_rls.py` psali agenti bez možnosti
   je spustit; při integraci 2026-12-10 prošla celá sada (592 testů, 0 selhání), tady ji
@@ -727,8 +727,10 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Stav:** 2026-12-11, Claude: kroky (1) a (2) hotové. `PORTFYL_ADMIN_USER_IDS` =
   `6310c624-cf92-41f3-a061-46d99fe17ae4` (tom.zoubek@gmail.com, e-mail ověřený), revize
   `portfyl-00041-wm8`, `/livez` 200. (5) zvenku: `/api/admin/overview` a `/api/nope` odpovídají
-  shodně (GET 403 `untrusted_edge` přímo na run.app, POST 411 z Google frontendu). Zbývá (3) a (4)
-  v prohlížeči, majitel.
+  shodně (GET 403 `untrusted_edge` přímo na run.app, POST 411 z Google frontendu).
+  (3) majitel 2026-12-11: panel se otevře, Users ukazuje 7 uživatelů s e-maily `t***@jzd.cz`,
+  `t***@gmail.com` atd., bez portfolií a IP. OK. ZBÝVÁ (4): běžný uživatel (např. tom@jzd.cz) nevidí
+  Admin a `/admin` dá 404.
 
 ### [ ] 10.4 Admin panel: audit, čerstvá session, rate limit, rychlost
 - **Proč:** každé zobrazení musí být dohledatelné; limity chrání databázi před zahlcením.
@@ -740,7 +742,9 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Má vyjít:** po každém zobrazení řádek `admin.view.*` s tvým ID a metadaty nejvýše `page`, `page_size`;
   pokus běžného uživatele řádek nevytvoří; nad 30 požadavků/min 429 s `Retry-After`; stará session dá
   404 a po novém přihlášení panel funguje; první načtení pod 15 s, další do 60 s z cache.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: (2) OK, po otevření panelu majitelem 4 řádky `admin.view.overview`,
+  `.health`, `.users` (`{"page": 1, "page_size": 25}`), `.first-value` s ID majitele. Zbývá (1)
+  stránkování (jen 1 stránka uživatelů), (3) až (6).
 
 ### [ ] 10.5 Admin panel: lokální edice a zásady
 - **Proč:** panel je jen cloud; admin vidí pseudonymizované údaje uživatelů, což může vyžadovat zmínku
