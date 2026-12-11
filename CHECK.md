@@ -713,7 +713,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Stav:** 2026-12-11, Claude: OK, `main` @ `068271a1`, PostgreSQL 16 v Dockeru: 592 passed, 0 failed,
   0 skipped (jen 10 DeprecationWarning na `datetime.utcnow()`).
 
-### [ ] 10.3 Admin panel: nastavení a přístup (195)
+### [x] 10.3 Admin panel: nastavení a přístup (195)
 - **Proč:** panel je jen pro provozovatele; bez proměnné prostředí nikomu neodpoví. Překlep v ID by
   zamkl provozovatele nebo dal přístup jinému.
 - **Postup:** (1) `SELECT id, email_verified_at FROM users WHERE email = '<tvůj e-mail>';`; (2) v Cloud Run
@@ -729,8 +729,9 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   `portfyl-00041-wm8`, `/livez` 200. (5) zvenku: `/api/admin/overview` a `/api/nope` odpovídají
   shodně (GET 403 `untrusted_edge` přímo na run.app, POST 411 z Google frontendu).
   (3) majitel 2026-12-11: panel se otevře, Users ukazuje 7 uživatelů s e-maily `t***@jzd.cz`,
-  `t***@gmail.com` atd., bez portfolií a IP. OK. ZBÝVÁ (4): běžný uživatel (např. tom@jzd.cz) nevidí
-  Admin a `/admin` dá 404.
+  `t***@gmail.com` atd., bez portfolií a IP. OK. (4) majitel 2026-12-11: běžný uživatel (tom@jzd.cz) nevidí
+  položku Admin a `/admin` dá 404. OK. Audit potvrzuje, že jiný aktér než majitel nemá žádný řádek
+  `admin.view.*`.
 
 ### [ ] 10.4 Admin panel: audit, čerstvá session, rate limit, rychlost
 - **Proč:** každé zobrazení musí být dohledatelné; limity chrání databázi před zahlcením.
