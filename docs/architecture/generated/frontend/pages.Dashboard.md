@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/pages/Dashboard.jsx` (660 lines)
+**Source:** `frontend/src/pages/Dashboard.jsx` (649 lines)
 
 ## Imports
 - [[analytics (folder)]]
@@ -23,7 +23,6 @@ generated: true
 - [[components.PortfolioHero]]
 - [[components.TickerLink]]
 - [[components.dashboard (folder)]]
-- [[components.share (folder)]]
 - [[components.ui (folder)]]
 - [[editions.cloud]]
 - [[hooks.useT212Sync]]

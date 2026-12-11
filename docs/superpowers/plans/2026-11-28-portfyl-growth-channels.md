@@ -240,7 +240,9 @@ centre, and the channel description links to the landing.
 
 Two parts with very different risk. Build part A first.
 
-**A. "My year in Portfyl" card (client-side image).**
+**A. "My year in Portfyl" card (client-side image).** *Removed 2026-12-11 on the owner's
+decision (the commit deletes `frontend/src/components/share/`); do not rebuild without a new
+request. Git history has it (`2945efb`).*
 
 - A button in the app (Dashboard or Analytics, owner's choice in D2) makes a
   1080×1350 image for social media: return for the year in %, the number of

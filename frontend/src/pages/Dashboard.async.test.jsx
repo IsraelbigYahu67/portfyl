@@ -470,17 +470,3 @@ describe("first-run onboarding aids", () => {
     expect(screen.getByRole("link", { name: "Import your own portfolio" })).toHaveAttribute("href", "/import");
   });
 });
-
-it("offers the year card only in the cloud edition and requests nothing for it until it opens", async () => {
-  renderPage();
-
-  await screen.findByText("Healthy performance chart");
-  const button = screen.queryByRole("button", { name: "Share your year" });
-  if (import.meta.env.VITE_PORTFYL_EDITION === "cloud") {
-    expect(button).toBeInTheDocument();
-  } else {
-    expect(button).not.toBeInTheDocument();
-  }
-  // Only the dashboard's own performance request; the card's year-to-date one waits for the dialog.
-  expect(api.fetchPerformance).toHaveBeenCalledTimes(1);
-});

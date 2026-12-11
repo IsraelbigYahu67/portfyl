@@ -72,20 +72,10 @@ export const CHANGELOG = Object.freeze([
     date: "2026-12-01",
     tag: "security",
     title: "See where you are signed in",
-    body: "Settings now lists the devices you are signed in on, and you can sign out of any one of them. We e-mail you when someone signs in from a device we do not recognise, and idle sessions end on their own.",
+    body: "Settings now lists the devices you are signed in on, and you can sign out of any one of them. We e-mail you when someone signs in from a device we do not recognise, and sessions you leave idle for 14 days end on their own.",
     cs: {
       title: "Přehled zařízení, kde jste přihlášeni",
-      body: "Nastavení teď ukazuje zařízení, na kterých jste přihlášeni, a každé z nich můžete odhlásit. Když se někdo přihlásí z neznámého zařízení, pošleme vám e-mail a nečinná přihlášení po čase sama skončí.",
-    },
-  },
-  {
-    date: "2026-11-29",
-    tag: "new",
-    title: "My year in Portfyl",
-    body: "The Dashboard can now show a shareable summary card of your year, so you can look back at how your portfolio did.",
-    cs: {
-      title: "Můj rok v Portfylu",
-      body: "Dashboard teď umí zobrazit sdílitelnou kartu shrnující váš rok, abyste se mohli ohlédnout, jak se portfoliu dařilo.",
+      body: "Nastavení teď ukazuje zařízení, na kterých jste přihlášeni, a každé z nich můžete odhlásit. Když se někdo přihlásí z neznámého zařízení, pošleme vám e-mail a přihlášení, která 14 dní nepoužíváte, sama skončí.",
     },
   },
 ]);

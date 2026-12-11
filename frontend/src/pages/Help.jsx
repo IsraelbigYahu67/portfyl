@@ -36,7 +36,7 @@ export default function Help() {
         <p className="text-sm">
           <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-brand underline underline-offset-2 hover:text-brand-hover">{SUPPORT_EMAIL}</a>
         </p>
-        <p className="text-sm text-muted">{t("We usually reply within {days} business days.", { days: SUPPORT_RESPONSE_BUSINESS_DAYS })}</p>
+        <p className="text-sm text-muted">{t("We usually reply within {days} business days.", { days: SUPPORT_RESPONSE_BUSINESS_DAYS })} {t("Ideally we get back to you within 48 hours.")}</p>
         <a href={mailto} className="btn-primary inline-flex min-h-[44px] items-center gap-2 text-sm md:min-h-0">
           <Mail size={14} aria-hidden="true" />
           {t("Write an e-mail")}

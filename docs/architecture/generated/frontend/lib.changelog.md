@@ -14,7 +14,7 @@ generated: true
 The "What's new" page's content, edited by hand. To announce a change, add an entry at the TOP of CHANGELOG (newest first) and write it for investors, not engineers: what the user can now do, no internal names, no infrastructure, no URLs. lib/changelog.test.js checks the shape.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/lib/changelog.js` (151 lines)
+**Source:** `frontend/src/lib/changelog.js` (141 lines)
 **Exports:** `CHANGELOG_SEEN_KEY`, `CHANGELOG`, `localizedEntry`, `groupByMonth`, `latestChangelogDate`, `hasUnseenChangelog`, `markChangelogSeen`, `subscribeChangelogSeen`
 
 ## Mentioned in docs
