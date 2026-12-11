@@ -844,3 +844,25 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Má vyjít:** JSON má `schema_version: 11` a bloky `feedback_messages`, `email_preferences`,
   `lifecycle_emails_sent`; CSV archiv má tabulku zpětné vazby; nikde nejsou cizí údaje.
 - **Stav:**
+
+## 11. Přihlášení a účty (2026-12-11)
+
+### [ ] 11.1 Účet smazaný jen ve Firebase se dá znovu zaregistrovat
+- **Proč:** když se účet smaže jen ve Firebase konzoli, zůstane v Portfylu uživatel se starým
+  Firebase uid. Nová registrace stejným e-mailem dřív skončila chybou `identity_conflict`
+  („different sign-in method“). Oprava se Firebase Admin zeptá, jestli starý uid ještě existuje,
+  a jen když ne, převede účet (i s daty) na nový uid. Ověřit to jde jen se skutečným Firebase.
+- **Postup:**
+  1. Po nasazení se zaregistruj na portfyl.com testovacím e-mailem (musí mít beta pozvánku),
+     ověř e-mail a přidej jednu ruční transakci.
+  2. Odhlas se. Ve Firebase konzoli (projekt Portfylu → Authentication → Users) tento účet smaž.
+  3. Zaregistruj se znovu stejným e-mailem a heslem a ověř e-mail.
+  4. V Cloud Run lozích služby `portfyl` vyhledej `identity_relink`.
+  5. Kontrola, že to nejde obejít: zaregistruj druhý účet, ve Firebase ho **nemaž** a zkus
+     se přihlásit Googlem se stejným e-mailem (vznikne jiný uid). Pokud Firebase pro jeden
+     e-mail pustí jen jeden účet, tenhle krok přeskoč a napiš to do Stavu.
+- **Má vyjít:** v kroku 3 se otevře aplikace bez chyby a transakce z kroku 1 tam je (stejný účet).
+  V logu je `identity_relink outcome=old_identity_gone` a v audit logu řádek
+  `auth.identity_relinked` bez e-mailu a uid. Nový zkušební Pro trial se nepřidá. V kroku 5
+  se ukáže chyba o jiném způsobu přihlášení a v logu `outcome=old_identity_exists`.
+- **Stav:**

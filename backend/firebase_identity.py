@@ -152,6 +152,24 @@ class FirebaseIdentityVerifier:
         except (TypeError, ValueError, OverflowError):
             return None
 
+    def identity_exists(self, uid: str) -> bool:
+        """Whether Firebase still has an account with this uid.
+
+        False only for Firebase's definite "user not found"; any other failure
+        raises `IdentityVerificationError`, so a caller cannot mistake an
+        outage for a deleted account.
+        """
+        try:
+            self._auth_client.get_user(uid, app=self._app)
+        except firebase_auth.UserNotFoundError:
+            return False
+        except Exception as exc:
+            _note_failure(exc)
+            raise IdentityVerificationError(
+                "Firebase user lookup failed"
+            ) from exc
+        return True
+
     def revoke_refresh_tokens(self, uid: str) -> None:
         try:
             self._auth_client.revoke_refresh_tokens(uid, app=self._app)

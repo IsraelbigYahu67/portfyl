@@ -139,6 +139,67 @@ def _accept_email_change(db: Session, user: User, identity: VerifiedIdentity) ->
     )
 
 
+def _relink_identity(db: Session, user: User) -> None:
+    """Move `user` to a new Firebase identity for the same verified e-mail.
+
+    Only after Firebase confirmed the old uid is gone (the account was deleted
+    in the Firebase console, not through Portfyl). The new identity proved the
+    address (`exchange_session` requires `email_verified`), the same proof the
+    `firebase_uid IS NULL` path accepts. Every live session of the old identity
+    ends (the caller creates the new one afterwards). The audit row carries
+    neither uid nor address.
+    """
+    revoked = revoke_all_sessions(db, user.id)
+    set_rls_context(db, user_id=user.id, workspace_id=None)
+    record_audit_event(
+        db,
+        actor_user_id=user.id,
+        action="auth.identity_relinked",
+        target_type="user",
+        target_id=str(user.id),
+        metadata={"revoked_count": revoked},
+    )
+
+
+def _stale_identity_candidate(db: Session, identity: VerifiedIdentity) -> str | None:
+    """The other Firebase uid a same-e-mail Portfyl user is bound to, when
+    this exchange would otherwise answer `identity_conflict`. Read-only."""
+    if db.scalar(select(User.id).where(User.firebase_uid == identity.uid)) is not None:
+        return None
+    bound = db.scalar(select(User.firebase_uid).where(User.email == identity.email))
+    if bound is None or bound == identity.uid:
+        return None
+    return bound
+
+
+def _stale_identity_to_relink(
+    verifier: FirebaseIdentityVerifier, candidate: str | None
+) -> str | None:
+    """`candidate` when Firebase definitely no longer has it, else None.
+
+    Fail closed: an existing identity, a failed lookup or a verifier without
+    the lookup all keep the conflict. Call with the connection released (one
+    outbound lookup). The log line carries a reason code only.
+    """
+    if candidate is None:
+        return None
+    lookup = getattr(verifier, "identity_exists", None)
+    if not callable(lookup):
+        return None
+    try:
+        exists = lookup(candidate)
+    except Exception as exc:
+        log.warning(
+            "identity_relink outcome=lookup_failed error=%s", type(exc).__name__
+        )
+        return None
+    if exists is not False:
+        log.info("identity_relink outcome=old_identity_exists")
+        return None
+    log.info("identity_relink outcome=old_identity_gone")
+    return candidate
+
+
 def _provision_identity(
     db: Session,
     identity: VerifiedIdentity,
@@ -147,6 +208,7 @@ def _provision_identity(
     client_ip: str | None = None,
     terms_accepted: bool = False,
     referral_code: object = None,
+    relink_from_uid: str | None = None,
 ) -> tuple[User, bool]:
     """Return the Portfyl user for a verified identity and whether this
     exchange created it (and its personal workspace). With `grant_trial` (the
@@ -154,7 +216,12 @@ def _provision_identity(
     transaction, unless one of the trial guards withholds it. A new user also
     gets their Terms acceptance record (the pending one from e-mail
     registration, or one made from `terms_accepted`); whether it is required
-    is the caller's decision."""
+    is the caller's decision.
+
+    `relink_from_uid` is a Firebase uid the caller has confirmed no longer
+    exists in Firebase (see `_stale_identity_to_relink`). A user with the same
+    e-mail still bound to exactly that uid moves to the new one instead of
+    answering `identity_conflict`."""
     user = db.scalar(select(User).where(User.firebase_uid == identity.uid))
     if user is not None:
         if user.disabled_at is not None:
@@ -167,10 +234,15 @@ def _provision_identity(
 
     user = db.scalar(select(User).where(User.email == identity.email))
     if user is not None:
-        if user.firebase_uid not in (None, identity.uid):
+        relinking = (
+            relink_from_uid is not None and user.firebase_uid == relink_from_uid
+        )
+        if user.firebase_uid not in (None, identity.uid) and not relinking:
             raise AuthAPIError(409, "identity_conflict")
         if user.disabled_at is not None:
             raise AuthAPIError(401, "authentication_required")
+        if relinking:
+            _relink_identity(db, user)
         user.firebase_uid = identity.uid
         _refresh_profile(user, identity)
         db.flush()
@@ -497,6 +569,10 @@ def exchange_session(
     # fails closed at startup in the cloud edition.
     bot_check = getattr(request.app.state, "turnstile_config", None)
     new_identity = _needs_bot_check(db, identity)
+    # A same-e-mail user still bound to another Firebase uid (the account was
+    # deleted in the Firebase console only). Firebase is asked below, with the
+    # connection released, whether that uid is really gone.
+    stale_uid = _stale_identity_candidate(db, identity)
     terms_accepted = payload.terms_accepted is True
 
     # Creating a cloud account needs a recorded acceptance of the Terms: this
@@ -531,10 +607,12 @@ def exchange_session(
     if needs_bot_check:
         _verify_bot_check(bot_check, payload, request)
     password_updated_at = _read_password_updated_at(verifier, identity.uid)
+    relink_from_uid = _stale_identity_to_relink(verifier, stale_uid)
 
     user, account_created = _provision_identity(
         db,
         identity,
+        relink_from_uid=relink_from_uid,
         grant_trial=is_cloud,
         terms_accepted=terms_accepted,
         referral_code=payload.referral_code if is_cloud else None,

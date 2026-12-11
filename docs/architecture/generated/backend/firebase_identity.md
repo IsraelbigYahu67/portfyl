@@ -14,7 +14,7 @@ generated: true
 Narrow Firebase Admin boundary used only during identity exchange.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/firebase_identity.py` (175 lines)
+**Source:** `backend/firebase_identity.py` (193 lines)
 
 ## Imports
 - [[provider_health]]
