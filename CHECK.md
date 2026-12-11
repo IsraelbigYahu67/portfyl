@@ -323,6 +323,16 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 
 ---
 
+### [x] 4.4 E-mail o přihlášení z nového zařízení (changelog 2026-12-01)
+- **Proč:** changelog slibuje, že pošleme e-mail při přihlášení z neznámého zařízení; funguje jen
+  s nastaveným Brevo a `PORTFYL_EMAIL_APP_URL`.
+- **Postup:** (1) přihlas se ke svému účtu z jiného zařízení nebo prohlížeče než obvykle; (2) v Cloud
+  Logging hledej `new_sign_in_notice`.
+- **Má vyjít:** přijde e-mail a v logu je `outcome=sent` (u známého zařízení `skipped_familiar`).
+- **Stav:** 2026-12-11, majitel (mobil) + Claude (log): OK. E-mail přišel; log
+  `new_sign_in_notice outcome=sent`, `account_notice kind=new_sign_in lang=en outcome=sent`,
+  `POST https://api.brevo.com/v3/smtp/email 201 Created`. Předtím 5× `skipped_familiar` ze známého zařízení.
+
 ## 5. Texty a právo
 
 ### [ ] 5.1 Telefonní číslo v podmínkách
@@ -784,7 +794,11 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   vlastní nastavení, ne cizí.
 - **Má vyjít:** všechno podle popisu; audit má jen `true/false` a bez e-mailu, `workspace_id` je NULL.
   Majitel rozhodne, zda zůstane opt-in a kde se souhlas nabízí (jen Nastavení, nebo i onboarding).
-- **Stav:**
+- **Stav:** 2026-12-11, Claude (read-only SQL po klikání majitele): (5) OK. `email_preferences` má řádek
+  uživatele, `PUT /api/settings/email-preferences` 6× 200, 6 řádků auditu `settings.email_preferences.updated`
+  s `old`/`new` jen jako `true/false`, bez e-mailu, `workspace_id` NULL. Majitel mezitím požádal o animaci
+  přepínače a klik na celý řádek (commit 884f53b, zatím nenasazeno). ZBÝVÁ (3) chyba při blokovaném
+  požadavku, (4) 375 px a 9 jazyků, (6) druhý uživatel, rozhodnutí o opt-inu.
 
 ### [ ] 10.8 Zpětná vazba a roadmapa (185)
 - **Proč:** formulář ukládá volný text uživatele (osobní údaj); musí skončit ve správném workspace, v
