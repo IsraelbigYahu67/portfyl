@@ -1819,9 +1819,4 @@ export default {
   "We couldn't send your feedback. Please try again.": "Nie udało się wysłać opinii. Spróbuj ponownie.",
   "You have sent several messages recently. Please try again later.": "Niedawno wysłałeś kilka wiadomości. Spróbuj ponownie później.",
   "Please check your message and try again.": "Sprawdź swoją wiadomość i spróbuj ponownie.",
-  "Roadmap": "Plan rozwoju",
-  "What we are working on and what we would like to build next. This is a direction, not a promise: plans change and nothing here has a date.": "Nad czym pracujemy i co chcielibyśmy zbudować dalej. To kierunek, a nie obietnica: plany się zmieniają i nic tutaj nie ma daty.",
-  "Planned": "Planowane",
-  "In progress": "W trakcie",
-  "Done": "Gotowe",
 };

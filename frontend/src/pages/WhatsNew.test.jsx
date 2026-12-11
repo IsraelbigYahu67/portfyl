@@ -13,17 +13,17 @@ describe("What's new page", () => {
     render(<MemoryRouter><WhatsNew /></MemoryRouter>);
     expect(screen.getByRole("heading", { level: 1, name: "What's new" })).toBeInTheDocument();
     const months = screen.getAllByRole("heading", { level: 2 });
-    expect(months.length).toBeGreaterThanOrEqual(2);
+    expect(months.length).toBeGreaterThanOrEqual(1);
     expect(months[0]).toHaveTextContent("December 2026");
     const titles = screen.getAllByRole("article").map((a) => within(a).getByRole("heading", { level: 3 }).textContent);
     expect(titles).toEqual(CHANGELOG.map((entry) => entry.title));
   });
 
-  it("ends with the roadmap section", () => {
+  it("shows only what has shipped, with no roadmap or plans", () => {
     render(<MemoryRouter><WhatsNew /></MemoryRouter>);
-    const headings = screen.getAllByRole("heading", { level: 2 });
-    expect(headings[headings.length - 1]).toHaveTextContent("Roadmap");
-    expect(screen.getByText(/direction, not a promise/i)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /roadmap/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/direction, not a promise/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^(Planned|In progress)$/)).not.toBeInTheDocument();
   });
 
   it("shows a translated tag on each entry", () => {

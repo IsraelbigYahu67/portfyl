@@ -780,7 +780,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   pracovních dnů“ (`SUPPORT_RESPONSE_BUSINESS_DAYS` v `frontend/src/lib/support.js`), že
   `support@portfyl.com` někdo čte, a přečte 6 záznamů v `frontend/src/lib/changelog.js`.
 - **Má vyjít:** obě stránky bez chyb v konzoli, čistý layout, mailto funguje, majitel slib i znění schválil.
-- **Stav:**
+- **Stav:** 2026-12-11, majitel: „What's new“ má obsahovat jen vydané změny, žádné plány; roadmapa pod změnami je odstraněná. Zbývá jeho potvrzení slibu „do 2 pracovních dnů“ a znění 6 záznamů changelogu.
 
 ### [ ] 10.7 E-mailová upozornění v Nastavení (182)
 - **Proč:** volitelné e-maily smíme posílat jen na výslovný souhlas; uživatel ho musí kdykoli vypnout a
@@ -831,6 +831,11 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   rozhodl nechat standardní chování (přesun na další prvek, kvůli přístupnosti). NASAZENO 2026-12-11 jako revize `portfyl-00042-zth` (main 1cf44c9, `PORTFYL_BILLING_ENABLED=0`). ZBÝVÁ (4) kontrola na
   375 px a v jiném jazyce, (6) zásady ochrany osobních údajů o zpětné vazbě (právník) a
   rozhodnutí, jak často se zpětná vazba čte.
+  2026-12-11 večer, majitel po nasazení: (4) část 375 px a přepínač e-mailových upozornění OK, věta „Ideálně se
+  ozveme do 48 hodin.“ je v Nápovědě pod e-mailem (ne pod formulářem), majitel to nechal. Majitel dále rozhodl,
+  že stránka „What's new“ má ukazovat jen vydané změny, ne plány: sekce Roadmap je z aplikace odstraněná
+  (kód `RoadmapSection` a `lib/roadmap.js` smazán, je v historii gitu před commitem tohoto zápisu), takže
+  bod (5) schválení roadmapy je bezpředmětný. Roadmapa tedy veřejně není a nic neslibuje.
 
 ### [ ] 10.9 Lifecycle e-maily: právní základ, překlady, Scheduler (192)
 - **Proč:** zákon č. 480/2004 Sb. § 7 a ePrivacy vyžadují souhlas nebo jiný platný základ; texty
@@ -873,7 +878,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Postup:** Nastavení → Export dat (JSON i CSV) u účtu, který odeslal zpětnou vazbu a uložil předvolby.
 - **Má vyjít:** JSON má `schema_version: 11` a bloky `feedback_messages`, `email_preferences`,
   `lifecycle_emails_sent`; CSV archiv má tabulku zpětné vazby; nikde nejsou cizí údaje.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: JSON export OK (soubor od majitele): `schema_version` 11, bloky `feedback_messages` (6 vlastních zpráv), `email_preferences` (`lifecycle_emails` false, `product_updates` false) a `lifecycle_emails_sent` (prázdné) jsou přítomné, `account` obsahuje jen e-mail majitele. ZBÝVÁ CSV archiv (tabulka zpětné vazby) a Free tarif.
 
 ## 11. Přihlášení a účty (2026-12-11)
 

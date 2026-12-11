@@ -1819,9 +1819,4 @@ export default {
   "We couldn't send your feedback. Please try again.": "Zpětnou vazbu se nepodařilo odeslat. Zkuste to prosím znovu.",
   "You have sent several messages recently. Please try again later.": "V poslední době jste poslali několik zpráv. Zkuste to prosím později.",
   "Please check your message and try again.": "Zkontrolujte prosím zprávu a zkuste to znovu.",
-  "Roadmap": "Plán vývoje",
-  "What we are working on and what we would like to build next. This is a direction, not a promise: plans change and nothing here has a date.": "Na čem pracujeme a co bychom chtěli vytvořit dál. Je to směr, ne slib: plány se mění a nic zde nemá datum.",
-  "Planned": "Plánováno",
-  "In progress": "Rozpracováno",
-  "Done": "Hotovo",
 };
