@@ -12,13 +12,14 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/FeedbackForm.jsx` (119 lines)
+**Source:** `frontend/src/components/FeedbackForm.jsx` (124 lines)
 **Exports:** `FEEDBACK_MESSAGE_MAX_LENGTH`
 
 ## Imports
 - [[components.auth (folder)]]
 - [[components.ui (folder)]]
 - [[i18n (folder)]]
+- [[lib.textareaCapacity]]
 - [[src.api]]
 
 ## Calls backend

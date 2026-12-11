@@ -1,9 +1,10 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { CheckCircle2, LoaderCircle, Send } from "lucide-react";
 
 import { sendFeedback } from "../api";
 import { useT, msg } from "../i18n/I18nProvider";
+import { useCapacityMaxHeight } from "../lib/textareaCapacity";
 import { FieldError } from "./auth/FormField";
 import Select from "./ui/Select";
 
@@ -29,6 +30,9 @@ export default function FeedbackForm() {
   const [category, setCategory] = useState("idea");
   const [message, setMessage] = useState("");
   const [state, setState] = useState({ phase: "idle", error: "" });
+  // The box can be dragged taller only up to what 2000 characters need (+10 %).
+  const messageRef = useRef(null);
+  useCapacityMaxHeight(messageRef, FEEDBACK_MESSAGE_MAX_LENGTH);
 
   const sending = state.phase === "sending";
   const trimmed = message.trim();
@@ -80,13 +84,14 @@ export default function FeedbackForm() {
           <label htmlFor={messageId} className="eyebrow">{t("Your message")}</label>
           <textarea
             id={messageId}
+            ref={messageRef}
             value={message}
             onChange={onChange}
             maxLength={FEEDBACK_MESSAGE_MAX_LENGTH}
             rows={5}
             disabled={sending}
             aria-describedby={noteId}
-            className="input min-h-[8rem] w-full"
+            className="input min-h-[8rem] w-full resize-y"
           />
           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
             <p id={noteId} className="text-xs text-muted">{t("Do not include personal or financial account details.")}</p>
