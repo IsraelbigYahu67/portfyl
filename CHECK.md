@@ -626,7 +626,9 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   Use HTTPS“; (2) HSTS zapni až později, když je jisté, že HTTPS běží všude (špatně se
   vrací); (3) `curl -sI http://portfyl.com/`.
 - **Má vyjít:** `301` (nebo `308`) s `location: https://portfyl.com/`.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: `curl -sI http://portfyl.com/` → `301`, `location: https://portfyl.com/`
+  (přesměrování už funguje, v Cloudflare nic měněno). Zbývá jen ověřit v dashboardu, že je to
+  „Always Use HTTPS“ a ne jiné pravidlo.
 
 ### [ ] 9.4 Přesměrování www na apex v Cloudflare (roadmapa 173)
 - **Proč:** `www.portfyl.com` a `portfyl.com` jsou pro vyhledávač dva různé weby.
@@ -636,7 +638,8 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   `concat("https://portfyl.com", http.request.uri.path)`, kód 301, zaškrtnout „Preserve
   query string“; (5) `curl -sI "https://www.portfyl.com/pricing?a=1"`.
 - **Má vyjít:** `301` a `location: https://portfyl.com/pricing?a=1` (cesta i dotaz zůstaly).
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: NEPROŠLO, `www.portfyl.com` nemá DNS záznam (curl: could not
+  resolve host). Je potřeba krok (1) i (2); Claude nemá přístup do Cloudflare (vyžaduje přihlášení).
 
 ### [ ] 9.5 Skutečná 404 pro neexistující adresy po nasazení (roadmapa 173)
 - **Proč:** dřív web vracel 200 s prázdnou aplikací (měkká 404), vyhledávače pak indexují
@@ -646,7 +649,8 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Má vyjít:** u neexistující cesty `HTTP/2 404` a `x-robots-tag: noindex, nofollow`; u `/`
   a `/en/` `HTTP/2 200`. Aplikace za Cloudflare Access (`/dashboard`) odpoví 302 na
   přihlášení, to je v pořádku.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: OK. `/neexistuje-xyz` → 404 + `x-robots-tag: noindex, nofollow`;
+  `/` a `/en/` → 200; `/dashboard` → 302 na Cloudflare Access.
 
 ### [ ] 9.6 Cache `/assets` je immutable, HTML není (po nasazení)
 - **Proč:** hashované soubory se mají cachovat rok, `index.html` a prerenderované stránky
@@ -657,7 +661,9 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Má vyjít:** u 2. `cache-control: public, max-age=31536000, immutable`; u 3. `no-cache`
   a ne `immutable`; u 4. status 404 bez `immutable`. Když Cloudflare hlavičku přepíše,
   zapiš skutečnou hodnotu a zkontroluj zónu Caching, Browser Cache TTL.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: OK. `/assets/index-DBx_qWba.js` → `public, max-age=31536000, immutable`;
+  `/` → `no-cache`; `/assets/neexistuje-123.js` → 404 s `max-age=14400` (bez `immutable`; hodnotu
+  doplňuje Cloudflare Browser Cache TTL, neškodí).
 
 ### [ ] 9.7 Veřejné `/pricing` bez Cloudflare Access (až se zveřejní ceník, roadmapa 177)
 - **Proč:** Access dnes přesměrovává anonymy i roboty na přihlášení, stránku nikdo nevidí.
@@ -676,7 +682,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   Results Test.
 - **Má vyjít:** žádný výskyt `"offers"`; Offer přidat až po zapnutí plateb a zveřejnění
   `/pricing`.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: OK, 0 výskytů `"offers"` na `https://portfyl.com/`.
 
 ## 10. Růst a interní nástroje (W10, 2026-12-10)
 
@@ -690,7 +696,9 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   `SELECT version_num FROM alembic_version;`; (3) `SELECT relname, relrowsecurity, relforcerowsecurity
   FROM pg_class WHERE relname IN ('email_preferences','feedback_messages','lifecycle_email_log');`
 - **Má vyjít:** `0036_w10_notifications_feedback`; `feedback_messages` má obě hodnoty `true`, zbylé dvě `false`.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude (read-only dotaz přes migrační údaje): OK. `alembic_version` =
+  `0036_w10_notifications_feedback`; `feedback_messages` true/true, `email_preferences` a
+  `lifecycle_email_log` false/false.
 
 ### [ ] 10.2 PostgreSQL sada s novými testy RLS
 - **Proč:** izolaci tenantů, forced RLS a admin čtení přes workspaces lze ověřit jen na skutečném
@@ -700,7 +708,8 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Postup:** `docker compose -f deploy/docker-compose.postgres-test.yml up -d --wait`, pak
   `cd backend && python -m pytest tests/postgres/ -v`.
 - **Má vyjít:** vše zelené, bez skipů. Případnou chybu v nově napsaných testech oprav v testu, ne v asercích o RLS.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: OK, `main` @ `068271a1`, PostgreSQL 16 v Dockeru: 592 passed, 0 failed,
+  0 skipped (jen 10 DeprecationWarning na `datetime.utcnow()`).
 
 ### [ ] 10.3 Admin panel: nastavení a přístup (195)
 - **Proč:** panel je jen pro provozovatele; bez proměnné prostředí nikomu neodpoví. Překlep v ID by
@@ -713,7 +722,11 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Má vyjít:** admin vidí Overview, Time to first value, Health a Users s e-maily jako `a***@domena`
   a bez dat portfolií, tokenů a IP; běžný uživatel nevidí položku Admin a API dá 404 (nikdy 403) shodné
   s `/api/admin/nope`; nenastavená proměnná znamená 404 i pro admina; u (5) shodný status, `Allow` a tělo.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: kroky (1) a (2) hotové. `PORTFYL_ADMIN_USER_IDS` =
+  `6310c624-cf92-41f3-a061-46d99fe17ae4` (tom.zoubek@gmail.com, e-mail ověřený), revize
+  `portfyl-00041-wm8`, `/livez` 200. (5) zvenku: `/api/admin/overview` a `/api/nope` odpovídají
+  shodně (GET 403 `untrusted_edge` přímo na run.app, POST 411 z Google frontendu). Zbývá (3) a (4)
+  v prohlížeči, majitel.
 
 ### [ ] 10.4 Admin panel: audit, čerstvá session, rate limit, rychlost
 - **Proč:** každé zobrazení musí být dohledatelné; limity chrání databázi před zahlcením.
