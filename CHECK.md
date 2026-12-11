@@ -406,7 +406,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 
 ## 7. Data, výkon a provoz (W4, 2026-12-08)
 
-### [ ] 7.1 Migrace 0035 (nové sloupce `_num`) na Neon
+### [x] 7.1 Migrace 0035 (nové sloupce `_num`) na Neon
 - **Proč:** přidává 36 prázdných sloupců vedle peněz; ostrou databázi nejde otestovat
   lokálně a chyba by zablokovala tabulku `transactions`.
 - **Postup:** (1) před nasazením služby spusť migrační Job (`deploy/run-migrations.ps1`);
@@ -415,9 +415,9 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   `SELECT version_num FROM alembic_version;`.
 - **Má vyjít:** první dotaz vrátí 5, `alembic_version` je `0035_money_numeric_shadow`,
   migrace doběhla do pár sekund a aplikace za běhu nehlásila chyby.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude (read-only SQL): OK. `information_schema` hlásí 5 sloupců `%_num` v `transactions`, `alembic_version` je teď `0036_w10_notifications_feedback` (0035 prošla dřív, migrační Job `portfyl-migrate` doběhl i při nasazení 2026-12-11, revize `portfyl-00042-zth`).
 
-### [ ] 7.2 Doplnění starých řádků (backfill) a kontrola shody
+### [x] 7.2 Doplnění starých řádků (backfill) a kontrola shody
 - **Proč:** řádky vzniklé před nasazením mají nové sloupce prázdné; než se začnou číst
   (vlna 2), musí být všude stejné jako staré, jinak by uživatelé viděli jiná čísla.
 - **Postup:** po nasazení služby spusť jednorázový Cloud Run Job s migračním
@@ -427,7 +427,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Má vyjít:** při druhém backfillu je u každé tabulky `0 rows updated`; `check` vypíše
   `OK: every shadow column agrees with its Float column` a skončí kódem 0. Jakýkoli řádek
   `MISMATCH` znamená, že vlnu 2 nenasazovat. Zapiš si dobu běhu na ostrých datech.
-- **Stav:**
+- **Stav:** 2026-12-09 večer + 2026-12-11, Claude (logy Cloud Run Jobu `portfyl-money-numeric`): OK. První backfill `transactions: 1583 rows updated` (celý běh asi 45 s), druhý `0 rows updated` u všech tabulek, `check` vypsal `OK: every shadow column agrees with its Float column` a skončil kódem 0. Read-only SQL 2026-12-11: z 1583 transakcí žádná s prázdným `price_num` ani `fx_to_czk_num`.
 
 ### [ ] 7.3 Nový zápis plní oba sloupce
 - **Proč:** ověří, že se nové sloupce plní i při běžné práci a při hodinovém doplňování kurzů.
@@ -438,7 +438,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   `fx_to_czk_num` 12).
 - **Stav:**
 
-### [ ] 7.4 Denní kontrola součtů: zapnutí v cloudu
+### [x] 7.4 Denní kontrola součtů: zapnutí v cloudu
 - **Proč:** ztracený nebo zdvojený řádek z importu poznáme dřív než uživatel; bez zapnutí
   nic nehlídá (výchozí stav je vypnuto, aby nasazení nezpůsobilo degradovaný `/health`).
 - **Postup:** (1) po nasazení vytvoř v Cloud Scheduler job `portfyl-consistency-check`
@@ -448,7 +448,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   (4) otevři `/health`.
 - **Má vyjít:** job vrátí `{"job":"consistency_check","events":N}`; v `/health` je
   `consistency_check` v pořádku s čerstvým `last_success_at`.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: OK. Scheduler job `portfyl-consistency-check` (37 5 * * *) je ENABLED, `PORTFYL_CONSISTENCY_CHECK=1` je v produkční službě, `POST /internal/jobs/consistency_check` vrátil 200 dne 2026-12-10 i 2026-12-11 v 05:37. `/health` jsem neviděl (za Cloudflare Access), čerstvost `last_success_at` tedy ověř ručně.
 
 ### [ ] 7.5 První nálezy kontroly součtů a ladění tolerance
 - **Proč:** hotovost z Trading 212 může obsahovat „pies“ nebo rezervace a legitimně se lišit
@@ -470,13 +470,13 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   (`gcloud alpha monitoring policies list --filter='displayName:"consistency check"'`).
 - **Stav:**
 
-### [ ] 7.6 Oprava heartbeatu `billing_reconcile`
+### [x] 7.6 Oprava heartbeatu `billing_reconcile`
 - **Proč:** endpoint dosud padal na „Unknown recurring job“ a 26h heartbeat v `/health`
   se nikdy nezapsal.
 - **Postup:** po nasazení `gcloud scheduler jobs run portfyl-billing-reconcile
   --location=$REGION`, pak `/health`.
 - **Má vyjít:** job vrátí 200 a `billing_reconcile` má čerstvé `last_success_at`.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: OK. `portfyl-billing-reconcile` (43 4 * * *) běží denně, v logu `billing_reconcile pass: 1 event(s)` a `POST /internal/jobs/billing_reconcile 200 OK` v 04:43. Zbývá jen pohled na `/health` (za Access).
 
 ### [ ] 7.7 Import se nezasekne na pomalém Yahoo; kurzy se doplní samy
 - **Proč:** při pomalém Yahoo nesmí import držet spojení ani zámek pracovního prostoru;
@@ -797,7 +797,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Stav:** 2026-12-11, Claude (read-only SQL po klikání majitele): (5) OK. `email_preferences` má řádek
   uživatele, `PUT /api/settings/email-preferences` 6× 200, 6 řádků auditu `settings.email_preferences.updated`
   s `old`/`new` jen jako `true/false`, bez e-mailu, `workspace_id` NULL. Majitel mezitím požádal o animaci
-  přepínače a klik na celý řádek (commit 884f53b, zatím nenasazeno). ZBÝVÁ (3) chyba při blokovaném
+  přepínače a klik na celý řádek (commit 884f53b, zatím nenasazeno). NASAZENO 2026-12-11 jako revize `portfyl-00042-zth` (animace přepínače, klik na celý řádek). ZBÝVÁ (3) chyba při blokovaném
   požadavku, (4) 375 px a 9 jazyků, (6) druhý uživatel, rozhodnutí o opt-inu.
 
 ### [ ] 10.8 Zpětná vazba a roadmapa (185)
@@ -828,8 +828,8 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   „Texty zkontrolované rodilými mluvčími“ jsou smazané a test hlídá, že žádný text netvrdí kontrolu
   rodilým mluvčím. Roadmapa je ve všech 9 jazycích (commity 9f7b82d, 3f7b8a6, zatím nenasazeno). Pod
   formulářem je věta „Ideálně se ozveme do 48 hodin.“ (commit 8f07c92). Tab v poli zprávy: majitel
-  rozhodl nechat standardní chování (přesun na další prvek, kvůli přístupnosti). ZBÝVÁ (4) kontrola na
-  375 px a v jiném jazyce po nasazení, (6) zásady ochrany osobních údajů o zpětné vazbě (právník) a
+  rozhodl nechat standardní chování (přesun na další prvek, kvůli přístupnosti). NASAZENO 2026-12-11 jako revize `portfyl-00042-zth` (main 1cf44c9, `PORTFYL_BILLING_ENABLED=0`). ZBÝVÁ (4) kontrola na
+  375 px a v jiném jazyce, (6) zásady ochrany osobních údajů o zpětné vazbě (právník) a
   rozhodnutí, jak často se zpětná vazba čte.
 
 ### [ ] 10.9 Lifecycle e-maily: právní základ, překlady, Scheduler (192)
