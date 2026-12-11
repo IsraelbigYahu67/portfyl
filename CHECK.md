@@ -760,6 +760,14 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   ID majitele (jiný aktér žádný), metadata jen `page`, `page_size`. Pokus běžného uživatele
   z kroku (3) je ještě potřeba udělat ručně a dotaz zopakovat. Krok (5), posun
   `auth_sessions.created_at`, je zápis do produkce; Claude ho bez výslovného souhlasu neudělal.
+  2026-12-11 večer, majitel + Claude: (3) OK. Z anonymního okna `GET /api/admin/users` dvakrát 404 Not Found
+  (21:13:30 a 21:13:33 UTC, log Cloud Run), `{"detail":"Not Found"}`. V `audit_logs` mezi těmito pokusy a dalším
+  otevřením panelu nevznikl žádný řádek `admin.view.*`. Po otevření panelu majitelem v 21:14:43 přibyly
+  4 řádky (`overview`, `health`, `users` s `{"page": 1, "page_size": 25}`, `first-value`); celkem 16 řádků,
+  jediný aktér je majitel. Poznámka: nebylo z logu poznat, zda anonymní okno bylo přihlášené jako běžný
+  uživatel; stejný výsledek pro přihlášeného běžného uživatele ověřila položka 10.3. Stránkování (1) nejde
+  vyzkoušet, v databázi je 6 uživatelů (jedna stránka po 25). ZBÝVÁ (4) 429 nad 30 požadavků/min, (5) session
+  starší než 12 h, (6) rychlost při velkém počtu workspaců.
 
 ### [ ] 10.5 Admin panel: lokální edice a zásady
 - **Proč:** panel je jen cloud; admin vidí pseudonymizované údaje uživatelů, což může vyžadovat zmínku
