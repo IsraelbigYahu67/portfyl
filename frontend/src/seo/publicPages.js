@@ -31,9 +31,9 @@ export const SEZNAM_VERIFICATION = { path: "/", name: "seznam-wmt", content: "QT
 // Search snippets: about 150 characters, claims limited to what the landing
 // itself says (Trading 212 and CSV import, no Tax Report or Screener).
 const DESCRIPTIONS = {
-  cs: "Portfyl je přehled investičního portfolia: výkonnost, rozložení a dividendy akcií a ETF na jednom místě. Import z Trading 212 i CSV. Vyzkoušejte interaktivní ukázky.",
-  en: "Portfyl shows your stock and ETF portfolio: performance, allocation and dividends in one clear view. Import from Trading 212 or CSV. Try the interactive examples.",
-  de: "Portfyl zeigt Ihr Aktien- und ETF-Portfolio: Performance, Aufteilung und Dividenden. Import aus Trading 212 oder CSV. Probieren Sie die interaktiven Beispiele aus.",
+  cs: "Portfyl je přehled portfolia: výkonnost, rozložení a dividendy akcií a ETF na jednom místě. Import z Trading 212 i CSV. Vyzkoušejte interaktivní ukázky.",
+  en: "Portfyl shows your stock and ETF portfolio: performance, allocation and dividends in one view. Import from Trading 212 or CSV. Try the interactive examples.",
+  de: "Portfyl zeigt Ihre Aktien und ETFs: Performance, Aufteilung und Dividenden. Import aus Trading 212 oder CSV. Probieren Sie die interaktiven Beispiele aus.",
 };
 
 const OG_LOCALES = { cs: "cs_CZ", en: "en_GB", de: "de_DE" };

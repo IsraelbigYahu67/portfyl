@@ -8,7 +8,7 @@ export default {
   language: "en",
   group: "portfolio-benchmark",
   title: "Portfolio vs Benchmark: Performance vs S&P 500 and More",
-  description: "How Portfyl calculates portfolio performance (TWR) and compares it with the S&P 500, NASDAQ 100 and STOXX 50. What is in which plan and the limits of the comparison.",
+  description: "How Portfyl calculates portfolio performance (TWR) and compares it with the S&P 500, NASDAQ 100 and STOXX 50. What each plan includes and the limits.",
   heading: "Portfolio vs benchmark: compare performance with the S&P 500, NASDAQ 100 and STOXX 50",
   targetQuery: "portfolio vs benchmark",
   lastmod: "2026-11-30",
