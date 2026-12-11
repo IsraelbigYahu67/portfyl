@@ -429,14 +429,14 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   `MISMATCH` znamená, že vlnu 2 nenasazovat. Zapiš si dobu běhu na ostrých datech.
 - **Stav:** 2026-12-09 večer + 2026-12-11, Claude (logy Cloud Run Jobu `portfyl-money-numeric`): OK. První backfill `transactions: 1583 rows updated` (celý běh asi 45 s), druhý `0 rows updated` u všech tabulek, `check` vypsal `OK: every shadow column agrees with its Float column` a skončil kódem 0. Read-only SQL 2026-12-11: z 1583 transakcí žádná s prázdným `price_num` ani `fx_to_czk_num`.
 
-### [ ] 7.3 Nový zápis plní oba sloupce
+### [x] 7.3 Nový zápis plní oba sloupce
 - **Proč:** ověří, že se nové sloupce plní i při běžné práci a při hodinovém doplňování kurzů.
 - **Postup:** (1) v aplikaci přidej ručně transakci v USD; (2) v Neon konzoli
   `SELECT price, price_num, fx_to_czk, fx_to_czk_num FROM transactions ORDER BY id DESC
   LIMIT 1;`.
 - **Má vyjít:** dvojice hodnot se shodují (`price_num` má 10 desetinných míst,
   `fx_to_czk_num` 12).
-- **Stav:**
+- **Stav:** 2026-12-11, majitel přidal ručně nákup AAPL, 1 ks, 100 USD; Claude (read-only SQL): OK. Řádek `id` 2578: `price` 100.0 a `price_num` 100.0000000000 (10 desetinných míst), `fx_to_czk` 22.69569969177246 a `fx_to_czk_num` 22.695699691772 (12 desetinných míst), `shares_num` 1.0000000000. Aplikace běžela na revizi `portfyl-00043-28f`.
 
 ### [x] 7.4 Denní kontrola součtů: zapnutí v cloudu
 - **Proč:** ztracený nebo zdvojený řádek z importu poznáme dřív než uživatel; bez zapnutí
@@ -780,7 +780,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   pracovních dnů“ (`SUPPORT_RESPONSE_BUSINESS_DAYS` v `frontend/src/lib/support.js`), že
   `support@portfyl.com` někdo čte, a přečte 6 záznamů v `frontend/src/lib/changelog.js`.
 - **Má vyjít:** obě stránky bez chyb v konzoli, čistý layout, mailto funguje, majitel slib i znění schválil.
-- **Stav:** 2026-12-11, majitel: „What's new“ má obsahovat jen vydané změny, žádné plány; roadmapa pod změnami je odstraněná. Zbývá jeho potvrzení slibu „do 2 pracovních dnů“ a znění 6 záznamů changelogu.
+- **Stav:** 2026-12-11, majitel: „What's new“ má obsahovat jen vydané změny, žádné plány; roadmapa pod změnami je odstraněná. Nasazeno jako revize `portfyl-00043-28f` (main c0e8169). Zbývá jeho potvrzení slibu „do 2 pracovních dnů“ a znění 6 záznamů changelogu.
 
 ### [ ] 10.7 E-mailová upozornění v Nastavení (182)
 - **Proč:** volitelné e-maily smíme posílat jen na výslovný souhlas; uživatel ho musí kdykoli vypnout a
@@ -878,7 +878,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Postup:** Nastavení → Export dat (JSON i CSV) u účtu, který odeslal zpětnou vazbu a uložil předvolby.
 - **Má vyjít:** JSON má `schema_version: 11` a bloky `feedback_messages`, `email_preferences`,
   `lifecycle_emails_sent`; CSV archiv má tabulku zpětné vazby; nikde nejsou cizí údaje.
-- **Stav:** 2026-12-11, Claude: JSON export OK (soubor od majitele): `schema_version` 11, bloky `feedback_messages` (6 vlastních zpráv), `email_preferences` (`lifecycle_emails` false, `product_updates` false) a `lifecycle_emails_sent` (prázdné) jsou přítomné, `account` obsahuje jen e-mail majitele. ZBÝVÁ CSV archiv (tabulka zpětné vazby) a Free tarif.
+- **Stav:** 2026-12-11, Claude: JSON export OK (soubor od majitele): `schema_version` 11, bloky `feedback_messages` (6 vlastních zpráv), `email_preferences` (`lifecycle_emails` false, `product_updates` false) a `lifecycle_emails_sent` (prázdné) jsou přítomné, `account` obsahuje jen e-mail majitele. CSV archiv OK (majitel poslal snímek): tabulka zpětné vazby má 6 vlastních zpráv a sloupce `id, category, message, page_path, status, created_at`, žádná cizí data; `backend/workspace_export_csv.py` předřazuje apostrof textu začínajícímu `=`, `+`, `-` nebo `@` (ochrana proti vzorcům v Excelu). ZBÝVÁ export na tarifu Free.
 
 ## 11. Přihlášení a účty (2026-12-11)
 
