@@ -159,7 +159,7 @@
         "conditionMatchedLog": {
           "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"portfyl\" AND textPayload=~\"(stripe_webhook_quarantined|stripe_webhook_unmapped|checkout_confirm_quarantined|change_plan_quarantined|cancel_quarantined|withdrawal_quarantined|billing_reconcile_quarantined)\"",
           "labelExtractors": {
-            "subscription": "REGEXP_EXTRACT(textPayload, \"subscription=(\\S+)\")"
+            "subscription": "REGEXP_EXTRACT(textPayload, \"subscription=([^ ]+)\")"
           }
         }
       }
@@ -214,7 +214,7 @@
         "conditionMatchedLog": {
           "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"portfyl\" AND textPayload:\"consistency_check_mismatch\"",
           "labelExtractors": {
-            "workspace": "REGEXP_EXTRACT(textPayload, \"workspace=(\\S+)\")"
+            "workspace": "REGEXP_EXTRACT(textPayload, \"workspace=([^ ]+)\")"
           }
         }
       }
@@ -243,8 +243,8 @@
         "conditionMatchedLog": {
           "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"portfyl\" AND textPayload:\"consistency_check_failed\" AND severity>=ERROR",
           "labelExtractors": {
-            "workspace": "REGEXP_EXTRACT(textPayload, \"workspace=(\\S+)\")",
-            "error_type": "REGEXP_EXTRACT(textPayload, \"error_type=(\\S+)\")"
+            "workspace": "REGEXP_EXTRACT(textPayload, \"workspace=([^ ]+)\")",
+            "error_type": "REGEXP_EXTRACT(textPayload, \"error_type=([^ ]+)\")"
           }
         }
       }

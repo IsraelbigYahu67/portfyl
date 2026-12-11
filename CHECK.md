@@ -469,6 +469,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   a opakovaný běh je čistý; obě politiky jsou v Cloud Monitoring zapnuté
   (`gcloud alpha monitoring policies list --filter='displayName:"consistency check"'`).
 - **Stav:** 2026-12-11, Claude (read-only, po doinstalování `gcloud alpha`): NEHOTOVO. V `portfyl-prod-f6shqb` jsou 4 politiky (repeated HTTP server errors, unavailable or dependency degraded, scheduler execution error, T212 history import blocked) a kanál „Portfyl operator e-mail“. Politiky „Portfyl consistency check mismatch“ a „Portfyl consistency check failed“ tam NEJSOU, je potřeba je nasadit z `deploy/monitoring-policies.json`. Log `consistency_check_mismatch` se zatím neprověřoval.
+  2026-12-11 později, Claude (na pokyn majitele): obě politiky vytvořeny v Cloud Monitoringu s kanálem „Portfyl operator e-mail“ a zapnuté: „Portfyl consistency check mismatch“ (`alertPolicies/13757098815312250980`) a „Portfyl consistency check failed“ (`alertPolicies/6013050131732046053`). Definice v `deploy/monitoring-policies.json` byla neplatná (`\S+` v extraktoru štítku, Monitoring ji odmítl), opraveno na `[^ ]+` (stejná chyba byla i u politiky „billing sync quarantined“). ZBÝVÁ prověřit nálezy `consistency_check_mismatch` v logu a rozhodnout o toleranci, a vytvořit zbylé dvě politiky z téhož souboru (billing sync quarantined, Stripe webhook rejected) před zapnutím plateb.
 
 ### [x] 7.6 Oprava heartbeatu `billing_reconcile`
 - **Proč:** endpoint dosud padal na „Unknown recurring job“ a 26h heartbeat v `/health`
