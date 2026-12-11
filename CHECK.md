@@ -349,7 +349,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   `$env:VITE_PUBLIC_SIGNUP="true"; npm run check:legal`.
 - **Má vyjít:** skript skončí bez chyby. Když vypíše značky, každou vyřeš (doplnit,
   nebo nechat posoudit advokáta) a spusť znovu.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: NEPROŠLO, jak se čekalo (texty jsou ještě návrhy). `$env:VITE_PUBLIC_SIGNUP="true"; npm run check:legal` hlásí 112 problémů v podmínkách CS/EN, zásadách CS/EN (hlavička „NÁVRH – NEZVEŘEJŇOVAT“ a značky `[[DOPLNIT]]`, `[[PRÁVNÍK]]`, `[[OVĚŘIT]]`, `[[ROZHODNOUT]]`). Mezi nimi telefonní číslo (podmínky CS řádek 20, EN řádek 21), datum zveřejnění a URL ceníku. Bez doplnění nebo právníka se veřejná registrace nezapne.
 
 ### [ ] 5.3 Advokát schválil texty CS + EN
 - **Postup:** předej advokátovi `docs/legal/podminky-uzivani-cs.md`,
@@ -379,21 +379,21 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 
 ## 6. Technika
 
-### [ ] 6.1 PostgreSQL sada (izolace tenantů)
+### [x] 6.1 PostgreSQL sada (izolace tenantů)
 - **Postup:** spusť Docker Desktop →
   `docker compose -f deploy/docker-compose.postgres-test.yml up -d --wait` →
   `cd backend` → `python -m pytest tests/postgres/ -v`.
 - **Má vyjít:** všechno zelené. Je to go/no-go brána pro betu.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: OK. PostgreSQL 16 v Dockeru, `python -m pytest tests/postgres/ -q`: 592 passed, 0 failed (jen DeprecationWarning), `main` @ 9ab4bec. Stejně prošly joby CI „PostgreSQL/RLS integration suite“ na Pythonu 3.12 i 3.14.
 
-### [ ] 6.2 Rychlé testy a buildy
+### [x] 6.2 Rychlé testy a buildy
 - **Postup:** `cd backend` → `python -m pytest tests/ -q --ignore=tests/postgres`;
   `cd frontend` → `npm test`, `npm run test:cloud`, `npm run build`,
   `npm run build:cloud`; z kořene repozitáře
   `python scripts/build_obsidian_architecture.py --verify`.
 - **Má vyjít:** všechno projde a poslední příkaz napíše „architecture graph is up to
   date“.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: OK na `main` @ 9ab4bec. `npm test` 2577 passed (6 skipped), `npm run test:cloud` 2582 passed, `npm run build` i `npm run build:cloud` bez chyby, `python scripts/build_obsidian_architecture.py --verify` hlásí „architecture graph is up to date“. Rychlá backend sada prošla v CI na Pythonu 3.12 i 3.14 (běh 48878871502, všech 9 jobů zelených).
 
 ### [ ] 6.3 Zapnutí plateb v produkci
 - **Předpoklad:** oddíly 1–5 a body 6.1–6.2 jsou odškrtnuté.
@@ -468,7 +468,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Má vyjít:** nálezy odpovídají skutečným chybám v datech, nebo je tolerance upravená
   a opakovaný běh je čistý; obě politiky jsou v Cloud Monitoring zapnuté
   (`gcloud alpha monitoring policies list --filter='displayName:"consistency check"'`).
-- **Stav:**
+- **Stav:** 2026-12-11, Claude (read-only, po doinstalování `gcloud alpha`): NEHOTOVO. V `portfyl-prod-f6shqb` jsou 4 politiky (repeated HTTP server errors, unavailable or dependency degraded, scheduler execution error, T212 history import blocked) a kanál „Portfyl operator e-mail“. Politiky „Portfyl consistency check mismatch“ a „Portfyl consistency check failed“ tam NEJSOU, je potřeba je nasadit z `deploy/monitoring-policies.json`. Log `consistency_check_mismatch` se zatím neprověřoval.
 
 ### [x] 7.6 Oprava heartbeatu `billing_reconcile`
 - **Proč:** endpoint dosud padal na „Unknown recurring job“ a 26h heartbeat v `/health`
@@ -607,7 +607,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 
 ## 9. CI a okraj sítě (W2, W9, 2026-12-10)
 
-### [ ] 9.1 Kontrola mapy architektury v CI (roadmapa 79)
+### [x] 9.1 Kontrola mapy architektury v CI (roadmapa 79)
 - **Proč:** CI má blokovat změny kódu, u kterých někdo zapomněl přegenerovat
   `docs/architecture/generated/`, jinak mapa zastará.
 - **Postup:**
@@ -618,16 +618,16 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   3. Zkušební větev smaž.
 - **Má vyjít:** v kroku 1 zelený job; v kroku 2 červený job s výpisem
   `architecture graph is out of date` a seznamem souborů.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: OK. Krok 1: job „Architecture notes are current“ je zelený (běh 48878871502 na `main` @ 9ab4bec). Krok 2 se nemusel zkoušet na zkušební větvi, červený výsledek s výpisem `stale: …` a `architecture graph is out of date (8 files)` jsme viděli na ostrém běhu 48877746126. Příčina: generátor řadil `Path` objekty, což na Windows ignoruje velikost písmen a na Linuxu ne, takže se uložené složkové poznámky lišily od těch, které CI sestavilo. Job proto na `main` padal od 2026-12-10 20:33 (od zavedení). Opraveno v commitu 9ab4bec (řazení přes `as_posix()`, přegenerováno 8 poznámek).
 
-### [ ] 9.2 Report duplicitního kódu (roadmapa 77, jen měření)
+### [x] 9.2 Report duplicitního kódu (roadmapa 77, jen měření)
 - **Proč:** chceme sledovat, kolik kódu se opakuje, zatím bez blokování buildu.
 - **Postup:** v Actions otevři běh CI a job „Duplicate code report (not a gate)“; dole v
   sekci Artifacts stáhni `jscpd-report`, otevři `jscpd-report.json` a najdi
   `statistics.total.percentage`.
 - **Má vyjít:** job je zelený nebo žlutý (nezablokuje merge), artefakt existuje a procento
   je blízko lokálních 0,13 %.
-- **Stav:**
+- **Stav:** 2026-12-11, Claude: OK. Job „Duplicate code report (not a gate)“ je zelený, artefakt `jscpd-report` se stáhl, `statistics.total.percentage` = 0.13 (7 klonů, 102 duplicitních řádků z 81 470).
 
 ### [x] 9.3 Přesměrování HTTP na HTTPS v Cloudflare (roadmapa 173)
 - **Proč:** bez něj jde web otevřít přes nešifrované `http://` a vyhledávač může indexovat
