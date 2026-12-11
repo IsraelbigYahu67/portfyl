@@ -814,7 +814,12 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Má vyjít:** potvrzení „Thank you!“, jeden řádek se `status = new` a správným workspace; zpráva jako
   prostý text; audit `{"category": "bug"}` bez textu; šestá zpráva dá 429 a nevznikne řádek; roadmapa
   schválená; zásady zmiňují zpětnou vazbu.
-- **Stav:**
+- **Stav:** 2026-12-11, majitel odeslal zprávu, Claude (read-only SQL): (2) OK. `feedback_messages`
+  má 1 řádek: kategorie `idea` (výchozí, ne Bug), text `check-185`, `page_path` `/help`, `status` `new`,
+  `workspace_id` a `user_id` vyplněné. Audit `feedback.created` má jen `{"category": "idea"}`, bez textu.
+  Majitel dále požádal o strop výšky pole zprávy (měří se pro 2000 znaků + 10 %, commit ef08b31, zatím
+  nenasazeno). ZBÝVÁ (1) zpráva se `<script>` jako prostý text, (3) šestá zpráva dá 429, (4) 375 px a
+  Tab klávesnicí, (5) schválení 7 položek roadmapy, (6) zásady a četnost čtení zpětné vazby.
 
 ### [ ] 10.9 Lifecycle e-maily: právní základ, překlady, Scheduler (192)
 - **Proč:** zákon č. 480/2004 Sb. § 7 a ePrivacy vyžadují souhlas nebo jiný platný základ; texty
