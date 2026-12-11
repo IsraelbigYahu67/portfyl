@@ -856,7 +856,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Má vyjít:** písemné potvrzení základu (opt-in stačí, nebo jiný základ); opravy překladů zapracované;
   odpověď `{"job":"lifecycle_emails","events":0}` a v logu „skipped, PORTFYL_LIFECYCLE_EMAILS_ENABLED is
   not 1“ (příznak je zatím vypnutý).
-- **Stav:**
+- **Stav:** 2026-12-11, Claude (na pokyn majitele): (3) hotovo. Cloud Scheduler job `portfyl-lifecycle-emails` vytvořen v `portfyl-prod-f6shqb` (europe-west1), `11 8 * * *` UTC, ENABLED, stejné nastavení jako `portfyl-consistency-check`. Ruční běh: `POST /internal/jobs/lifecycle_emails` 200 OK a v logu `lifecycle_emails: skipped, PORTFYL_LIFECYCLE_EMAILS_ENABLED is not 1`. Příznak zůstává vypnutý, nic se neodeslalo. ZBÝVÁ (1) právník a (2) revize překladů.
 
 ### [ ] 10.10 Lifecycle e-maily: zkušební běh a odhlášení z reálného klienta (192)
 - **Proč:** ověřit skutečné odeslání přes Brevo, odkaz pro odhlášení, hlavičky `List-Unsubscribe` a že
