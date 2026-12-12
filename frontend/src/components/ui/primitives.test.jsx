@@ -124,6 +124,11 @@ describe("Badge and Modal", () => {
     fireEvent.click(toggle);
     expect(onChange).toHaveBeenCalledWith(true);
   });
+
+  it("Toggle never shrinks inside a flex row (the knob would stick out of a narrowed pill)", () => {
+    render(<Toggle checked onChange={() => {}} aria-label="Sync" />);
+    expect(screen.getByRole("switch", { name: "Sync" })).toHaveClass("shrink-0");
+  });
 });
 
 describe("index.css semantic financial typography classes", () => {

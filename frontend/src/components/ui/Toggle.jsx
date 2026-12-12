@@ -16,7 +16,9 @@ export default function Toggle({
       aria-label={ariaLabel}
       onClick={() => onChange(!checked)}
       disabled={disabled}
-      className={`group w-9 h-5 rounded-full transition-colors duration-200 relative ${checked ? activeClassName : ""}`}
+      // shrink-0: in a flex row with a long, wrapping label the switch must keep
+      // its 36x20 size, otherwise the pill narrows and the knob sticks out of it.
+      className={`group w-9 h-5 shrink-0 rounded-full transition-colors duration-200 relative ${checked ? activeClassName : ""}`}
       style={{
         boxShadow: "var(--clay-inset-sm, var(--shadow-inset, none))",
         ...(checked ? null : { background: "var(--bg-subtle)" }),
