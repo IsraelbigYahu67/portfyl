@@ -928,7 +928,16 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Má vyjít:** v logu žádné `auto-sync failed`; karta nemá červené „Připojení vyžaduje pozornost“;
   `consecutive_failures = 0`, `needs_attention = false`, `auto_sync = true`, `last_error` prázdné,
   `last_synced_at` čerstvé.
-- **Stav:**
+- **Stav:** ČÁSTEČNĚ, 2026-12-12 (Claude, prohlížeč, nasazeno jako revize `portfyl-00044-cfw`).
+  Ověřeno: po nasazení karta T212 ukazovala starou chybu „Instance … has been deleted“ a autosync byl
+  vypnutý; po zapnutí „Automatická synchronizace“ (POST `/auto-sync` 200) chyba zmizela. Ruční
+  „Synchronizovat“ doběhlo (Dokončeno 15:02:27, „Naposledy synchronizováno“ se po obnovení aktualizovalo).
+  Cloud Scheduler `portfyl-autosync` jsem pustil ručně: `/internal/jobs/autosync` a `broker_backfill`
+  vrátily 200, v logu revize žádné varování ani `auto-sync failed`. **Neověřeno:** plán uživatele je
+  „Denně v 2:00“, takže ruční běh jobu T212 připojení nezpracoval (není na řadě). Opravená cesta přes job
+  se skutečně projeví až v 2:00 dne 13. 12. 2026: ráno zkontrolovat kartu (bez chyby, „Poslední
+  synchronizace“ kolem 2:00) a log `auto-sync failed`. SQL z kroku 5 nespuštěno (potřebuje tajný
+  přístup k produkční DB).
 
 ### [ ] 12.2 Indikátor běžícího importu v kartě Trading 212 (vizuálně)
 - **Proč:** majitel chtěl jasně vidět, jestli import ještě běží. Kód je otestován (vitest), ale nikdo
@@ -940,7 +949,12 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   Classic, čeština a jiný jazyk; (6) v OS zapni „snížit pohyb“: kolečko se netočí, text zůstane.
 - **Má vyjít:** v každém stavu je z karty na první pohled jasné, jestli import běží, čeká, skončil, nebo
   selhal; nic se nepřekrývá na 375 px.
-- **Stav:**
+- **Stav:** ČÁSTEČNĚ, 2026-12-12 (Claude, prohlížeč, produkce, čeština, motiv Premium). Ověřeno: po
+  „Synchronizovat“ hned kolečko + „Synchronizujeme s Trading 212…“ + štítek „Probíhá“, tlačítko
+  vypnuté, po pár sekundách zelená fajfka „Historie importována“ + „Dokončeno“ + čas dokončení; na
+  375 px (emulace) se nic nepřekrývá. **Neověřeno:** stavy Queued / Downloading history / Waiting for
+  Trading 212 / Finalizing history / Failed (potřebují dlouhý nebo selhávající import), Classic
+  motivy, jiné jazyky, „snížit pohyb“ v OS.
 
 ### [ ] 12.3 Staré hlášky v `broker_connections.last_error`
 - **Proč:** oprava nepřepisuje už uložené texty výjimek. Připojení, která byla označena jako vyžadující
@@ -949,4 +963,5 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   Pokud je výsledek nenulový, rozhodni, jestli stačí nechat to vyčistit uživatelům, nebo jednorázově
   vynulovat (zápis do produkce, jen po výslovném souhlasu majitele).
 - **Má vyjít:** počet řádků zapsaný do Stavu a rozhodnutí s datem.
-- **Stav:**
+- **Stav:** NESPUŠTĚNO, 2026-12-12: SQL potřebuje přístup k produkční DB (tajný přístup). Z prohlížeče vidět
+  jen to, že hláška z karty majitele zmizela po zapnutí autosyncu.
