@@ -443,9 +443,14 @@ def _run_periodic_pass(name: str, pass_fn, logger: logging.Logger) -> None:
     token = correlation_id_var.set(f"job-{name}-{uuid.uuid4().hex[:8]}")
     db = SessionLocal()
     try:
-        happened = run_on_private_loop(pass_fn, db)
-        from jobs import mark_job_succeeded
+        from jobs import clear_job_workspace_context, mark_job_succeeded
 
+        try:
+            happened = run_on_private_loop(pass_fn, db)
+        finally:
+            # The pass scoped the session to one workspace at a time; do not
+            # let the last one outlive the pass.
+            clear_job_workspace_context(db)
         mark_job_succeeded(db, name)
         db.commit()
         if happened:

@@ -13,7 +13,9 @@ from unittest.mock import patch, AsyncMock, Mock
 from models import (
     BrokerConnection, BrokerPosition, BrokerSyncRun, DiscordWebhook, DividendNotification,
 )
-from jobs import _upcoming_dividends, broker_autosync_pass, dividend_exdate_pass
+from jobs import (
+    AUTOSYNC_UNEXPECTED_ERROR, _upcoming_dividends, broker_autosync_pass, dividend_exdate_pass,
+)
 from tests.helpers import TEST_WORKSPACE_ID, make_txn
 
 
@@ -138,6 +140,50 @@ def test_autosync_one_failure_does_not_block_others(db_session, default_portfoli
     assert calls == [default_portfolio.id, p2.id]  # both attempted
     assert [r["ok"] for r in results] == [False, True]
     assert "T212 down" in results[0]["error"]
+
+
+def test_autosync_failure_stores_a_safe_message_not_the_raw_exception(
+    db_session, pid, caplog,
+):
+    conn = _connect(db_session, pid, auto_sync=True)
+    raw = "Instance '<BrokerSyncRun at 0x1>' has been deleted, or its row is otherwise not present."
+    with patch("routers.broker.sync_transactions", side_effect=RuntimeError(raw)), \
+         caplog.at_level(logging.WARNING, logger="portfyl.jobs"):
+        results = _run(broker_autosync_pass(db_session, TEST_WORKSPACE_ID))
+
+    assert results[0]["ok"] is False
+    assert conn.last_error == AUTOSYNC_UNEXPECTED_ERROR
+    assert "BrokerSyncRun" not in conn.last_error
+    # The full exception is still logged server-side, with its traceback.
+    record = next(r for r in caplog.records if "auto-sync failed" in r.getMessage())
+    assert raw in record.getMessage()
+    assert record.exc_info is not None
+
+
+def test_autosync_failure_keeps_a_user_facing_http_error_message(db_session, pid):
+    from fastapi import HTTPException
+
+    conn = _connect(db_session, pid, auto_sync=True)
+    with patch("routers.broker.sync_transactions",
+               side_effect=HTTPException(status_code=401, detail="API key is invalid or expired")):
+        _run(broker_autosync_pass(db_session, TEST_WORKSPACE_ID))
+    assert conn.last_error == "API key is invalid or expired"
+
+
+def test_autosync_failure_message_is_safe_for_ibkr_and_etoro_too(db_session, default_portfolio):
+    from models import Portfolio
+
+    p2 = Portfolio(workspace_id=default_portfolio.workspace_id, name="Second")
+    db_session.add(p2)
+    db_session.commit()
+    ibkr = _connect(db_session, default_portfolio.id, broker="ibkr", auto_sync=True)
+    etoro = _connect(db_session, p2.id, broker="etoro", auto_sync=True)
+    with patch("routers.ibkr._run_ibkr_sync", AsyncMock(side_effect=ValueError("secret sql text"))), \
+         patch("routers.etoro.etoro_sync", side_effect=KeyError("internal")):
+        results = _run(broker_autosync_pass(db_session, TEST_WORKSPACE_ID))
+    assert [r["ok"] for r in results] == [False, False]
+    assert ibkr.last_error == AUTOSYNC_UNEXPECTED_ERROR
+    assert etoro.last_error == AUTOSYNC_UNEXPECTED_ERROR
 
 
 def test_autosync_ibkr_uses_ibkr_sync(db_session, pid):

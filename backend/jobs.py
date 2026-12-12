@@ -36,7 +36,12 @@ workspace's rows.
 
 `set_config(..., true)` (the RLS context set by :func:`_set_job_workspace_context`)
 is transaction-local: it reverts the instant the current transaction commits
-or rolls back. `broker_autosync_pass` and `dividend_exdate_pass` both commit
+or rolls back. The same function therefore also remembers the workspace on the
+session, and `database._reapply_rls_context` restores it in every later
+transaction (including commits inside route functions a pass calls, such as
+`routers.broker.sync_transactions`); the session owner calls
+:func:`clear_job_workspace_context` when the pass ends. The re-asserts below are
+kept as a second line of defence. `broker_autosync_pass` and `dividend_exdate_pass` both commit
 more than once *within* a single workspace's pass (once per broker connection
 / once per Discord webhook, respectively) -- every DB operation after one of
 those internal commits, for the remainder of that same workspace's pass, must
@@ -61,10 +66,12 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 import yfinance as yf
+from starlette.exceptions import HTTPException
 from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.orm import Session
 
 from app_settings import get_workspace_setting, set_workspace_setting
+from database import _RLS_CONTEXT_INFO_KEY
 from models import (
     BrokerConnection,
     BrokerPosition,
@@ -84,6 +91,25 @@ log = logging.getLogger("portfyl.jobs")
 
 DIVIDEND_COLOR = 0x8B5CF6  # violet — matches the TTM/dividend accents in the UI
 SYNC_COLOR = 0x059669      # green — same as trade notifications
+
+# What a user sees on the connection when auto-sync fails for a reason Portfyl
+# did not anticipate. The raw exception (a SQLAlchemy or provider message) can
+# carry internals, so it is logged on the server and never stored.
+AUTOSYNC_UNEXPECTED_ERROR = (
+    "Automatic sync failed unexpectedly. We will retry; you can also sync manually."
+)
+
+
+def _public_autosync_error(exc: Exception) -> str:
+    """Text safe to store in `BrokerConnection.last_error`. An HTTPException
+    raised by a broker route carries a message written for the user (e.g.
+    "API key is invalid or expired") and is kept; anything else is replaced by
+    the stable generic message."""
+    detail = getattr(exc, "detail", None) if isinstance(exc, HTTPException) else None
+    if isinstance(detail, str) and detail.strip():
+        return detail[:500]
+    return AUTOSYNC_UNEXPECTED_ERROR
+
 
 # Dead-letter threshold: a connection failing every pass this many times in
 # a row stops retrying silently -- broker_autosync_pass turns auto_sync off
@@ -379,10 +405,12 @@ async def broker_autosync_pass(
             # post-commit/rollback access in this module.
             _set_job_workspace_context(db, workspace_id)
             summary.update(ok=False, error=str(e))
+            # The full exception goes to the server log only; what is stored
+            # on the connection is shown to the user (GET .../status).
             log.warning("auto-sync failed for portfolio %s (%s): %s",
-                        conn.portfolio_id, conn.broker, e)
+                        conn.portfolio_id, conn.broker, e, exc_info=True)
             conn.consecutive_failures = (conn.consecutive_failures or 0) + 1
-            conn.last_error = str(e)[:500]
+            conn.last_error = _public_autosync_error(e)
             if conn.consecutive_failures >= BROKER_AUTOSYNC_FAILURE_THRESHOLD:
                 conn.needs_attention = True
                 conn.auto_sync = False
@@ -1162,18 +1190,42 @@ def _active_workspace_ids(db: Session) -> list[UUID]:
 
 
 def _set_job_workspace_context(db: Session, workspace_id: UUID) -> None:
-    """Scope this session to exactly one workspace for the duration of the
-    current transaction. Every table a job pass touches (price_alerts,
-    discord_webhooks, broker_connections, dividend_notifications,
-    transactions, workspace_settings) is RLS-gated on portfyl.workspace_id
-    only -- jobs have no authenticated user, so unlike
-    tenancy.get_request_context there is no portfyl.user_id to set."""
+    """Scope this session to exactly one workspace. Every table a job pass
+    touches (price_alerts, discord_webhooks, broker_connections,
+    dividend_notifications, transactions, workspace_settings) is RLS-gated on
+    portfyl.workspace_id only -- jobs have no authenticated user, so unlike
+    tenancy.get_request_context there is no portfyl.user_id to set.
+
+    The value is also remembered on the session, the same way a request
+    session remembers its identity (`database.set_rls_context`), so
+    `database._reapply_rls_context` puts it back at the start of every later
+    transaction. Without that, code a pass calls that commits on its own (the
+    Trading 212 route function `sync_transactions` does) lost the context
+    mid-call and its next lazy refresh ran under forced RLS with no workspace:
+    "Instance ... has been deleted". Calling this again for another workspace
+    replaces the remembered one, and `clear_job_workspace_context` drops it.
+    The explicit re-asserts after commits elsewhere in this module stay as a
+    second line of defence."""
     if not _rls_enforced(db):
         return
+    # Workspace only, never a user: replaces whatever the session remembered.
+    db.info[_RLS_CONTEXT_INFO_KEY] = {"portfyl.workspace_id": str(workspace_id)}
     db.execute(
         text("SELECT set_config('portfyl.workspace_id', :value, true)"),
         {"value": str(workspace_id)},
     )
+
+
+def clear_job_workspace_context(db: Session) -> None:
+    """Forget the workspace `_set_job_workspace_context` remembered, so a
+    session never carries a finished pass's workspace into the next
+    transaction. Pure Python on purpose (no SQL): it is called from `finally`
+    blocks, where the transaction may be aborted. Only a job-shaped context
+    (workspace alone) is dropped; a request identity that also carries a user
+    is never touched here."""
+    remembered = db.info.get(_RLS_CONTEXT_INFO_KEY)
+    if remembered is not None and set(remembered) == {"portfyl.workspace_id"}:
+        db.info.pop(_RLS_CONTEXT_INFO_KEY, None)
 
 
 async def autosync_all_workspaces(db: Session, now: datetime | None = None) -> list[dict]:

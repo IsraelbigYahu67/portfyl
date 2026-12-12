@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import pytest
 
-from jobs import BROKER_AUTOSYNC_FAILURE_THRESHOLD, broker_autosync_pass
+from jobs import AUTOSYNC_UNEXPECTED_ERROR, BROKER_AUTOSYNC_FAILURE_THRESHOLD, broker_autosync_pass
 from models import BrokerConnection
 from routers.broker import connect as t212_connect, set_auto_sync as t212_set_auto_sync
 from tests.helpers import TEST_WORKSPACE_ID
@@ -42,7 +42,9 @@ class TestFailureTracking:
         assert conn.consecutive_failures == BROKER_AUTOSYNC_FAILURE_THRESHOLD
         assert conn.needs_attention is True
         assert conn.auto_sync is False
-        assert "T212 is down" in conn.last_error
+        # The raw exception text is for the server log, not for the user.
+        assert conn.last_error == AUTOSYNC_UNEXPECTED_ERROR
+        assert "T212 is down" not in conn.last_error
 
     def test_a_pass_stops_being_retried_once_disabled(self, db_session, default_portfolio, pid):
         conn = _connect(db_session, pid, default_portfolio.workspace_id)
@@ -157,7 +159,7 @@ class TestEtoroAutoSync:
 
         assert conn.consecutive_failures == BROKER_AUTOSYNC_FAILURE_THRESHOLD
         assert (conn.needs_attention, conn.auto_sync) == (True, False)
-        assert "eToro is down" in conn.last_error
+        assert conn.last_error == AUTOSYNC_UNEXPECTED_ERROR
 
     def test_etoro_review_keeps_the_flag_without_counting_a_failure(
         self, db_session, default_portfolio,

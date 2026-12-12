@@ -222,8 +222,14 @@ def _run_job(job_name: str, pass_fn: Callable[[Session], Awaitable[list]]) -> di
             # separate connection, so the pass's commits cannot disturb it.
             db = _new_job_session()
             try:
-                happened = run_on_private_loop(pass_fn, db)
-                from jobs import mark_job_succeeded
+                from jobs import clear_job_workspace_context, mark_job_succeeded
+
+                try:
+                    happened = run_on_private_loop(pass_fn, db)
+                finally:
+                    # The pass scoped the session to one workspace at a time;
+                    # do not let the last one outlive the pass.
+                    clear_job_workspace_context(db)
 
                 mark_job_succeeded(db, job_name)
                 db.commit()
