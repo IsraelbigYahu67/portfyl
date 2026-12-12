@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
-import { SUPPORT_EMAIL, SUPPORT_RESPONSE_BUSINESS_DAYS } from "../lib/support";
+import { SUPPORT_EMAIL } from "../lib/support";
 import Help from "./Help";
 
 const renderHelp = () => render(<MemoryRouter><Help /></MemoryRouter>);
@@ -13,7 +13,7 @@ describe("Help & contact page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Help & contact" })).toBeInTheDocument();
     const mail = screen.getAllByRole("link", { name: new RegExp(SUPPORT_EMAIL) })[0];
     expect(mail.getAttribute("href")).toMatch(/^mailto:support@portfyl\.com/);
-    expect(screen.getByText(new RegExp(`within ${SUPPORT_RESPONSE_BUSINESS_DAYS} business days`))).toBeInTheDocument();
+    expect(screen.getByText(/within 48 hours/)).toBeInTheDocument();
   });
 
   it("tells the user what to include in a message", () => {

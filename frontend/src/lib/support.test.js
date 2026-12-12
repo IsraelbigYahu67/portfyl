@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { SUPPORT_EMAIL, SUPPORT_RESPONSE_BUSINESS_DAYS, supportMailto } from "./support";
+import { SUPPORT_EMAIL, supportMailto } from "./support";
 
 describe("support config", () => {
   it("uses the address from the legal pages", () => {
     expect(SUPPORT_EMAIL).toBe("support@portfyl.com");
-  });
-
-  it("promises a whole number of business days, 2 by default", () => {
-    expect(SUPPORT_RESPONSE_BUSINESS_DAYS).toBe(2);
   });
 
   it("builds a mailto link with an encoded subject and body", () => {

@@ -4,7 +4,6 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { useT } from "../../i18n/I18nProvider";
 import AccountMenu from "../AccountMenu";
-import ChangelogDot from "./ChangelogDot";
 import { useBottomNavItems } from "./MobileBottomNav";
 import { groupsWithoutBottomNav, preloadRoute } from "./navigation";
 
@@ -102,7 +101,7 @@ export default function MobileNavDrawer({ groups, open, onClose }) {
                   {t(group.label)}
                 </h2>
                 <div className="space-y-0.5">
-                  {group.items.map(({ to, label, icon: Icon, preload, dot }) => (
+                  {group.items.map(({ to, label, icon: Icon, preload }) => (
                     <NavLink
                       key={to}
                       to={to}
@@ -126,7 +125,6 @@ export default function MobileNavDrawer({ groups, open, onClose }) {
                     >
                       <Icon size={17} aria-hidden="true" />
                       {t(label)}
-                      {dot && <ChangelogDot />}
                     </NavLink>
                   ))}
                 </div>

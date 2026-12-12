@@ -12,7 +12,6 @@ const loadSearch = () => import('../pages/Search');
 export const loadStock = () => import('../pages/Stock');
 const loadWatchlists = () => import('../pages/Watchlists');
 const loadSettings = () => import('../pages/Settings');
-const loadWhatsNew = () => import('../pages/WhatsNew');
 const loadHelp = () => import('../pages/Help');
 const loadOnboarding = () => import('../pages/Onboarding');
 export const LazyOnboarding = lazy(loadOnboarding);
@@ -26,5 +25,5 @@ export const SHARED_AUTHENTICATED_ROUTES = Object.freeze([
   [TRACKER_HOME, loadDashboard], ['/allocation', loadAllocation], ['/transactions', loadTransactions],
   ['/cash', loadCash], ['/import', loadImport], ['/dividends', loadDividends], ['/analytics', loadAnalytics],
   ['/search', loadSearch], ['/stock/:ticker', loadStock], ['/watchlists', loadWatchlists],
-  ['/settings', loadSettings], ['/whats-new', loadWhatsNew], ['/help', loadHelp],
+  ['/settings', loadSettings], ['/help', loadHelp],
 ].map(([path, preload]) => ({ path, preload, Component: path === '/import' ? LazyImport : lazy(preload) })));

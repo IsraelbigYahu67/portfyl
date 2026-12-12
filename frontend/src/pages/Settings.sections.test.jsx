@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 
 import Settings, { HistoryBackfillStatus } from "./Settings";
@@ -291,6 +291,125 @@ describe("Trading 212 history backfill progress", () => {
     expect(screen.getByText(/corporate actions.*cannot import automatically yet/i)).toBeInTheDocument();
     expect(screen.queryByText(/this page can be closed/i)).not.toBeInTheDocument();
     expect(screen.queryByText("History imported")).not.toBeInTheDocument();
+  });
+});
+
+describe("Trading 212 import status indicator", () => {
+  const run = (overrides = {}) => ({
+    id: "run-1", mode: "incremental", state: "fetching", complete: false,
+    orders_loaded: 12, orders_complete: false, dividends_loaded: 4, dividends_complete: false,
+    cash_loaded: 1, cash_complete: false,
+    started_at: "2026-09-21T10:00:00Z", last_progress_at: "2026-09-21T10:05:00Z",
+    completed_at: null, last_error: null, ...overrides,
+  });
+  const renderStatus = (props) => render(
+    <MemoryRouter>
+      <HistoryBackfillStatus onRetry={() => {}} retryPending={false} {...props} />
+    </MemoryRouter>,
+  );
+  const region = () => screen.getByRole("status");
+  const spinner = (container) => container.querySelector("svg.animate-spin");
+
+  it.each([
+    ["pending", "Queued"],
+    ["fetching", "Downloading history…"],
+    ["finalizing", "Finalizing history…"],
+  ])("shows a spinner and a Running badge while the run is %s", (state, label) => {
+    const { container } = renderStatus({ run: run({ state }) });
+
+    expect(region()).toHaveAttribute("aria-live", "polite");
+    expect(region()).toHaveAttribute("data-import-state", "running");
+    expect(region()).toHaveTextContent(label);
+    expect(within(region()).getByText("Running")).toHaveAttribute("data-tone", "info");
+    const wheel = spinner(container);
+    expect(wheel).toBeInTheDocument();
+    expect(wheel).toHaveAttribute("aria-hidden", "true");
+    expect(wheel).toHaveClass("motion-reduce:animate-none");
+    expect(screen.getByText(/this page can be closed/i)).toBeInTheDocument();
+  });
+
+  it("keeps spinning but says Waiting and explains the rate limit while Trading 212 throttles the import", () => {
+    const { container } = renderStatus({ run: run({ state: "waiting_rate_limit", resume_at: "2026-09-21T10:30:00Z" }) });
+
+    expect(region()).toHaveAttribute("data-import-state", "waiting");
+    expect(region()).toHaveTextContent("Waiting for Trading 212…");
+    expect(within(region()).getByText("Waiting")).toHaveAttribute("data-tone", "warn");
+    expect(spinner(container)).toBeInTheDocument();
+    expect(screen.getByText(/limits how fast data can be downloaded.*continues automatically/i)).toBeInTheDocument();
+    expect(container.querySelector('time[datetime="2026-09-21T10:30:00Z"]')).toBeInTheDocument();
+  });
+
+  it("shows a check mark, a Finished badge and the finish time once the run completed", () => {
+    const { container } = renderStatus({ run: run({ state: "completed", complete: true, completed_at: "2026-09-21T10:06:00Z" }) });
+
+    expect(region()).toHaveAttribute("data-import-state", "finished");
+    expect(region()).toHaveTextContent("History imported");
+    expect(within(region()).getByText("Finished")).toHaveAttribute("data-tone", "gain");
+    expect(spinner(container)).not.toBeInTheDocument();
+    expect(container.querySelector('time[datetime="2026-09-21T10:06:00Z"]')).toBeInTheDocument();
+    expect(screen.getByText(/^Finished\s/)).toBeInTheDocument();
+  });
+
+  it("shows a Failed badge, no spinner and the error when the run failed", () => {
+    const { container } = renderStatus({ run: run({ state: "failed", last_error: "Trading 212 rejected the key" }) });
+
+    expect(region()).toHaveAttribute("data-import-state", "failed");
+    expect(region()).toHaveTextContent("Import failed");
+    expect(within(region()).getByText("Failed")).toHaveAttribute("data-tone", "loss");
+    expect(spinner(container)).not.toBeInTheDocument();
+    expect(screen.getByText("Trading 212 rejected the key")).toBeInTheDocument();
+  });
+
+  it("marks a needs-review run as Needs attention without a spinner", () => {
+    const { container } = renderStatus({ run: run({ state: "needs_review", review: null }) });
+
+    expect(region()).toHaveAttribute("data-import-state", "attention");
+    expect(within(region()).getByText("Needs attention")).toHaveAttribute("data-tone", "warn");
+    expect(spinner(container)).not.toBeInTheDocument();
+  });
+
+  it("shows a spinner while a manual sync is pending, even before any history run exists", () => {
+    const { container } = renderStatus({ run: null, syncing: true });
+
+    expect(region()).toHaveAttribute("data-import-state", "running");
+    expect(region()).toHaveTextContent("Syncing with Trading 212…");
+    expect(within(region()).getByText("Running")).toBeInTheDocument();
+    expect(spinner(container)).toBeInTheDocument();
+  });
+
+  it("lets a pending sync override a finished run", () => {
+    const { container } = renderStatus({ run: run({ state: "completed", complete: true, completed_at: "2026-09-21T10:06:00Z" }), syncing: true });
+
+    expect(region()).toHaveTextContent("Syncing with Trading 212…");
+    expect(spinner(container)).toBeInTheDocument();
+    expect(screen.queryByText(/historical analytics are up to date/i)).not.toBeInTheDocument();
+  });
+
+  it("renders nothing without a run and without a pending sync", () => {
+    const { container } = renderStatus({ run: null, syncing: false });
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shows the indicator in the connected Settings card and the sync spinner while Sync now is pending", async () => {
+    mocks.fetchT212Status.mockResolvedValue({ connected: true, auto_sync: false, api_key_preview: "••••1234" });
+    mocks.fetchT212HistoryStatus.mockResolvedValue({ connected: true, run: run({ state: "waiting_rate_limit" }) });
+    mocks.syncT212.mockReturnValue(new Promise(() => {}));
+    mount("/settings?section=connections");
+
+    await waitFor(() => expect(document.querySelector('[data-import-state="waiting"]')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole("button", { name: /sync now/i }));
+
+    await waitFor(() => expect(document.querySelector('[data-import-state="running"]')).toHaveTextContent("Syncing with Trading 212…"));
+  });
+
+  it("shows no indicator when Trading 212 is not connected", async () => {
+    mocks.fetchT212Status.mockResolvedValue({ connected: false });
+    mount("/settings?section=connections");
+
+    await screen.findByText("Not connected");
+    expect(document.querySelector("[data-import-state]")).not.toBeInTheDocument();
   });
 });
 

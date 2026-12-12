@@ -72,6 +72,30 @@ describe("useT212Sync", () => {
     expect(fetchT212HistoryStatus).toHaveBeenCalledTimes(2);
   });
 
+  it("reports an active history run and a pending manual sync so the UI can show a spinner", async () => {
+    let finishSync;
+    syncT212.mockReturnValue(new Promise((resolve) => { finishSync = resolve; }));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () => useT212Sync({ portfolioId: "portfolio-1", currency: "USD" }),
+      { wrapper: wrapperFor(client) },
+    );
+
+    await waitFor(() => expect(result.current.historyActive).toBe(true));
+    expect(result.current.syncMutation.isPending).toBe(false);
+
+    await act(async () => {
+      result.current.sync();
+    });
+    await waitFor(() => expect(result.current.phase).toBe("syncing"));
+    expect(result.current.syncMutation.isPending).toBe(true);
+
+    await act(async () => {
+      finishSync({ snapshot: { status: "ready" }, history: { run_id: "run-1", status: "fetching", complete: false } });
+    });
+    await waitFor(() => expect(result.current.syncMutation.isPending).toBe(false));
+  });
+
   it("refreshes the current position snapshot after a manual sync", async () => {
     fetchT212HistoryStatus.mockResolvedValue({ connected: true, run: null });
     fetchT212Positions

@@ -13,7 +13,7 @@
 const COMMON_PATHS = [
   // Signed-in app (routes/authenticatedRoutes.jsx).
   "/allocation", "/transactions", "/cash", "/import", "/dividends", "/analytics",
-  "/search", "/stock/:ticker", "/watchlists", "/settings", "/whats-new", "/help",
+  "/search", "/stock/:ticker", "/watchlists", "/settings", "/help",
   // The retired overview route redirects home (App.jsx).
   "/overview",
   // Full-screen onboarding and its read-only replay.

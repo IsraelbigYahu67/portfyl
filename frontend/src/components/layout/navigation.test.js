@@ -66,10 +66,10 @@ describe("NAV_GROUPS", () => {
 });
 
 describe("System group", () => {
-  it("lists What's new and Help & contact after Settings", () => {
+  it("lists Help & contact after Settings", () => {
     const system = NAV_GROUPS.find((group) => group.id === "system");
-    expect(system.items.map((item) => item.to)).toEqual(["/import", "/settings", "/whats-new", "/help"]);
-    expect(system.items.map((item) => item.label).slice(2)).toEqual(["What's new", "Help & contact"]);
+    expect(system.items.map((item) => item.to)).toEqual(["/import", "/settings", "/help"]);
+    expect(system.items.map((item) => item.label).slice(2)).toEqual(["Help & contact"]);
   });
 });
 

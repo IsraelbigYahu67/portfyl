@@ -57,6 +57,33 @@ const HISTORY_STATE_LABEL = {
   cancelled: msg("Cancelled"),
 };
 
+// The at-a-glance status of the import: a spinner while it is still running,
+// a check mark when it finished, an alert when it failed or needs attention.
+// `kind` is also exposed as `data-import-state` on the live region.
+const RUNNING_BADGE = { kind: "running", tone: "info", text: msg("Running") };
+const HISTORY_STATE_BADGE = {
+  pending: RUNNING_BADGE,
+  fetching: RUNNING_BADGE,
+  finalizing: RUNNING_BADGE,
+  waiting_rate_limit: { kind: "waiting", tone: "warn", text: msg("Waiting") },
+  completed: { kind: "finished", tone: "gain", text: msg("Finished") },
+  needs_review: { kind: "attention", tone: "warn", text: msg("Needs attention") },
+  failed: { kind: "failed", tone: "loss", text: msg("Failed") },
+  cancelled: { kind: "cancelled", tone: "neutral", text: msg("Cancelled") },
+};
+
+function ImportGlyph({ kind }) {
+  if (kind === "running" || kind === "waiting") {
+    // Decorative: the text next to it says what is going on. Stops spinning
+    // under prefers-reduced-motion (the text still shows).
+    return <Loader2 size={22} strokeWidth={2.5} className="shrink-0 animate-spin text-brand motion-reduce:animate-none" aria-hidden="true" />;
+  }
+  if (kind === "finished") return <CheckCircle2 size={22} className="shrink-0 text-gain" aria-hidden="true" />;
+  if (kind === "failed") return <AlertCircle size={22} className="shrink-0 text-loss" aria-hidden="true" />;
+  if (kind === "attention") return <AlertCircle size={22} className="shrink-0" style={{ color: "var(--chart-3)" }} aria-hidden="true" />;
+  return <History size={22} className="shrink-0 text-muted" aria-hidden="true" />;
+}
+
 const FILL_TYPE_LABEL = {
   STOCK_SPLIT: msg("Stock split"),
   STOCK_DISTRIBUTION: msg("Stock distribution"),
@@ -74,37 +101,57 @@ function loadedSoFar(run, t) {
   return t("{orders}, {dividends} and {cash} loaded so far.", { orders, dividends, cash });
 }
 
-export function HistoryBackfillStatus({ run, onRetry, retryPending = false }) {
+// `syncing` is the manual "Sync now" request still in flight: it wins over the
+// background run's own state, so the user always sees something is working.
+export function HistoryBackfillStatus({ run, onRetry, retryPending = false, syncing = false }) {
   const t = useT();
-  if (!run) return null;
+  if (!run && !syncing) return null;
 
-  const active = T212_HISTORY_ACTIVE_STATES.has(run.state);
-  const label = HISTORY_STATE_LABEL[run.state] ? t(HISTORY_STATE_LABEL[run.state]) : run.state;
+  const active = Boolean(run) && T212_HISTORY_ACTIVE_STATES.has(run.state);
+  const badge = syncing ? RUNNING_BADGE : (HISTORY_STATE_BADGE[run.state] ?? { kind: "cancelled", tone: "neutral", text: null });
+  let label;
+  if (syncing) label = t("Syncing with Trading 212…");
+  else label = HISTORY_STATE_LABEL[run.state] ? t(HISTORY_STATE_LABEL[run.state]) : run.state;
 
   return (
     <div className="space-y-2 rounded-lg bg-surface-hover p-4 text-sm">
-      <div className="flex items-center gap-2">
-        {active ? <Loader2 size={14} className="animate-spin text-brand" aria-hidden="true" /> : <History size={14} className="text-muted" aria-hidden="true" />}
-        <span className="font-medium text-ink">{label}</span>
+      <div role="status" aria-live="polite" data-import-state={badge.kind} className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+        <ImportGlyph kind={badge.kind} />
+        <span className="font-semibold text-ink">{label}</span>
+        {badge.text && <Badge tone={badge.tone} className="ml-auto">{t(badge.text)}</Badge>}
       </div>
-      <p className="text-xs text-muted">
-        {loadedSoFar(run, t)}
-        {active && ` ${t("Continuing in the background — this page can be closed.")}`}
-      </p>
-      {run.state === "completed" && (
-        <p className="text-xs text-muted">{t("The history import is complete and historical analytics are up to date.")}</p>
+      {run && (
+        <p className="text-xs text-muted">
+          {loadedSoFar(run, t)}
+          {active && ` ${t("Continuing in the background — this page can be closed.")}`}
+        </p>
       )}
-      {run.state === "waiting_rate_limit" && run.resume_at && (
+      {run?.state === "completed" && !syncing && (
+        <>
+          <p className="text-xs text-muted">{t("The history import is complete and historical analytics are up to date.")}</p>
+          {run.completed_at && (
+            <p className="text-xs text-muted">
+              {rich(t("Finished <time>{when}</time>.", { when: formatLocalDateTime(run.completed_at) }), {
+                time: (when) => <time dateTime={run.completed_at}>{when}</time>,
+              })}
+            </p>
+          )}
+        </>
+      )}
+      {run?.state === "waiting_rate_limit" && (
+        <p className="text-xs text-muted">{t("Trading 212 limits how fast data can be downloaded. The import continues automatically.")}</p>
+      )}
+      {run?.state === "waiting_rate_limit" && run.resume_at && (
         <p className="text-xs text-muted">
           {rich(t("Continuing automatically after <time>{when}</time>.", { when: formatLocalDateTime(run.resume_at) }), {
             time: (when) => <time dateTime={run.resume_at}>{when}</time>,
           })}
         </p>
       )}
-      {run.last_error && (
+      {run?.last_error && (
         <p className="flex items-center gap-1.5 text-xs text-loss"><AlertCircle size={12} aria-hidden="true" />{run.last_error}</p>
       )}
-      {run.state === "needs_review" && run.review && (
+      {run?.state === "needs_review" && run.review && (
         <div className="space-y-2 text-xs text-muted">
           <ul className="space-y-0.5 text-ink">
             {run.review.items.map((item) => (
@@ -303,7 +350,7 @@ function ConnectionsContent({ headingRef }) {
                 <div className="flex items-center justify-between pt-1"><span className="text-muted">{t("Auto-sync")} <span className="ml-2 text-xs">{t("checks on the schedule below")}</span></span><Toggle checked={status.auto_sync} onChange={(value) => autoSyncMutation.mutate(value)} disabled={autoSyncMutation.isPending} aria-label={t("T212 auto-sync")} /></div>
               </div>
               <BrokerPositionSnapshot query={t212.positionsQuery} variant="summary" />
-              <HistoryBackfillStatus run={t212.historyRun} onRetry={handleRetry} retryPending={t212.retryPending} />
+              <HistoryBackfillStatus run={t212.historyRun} onRetry={handleRetry} retryPending={t212.retryPending} syncing={syncMutation.isPending} />
               <div className="flex gap-3">
                 <button type="button" onClick={handleSync} disabled={busy} className="btn-primary flex items-center gap-2 text-sm min-h-11 md:min-h-0 disabled:opacity-40">{syncMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}{t("Sync now")}</button>
                 <button type="button" onClick={() => disconnectMutation.mutate()} disabled={busy} className="btn-ghost text-loss flex items-center gap-2 text-sm font-semibold min-h-11 md:min-h-0 disabled:opacity-40">{disconnectMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Unlink size={16} />}{t("Disconnect")}</button>

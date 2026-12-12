@@ -780,16 +780,17 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   rozhodnutí o textu je zapsané s datem.
 - **Stav:**
 
-### [ ] 10.6 What's new a Help & contact (183, 184)
-- **Proč:** uživatel má vědět, co je nového, a mít jasný kontakt a slíbenou dobu odpovědi (závazek vůči
-  zákazníkům, musí ho potvrdit majitel). Texty changelogu jsou veřejné tvrzení o produktu.
-- **Postup:** (1) v obou editionách otevři `/whats-new` a `/help`; (2) tečka „New“ zmizí po otevření,
-  `localStorage.removeItem("portfyl_changelog_seen")` ji vrátí; (3) mailto předvyplní předmět; (4) šířka
-  375 px a desktop, všech 9 jazyků, motiv Premium a jeden Classic; (5) majitel potvrdí slib „do 2
-  pracovních dnů“ (`SUPPORT_RESPONSE_BUSINESS_DAYS` v `frontend/src/lib/support.js`), že
-  `support@portfyl.com` někdo čte, a přečte 6 záznamů v `frontend/src/lib/changelog.js`.
-- **Má vyjít:** obě stránky bez chyb v konzoli, čistý layout, mailto funguje, majitel slib i znění schválil.
-- **Stav:** 2026-12-11, majitel: „What's new“ má obsahovat jen vydané změny, žádné plány; roadmapa pod změnami je odstraněná. Nasazeno jako revize `portfyl-00043-28f` (main c0e8169). Zbývá jeho potvrzení slibu „do 2 pracovních dnů“ a znění 6 záznamů changelogu.
+### [x] 10.6 Help & contact (183, 184); What's new zrušeno
+- **Proč:** uživatel má mít jasný kontakt a slíbenou dobu odpovědi (závazek vůči zákazníkům, musí ho potvrdit majitel).
+- **Postup:** (1) otevři `/help` v obou editionách; (2) mailto předvyplní předmět; (3) šířka 375 px a desktop,
+  všech 9 jazyků, motiv Premium a jeden Classic; (4) majitel potvrdí slib a že `support@portfyl.com` někdo čte.
+- **Má vyjít:** stránka bez chyb v konzoli, čistý layout, mailto funguje, majitel slib schválil. `/whats-new`
+  už neexistuje (menu ji nenabízí).
+- **Stav:** 2026-12-12, majitel: stránku „What's new“ včetně tečky „New“ v menu zrušit celou (zbytečná, další
+  veřejné tvrzení, které by se muselo udržovat). Slib doby odpovědi je jen „Ideálně se ozveme do 48 hodin.“,
+  věta o 2 pracovních dnech a konstanta `SUPPORT_RESPONSE_BUSINESS_DAYS` jsou smazané. Majitel čte
+  `support@portfyl.com` sám. Kód smazán v main (testy 2561 zelených, `build` i `build:cloud` projdou),
+  NENASAZENO. Zbývá po nasazení krok (1) až (3) okem.
 
 ### [ ] 10.7 E-mailová upozornění v Nastavení (182)
 - **Proč:** volitelné e-maily smíme posílat jen na výslovný souhlas; uživatel ho musí kdykoli vypnout a
@@ -808,6 +809,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   s `old`/`new` jen jako `true/false`, bez e-mailu, `workspace_id` NULL. Majitel mezitím požádal o animaci
   přepínače a klik na celý řádek (commit 884f53b, zatím nenasazeno). NASAZENO 2026-12-11 jako revize `portfyl-00042-zth` (animace přepínače, klik na celý řádek). ZBÝVÁ (3) chyba při blokovaném
   požadavku, (4) 375 px a 9 jazyků, (6) druhý uživatel, rozhodnutí o opt-inu.
+  2026-12-12, majitel + Claude: (3) OK. Chyba načtení: s blokovaným `email-preferences` ukáže karta hlášku „Portfyl se nepodařilo kontaktovat“ a tlačítko „Zkusit znovu“, bez přepínačů. Chyba uložení (Claude v prohlížeči v aplikaci, selhání simulováno ve stránce, server nezasažen): po kliku přepínač zůstal vypnutý, objevila se hláška „Nepodařilo se uložit vaše nastavení e-mailů. Zkuste to prosím znovu.“ a po obnovení stránky byly oba přepínače pořád vypnuté. ZBÝVÁ (4) 9 jazyků a 375 px, (6) druhý uživatel, rozhodnutí o opt-inu.
 
 ### [ ] 10.8 Zpětná vazba a roadmapa (185)
 - **Proč:** formulář ukládá volný text uživatele (osobní údaj); musí skončit ve správném workspace, v
@@ -909,4 +911,42 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   V logu je `identity_relink outcome=old_identity_gone` a v audit logu řádek
   `auth.identity_relinked` bez e-mailu a uid. Nový zkušební Pro trial se nepřidá. V kroku 5
   se ukáže chyba o jiném způsobu přihlášení a v logu `outcome=old_identity_exists`.
+- **Stav:**
+
+## 12. Trading 212: automatická synchronizace a indikátor importu (2026-12-12)
+
+### [ ] 12.1 Automatická synchronizace Trading 212 už nekončí chybou „Instance … has been deleted“
+- **Proč:** job na pozadí volal funkci `sync_transactions`, která po commitu ztratila kontext workspace pro RLS;
+  následné čtení vrátilo 0 řádků a běh skončil chybou. Po 5 selháních se autosync sám vypnul a uživatel
+  viděl text výjimky. Opraveno uchováním kontextu workspace na job session (`jobs._set_job_workspace_context`).
+  Dokázáno testem na PostgreSQL s RLS (`tests/postgres/test_job_autosync_rls_commit.py`), ne na živé službě.
+- **Postup:** (1) po nasazení v Nastavení → Připojení u Trading 212 zapni „Auto-sync“ (smaže starou hlášku a
+  počítadlo selhání); (2) spusť job ručně: Cloud Scheduler `portfyl-autosync` → Force run (nebo počkej na
+  hodinový běh); (3) v logu Cloud Run hledej `auto-sync failed`; (4) obnov Nastavení a zkontroluj kartu T212;
+  (5) SQL (read-only): `SELECT consecutive_failures, needs_attention, auto_sync, last_error, last_synced_at
+  FROM broker_connections WHERE broker = 'trading212';`
+- **Má vyjít:** v logu žádné `auto-sync failed`; karta nemá červené „Připojení vyžaduje pozornost“;
+  `consecutive_failures = 0`, `needs_attention = false`, `auto_sync = true`, `last_error` prázdné,
+  `last_synced_at` čerstvé.
+- **Stav:**
+
+### [ ] 12.2 Indikátor běžícího importu v kartě Trading 212 (vizuálně)
+- **Proč:** majitel chtěl jasně vidět, jestli import ještě běží. Kód je otestován (vitest), ale nikdo
+  ho zatím neviděl v prohlížeči (spacing, motivy Premium/Classic, reduced motion).
+- **Postup:** (1) Nastavení → Připojení, připojené portfolio Trading 212; (2) klikni „Sync now“ a sleduj
+  kolečko a text „Syncing with Trading 212…“; (3) při běžícím importu historie ověř stavy „Queued /
+  Downloading history… / Waiting for Trading 212… / Finalizing history…“ s kolečkem; (4) po dokončení
+  zelená fajfka „History imported“ a čas dokončení; (5) šířka 375 px a desktop, motiv Premium a jeden
+  Classic, čeština a jiný jazyk; (6) v OS zapni „snížit pohyb“: kolečko se netočí, text zůstane.
+- **Má vyjít:** v každém stavu je z karty na první pohled jasné, jestli import běží, čeká, skončil, nebo
+  selhal; nic se nepřekrývá na 375 px.
+- **Stav:**
+
+### [ ] 12.3 Staré hlášky v `broker_connections.last_error`
+- **Proč:** oprava nepřepisuje už uložené texty výjimek. Připojení, která byla označena jako vyžadující
+  pozornost, je ukazují, dokud uživatel autosync znovu nezapne nebo se sync nepovede.
+- **Postup:** SQL (read-only): `SELECT count(*) FROM broker_connections WHERE last_error LIKE 'Instance %';`
+  Pokud je výsledek nenulový, rozhodni, jestli stačí nechat to vyčistit uživatelům, nebo jednorázově
+  vynulovat (zápis do produkce, jen po výslovném souhlasu majitele).
+- **Má vyjít:** počet řádků zapsaný do Stavu a rozhodnutí s datem.
 - **Stav:**
