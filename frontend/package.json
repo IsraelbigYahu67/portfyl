@@ -22,7 +22,7 @@
     "@sentry/react": "^10.75.0",
     "@tanstack/react-query": "^5.108.7",
     "axios": "^1.22.0",
-    "firebase": "^12.18.0",
+    "firebase": "^13.4.0",
     "lucide-react": "^0.468.0",
     "posthog-js": "^1.458.0",
     "react": "^18.3.1",
