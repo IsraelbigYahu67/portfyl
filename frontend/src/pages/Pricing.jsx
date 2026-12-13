@@ -773,6 +773,12 @@ export default function Pricing({ planSwitching = true }) {
         />
       )}
 
+      {/* Terms 2.3 and 9.3: this page states how delayed and how fresh the market
+          data is. Keep the numbers equal to the caches (market_data.py: 5 minutes,
+          routers/market.py: exchange rates 10 minutes, fundamentals 1 hour). */}
+      <p className="financial-meta text-center">
+        {t("Market data comes from third parties. Prices are delayed as the exchange delays them (usually up to 15 minutes) and are cached for at most 5 minutes. Exchange rates refresh at most every 10 minutes and fundamentals at most every hour. They are not meant for real-time trading.")}
+      </p>
       <p className="financial-meta text-center">
         {t("Variable-cost services remain subject to the displayed fair-use quotas.")}
       </p>

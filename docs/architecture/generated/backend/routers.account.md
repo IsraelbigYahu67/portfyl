@@ -43,6 +43,7 @@ Workspace data portability and verified deletion endpoints.
 - [[erasure_records (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/comparison-notes]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]

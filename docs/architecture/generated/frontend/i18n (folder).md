@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/i18n/` (14800 lines)
+**Source:** `frontend/src/i18n/` (14808 lines)
 
 ## Files
 - `frontend/src/i18n/I18nProvider.jsx`
@@ -30,6 +30,7 @@ generated: true
 - [[lib.format]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[operations/press-fact-sheet]]
 - [[reports/2026-12-13-w8-verification]]
 - [[seo/content-drafts/comparison-notes]]

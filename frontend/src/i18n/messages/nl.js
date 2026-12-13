@@ -496,6 +496,7 @@ export default {
   "Compare Portfyl tiers and choose which limits and features to test.": "Vergelijk de Portfyl-abonnementen en kies welke limieten en functies je wilt testen.",
   "Booked: {plan} starts when your current period ends.": "Geboekt: {plan} gaat in wanneer je huidige periode afloopt.",
   "You stay on {plan}.": "Je blijft op {plan}.",
+  "Market data comes from third parties. Prices are delayed as the exchange delays them (usually up to 15 minutes) and are cached for at most 5 minutes. Exchange rates refresh at most every 10 minutes and fundamentals at most every hour. They are not meant for real-time trading.": "Marktgegevens komen van derden. Koersen zijn vertraagd zoals de beurs ze vertraagt (meestal tot 15 minuten) en worden hoogstens 5 minuten in de cache bewaard. Wisselkoersen worden hoogstens elke 10 minuten ververst en fundamentele gegevens hoogstens elk uur. Ze zijn niet bedoeld voor handel in realtime.",
   "Variable-cost services remain subject to the displayed fair-use quotas.": "Diensten met variabele kosten blijven onderworpen aan de getoonde fair-usequota.",
   "(in English)": "(in het Engels)",
   "Please confirm that you are 18 or older and accept the Terms of Service and Privacy Policy.": "Bevestig dat je 18 jaar of ouder bent en de Servicevoorwaarden en het Privacybeleid accepteert.",

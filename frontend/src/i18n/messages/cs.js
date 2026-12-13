@@ -496,6 +496,7 @@ export default {
   "Compare Portfyl tiers and choose which limits and features to test.": "Porovnejte tarify Portfylu a vyberte, které limity a funkce chcete vyzkoušet.",
   "Booked: {plan} starts when your current period ends.": "Zarezervováno: {plan} začne po skončení aktuálního období.",
   "You stay on {plan}.": "Zůstáváte na tarifu {plan}.",
+  "Market data comes from third parties. Prices are delayed as the exchange delays them (usually up to 15 minutes) and are cached for at most 5 minutes. Exchange rates refresh at most every 10 minutes and fundamentals at most every hour. They are not meant for real-time trading.": "Tržní data pocházejí od třetích stran. Ceny jsou zpožděné tak, jak je zpožďuje burza (obvykle až 15 minut), a Služba je uchovává v mezipaměti nejvýše 5 minut. Směnné kurzy se obnovují nejvýše po 10 minutách a fundamentální údaje nejvýše po hodině. Nejsou určena k obchodování v reálném čase.",
   "Variable-cost services remain subject to the displayed fair-use quotas.": "Služby s proměnlivými náklady dál podléhají uvedeným limitům férového užívání.",
   "(in English)": "(v angličtině)",
   "Please confirm that you are 18 or older and accept the Terms of Service and Privacy Policy.": "Potvrďte prosím, že je vám alespoň 18 let a že přijímáte obchodní podmínky a zásady ochrany soukromí.",
