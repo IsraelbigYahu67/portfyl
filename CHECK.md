@@ -425,6 +425,30 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   takové varování není.
 - **Stav:**
 
+### [ ] 4.7 Limit stahování exportu dat (10 za hodinu na pracovní prostor)
+- **Proč:** export sestavuje celý pracovní prostor, takže opakované volání (skript, smyčka)
+  zbytečně zatěžuje server a databázi. Limit 10 exportů za hodinu na pracovní prostor to zastaví,
+  ale běžnému uživateli nebrání získat svá data (přenositelnost, čl. 20 GDPR a Podmínky 8.6;
+  čl. 12 odst. 5 GDPR dovoluje odmítat zjevně nadměrné opakované žádosti). Limit je stejný pro
+  všechny tarify a platí jen v cloud edici. Kód: `backend/routers/account.py` (`EXPORT_RATE_LIMIT`,
+  `export_rate_limit`), sloučeno 2026-12-13.
+- **Postup:**
+  1. Přihlas se na https://app.portfyl.com testovacím účtem a otevři Nastavení, oddíl „Data a soukromí“.
+  2. Otevři vývojářské nástroje prohlížeče (F12), záložku Network.
+  3. Stáhni export 10krát za sebou, třeba 5× JSON a 5× CSV. Každý pokus musí stáhnout soubor.
+  4. Klikni po jedenácté (JSON nebo CSV).
+  5. V Network u posledního požadavku `account/export` zkontroluj stav a hlavičku `Retry-After`.
+  6. Na stránce zkontroluj červenou hlášku pod tlačítky (v češtině i v angličtině).
+  7. Přihlas se jiným účtem (jiný pracovní prostor) a ověř, že export jde stáhnout hned.
+  8. Volitelně v administraci nebo auditu ověř 10 záznamů `account.data.exported` a žádný další po 11. pokusu.
+- **Má vyjít:** prvních 10 exportů projde (stav 200, soubor se stáhne). Jedenáctý skončí stavem 429
+  s tělem `{"code":"rate_limit_exceeded","rule":"account_export"}` a kladnou hlavičkou `Retry-After`
+  (nejvýš 3600 s). Na stránce se ukáže „V poslední hodině jste export dat spustili několikrát. Zkuste
+  to prosím později.“ (EN „You have exported your data several times in the last hour. Please try
+  again later.“). Druhý pracovní prostor omezený není. Okno je pevné po celých hodinách, takže přes
+  hranici hodiny projde krátce až kolem 20 exportů; po jejím uplynutí export znovu funguje.
+- **Stav:**
+
 ## 5. Texty a právo
 
 ### [ ] 5.1 Telefonní číslo v podmínkách

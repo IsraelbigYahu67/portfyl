@@ -4,7 +4,7 @@ title: "Portfyl: plán oprav mezer z auditu (roadmapa)"
 status: in-progress
 created: 2026-12-03
 approved: 2026-12-04
-updated: 2026-12-10
+updated: 2026-12-13
 phases:
   - name: "W1 Bezpečnostní rychlé opravy (K)"
     status: done
@@ -120,11 +120,11 @@ Zranitelnosti v Pythonu hlídá týdenní pip-audit.
 | 63, 64 | Rozpočet GCP s alertem na 50/90/100 %; stropy denních volání placených API (AlphaVantage, FMP, OpenFIGI) | C + K |
 | 66 | Tabulka free tarifů a spotřeby (Neon CU-h, Brevo, Sentry, PostHog, Firebase) v `docs/operations/` | K |
 | 68, 69 | Google Postmaster Tools pro `portfyl.com`; bounce webhook z Brevo zapisovat a přestat posílat na mrtvé adresy | C + K |
-| 71 | Test výpadku poskytovatele (Yahoo/Brevo dole → aplikace funguje) | K |
+| 71 | Test výpadku poskytovatele (Yahoo/Brevo dole → aplikace funguje). **Hotovo 2026-12-13** (merge `d115a81`): `tests/test_provider_outage.py`, `tests/test_health_providers.py`. Při výpadku Yahoo vrací souhrn, pozice, analytika i transakce 200 s cenami `missing`, ruční obchod se uloží bez FX kurzu; při výpadku Brevo ověření e-mailu vrací 503 pro záložní Firebase, reset hesla 202, v logu nic tajného; `/health` zůstává 200 a poskytovatele nevolá. **Otevřená mezera** (strict xfail `test_a_failed_refresh_keeps_the_last_known_quote`): po 5minutové platnosti cache výpadek Yahoo zahodí poslední známou cenu (`market_data.get_infos`) a pozice se ukážou jako 0; oprava čeká na rozhodnutí majitele, zda ukazovat zastaralou cenu s časem stažení | K |
 | 73 | Zdroj tržních dat: navázáno na licenci 122 (W5) | Z |
 | 74 | Status page (např. Better Stack / Instatus zdarma) na `status.portfyl.com` | C |
 | 75, 76 | Runbooky projít „cizíma očima“ (subagent bez kontextu); šablona rozboru incidentu; pohotovost = zakladatel + zástup | K + Z |
-| — | Rate limit na `/account/export` (odloženo z W1) | K + C |
+| — | Rate limit na `/account/export` (odloženo z W1). **Kód hotový 2026-12-13** (merge `579681a`): 10 exportů za hodinu na pracovní prostor, JSON a CSV sdílí limit, 429 s hláškou v UI; ověření v produkci `CHECK.md` 4.7 | K + C |
 
 ### W4 Správnost dat a výkon (K) — vlna 3, **sám** (hotspot migrace)
 

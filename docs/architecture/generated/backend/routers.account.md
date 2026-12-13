@@ -14,7 +14,7 @@ generated: true
 Workspace data portability and verified deletion endpoints.
 
 **Hub:** [[Account deletion and data lifecycle]]
-**Source:** `backend/routers/account.py` (240 lines)
+**Source:** `backend/routers/account.py` (270 lines)
 **API prefix:** `/api/account`
 **Mounted inside:** `routers.settings` (served under `/api/settings`)
 
@@ -30,8 +30,10 @@ Workspace data portability and verified deletion endpoints.
 - [[auth]]
 - [[billing_sync]]
 - [[database]]
+- [[edition]]
 - [[firebase_identity]]
 - [[models]]
+- [[rate_limit]]
 - [[routers.auth]]
 - [[routers.auth_email]]
 - [[stripe_erasure]]
