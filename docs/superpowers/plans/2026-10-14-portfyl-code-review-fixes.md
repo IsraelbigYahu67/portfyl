@@ -13,12 +13,13 @@ phases:
   - name: "Nasazení 1 (bez migrace)"
     status: todo
   - name: "Vlna 3: C1 DB CHECK na konečná čísla"
-    status: todo
+    status: done
   - name: "Nasazení 2 (s migrací)"
     status: todo
   - name: "Navazující úklid (legacy CSRF větev, přepnutí dev na Python 3.14)"
     status: todo
 needs_user:
+  - "Nasazení 2: spustit migrační Job (deploy/run-migrations.ps1) a nasadit; ověřit constraints v Neonu (CHECK.md, položka migrace 0037)."
   - "Bylo provedeno Nasazení 1 (opravy vln 1 a 2) do produkce a ověřeno podle kontrolního seznamu v plánu? V gitu jsou merge z 2026-10-14, ale ne zmínka o deployi."
   - "Úklid R1 (odstranit legacy CSRF větev 30 dní po nasazení) a R2 (po dvou týdnech zelené matrix přepnout dev na Python 3.14): provedeno?"
 ---
@@ -627,6 +628,24 @@ Dotaz z Přílohy A (NaN/Inf v produkci) se 2026-12-13 spustil read-only proti p
 0 řádků. Vlna 3 (C1, DB CHECK na konečná čísla) je tedy odblokovaná a může začít. Upozornění zůstává:
 migrace 0024 je obsazená (`remove_ai_assistant`) a od té doby přibyly další (produkce je na 0036), takže
 C1 musí dostat nové číslo hned za aktuální head a změnit `EXPECTED_ALEMBIC_HEAD`.
+
+## Stav C1 (2026-12-13, kód hotový, nasazení čeká)
+
+C1 je v kódu hotové jako migrace `0037_transactions_finite_numbers` (číslo 0024 z původního zadání bylo
+obsazené) s `EXPECTED_ALEMBIC_HEAD` na ní. Rozdíly proti textu úkolu:
+
+- `ck_transactions_finite_numbers` se přidává `NOT VALID` v transakci migrace (s `lock_timeout`) a
+  `VALIDATE CONSTRAINT` běží hned potom ve vlastní transakci (`autocommit_block`), aby sken držel jen
+  SHARE UPDATE EXCLUSIVE a ne ACCESS EXCLUSIVE z `ADD CONSTRAINT`. Krok 1 je idempotentní: kdyby validace
+  našla špatný řádek, migrace selže, verze zůstane 0036, constraint zůstane `NOT VALID` (chrání nové
+  zápisy) a po opravě dat jde migrace spustit znovu.
+- Pokryté sloupce: `shares`, `price` (NOT NULL) a `amount`, `cash_amount`, `fx_to_czk` (nullable), tedy
+  všech pět z přílohy A. Stínové `_num` sloupce (0035) constraint nemají: píše je jen `money.to_decimal`,
+  který NaN/Infinity vrací jako NULL; vlna 3 přechodu na Numeric musí před zahozením Float sloupců
+  přidat ekvivalentní kontrolu na `_num` (zapsáno v `docs/operations/money-numeric-migration.md`).
+- Aplikace odmítá NaN/Inf dřív: `money.require_finite_ledger_row` v `_prepare_import_transactions` (soubory
+  a API syncy IBKR/eToro) a v nativním/T212 CSV importu, `_t212_num` bere Infinity jako prázdnou buňku,
+  `fx.py` nevrací nekonečný kurz, `importers/numbers.parse_number` odmítá Infinity.
 
 ## Related
 

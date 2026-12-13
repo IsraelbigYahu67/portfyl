@@ -173,13 +173,17 @@ rollback to the previous release is still safe.
 
 Three separate releases, in this order; never combine them.
 
-1. **Relax** (expand, migration `0037`; 0036 is taken by W10): `DROP NOT NULL` on the Float columns
+1. **Relax** (expand, migration `0038`; 0036 is taken by W10, 0037 by the finite-number CHECK of the code-review plan C1): `DROP NOT NULL` on the Float columns
    that have it (`transactions.shares/price`, `options_trades.strike/open_price`,
    `broker_positions.quantity/avg_price`, `polymarket_positions.size/avg_price`,
    `broker_corporate_action_applications.*`). Add
    `CHECK (<col>_num IS NOT NULL) NOT VALID`, then `VALIDATE CONSTRAINT`, for
    the columns that were NOT NULL, instead of a locking `SET NOT NULL`.
    Backward compatible: old code still writes both.
+   Migration `0037` put `ck_transactions_finite_numbers` (NaN/Infinity refused) on the five
+   Float columns of `transactions`; step 3 drops those columns and PostgreSQL drops the
+   constraint with them, so step 1 must first add the equivalent check on the `_num` columns
+   (`<col>_num <> 'NaN'::numeric`; Numeric cannot hold Infinity), `NOT VALID` then `VALIDATE`.
 2. **Stop writing Float** (code only): the model attribute keeps its name but
    maps to the new column, `price = Column("price_num", Numeric(24, 10))`, so
    call sites do not change and no column is renamed while old instances run.
@@ -187,7 +191,7 @@ Three separate releases, in this order; never combine them.
    Gate: `check` clean before; after at least one release cycle, no reader of
    the Float columns (grep plus a `pg_stat_statements` look).
 3. **Contract** (destructive, explicit owner approval, take a Neon branch /
-   PITR point first): migration `0038` drops the Float columns. It is the only
+   PITR point first): migration `0039` drops the Float columns. It is the only
    step that cannot be undone by a rollback; do it only after step 2 has run in
    production with no incident. Renaming `<column>_num` back to the original
    name is optional and not recommended (a rename breaks any instance still

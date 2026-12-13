@@ -14,7 +14,7 @@ generated: true
 Locale-explicit number parsing for broker exports.
 
 **Hub:** [[Broker importers and sync]]
-**Source:** `backend/importers/numbers.py` (75 lines)
+**Source:** `backend/importers/numbers.py` (77 lines)
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-10-16-portfyl-broker-integrations]]

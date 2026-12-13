@@ -69,7 +69,8 @@ def _feedback(workspace_id, user_id, **overrides) -> FeedbackMessage:
 def test_there_is_exactly_one_head_and_0036_sits_on_0035():
     script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
 
-    assert script.get_heads() == [EXPECTED_ALEMBIC_HEAD] == [REVISION]
+    assert script.get_heads() == [EXPECTED_ALEMBIC_HEAD]
+    assert script.get_revision(EXPECTED_ALEMBIC_HEAD).down_revision == REVISION
     assert script.get_revision(REVISION).down_revision == "0035_money_numeric_shadow"
 
 
