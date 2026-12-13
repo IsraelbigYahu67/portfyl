@@ -2651,6 +2651,32 @@ def aggregate_day_change(rows):
     return change, prev_value
 
 
+def _close_columns(raw, tickers) -> pd.DataFrame:
+    """The Close prices of a yfinance download as a DataFrame with one column
+    per ticker. yfinance 1.x returns (Price, Ticker) MultiIndex columns even
+    for a single ticker, older versions returned flat columns for it; both
+    shapes (and several tickers) end up as plain ticker columns here. An
+    unrecognised shape gives an empty frame, never an exception."""
+    if raw is None or raw.empty:
+        return pd.DataFrame()
+    if isinstance(raw.columns, pd.MultiIndex):
+        if "Close" not in raw.columns.get_level_values(0):
+            return pd.DataFrame()
+        closes = raw["Close"]
+    elif len(tickers) == 1:
+        if "Close" not in raw.columns:
+            return pd.DataFrame()
+        closes = raw[["Close"]]
+    else:
+        # Several tickers with flat columns (legacy): already ticker columns.
+        return raw["Close"] if "Close" in raw.columns else raw
+    if isinstance(closes, pd.Series):
+        closes = closes.to_frame(name=tickers[0] if len(tickers) == 1 else closes.name)
+    elif len(tickers) == 1 and len(closes.columns) == 1 and closes.columns[0] != tickers[0]:
+        closes = closes.rename(columns={closes.columns[0]: tickers[0]})
+    return closes
+
+
 def _two_day_closes(tickers):
     """{ticker: (start_close, end_close)} from a 2-day window. Never raises."""
     if not tickers:
@@ -2659,22 +2685,21 @@ def _two_day_closes(tickers):
         raw = market_data.download(tickers, period="2d", auto_adjust=True, progress=False)
         if raw is None or raw.empty:
             return {}
-        if len(tickers) == 1:
-            closes = raw[["Close"]].rename(columns={"Close": tickers[0]})
-        else:
-            closes = raw["Close"] if "Close" in raw.columns else raw
+        closes = _close_columns(raw, tickers).ffill().dropna(how="all")
+        out = {}
+        for ticker in tickers:
+            if ticker not in closes.columns:
+                continue
+            try:
+                col = closes[ticker].dropna()
+                if len(col) < 2:
+                    continue
+                out[ticker] = (float(col.iloc[0]), float(col.iloc[-1]))
+            except (TypeError, ValueError, AttributeError):
+                continue
+        return out
     except Exception:
         return {}
-    closes = closes.ffill().dropna(how="all")
-    out = {}
-    for ticker in tickers:
-        if ticker not in closes.columns:
-            continue
-        col = closes[ticker].dropna()
-        if len(col) < 2:
-            continue
-        out[ticker] = (float(col.iloc[0]), float(col.iloc[-1]))
-    return out
 
 
 def _rank_movers(results: list[dict]) -> dict:
@@ -2738,24 +2763,19 @@ def get_movers(
             raw = market_data.download(tickers, period=yf_period, auto_adjust=True, progress=False)
             if raw.empty:
                 return dict(_EMPTY_MOVERS)
-            if len(tickers) == 1:
-                closes = raw[["Close"]].rename(columns={"Close": tickers[0]})
-            else:
-                closes = raw["Close"] if "Close" in raw.columns else raw
+            closes = _close_columns(raw, tickers).ffill().dropna(how="all")
+            if len(closes) < 2:
+                return dict(_EMPTY_MOVERS)
+            closes_map = {}
+            for ticker in tickers:
+                if ticker not in closes.columns:
+                    continue
+                col = closes[ticker].dropna()
+                if len(col) < 2:
+                    continue
+                closes_map[ticker] = (float(col.iloc[0]), float(col.iloc[-1]))
         except Exception:
             return dict(_EMPTY_MOVERS)
-
-        closes = closes.ffill().dropna(how="all")
-        if len(closes) < 2:
-            return dict(_EMPTY_MOVERS)
-        closes_map = {}
-        for ticker in tickers:
-            if ticker not in closes.columns:
-                continue
-            col = closes[ticker].dropna()
-            if len(col) < 2:
-                continue
-            closes_map[ticker] = (float(col.iloc[0]), float(col.iloc[-1]))
 
     if not closes_map:
         return dict(_EMPTY_MOVERS)
@@ -2834,10 +2854,7 @@ def get_heatmap(
                               auto_adjust=True, progress=False)
         if raw.empty:
             return []
-        if len(yf_tickers) == 1:
-            closes = raw[["Close"]].rename(columns={"Close": yf_tickers[0]})
-        else:
-            closes = raw["Close"] if "Close" in raw.columns else raw
+        closes = _close_columns(raw, yf_tickers)
     except Exception:
         return []
 
