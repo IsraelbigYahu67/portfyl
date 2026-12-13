@@ -20,3 +20,4 @@ generated: true
 - [[operations/scheduler-monitoring]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-13-portfyl-autonomni-den]]

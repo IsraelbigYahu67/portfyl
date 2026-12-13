@@ -44,6 +44,7 @@ Operator CLI for private-beta invitations.
 - [[operations/private-beta-access]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
+- [[superpowers/plans/2026-12-10-portfyl-handoff-co-zbyva-ty]]
 - [[superpowers/plans/2026-12-13-portfyl-autonomni-den]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
