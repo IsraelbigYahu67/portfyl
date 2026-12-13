@@ -1581,7 +1581,10 @@ def get_holdings(
             "currency": ticker_ccy,
             "dividends": money.round_money(data["dividends"]),
             "closed": False,
-            **market_data.price_freshness(market_data.get_info(ticker), price),
+            **market_data.price_freshness(
+                market_data.get_info(ticker), price,
+                fetched_at=market_data.quote_fetched_at(ticker),
+            ),
         })
         total_value += market_value
 
@@ -1788,7 +1791,9 @@ def get_summary(
 
     # Quote freshness: the newest quote time among usable prices, the worst
     # delay among open markets (a closed exchange's delay does not matter),
-    # and every holding whose price is missing (valued at 0) or stale.
+    # and every holding whose price is missing (valued at 0), stale, or only
+    # the last known price because the provider is not answering. For those,
+    # ``prices_fetched_at`` is the oldest fetch time, shown in the UI.
     priced = [h for h in holdings if h.get("price_status") not in ("missing", "stale")]
     quote_times = [h["price_as_of"] for h in priced if h.get("price_as_of")]
     delays = [h["price_delay_minutes"] for h in priced
@@ -1796,7 +1801,11 @@ def get_summary(
               and h.get("price_delay_minutes") is not None]
     price_issues = [
         {"ticker": h["ticker"], "status": h["price_status"]}
-        for h in holdings if h.get("price_status") in ("missing", "stale")
+        for h in holdings if h.get("price_status") in ("missing", "stale", "last_known")
+    ]
+    last_known_fetches = [
+        h["price_fetched_at"] for h in holdings
+        if h.get("price_status") == "last_known" and h.get("price_fetched_at")
     ]
 
     return {
@@ -1819,6 +1828,7 @@ def get_summary(
         "price_delay_minutes": max(delays) if delays else None,
         "price_source": market_data.PRICE_SOURCE,
         "price_issues": price_issues,
+        "prices_fetched_at": min(last_known_fetches) if last_known_fetches else None,
     }
 
 

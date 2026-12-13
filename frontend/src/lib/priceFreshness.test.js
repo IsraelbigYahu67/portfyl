@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { priceFreshnessLine, priceFreshnessTitle } from "./priceFreshness";
+import { hasPriceProblem, priceFreshnessLine, priceFreshnessTitle, priceProblemLabel } from "./priceFreshness";
 
 const opts = { locale: "en-US", timeZone: "UTC" };
 
@@ -63,5 +63,57 @@ describe("priceFreshnessTitle", () => {
 
   it("returns null when the row has no freshness data", () => {
     expect(priceFreshnessTitle({ ticker: "AAPL" }, opts)).toBeNull();
+  });
+
+  it("explains a last known price with the time it was fetched", () => {
+    expect(
+      priceFreshnessTitle(
+        {
+          price_status: "last_known",
+          price_source: "Yahoo Finance",
+          price_fetched_at: "2026-10-09T17:20:00Z",
+          price_as_of: "2026-10-09T17:15:00Z",
+        },
+        opts,
+      ),
+    ).toMatch(
+      /^Yahoo Finance · last known price, provider not responding · fetched Oct 9, 5:20.* · last quote Oct 9, 5:15/,
+    );
+  });
+});
+
+describe("last known prices (provider not responding)", () => {
+  it("the dashboard line names the oldest fetch time instead of the quote time", () => {
+    const line = priceFreshnessLine(
+      {
+        holdings_count: 2,
+        price_source: "Yahoo Finance",
+        price_delay_minutes: 15,
+        prices_as_of: "2026-10-09T17:44:00Z",
+        prices_fetched_at: "2026-10-09T17:20:00Z",
+      },
+      opts,
+    );
+    expect(line).toMatch(
+      /^Prices from Yahoo Finance are not updating · showing last known prices fetched Oct 9, 5:20/,
+    );
+  });
+
+  it("the badge shows the fetch time, so a phone without hover sees it", () => {
+    const h = { price_status: "last_known", price_fetched_at: "2026-10-09T17:20:00Z" };
+    expect(hasPriceProblem(h)).toBe(true);
+    expect(priceProblemLabel(h, opts)).toMatch(/^last known price Oct 9, 5:20/);
+  });
+
+  it("keeps the old badges for missing and stale prices", () => {
+    expect(priceProblemLabel({ price_status: "missing" }, opts)).toBe("no price");
+    expect(priceProblemLabel({ price_status: "stale" }, opts)).toBe("out of date");
+    expect(hasPriceProblem({ price_status: "live" })).toBe(false);
+  });
+
+  it("uses whatever provider name the backend sends (a future vendor)", () => {
+    expect(
+      priceFreshnessTitle({ price_status: "last_known", price_source: "Example Data" }, opts),
+    ).toBe("Example Data · last known price, provider not responding");
   });
 });

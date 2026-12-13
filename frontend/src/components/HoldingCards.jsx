@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, TrendingDown, TrendingUp } from "lucide-react";
 import { TickerLink } from "./TickerLink";
 import Select from "./ui/Select";
 import { formatPercent, formatQuantity } from "../lib/format";
-import { hasPriceProblem, priceFreshnessTitle } from "../lib/priceFreshness";
+import { hasPriceProblem, priceFreshnessTitle, priceProblemLabel } from "../lib/priceFreshness";
 import { msg, useT } from "../i18n/I18nProvider";
 
 // Phone layout of the Allocation tables (DESIGN.md section 8): one card per
@@ -130,7 +130,7 @@ export function HoldingCards({ holdings, currency, fmt, fmtSigned, fmtNative, on
                     className={h.price_status === "missing" ? "text-loss" : "text-[color:var(--chart-3)]"}
                     title={priceFreshnessTitle(h, { t })}
                   >
-                    {h.price_status === "missing" ? t("no price") : t("out of date")}
+                    {priceProblemLabel(h, { t })}
                   </span>
                 )}
               </div>

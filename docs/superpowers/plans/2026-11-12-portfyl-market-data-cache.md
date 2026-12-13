@@ -49,6 +49,7 @@ needs_user:
 - Time is UTC everywhere in `market_store` (`datetime.now(timezone.utc)`).
 - Exact values: info TTL 300 s; empty back-off 60 s doubling, cap 900 s; stale deadline 1.5 s (`PORTFYL_MARKET_STALE_DEADLINE`), full deadline `market_data.INFO_TIMEOUT` (8 s); history tail TTL 300 s, tail period `"1mo"`; overlap tolerance 1e-4 relative; price sanity ×[0.5, 2.0], FX ×[0.8, 1.25], confirmation within 2 %; symbol pattern `^[A-Z0-9^][A-Z0-9.\-=^]{0,19}$`; instrument cap 20,000; default history depth 370 days.
 - Units are never converted inside the store.
+- **Last known price (owner decision 2026-12-13, already live in the in-memory cache):** a failed or empty refresh never overwrites a stored quote; it is served as `price_status="last_known"` with Portfyl's fetch time (`market_data.quote_fetched_at`). The store must keep this rule and supply the fetch time from its own column. See "Last known price" in `docs/architecture/hubs/Market data.md`.
 - Call collaborators through their module — `config.stale_deadline()`, `yahoo.fetch_daily(...)`, `market_data.get_infos(...)`, `info_store.save(...)` — never through a `from x import name` binding: the tests replace them by monkeypatching module attributes.
 - yfinance logging stays suppressed. No new user-visible string, no colour, no CSS (so `DESIGN.md` and the i18n dictionaries are untouched).
 - Commit style: conventional commits, ending with the attribution line the session's instructions give.

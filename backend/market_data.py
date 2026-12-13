@@ -46,11 +46,14 @@ _INFO_CACHE_MAX = 1024
 # minutes); dropping it lets a later call resubmit instead of waiting forever.
 _INFLIGHT_TTL = 900.0
 
-# broker-ticker(upper) -> (fetched_at, info_dict). Freshness is judged per entry
-# by ``_ttl``; the cache TTL is how long an outdated entry is kept as the
-# fallback when a later lookup misses its deadline (``price_freshness`` flags
-# a quote that is really stale).
-_STALE_FALLBACK_TTL = 6 * 3600.0
+# broker-ticker(upper) -> (fetched_at, info_dict[, checked_at]). Freshness is
+# judged per entry by ``_refresh_due``; the cache TTL is how long an outdated
+# entry is kept as the **last known quote**: when a later refresh fails or
+# misses its deadline, the old quote is served instead of "no data", and
+# ``checked_at`` (the failed attempt) delays the next retry by _EMPTY_TTL.
+# ``price_freshness`` then reports it as ``last_known`` with its fetch time
+# (see "Last known price" in docs/architecture/hubs/Market data.md).
+_STALE_FALLBACK_TTL = 24 * 3600.0
 _cache: BoundedTTLCache = BoundedTTLCache(_INFO_CACHE_MAX, ttl=_STALE_FALLBACK_TTL)
 # broker-ticker(upper) -> Future still running past a caller's deadline. Kept so
 # a later call collects the eventual result instead of resubmitting — and so a
@@ -65,6 +68,49 @@ _MISS = object()
 
 def _ttl(info: dict) -> float:
     return _OK_TTL if info else _EMPTY_TTL
+
+
+def _refresh_due(entry: tuple, now: float) -> bool:
+    """Whether a cached entry should be fetched again.
+
+    A fresh quote is reused for _OK_TTL; after a failed refresh (``checked_at``
+    newer than ``fetched_at``) the provider is retried every _EMPTY_TTL while
+    the last known quote keeps being served.
+    """
+    fetched_at, info = entry[0], entry[1]
+    checked_at = entry[2] if len(entry) > 2 else fetched_at
+    if checked_at > fetched_at:
+        return now - checked_at >= _EMPTY_TTL
+    return now - fetched_at >= _ttl(info)
+
+
+def _store(key: str, info: dict, now: float) -> dict:
+    """Cache a lookup result and return the info callers should get.
+
+    An empty result never replaces a known quote: the provider being down
+    (or a ticker briefly returning nothing) keeps the last known quote until
+    it is _STALE_FALLBACK_TTL old, counted from when it was fetched.
+    """
+    old = _cache.get(key)
+    if not info and old and old[1]:
+        remaining = _STALE_FALLBACK_TTL - (now - old[0])
+        if remaining > 0:
+            _cache.set(key, (old[0], old[1], now), remaining)
+            return old[1]
+    _cache[key] = (now, info)
+    return info
+
+
+def quote_fetched_at(ticker: str) -> datetime | None:
+    """When the cached quote for ``ticker`` was fetched from the provider.
+
+    None when nothing usable is cached. This is Portfyl's own clock, not the
+    provider's quote time, so it works the same for any market-data vendor.
+    """
+    entry = _cache.get((ticker or "").upper())
+    if not entry or not entry[1]:
+        return None
+    return datetime.fromtimestamp(entry[0], tz=timezone.utc)
 
 
 def _release_db() -> None:
@@ -238,7 +284,7 @@ def get_infos(tickers, timeout: float = INFO_TIMEOUT) -> dict[str, dict]:
             out[tk] = {}
             continue
         cached = _cache.get(key)
-        if cached and now - cached[0] < _ttl(cached[1]):
+        if cached and not _refresh_due(cached, now):
             out[tk] = cached[1]
         elif key not in pending:
             if not pending:
@@ -259,11 +305,11 @@ def get_infos(tickers, timeout: float = INFO_TIMEOUT) -> dict[str, dict]:
             except TimeoutError:
                 # Still running — leave it in _inflight for a later call to
                 # collect; caching {} here would pin "no data" for _EMPTY_TTL.
+                # The caller gets the last known quote below, if there is one.
                 continue
             except Exception:
                 info = {}
-            _cache[key] = (time.time(), info)
-            resolved[key] = info
+            resolved[key] = _store(key, info, time.time())
             _inflight.pop(key, None)
 
     for tk in tickers:
@@ -301,14 +347,31 @@ PRICE_SOURCE = "Yahoo Finance"
 # A close older than this is stale: it covers a long weekend plus a holiday,
 # so only a delisted, suspended or broken symbol crosses it.
 STALE_AFTER = timedelta(days=5)
+# A quote fetched longer ago than this is the last known price: the provider
+# has not answered since. Well above _OK_TTL, so one slow refresh does not
+# flag every holding.
+LAST_KNOWN_AFTER = timedelta(minutes=15)
 
 
-def price_freshness(info: dict, price: float, now: datetime | None = None) -> dict:
+def price_freshness(
+    info: dict,
+    price: float,
+    now: datetime | None = None,
+    *,
+    fetched_at: datetime | None = None,
+    source: str = PRICE_SOURCE,
+) -> dict:
     """When ``price`` was set and whether it can be trusted.
 
     ``price_status`` is one of ``missing`` (no usable price, valued as 0),
-    ``stale`` (older than :data:`STALE_AFTER`), ``live`` / ``delayed`` (market
-    open), ``closed`` (last close), or ``unknown`` (Yahoo sent no quote time).
+    ``stale`` (quote older than :data:`STALE_AFTER`), ``last_known`` (the
+    provider has not answered for :data:`LAST_KNOWN_AFTER`; this is the last
+    price it gave, fetched at ``price_fetched_at``), ``live`` / ``delayed``
+    (market open), ``closed`` (last close), or ``unknown`` (no quote time).
+
+    ``fetched_at`` is when Portfyl got the quote (:func:`quote_fetched_at`),
+    ``source`` the provider's display name. Both are provider-neutral: a new
+    market-data vendor only has to supply them and the quote fields below.
     """
     now = now or datetime.now(timezone.utc)
     try:
@@ -327,10 +390,12 @@ def price_freshness(info: dict, price: float, now: datetime | None = None) -> di
 
     if not price or price <= 0:
         status = "missing"
+    elif as_of is not None and now - as_of > STALE_AFTER:
+        status = "stale"
+    elif fetched_at is not None and now - fetched_at > LAST_KNOWN_AFTER:
+        status = "last_known"
     elif as_of is None:
         status = "unknown"
-    elif now - as_of > STALE_AFTER:
-        status = "stale"
     elif info.get("marketState") == "REGULAR":
         status = "delayed" if delay else "live"
     else:
@@ -338,10 +403,15 @@ def price_freshness(info: dict, price: float, now: datetime | None = None) -> di
 
     return {
         "price_status": status,
-        "price_as_of": as_of.isoformat().replace("+00:00", "Z") if as_of else None,
+        "price_as_of": _iso_z(as_of),
         "price_delay_minutes": delay,
-        "price_source": PRICE_SOURCE,
+        "price_source": source,
+        "price_fetched_at": _iso_z(fetched_at),
     }
+
+
+def _iso_z(moment: datetime | None) -> str | None:
+    return moment.isoformat().replace("+00:00", "Z") if moment else None
 
 
 def run_bounded(fn, *args, timeout: float = INFO_TIMEOUT, default=None):
