@@ -4,7 +4,7 @@ title: "Právní aktualizace 2: odstoupení (poměrná část nahrazena plnou n�
 status: in-progress
 approved: 2026-12-07
 created: 2026-12-07
-updated: 2026-12-08
+updated: 2026-12-13
 spec: ../../compliance/2026-12-07-posouzeni/2026-12-07-navrhy-zneni-podminek.md
 branch: claude/project-thread-68lcta
 phases:
@@ -540,6 +540,26 @@ Soubory: `docs/compliance/2026-12-07-posouzeni/*.md`, `docs/legal/poznamky-pro-p
 - **„Celkový rozsah smlouvy“** (historické, týkalo se varianty A) u předplatného na dobu neurčitou (čl. 14 odst. 3): jmenovatel
   = zaplacené měsíční období je rozumný, ale nepotvrzený (advokát, C-234/25).
 - **Rozsah kontroly:** jen směrnice 2011/83 a 2019/770; ostatní předpisy neověřeny proti textu.
+
+## Stav 2026-12-13 (audit fází A a B)
+
+Audit kódu proti plánu (Claude, 2026-12-13; větev `worktree-agent-a4abbe19833e205c8`, commit
+`710c124`; report `docs/compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B.md`): kód a texty fází
+A a B jsou na `main` hotové (A2, A4, A5, B1, B2, B6, B8 až B12, B14, B15, B16, B18, B19). Nově doplněno
+(zatím na větvi, nesloučeno): věta o zpoždění tržních dat na ceníku (B7) a varování při zablokování
+placícího účtu v `manage_beta.py` (B18). Žádná položka nevyžaduje migraci. **Fáze A i B zůstávají
+`in-progress`, protože zbytek čeká na majitele nebo advokáta, ne na kód:**
+- A1 / B17: telefonní číslo a identita a adresa Link (`[[DOPLNIT]]`); u telefonu rozhodnout, zda stačí
+  hlasová schránka.
+- B3: widget Hodnocení analytiků bez zdroje a data (ponechat se zdrojem a datem, nebo skrýt v cloudu).
+- B13: zda změna tarifu zakládá novou lhůtu pro odstoupení (kód počítá od vzniku předplatného).
+- B5: `[[OVĚŘIT: název tarifu Neon]]`.
+- A4 / A5: advokát (otázka 38, rozsah potvrzení smlouvy) a snímek účtenky Link (CHECK 2.5).
+- Pět rozporů mezi texty a aplikací (čl. 13.2, čl. 2.3, čl. 6.6, telefon, čl. 8.6): rozhodnutí
+  zapsat podle `CHECK.md` 5.6.
+Fáze E (ověření ve Stripe test režimu) je rozdělaná: 2026-12-13 prošly 2.1, 2.2, 2.6, 3.3 (částečně),
+3.4, 4.2, 4.3, 8.3, 8.5 až 8.7; odstoupení a refundy (3.1, 3.2, 3.5 až 3.8, 8.4) blokuje chybějící oprávnění
+Refunds u Stripe klíče (`CHECK.md` 1.2). Texty podmínek se neměnily.
 
 ## Related
 

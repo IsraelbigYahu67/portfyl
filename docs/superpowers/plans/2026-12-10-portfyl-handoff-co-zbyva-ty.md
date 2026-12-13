@@ -4,7 +4,7 @@ title: "Portfyl: co zbývá po nasazení 2026-12-10 (kroky pro majitele)"
 status: in-progress
 created: 2026-12-10
 approved: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-13
 phases:
   - name: "F1 Kontrola nasazení a zapnutí admin panelu"
     status: todo
@@ -101,6 +101,23 @@ U každé položky vyplň v řádku **Stav** datum, kdo a výsledek.
 - Další vlny přechodu na Numeric (W4) jsou přečíslované na migrace 0037 a 0038 a čekají
   na čistou kontrolu shody a výslovný souhlas majitele před destruktivním krokem.
 - W7 a W8 mají kód sloučený; zbývají ruční kontroly (Firebase, EAA audit, 375 px).
+
+## Stav 2026-12-13: co udělal Claude
+
+Autonomní den 2026-12-13 (plán `2026-12-13-portfyl-autonomni-den`):
+- **Platby ve Stripe sandboxu (k F4):** `CHECK.md` 1.1, 2.1, 2.2, 2.4 (první polovina), 2.6, 3.3 (částečně), 3.4,
+  8.1, 8.3, 8.5, 8.6, 8.7 hotové nebo částečně ověřené; 8.2 neodpovídá (rozhodnutí majitele). Odstoupení a
+  refundy (3.1, 3.2, 3.5 až 3.8, 8.4) blokuje restricted klíč bez oprávnění Refunds (nová položka 1.2).
+  E-maily se lokálně neověřily (Brevo).
+- **Produkce, read-only:** alembic 0036, hlavičky OK, 9 Scheduler jobů OK; chybí 2 alert politiky (7.5),
+  `SENTRY_DSN` není nastavený (6.4), 12.3 má 2 řádky ke smazání rozhodnutím majitele.
+- **Blokace účtu:** 4.1 částečně, 4.2 a 4.3 OK; opravy `manage_beta.py revoke` čekají na sloučení.
+- **Kód a plány:** W8 úkol 10 a combined view uzavřeny, audit právní aktualizace 2 (A/B), oprava 500 u portfolia
+  s 1 tickerem (6.6), plán W6 označen jako hotový.
+- **Nové položky v CHECK.md:** 1.2, 4.5, 4.6, 5.6, 6.4, 6.5, 6.6 a oddíl 13 (W8).
+
+Pro majitele z toho plyne: F2 (Cloudflare) už je hotové z 2026-12-11; F4 pokračuje opravou klíče Stripe (CHECK 1.2),
+rozhodnutím 8.2 a e-maily s Brevo; F5 doplňují Sentry DSN (6.4) a 2 alert politiky (7.5).
 
 ## Related
 
