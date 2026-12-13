@@ -63,6 +63,7 @@ Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and th
 - [[compliance/2026-12-06-legal-review/overeni/README]]
 - [[compliance/2026-12-07-posouzeni/2026-12-07-navrhy-zneni-podminek]]
 - [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[compliance/data-processing-inventory]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[legal/poznamky-pro-pravnika]]

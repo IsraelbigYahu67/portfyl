@@ -46,5 +46,6 @@ generated: true
 
 ## Mentioned in docs
 - [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]

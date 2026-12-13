@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `frontend/src/pages/Pricing.jsx` (782 lines)
+**Source:** `frontend/src/pages/Pricing.jsx` (788 lines)
 
 ## Imports
 - [[components.billing (folder)]]
@@ -35,6 +35,7 @@ generated: true
 - [[compliance/2026-12-06-legal-review/overeni/01-stripe-prodavajici]]
 - [[compliance/2026-12-06-legal-review/overeni/README]]
 - [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[legal/poznamky-pro-pravnika]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]

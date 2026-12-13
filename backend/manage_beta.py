@@ -18,7 +18,7 @@ from database import SessionLocal, set_rls_context
 from emails.catalog import EmailKind, normalize_language
 from emails.notify import send_account_notice
 from firebase_identity import FirebaseIdentityVerifier
-from models import AuthSession, BetaInvite, Membership, User, Workspace
+from models import AuthSession, BetaInvite, Membership, Subscription, User, Workspace
 from tenancy import RequestContext
 from workspace_export import EXPORT_SCHEMA_VERSION, build_workspace_export
 from workspace_export_csv import build_csv_archive
@@ -138,8 +138,58 @@ def revoke(
     if firebase_uid:
         FirebaseIdentityVerifier().revoke_refresh_tokens(firebase_uid)
     print(f"revoked {email}")
+    if user_id is not None:
+        _warn_about_paid_workspaces(user_id, email)
     if user_id is not None and notify and reason is not None:
         _send_restriction_notice(user_id, user_email or email, reason, lang, now)
+
+
+def _warn_about_paid_workspaces(user_id, email: str) -> list[str]:
+    """Tell the operator when a blocked person has a live paid subscription.
+
+    Terms 15.2: a block that is not a response to a material breach owes the
+    price for the time of the block back (or an extended period), and a block
+    that lasts unreasonably long ends the contract. Nothing here cancels or
+    refunds: the payment is the operator's decision (Stripe dashboard or the
+    billing screens), the command only makes sure it is not forgotten while
+    the card keeps being charged. Returns the public ids of the workspaces
+    named in the warning. Best effort: never raises."""
+    found: list[str] = []
+    try:
+        with SessionLocal() as db:
+            postgres = db.get_bind().dialect.name == "postgresql"
+            if postgres:
+                set_rls_context(db, user_id=user_id, workspace_id=None)
+            memberships = db.scalars(
+                select(Membership).where(
+                    Membership.user_id == user_id, Membership.status == "active"
+                )
+            ).all()
+            for membership in memberships:
+                if postgres:
+                    set_rls_context(db, user_id=user_id, workspace_id=membership.workspace_id)
+                live = db.scalar(
+                    select(Subscription.id).where(
+                        Subscription.workspace_id == membership.workspace_id,
+                        Subscription.ended_at.is_(None),
+                        Subscription.status.in_(("active", "trialing", "past_due")),
+                    )
+                )
+                workspace = db.get(Workspace, membership.workspace_id)
+                if live is not None and workspace is not None:
+                    found.append(str(workspace.public_id))
+    except Exception as exc:  # noqa: BLE001 - the block itself is already committed
+        print(f"WARNING: could not check {email} for a live paid subscription ({type(exc).__name__})")
+        return found
+    for public_id in found:
+        print(
+            f"WARNING: workspace {public_id} of {email} has a live paid subscription "
+            "that is still being charged. If this block is not a response to a material "
+            "breach of the Terms, return the price for the blocked time (or extend the "
+            "period) and end the contract if the block lasts unreasonably long "
+            "(Terms 15.2). Nothing was cancelled or refunded."
+        )
+    return found
 
 
 def _send_restriction_notice(user_id, email: str, reason: str, lang: str, when: datetime) -> bool:

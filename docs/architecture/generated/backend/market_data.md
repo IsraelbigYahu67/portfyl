@@ -24,6 +24,7 @@ Bounded, cached access to yfinance ``.info``.
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[legal/podminky-uzivani-cs]]
 - [[legal/terms-of-service-en]]

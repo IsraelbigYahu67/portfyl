@@ -80,6 +80,30 @@ describe("Pricing read-only (local edition)", () => {
 });
 
 
+// Terms 2.3 and 9.3 call the Plans page the place that states how delayed and
+// how fresh the market data is, as an agreed property of the service
+// (Directive 2019/770, art. 8(5)). The numbers are the ones the backend uses:
+// the 5-minute price cache, the 10-minute exchange-rate cache and the 1-hour
+// fundamentals cache (market_data.py, routers/market.py).
+describe("Pricing states the market-data delay", () => {
+  const delayNote = /Prices are delayed as the exchange delays them \(usually up to 15 minutes\) and are cached for at most 5 minutes\. Exchange rates refresh at most every 10 minutes and fundamentals at most every hour\. They are not meant for real-time trading\./;
+
+  it("on the read-only catalogue of the local edition", () => {
+    render(<Pricing planSwitching={false} />);
+
+    expect(screen.getByText(delayNote)).toBeInTheDocument();
+  });
+
+  it("before the order buttons of the paid plans", async () => {
+    fetchBillingStatus.mockResolvedValue(billingStatus());
+    render(<Pricing />);
+
+    expect(await screen.findByRole("region", { name: "Pro" })).toBeInTheDocument();
+    expect(screen.getByText(delayNote)).toBeInTheDocument();
+  });
+});
+
+
 describe("Pricing in the no-payment test mode", () => {
   beforeEach(() => {
     fetchBillingStatus.mockResolvedValue(billingStatus({ billing_enabled: false }));

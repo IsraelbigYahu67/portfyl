@@ -54,6 +54,7 @@ Verified, immediate workspace (and, with its last workspace, account) deletion.
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/2026-12-06-legal-review/overeni/README]]
 - [[compliance/2026-12-07-posouzeni/2026-12-07-navrhy-zneni-podminek]]
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[compliance/data-processing-inventory]]
 - [[compliance/private-test-retention-policy]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]

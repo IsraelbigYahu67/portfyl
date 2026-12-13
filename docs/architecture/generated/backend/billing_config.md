@@ -26,6 +26,7 @@ Cloud billing configuration (Stripe Managed Payments).
 - [[compliance/2026-12-06-legal-review/overeni/01-stripe-prodavajici]]
 - [[compliance/2026-12-06-legal-review/overeni/02-odstoupeni]]
 - [[compliance/2026-12-06-legal-review/overeni/README]]
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[compliance/data-processing-inventory]]
 - [[operations/billing-verification-2026-09-05]]
 - [[operations/press-fact-sheet]]

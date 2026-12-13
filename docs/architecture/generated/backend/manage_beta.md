@@ -14,7 +14,7 @@ generated: true
 Operator CLI for private-beta invitations.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/manage_beta.py` (324 lines)
+**Source:** `backend/manage_beta.py` (374 lines)
 
 ## Imports
 - [[audit]]
@@ -31,11 +31,13 @@ Operator CLI for private-beta invitations.
 - [[auth_sessions (table)]]
 - [[beta_invites (table)]]
 - [[memberships (table)]]
+- [[subscriptions (table)]]
 - [[users (table)]]
 - [[workspaces (table)]]
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/money-numeric-migration]]
 - [[operations/private-beta-access]]

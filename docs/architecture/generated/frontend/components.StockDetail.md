@@ -39,6 +39,7 @@ generated: true
 
 ## Mentioned in docs
 - [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]

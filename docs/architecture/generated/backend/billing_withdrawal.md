@@ -25,4 +25,5 @@ What a withdrawal within 14 days refunds: everything that was paid.
 - [[subscriptions (table)]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]

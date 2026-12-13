@@ -21,6 +21,7 @@ E-mail copy model: kinds, content shape, languages, English source copy.
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[compliance/2026-12-06-legal-review/overeni/04-zpracovatele]]
 - [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[legal/poznamky-pro-pravnika]]
 - [[operations/free-tier-limits]]

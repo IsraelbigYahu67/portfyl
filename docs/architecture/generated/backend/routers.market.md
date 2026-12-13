@@ -48,6 +48,7 @@ generated: true
 - [[ticker_map]]
 
 ## Mentioned in docs
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[legal/podminky-uzivani-cs]]
 - [[legal/terms-of-service-en]]

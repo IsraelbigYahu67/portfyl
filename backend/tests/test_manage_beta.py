@@ -289,3 +289,59 @@ def test_the_statement_of_reasons_carries_the_reason_in_every_language(lang):
     )
     assert "REASON-TEXT-42" in mail.text and "a@example.com" in mail.text
     assert "7 December 2026" in mail.text and "support@portfyl.com" in mail.text
+
+
+# --- Terms 15.2: a block without a material breach owes the paid time back ----
+
+
+def _live_subscription(db_session, workspace, status="active"):
+    from models import Subscription
+
+    db_session.add(Subscription(
+        workspace_id=workspace.id,
+        stripe_subscription_id="sub_blocked",
+        stripe_customer_id="cus_blocked",
+        stripe_price_id="price_pro",
+        plan="pro",
+        status=status,
+    ))
+    db_session.commit()
+
+
+def test_blocking_a_paying_workspace_warns_the_operator(
+    cli, db_session, blockable, test_workspace, test_membership, mailer, capsys
+):
+    _live_subscription(db_session, test_workspace)
+
+    cli.revoke(blockable.email, reason="Account sharing between several persons.", lang="en")
+
+    out = capsys.readouterr().out
+    assert "live paid subscription" in out
+    assert str(test_workspace.public_id) in out
+    assert "Terms 15.2" in out
+    # Nothing is cancelled or refunded automatically.
+    from models import Subscription
+
+    assert db_session.scalar(select(Subscription)).status == "active"
+
+
+def test_blocking_a_free_workspace_prints_no_billing_warning(
+    cli, db_session, blockable, test_workspace, test_membership, mailer, capsys
+):
+    cli.revoke(blockable.email, reason="Account sharing between several persons.", lang="en")
+
+    assert "live paid subscription" not in capsys.readouterr().out
+
+
+def test_an_ended_subscription_is_no_reason_to_warn(
+    cli, db_session, blockable, test_workspace, test_membership, mailer, capsys
+):
+    from models import Subscription
+
+    _live_subscription(db_session, test_workspace, status="canceled")
+    db_session.scalar(select(Subscription)).ended_at = datetime.now(timezone.utc)
+    db_session.commit()
+
+    cli.revoke(blockable.email, notify=False)
+
+    assert "live paid subscription" not in capsys.readouterr().out

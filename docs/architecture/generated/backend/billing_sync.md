@@ -35,6 +35,7 @@ Project canonical Stripe subscription state into Portfyl (cloud only).
 - [[compliance/2026-12-06-legal-review/01-podminky]]
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]
 - [[compliance/2026-12-06-legal-review/overeni/02-odstoupeni]]
+- [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[compliance/data-processing-inventory]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]

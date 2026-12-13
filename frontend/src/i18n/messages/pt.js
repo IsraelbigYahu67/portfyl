@@ -496,6 +496,7 @@ export default {
   "Compare Portfyl tiers and choose which limits and features to test.": "Compare os planos do Portfyl e escolha que limites e funcionalidades testar.",
   "Booked: {plan} starts when your current period ends.": "Reservado: {plan} começa quando terminar o período atual.",
   "You stay on {plan}.": "Mantém-se no {plan}.",
+  "Market data comes from third parties. Prices are delayed as the exchange delays them (usually up to 15 minutes) and are cached for at most 5 minutes. Exchange rates refresh at most every 10 minutes and fundamentals at most every hour. They are not meant for real-time trading.": "Os dados de mercado vêm de terceiros. Os preços têm o atraso que a bolsa aplica (normalmente até 15 minutos) e ficam em cache no máximo 5 minutos. As taxas de câmbio são atualizadas no máximo a cada 10 minutos e os dados fundamentais no máximo a cada hora. Não se destinam a negociação em tempo real.",
   "Variable-cost services remain subject to the displayed fair-use quotas.": "Os serviços de custo variável continuam sujeitos às quotas de utilização justa indicadas.",
   "(in English)": "(em inglês)",
   "Please confirm that you are 18 or older and accept the Terms of Service and Privacy Policy.": "Confirme que tem 18 anos ou mais e que aceita os Termos de Serviço e a Política de Privacidade.",
