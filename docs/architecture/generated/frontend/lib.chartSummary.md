@@ -16,3 +16,6 @@ Text alternatives for charts (audit 166). A chart is a picture; a screen reader 
 **Hub:** [[Portfolio analytics]]
 **Source:** `frontend/src/lib/chartSummary.js` (48 lines)
 **Exports:** `summarizeSeries`, `describeSeries`, `describeShares`
+
+## Mentioned in docs
+- [[reports/2026-12-13-w8-verification]]

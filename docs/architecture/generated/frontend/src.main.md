@@ -25,5 +25,6 @@ generated: true
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[operations/free-tier-limits]]
+- [[reports/2026-12-13-w8-verification]]
 - [[superpowers/plans/2026-11-09-portfyl-seo]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]

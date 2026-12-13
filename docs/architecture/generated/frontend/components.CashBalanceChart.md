@@ -21,4 +21,5 @@ generated: true
 - [[lib.format]]
 
 ## Mentioned in docs
+- [[reports/2026-12-13-w8-verification]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]

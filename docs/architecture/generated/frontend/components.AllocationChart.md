@@ -24,4 +24,5 @@ generated: true
 - [[lib.pieCorners]]
 
 ## Mentioned in docs
+- [[reports/2026-12-13-w8-verification]]
 - [[superpowers/specs/2026-07-04-portfyl-cash-model-design]]
