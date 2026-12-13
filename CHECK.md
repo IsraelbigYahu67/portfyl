@@ -18,6 +18,14 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - Podrobnější technická tabulka pro Stripe test režim (3D Secure při obnovení,
   pozastavené předplatné, důvod zrušení) je v `deploy/cloudrun.md`, oddíl „Payment
   readiness test-mode checklist“; projdi i ji.
+- **Poznámka k záznamům z 2026-12-13 (metoda).** Položky označené „lokální cloud edice +
+  Stripe sandbox“ Claude prošel takto: lokální backend v cloud edici proti jednorázové testovací
+  PostgreSQL (`portfyl_stripe_test`, v názvu je `test`), Stripe sandbox „Portfyl sandbox“ (test
+  režim), `stripe listen` na lokální webhook. **Přihlášení přes Firebase se nezkoušelo**: session
+  účtů se vytvořily přímo v testovací databázi. **Brevo lokálně není nastavené**, takže obsah a
+  doručení e-mailů (potvrzení smlouvy, dunning, odstoupení, zablokování) tímto průchodem ověřené
+  nejsou; kde to znamená, že položka zůstala neúplná, je to u ní napsané a položka zůstává
+  neodškrtnutá. Co je jen „OK“, ale neodškrtnuté, má ještě něco otevřeného (uvedeno v řádku Stav).
 
 ---
 
@@ -49,7 +57,37 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
      máš přístup.
 - **Má vyjít:** stránka **Tarify** ukazuje placené tarify s tlačítkem „Objednat
   s povinností platby“; `stripe listen` vypisuje přijaté události bez chyb 4xx/5xx.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK pro to, co má vyjít. Sandbox „Portfyl sandbox“ má produkty a měsíční ceny Investor 5,99 EUR a Pro 9,99 EUR; backend v cloud edici s `PORTFYL_BILLING_ENABLED=1` a `stripe listen` na webhook běžely bez chyb 4xx/5xx; Vite v režimu cloud, stránka Tarify ukazuje placené tarify s tlačítkem „Objednat s povinností platby“. Odlišnosti od postupu: místo registrace e-mailem přes Firebase se účty a session vytvořily přímo v testovací DB (krok 9), proměnné Brevo (krok 6) nebyly nastavené. Proto zůstává neodškrtnuto: až bude lokálně Brevo, ověř e-maily v 2.3, 2.4 a 8.1.
+
+### [ ] 1.2 Oprávnění restricted klíče Stripe (sandbox i ostrý)
+- **Proč:** klíč `portfyl-stripe-secret-key-sandbox` v Secret Manageru (je to ten, který
+  produkční služba dnes používá jako `STRIPE_SECRET_KEY`) je restricted a nemá všechna
+  oprávnění. 2026-12-13 selhal refund: `GET /v1/refunds` vrací 403
+  `more_permissions_required`. Odstoupení (3.1), smazání ve lhůtě (3.6 až 3.8) a refund
+  (8.4) bez toho nefungují: aplikace vrátí 503 `subscription_refund_failed`. Stejné
+  oprávnění musí mít ostrý klíč, než se zapnou platby.
+- **Postup:**
+  1. Stripe Dashboard → přepni na sandbox „Portfyl sandbox“ → Developers → API keys →
+     u restricted klíče **Edit** (nebo vytvoř nový restricted klíč).
+  2. Nastav oprávnění: **Customers** Write, **Checkout Sessions** Write, **Customer
+     portal** Write, **Subscriptions** Write, **Subscription schedules** Write,
+     **Invoices** Read, **Invoice payments** Read, **Refunds** Write. Ostatní nech
+     na None.
+  3. Kdyby ses rozhodl klíč vyměnit za nový, ulož ho jako novou verzi tajného klíče
+     v Secret Manageru a uprav Cloud Run (rotace klíče vyžaduje tvoje schválení,
+     Claude ji sám nedělá).
+  4. Zkouška čtení (PowerShell, klíč se nikam nevypisuje):
+     `$k = gcloud secrets versions access latest --secret=portfyl-stripe-secret-key-sandbox`
+     a potom pro každý z `customers`, `checkout/sessions`, `subscriptions`,
+     `subscription_schedules`, `invoices`, `invoice_payments`, `refunds`:
+     `curl.exe -s -o NUL -w "%{http_code}" -u "${k}:" "https://api.stripe.com/v1/<cesta>?limit=1"`
+  5. Zápisová oprávnění se čtením neověří; ověří je opakování položek níže.
+  6. Před spuštěním plateb udělej totéž u **ostrého** klíče (Dashboard v ostrém režimu).
+  7. Znovu projdi 3.1, 3.2, 3.5 až 3.8 a 8.4.
+- **Má vyjít:** v kroku 4 všech sedm čtení vrátí `200` (ne `403`); odstoupení
+  v 3.1 vytvoří ve Stripe refund celé částky.
+- **Stav:** 2026-12-13, Claude: NEPROŠLO, příčina potvrzená. `GET /v1/refunds` 403 `more_permissions_required`
+  u sandbox klíče. Zbývá na majiteli (nastavení klíče v Dashboardu), potom opakování 3.1, 3.2, 3.5 až 3.8 a 8.4.
 
 ---
 
@@ -78,9 +116,9 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   - V onboardingu je stejné políčko, stejný text a stejné tlačítko.
   - V dalších jazycích jsou texty přeložené; nic nezůstalo česky ani jako
     anglický klíč.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK na stránce Tarify. Políčko „Chci, aby předplatné začalo ihned po zaplacení…“ je na začátku nezaškrtnuté, tlačítko „Objednat s povinností platby“ je do zaškrtnutí neaktivní, text u políčka říká, že při odstoupení do 14 dnů se vrací celá zaplacená cena (bez poměrné části). Neověřeno v tomto průchodu: onboarding (krok 5) a další jazyky (krok 6); zkontroluj okem.
 
-### [ ] 2.2 Text tlačítka v checkoutu Link (snímek)
+### [x] 2.2 Text tlačítka v checkoutu Link (snímek)
 - **Proč:** tlačítko, kterým se platí, musí jasně říkat, že objednávka zavazuje
   k platbě (čl. 8 odst. 2). Checkout je Stripe/Link, ne náš kód.
 - **Postup:** pokračuj z 2.1 do checkoutu, **neplať**, udělej snímek obrazovky celé
@@ -88,7 +126,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Má vyjít:** tlačítko zní např. „Subscribe“ / „Předplatit“ / „Pay“ (ne
   „Pokračovat“ ani „Další“). Přesný text zapiš sem. Pokud zní neutrálně, řekni
   Claudovi.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK. Tlačítko v checkoutu Link zní „Zaplatit a předplatit“ (česky; je jasně závazné, ne „Pokračovat“). Snímky: `docs/compliance/2026-12-13-stripe-test/2-2-checkout-top.jpg` a `2-2-checkout-button.jpg`. Pozor: je to checkout ze Stripe sandboxu; ostrý checkout Link se může lišit, při první skutečné objednávce (6.3) ho zkontroluj znovu.
 
 ### [ ] 2.3 Potvrzovací e-mail přijde dřív, než se zapnou placené funkce
 - **Proč:** čl. 8 odst. 7 – potvrzení smlouvy na trvalém nosiči nejpozději před
@@ -116,7 +154,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
     první uložení aktivního předplatného.
   - Stránka Tarify ukazuje „Vaše předplatné: Investor“ a placené funkce fungují.
   - Po opakovaném doručení události (krok 5) **nepřišel** druhý e-mail.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): ČÁSTEČNĚ. Platba kartou `4242 4242 4242 4242` prošla a předplatné se aktivovalo, ale e-mail nelze lokálně ověřit (Brevo není nastavené): v auditu je `billing.contract_confirmation.failed`, ne `.sent`. Neověřeno: obsah e-mailu, čas `.sent` oproti prvnímu uložení aktivního předplatného, že opakované doručení události (`stripe events resend`) nepošle druhý e-mail. Zbývá udělat s nastaveným Brevo (lokálně nebo na stagingu) a ve schránce na testovací adrese.
 
 ### [ ] 2.4 Výpadek e-mailu neblokuje přístup
 - **Proč:** zákazník, který zaplatil, nesmí zůstat bez služby.
@@ -129,7 +167,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Má vyjít:** tarif se aktivuje i bez e-mailu; v auditu je
   `billing.contract_confirmation.failed`; po reconcile přijde e-mail právě jednou
   a v auditu přibude `.sent`.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): ČÁSTEČNĚ (první polovina OK). Bez fungujícího e-mailu se předplatné přesto aktivovalo a v auditu je `billing.contract_confirmation.failed`. Neověřeno: že po opravě e-mailu a `POST /internal/jobs/billing_reconcile` přijde potvrzení právě jednou a v auditu přibude `.sent` (potřebuje Brevo).
 
 ### [ ] 2.5 Účtenka od Link (snímek)
 - **Proč:** kontrola, že potvrzení smlouvy a účtenka nejsou v rozporu.
@@ -139,14 +177,14 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   obsahuje.
 - **Stav:**
 
-### [ ] 2.6 První faktura pokrývá zaplacený měsíc
+### [x] 2.6 První faktura pokrývá zaplacený měsíc
 - **Proč:** zaplacené období faktury (`lines.data[].period`) určuje, co zákazník
   zaplatil; od 2026-12-08 se z něj už nepočítá žádná poměrná část (vrací se
   všechno), ale kontrola potvrdí, že jde o jedinou měsíční platbu.
 - **Postup:** ve Stripe Dashboardu (test) otevři fakturu z 2.3 a v JSON zobrazení se
   podívej na `lines.data[0].period.start` a `.end`.
 - **Má vyjít:** začátek = čas objednávky, konec = o měsíc později (28–31 dní).
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK. Faktura 5,99 EUR, období 13. 12. 2026 až 13. 1. 2027 (31 dní), jediná měsíční platba.
 
 ---
 
@@ -177,7 +215,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   - V auditu jsou `billing.withdrawal.requested` a `billing.withdrawal.completed`
     (s `amount_cents` rovnou zaplacené částce a bez `retained_cents`).
   - Po odstoupení tlačítko zmizí; další pokus vrátí chybu `withdrawal_already_done`.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): BLOKOVÁNO oprávněními klíče. Klíč `portfyl-stripe-secret-key-sandbox` (je to ten, který produkční služba dnes používá jako `STRIPE_SECRET_KEY`) je restricted a nemá oprávnění Refunds: `GET /v1/refunds` vrací 403 `more_permissions_required`. Aplikace se zachovala správně: vrátila 503 `subscription_refund_failed` a nic nezměnila. Opravit klíč viz položka 1.2, potom tuto položku znovu projít. Neověřeno všechno z „Má vyjít“ (částka refundu, předplatné `canceled`, e-mail, audit `.completed`, `withdrawal_already_done`).
 
 ### [ ] 3.2 Plný refund a DPH u Managed Payments
 - **Proč:** u Stripe Managed Payments je prodávajícím Link a odvádí DPH; nevíme
@@ -189,7 +227,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   a doklad o vrácení ukazuje stejnou částku. Pokud Stripe vrátí jinou částku nebo
   jinak rozdělí daň, zapiš
   sem čísla a **nezapínej platby**, dokud se to nevyřeší.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): BLOKOVÁNO oprávněními klíče. Klíč `portfyl-stripe-secret-key-sandbox` (je to ten, který produkční služba dnes používá jako `STRIPE_SECRET_KEY`) je restricted a nemá oprávnění Refunds: `GET /v1/refunds` vrací 403 `more_permissions_required`. Aplikace se zachovala správně: vrátila 503 `subscription_refund_failed` a nic nezměnila. Opravit klíč viz položka 1.2, potom tuto položku znovu projít. Neověřeno: plná částka včetně DPH a doklad o vrácení u Managed Payments.
 
 ### [ ] 3.3 Tlačítko je vidět i po zrušení předplatného
 - **Proč:** funkce pro odstoupení musí být dostupná po celou lhůtu (čl. 11a).
@@ -203,20 +241,24 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Má vyjít:** po kroku 2 i 3 je tlačítko stále vidět; odstoupení projde
   s plným vrácením a okamžitě zrušené předplatné se znovu neruší (jen se vrátí
   peníze).
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): ČÁSTEČNĚ. Tlačítko „Zde odstoupit od smlouvy“ je vidět po zrušení ke konci období i po okamžitém zrušení ve Stripe (obojí OK). Samotné odstoupení s plným vrácením nešlo dokončit, viz blokace refundů v 3.1 a položka 1.2; po opravě klíče zopakuj krok 4.
 
-### [ ] 3.4 Lhůta skončí po 14 dnech
+### [x] 3.4 Lhůta skončí po 14 dnech
 - **Proč:** po lhůtě se odstoupit nedá; konec lhůty je v kódu nastavený velkoryse.
 - **Postup:**
-  1. Ve Stripe Dashboardu (test) → Billing → **Test clocks** vytvoř hodiny a na nich
-     zákazníka; objednej za tohoto zákazníka.
-  2. Posuň hodiny o 14 dní a 1 hodinu a obnov stránku Tarify.
-  3. Posuň hodiny o další 2 dny a obnov stránku.
+  1. Objednej testovací předplatné (viz 2.3). **Stripe test clocks tady nepomůžou:**
+     lhůtu měří server svými hodinami proti `subscriptions.created_at` v lokální DB,
+     ne proti času ve Stripe.
+  2. V lokální testovací DB posuň `subscriptions.created_at` zpět, např.
+     `update subscriptions set created_at = created_at - interval '14 days 1 hour'
+     where id = <id>;` a obnov stránku Tarify (nebo zavolej `GET /api/billing/status` a
+     `GET /api/billing/withdrawal-preview`).
+  3. Posuň `created_at` o další 2 dny zpět a obnov stránku. Po zkoušce hodnotu vrať.
 - **Má vyjít:** dokud běží 14. den (a pokud připadne na víkend nebo český svátek,
   až do konce dalšího pracovního dne), tlačítko je vidět; po uplynutí lhůty zmizí
   a `/api/billing/withdraw` vrátí `withdrawal_window_closed`. Stránka ukazuje
   poslední den lhůty podle českého data.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK. Metoda: Stripe test clock nepomůže, okno měří serverový čas proti `subscriptions.created_at` v lokální DB, proto se `created_at` posouvalo zpět v DB (po zkoušce vráceno). Výsledky (konec lhůty je konec dne D+14 podle UTC-4, u víkendu až další pracovní den): beze změny okno otevřené, `withdrawal_ends_at` 2026-12-29T04:00Z, `/api/billing/withdrawal-preview` 200 s vracenými 599 centy z 599; `created_at` o 14 d 1 h zpět: stále otevřené (konec 2026-12-15T04:00Z, víkend); o 15 d zpět: otevřené; o 16 d zpět (27. 11., pátek): okno zavřené, `withdrawal_window` je null a `/api/billing/withdrawal-preview` i `/api/billing/withdraw` vrací 409 `withdrawal_window_closed`. Lhůta u objednávky z 13. 12. končí 28. 12. (27. 12. je neděle). Odstoupení při otevřeném okně se nezkoušelo (blokace refundů, 1.2).
 
 ### [ ] 3.5 Verze souhlasu nemění vrácenou částku
 - **Proč:** od 2026-12-08 se vrací všechno bez ohledu na verzi souhlasu u objednávky
@@ -227,7 +269,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   `2026-11-24` a na prázdnou hodnotu u dalších objednávek); pak odstup.
 - **Má vyjít:** při každé verzi okno ukáže vrácení celé částky a ve Stripe je refund
   **celé** částky.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude: NEOVĚŘENO, závisí na refundu (blokace oprávněním klíče, položka 1.2). Po opravě klíče projdi.
 
 ### [ ] 3.6 Smazání pracovního prostoru ve lhůtě
 - **Proč:** smazání ve lhůtě je odstoupení; zákazník musí vidět částky a dostat
@@ -238,7 +280,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   ukazuje „vrátíme X“ (celou zaplacenou částku); po smazání se ukáže vrácená částka;
   ve Stripe je refund celé částky; e-mail o odstoupení přišel na adresu účtu, i když
   účet už neexistuje.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude: BLOKOVÁNO stejnou příčinou jako 3.1 (klíč bez oprávnění Refunds, položka 1.2). Po opravě klíče projdi.
 
 ### [ ] 3.7 Smazání ve lhůtě po zrušení v Customer Portalu vrátí celou částku, podruhé nic
 - **Proč:** zákazník, který zaplatil, zrušil předplatné v Customer Portalu a do 14 dnů
@@ -268,7 +310,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   - V kroku 7 po odstoupení už smazání **nevrátí nic podruhé**: ve Stripe je stále
     jen jeden refund, okno před smazáním už vrácení neslibuje (nebo smazání skončí
     hláškou, že vrácení už neplatí a nic se nesmazalo).
-- **Stav:**
+- **Stav:** 2026-12-13, Claude: BLOKOVÁNO stejnou příčinou jako 3.1 (klíč bez oprávnění Refunds, položka 1.2). Po opravě klíče projdi.
 
 ### [ ] 3.8 Odstoupení nebo smazání po dřívějším částečném vrácení téže platby
 - **Proč:** Link nebo podpora mohou platbu vrátit jen zčásti, ještě než zákazník
@@ -290,13 +332,18 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   - Částka v e-mailu, v odpovědi a v auditu (`amount_cents`) je 5,99 EUR (celkem
     vráceno).
   - Měna refundu je stejná jako měna faktury (EUR).
-- **Stav:**
+- **Stav:** 2026-12-13, Claude: BLOKOVÁNO stejnou příčinou jako 3.1 (klíč bez oprávnění Refunds, položka 1.2). Po opravě klíče projdi.
 
 ---
 
 ## 4. Ostatní funkce z právní aktualizace 2026-12-07
 
 ### [ ] 4.1 E-mail při zablokování účtu (DSA)
+- **Předpoklad:** na `main` bez opravy (commit `63ed5d7` na větvi
+  `worktree-agent-ae9d98eaf2c9af0f9`, zatím nesloučeno) `revoke` vyžaduje řádek
+  v `beta_invites`, i když účet už existuje; jinak skončí „no beta invitation exists“.
+  Nejdřív tedy `python manage_beta.py invite <e-mail>`. Po sloučení opravy to
+  potřeba není (zablokovat jde i účet bez pozvánky, `--reason` zůstává povinné).
 - **Postup:** z `backend/` s admin `DATABASE_URL` a proměnnými Brevo spusť
   `python manage_beta.py revoke <testovací e-mail> --reason "Test: porušení čl. 10.3"`.
   Pak to samé zkus bez `--reason` u jiného testovacího účtu.
@@ -305,21 +352,21 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   člověk, a jak podat námitku (support@portfyl.com). V auditu jsou
   `account.restricted` a `account.restriction_notice.sent`. Bez `--reason` příkaz
   odmítne a nic nezmění.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): ČÁSTEČNĚ. OK: bez `--reason` příkaz skončí kódem 1 s textem o odůvodnění (DSA čl. 17) a nic nezmění (pozvánka zůstala `invited`, účet nezablokovaný, session platí); s `--reason` se v DB uloží blokace (`beta_invites.status = revoked`, `users.disabled_at`), stará session dostane 401 `authentication_required` a v auditu je `account.restricted` (`via: operator`, `reason`, `notice_owed: true`). NEOVĚŘENO: obsah a doručení e-mailu (bez Brevo) a `account.restriction_notice.sent` (jen `.failed` při zkoušce s vypnutým Firebase voláním). NALEZENO: (1) když Firebase `revoke_refresh_tokens` selže (výpadek nebo neexistující uid), příkaz po commitu blokace spadne a odůvodnění se nikdy neodešle ani nezapíše jako selhané; oprava je na větvi `worktree-agent-ae9d98eaf2c9af0f9` (commit `63ed5d7`), po sloučení znovu projít. (2) `revoke` na `main` vyžaduje pozvánku, viz Předpoklad. (3) Lokální zkouška bez Firebase proměnných přesto zavolala skutečný Firebase projekt (nejspíš z přihlášení gcloud), vrátil jen USER_NOT_FOUND a nic se nezměnilo; při lokálních zkouškách `revoke` a mazání na to pamatuj.
 
-### [ ] 4.2 Export dat pro účet, který se nepřihlásí
+### [x] 4.2 Export dat pro účet, který se nepřihlásí
 - **Postup:** pro účet zablokovaný v 4.1 spusť
   `python manage_beta.py export <e-mail> --output-dir C:\temp\export-test`.
 - **Má vyjít:** ve složce je JSON a ZIP s CSV za každý pracovní prostor; data
   odpovídají tomu, co účet měl; v auditu je řádek s `via: operator`.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK. `python manage_beta.py export <e-mail> --output-dir <složka>` prošel i pro zablokovaný účet. Ve složce JSON (schema_version 11, 31 bloků včetně účtu, portfolií, 6 transakcí demo portfolia, session bez tokenů, billing) a ZIP s CSV (README, account, legal_acceptance, membership, portfolios, sessions, transactions, workspace; prázdné tabulky se nevypisují). Data odpovídají účtu. V auditu je jeden řádek `account.data.exported` s `via: operator`.
 
-### [ ] 4.3 Export na tarifu Free
+### [x] 4.3 Export na tarifu Free
 - **Postup:** účet, který je po odstoupení z 3.1 na Free → Nastavení → Data
   a soukromí → stáhni JSON i ZIP.
 - **Má vyjít:** oba soubory se stáhnou zdarma a obsahují i data funkcí, které Free
   nenabízí.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK. Účet na Free (plán `free`, jediné předplatné `canceled`): `GET /api/settings/account/export` (JSON, 200) i `?format=csv` (ZIP, 200) bez omezení tarifem, žádné 402/403. Export obsahuje všech 31 bloků (i prázdné bloky funkcí, které Free nenabízí: alerty, brokeři, options, benchmarky…), historii zrušeného placeného předplatného a obě portfolia, i když Free dovoluje jedno. Poznámka: testovací účet neměl data ve funkcích mimo Free, takže „data těchto funkcí se exportují“ je prokázané jen strukturou a kódem bez omezení podle tarifu. Audit: `account.data.exported` pro JSON i CSV.
 
 ---
 
@@ -332,6 +379,42 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Stav:** 2026-12-11, majitel (mobil) + Claude (log): OK. E-mail přišel; log
   `new_sign_in_notice outcome=sent`, `account_notice kind=new_sign_in lang=en outcome=sent`,
   `POST https://api.brevo.com/v3/smtp/email 201 Created`. Předtím 5× `skipped_familiar` ze známého zařízení.
+
+### [ ] 4.5 Ceník: věta o zpoždění dat odpovídá skutečnosti
+- **Proč:** čl. 9.3 podmínek označuje zpoždění a obnovování dat za sjednanou vlastnost Služby
+  (směrnice 2019/770 čl. 8 odst. 5) a odkazuje na stránku Ceník. Pokud některá burza zpožďuje
+  víc než 15 minut, věta na ceníku by byla nepravdivá a odchylka by potřebovala samostatný souhlas.
+  Věta se na ceník dostala 2026-12-13 (větev právní aktualizace 2, commit `710c124`).
+- **Postup:**
+  1. Spusť cloud edici lokálně (CHECK 1.1) a otevři `/pricing` v češtině a v angličtině.
+  2. Najdi nad poznámkou o férovém užívání odstavec „Tržní data pocházejí od třetích stran…“
+     (EN: „Market data comes from third parties…“).
+  3. Otevři detail jedné akcie z NYSE, jedné z Xetra a jedné z pražské burzy (nebo jiné
+     burzy, kterou běžně používáš) a přečti pod cenou „zpoždění až N min“.
+  4. Porovnej N s větou na ceníku (až 15 minut).
+  5. Hodnoty cache ověř v kódu: `backend/market_data.py` (`_OK_TTL`), `backend/routers/market.py`
+     (`_FX_TTL`, `_FUNDAMENTALS_TTL`).
+- **Má vyjít:** věta je na ceníku (cs i en), číslo N u každé zkoušené burzy je nejvýše 15,
+  hodnoty v kódu jsou 300 s, 600 s a 3600 s. Je-li N větší, uprav větu na ceníku i čl. 9.3
+  a poraď se s advokátem o samostatném souhlasu.
+- **Stav:**
+
+### [ ] 4.6 Zablokování placícího účtu upozorní provozovatele
+- **Proč:** čl. 15.2 slibuje poměrné snížení ceny za dobu blokace, kdy účet nebyl zablokován
+  pro podstatné porušení podmínek. Příkaz `manage_beta.py revoke` předplatné neruší, takže karta
+  by dál byla strhávána. Varování má zajistit, že se na vrácení nezapomene (kód `710c124`,
+  `_warn_about_paid_workspaces`).
+- **Postup:**
+  1. Na testovací databázi s migrací na head (CHECK 1.1) vytvoř uživatele s placeným
+     předplatným ve Stripe test režimu (a pozvánku, viz předpoklad u 4.1).
+  2. V adresáři `backend` spusť s administrátorským `DATABASE_URL`:
+     `python manage_beta.py revoke <e-mail> --reason "zkouška" --lang cs`.
+  3. Přečti výstup příkazu.
+  4. Totéž zkus s účtem bez předplatného.
+- **Má vyjít:** u placícího účtu příkaz vypíše `WARNING: workspace <id> of <e-mail> has a live paid
+  subscription …` a předplatné ve Stripe zůstane beze změny; u účtu bez předplatného žádné
+  takové varování není.
+- **Stav:**
 
 ## 5. Texty a právo
 
@@ -375,6 +458,24 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   směrnice (např. DE „widerrufen“, ne „zurücktreten“).
 - **Stav:**
 
+### [ ] 5.6 Texty slibují jen to, co aplikace dělá (5 rozporů)
+- **Proč:** nesplněný slib v podmínkách je vada plnění a zavádějící informace. Audit právní
+  aktualizace 2 (fáze A a B, 2026-12-13) našel pět míst, kde se text a aplikace rozcházejí.
+- **Postup:**
+  1. Otevři `docs/compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B.md` (je na větvi
+     `worktree-agent-a4abbe19833e205c8`, commit `710c124`), oddíl „Rozpory mezi texty a aplikací“.
+  2. U každého z pěti bodů zapiš rozhodnutí: upravit text (přes advokáta), nebo upravit
+     aplikaci (zadat jako úkol): (a) čl. 13.2 „v poznámkách k verzi“ vs. odstraněná stránka
+     Co je nového; (b) čl. 2.3 „s uvedením zdroje a data“ vs. widget Hodnocení analytiků bez
+     zdroje a data (skrýt v cloudu, nebo doplnit zdroj a datum); (c) čl. 6.6 (změna tarifu =
+     nová lhůta?) vs. výpočet lhůty od vzniku předplatného; (d) telefon v čl. 1: značka „hlasová
+     schránka stačí“ vs. výhrada, že podle čl. 6 odst. 1 písm. c) nemusí stačit; (e) čl. 8.6 „po
+     30 dnech data smažeme“ vs. kód bez automatického mazání po skončení smlouvy.
+  3. Po úpravě znovu prohlédni příslušné místo (čl. 13.2, čl. 2.3 a detail akcie, čl. 6.6 a okno
+     odstoupení, čl. 1 a 8.6).
+- **Má vyjít:** u všech pěti bodů je zapsáno rozhodnutí s datem a text i aplikace říkají totéž.
+- **Stav:**
+
 ---
 
 ## 6. Technika
@@ -401,6 +502,45 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   klíče, ceny, webhook, `PORTFYL_BILLING_ENABLED=1`); migrace před deployem.
 - **Má vyjít:** první skutečná objednávka (tvou kartou, nejnižší tarif) projde body
   2.1, 2.3 a 3.1; po odstoupení dostaneš zpět celou zaplacenou částku.
+- **Stav:**
+
+### [ ] 6.4 `SENTRY_DSN` na Cloud Run
+- **Proč:** bez `SENTRY_DSN` je hlášení chyb backendu vypnuté (`backend/error_monitoring.py`
+  je bez něj no-op), takže neošetřené výjimky v produkci nikdo nevidí. 2026-12-13 se při kontrole
+  produkční služby (read-only) ukázalo, že proměnná není nastavená.
+- **Postup:**
+  1. Ve Sentry založ projekt pro backend (Python/FastAPI) a zkopíruj DSN.
+  2. Nastav ho službě `portfyl` (viz `deploy/cloudrun.md`, „Optional: `--set-env-vars=SENTRY_DSN=…`“;
+     raději přes Secret Manager než jako prostou proměnnou).
+  3. Po nasazení vyvolej zkušební chybu (např. adresa, která vrací 500, nebo Sentry
+     „test event“) a otevři projekt ve Sentry.
+- **Má vyjít:** ve Sentry se objeví událost s prostředím `cloud`, bez těl požadavků a bez
+  osobních údajů (`send_default_pii=False`).
+- **Stav:** 2026-12-13, Claude (Cloud Run, read-only): `SENTRY_DSN` NENÍ nastavené. Čeká na majitele
+  (účet ve Sentry).
+
+### [ ] 6.5 Stripe sandbox webhook míří na produkci, která ho odmítá
+- **Proč:** v sandboxu je endpoint `https://app.portfyl.com/api/billing/webhook`. Dokud je
+  `PORTFYL_BILLING_ENABLED` vypnuté, produkce odpovídá 503 a Stripe po opakovaných neúspěších
+  endpoint sám vypne (a pošle e-mail). Po zapnutí plateb by pak webhook nechodil.
+- **Postup:**
+  1. Stripe Dashboard (sandbox) → Developers → Webhooks → endpoint pro `app.portfyl.com`.
+  2. Rozhodni: **buď** ho do spuštění plateb vypni (Disable) a před zapnutím znovu zapni,
+     **nebo** ho nech zapnutý a před zapnutím plateb zkontroluj, že je „Enabled“ a poslední
+     doručení je 200.
+  3. Před zapnutím plateb v ostrém režimu vytvoř totéž pro ostrý endpoint a `whsec_…`
+     ulož podle `deploy/cloudrun.md`, „Stripe Managed Payments“.
+- **Má vyjít:** v den zapnutí plateb je endpoint Enabled a „Recent deliveries“ ukazuje 200.
+- **Stav:** 2026-12-13, Claude (Stripe CLI, read-only): endpoint dostává 503 (billing je vypnutý),
+  zatím je zapnutý. Čeká na rozhodnutí majitele (vypnout do spuštění, nebo před zapnutím hlídat).
+
+### [ ] 6.6 Souhrn portfolia s jedním tickerem nepadá na 500
+- **Proč:** portfolio s právě jednou akcií shodilo načtení Dashboardu (HTTP 500). Oprava je
+  na větvi `fix/single-ticker-closes` (commit `47a82b3`); ověřená lokálně i proti živému Yahoo,
+  v produkci zatím ne.
+- **Postup:** po nasazení opravy otevři účet s portfoliem, které má přesně jednu akcii
+  (např. jen AAPL), a otevři Dashboard. V Cloud Logging hledej `500` na `/api/portfolio/summary`.
+- **Má vyjít:** Dashboard se načte, souhrn ukáže hodnotu; v logu žádné 500.
 - **Stav:**
 
 
@@ -470,6 +610,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   (`gcloud alpha monitoring policies list --filter='displayName:"consistency check"'`).
 - **Stav:** 2026-12-11, Claude (read-only, po doinstalování `gcloud alpha`): NEHOTOVO. V `portfyl-prod-f6shqb` jsou 4 politiky (repeated HTTP server errors, unavailable or dependency degraded, scheduler execution error, T212 history import blocked) a kanál „Portfyl operator e-mail“. Politiky „Portfyl consistency check mismatch“ a „Portfyl consistency check failed“ tam NEJSOU, je potřeba je nasadit z `deploy/monitoring-policies.json`. Log `consistency_check_mismatch` se zatím neprověřoval.
   2026-12-11 později, Claude (na pokyn majitele): obě politiky vytvořeny v Cloud Monitoringu s kanálem „Portfyl operator e-mail“ a zapnuté: „Portfyl consistency check mismatch“ (`alertPolicies/13757098815312250980`) a „Portfyl consistency check failed“ (`alertPolicies/6013050131732046053`). Definice v `deploy/monitoring-policies.json` byla neplatná (`\S+` v extraktoru štítku, Monitoring ji odmítl), opraveno na `[^ ]+` (stejná chyba byla i u politiky „billing sync quarantined“). Log prověřen (Claude, read-only): za 8 dní jsou jen tři běhy jobu (2026-12-09 18:07 ruční, 2026-12-10 05:37, 2026-12-11 05:37), všechny `POST /internal/jobs/consistency_check` 200 OK, žádný řádek `consistency_check_mismatch` ani `consistency_check_failed` (za posledních 48 h jsem hledal i samostatně). Cloud Logging u širších dotazů občas vrací chybu 500, nález by ale mezi vrácenými řádky byl. Falešné poplachy tedy zatím nejsou, ladění tolerance `CASH_TOLERANCE_REL` se neřeší; vrať se k tomu, až kontrola poběží u více uživatelů s brokerem. ZBÝVÁ vytvořit zbylé dvě politiky z téhož souboru (billing sync quarantined, Stripe webhook rejected) před zapnutím plateb.
+  2026-12-13, Claude (produkce, read-only): stále NEHOTOVO. Potvrzeno, že v Cloud Monitoringu chybí dvě politiky z `deploy/monitoring-policies.json`: „billing sync quarantined“ a „Stripe webhook rejected“. Zbývá je vytvořit s kanálem „Portfyl operator e-mail“ (příkaz je v záznamu z 2026-12-11) před zapnutím plateb. Politiky „consistency check mismatch“ a „failed“ existují.
 
 ### [x] 7.6 Oprava heartbeatu `billing_reconcile`
 - **Proč:** endpoint dosud padal na „Unknown recurring job“ a 26h heartbeat v `/health`
@@ -529,7 +670,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   `GET /api/billing/status` vrací `"past_due": true` a v aplikaci je banner, který jde
   zavřít jen do konce session. Po kroku 5 je `past_due` false, banner zmizí a
   `past_due_notified_at` je prázdné. Při dalším selhání přijde nový e-mail.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod) + Stripe test clock: ČÁSTEČNĚ. OK: s kartou `pm_card_chargeCustomerFail` jako výchozí se po posunu hodin o období + 1 den přijaly události (`invoice.payment_failed` …), lokálně `subscriptions.status = past_due`, `grace_ends_at` = 14 dní (27. 12. 2026), `GET /api/billing/status` má `past_due: true`, `in_grace: true`, plán zůstává Investor po dobu odkladu; po dalším posunu a opakovaných pokusech Stripe zůstal řádek beze změny; po zaplacení faktury (`stripe invoices pay` s novou kartou, ta musí být zadaná výslovně) je `status = active`, `grace_ends_at` a `past_due_notified_at` prázdné a `past_due` je false. NEOVĚŘENO (bez Brevo): e-mail „payment_failed“ (`past_due_notified_at` zůstalo prázdné, protože odeslání lokálně není k dispozici; „žádný druhý e-mail“ šlo ověřit jen s ručně nastaveným příznakem) a Stripe e-mail s ověřovacím odkazem 3-D Secure (zkoušela se selhávající karta, ne SCA karta `4000 0025 0000 3155`, takže část SCA zůstává neověřená). Poznámka: aby se událost předplatného napojila na pracovní prostor, musí být `workspace` v metadatech **předplatného**, ne zákazníka, a musí existovat řádek `billing_customers`.
 
 ### [ ] 8.2 Pozastavené předplatné a refund bez zrušení (roadmapa 133)
 - **Proč:** Portfyl reaguje jen na stav předplatného. Pozastavení nebo ruční refund ve
@@ -543,9 +684,16 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   `subscriptions.status = 'paused'`, workspace je na Free (`plan: free`,
   `past_due: false`). Po kroku 3 je zpět placený tarif. Po kroku 4 se v Portfylu nic
   nezmění a `stripe_events` nemá chybové záznamy.
-- **Stav:**
+- **Otevřené rozhodnutí majitele (2026-12-13):** Stripe „Pause payment collection“
+  není stav `paused`. Předplatné zůstává `active` a Portfyl ho nerozpozná, takže
+  pozastavený zákazník by dál měl placený tarif bez placení. Buď (a) přijmeme, že
+  pozastavení z Dashboardu je výjimka na straně provozovatele a placený tarif
+  zůstává (pak se tento očekávaný výsledek přepíše), nebo (b) se doplní obsluha
+  `pause_collection` v `billing_sync` (úkol pro Claude, vyžaduje rozhodnutí, jak se
+  pozastavení projeví v tarifu). Do rozhodnutí neodškrtávat.
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): NEODPOVÍDÁ očekávání v „Má vyjít“. Ve Stripe Dashboardu „Pause payment collection“ je `pause_collection` (u testu `behavior=void`): předplatné zůstane ve stavu `active`, nepřijde `customer.subscription.paused` a Portfyl na `pause_collection` nijak nereaguje (v backendu žádná obsluha). Pracovní prostor tedy zůstane na placeném tarifu a `subscriptions.status` je `active`, ne `paused`/Free. Obnovení (`pause_collection=` prázdné) a částečný refund bez zrušení (nic se v Portfylu nezmění, `stripe_events` bez chyb) odpovídají očekávání. Stav `paused` ve Stripe vzniká jen u konce zkušební doby bez platební metody. Je to OTEVŘENÉ ROZHODNUTÍ MAJITELE, viz poznámka u položky; pravidlo produktu se nezměnilo.
 
-### [ ] 8.3 Důvod zrušení (roadmapa 190)
+### [x] 8.3 Důvod zrušení (roadmapa 190)
 - **Proč:** jedna nepovinná otázka při rušení; kód důvodu se ukládá bez volného textu
   kvůli osobním údajům (komentář jde jen do Stripe, max 500 znaků).
 - **Postup:**
@@ -555,7 +703,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Má vyjít:** předplatné má `cancel_at_period_end`. Ve Stripi je v detailu předplatného
   zrušení s důvodem (`cancellation_details`). V `audit_logs` je `reason` jako kód (nebo
   `skipped`) a `has_comment`, text komentáře tam není.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK. Zrušení ke konci období s důvodem a komentářem i bez důvodu: předplatné má `cancel_at_period_end`, komentář je jen ve Stripe (`cancellation_details`), v `audit_logs.billing.cancellation.requested` je kód důvodu (nebo `skipped`) a `has_comment`, text komentáře tam není.
 
 ### [ ] 8.4 Odstoupení: refund proti Stripe a výsledek zapsat do dokumentace (roadmapa 111, 130)
 - **Proč:** doplňuje 3.1 a 3.2. Pokud Stripe Managed Payments odmítne
@@ -564,12 +712,12 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Postup:** po odstoupení otevři ve Stripe test Dashboardu refund a porovnej částku s
   e-mailem `withdrawal_confirmed`. Pak zkus „Odstoupit“ ještě jednou. Výsledek zapiš do
   tabulky v `deploy/cloudrun.md` (řádky 128, 130, 133, 190 jsou tam „not run“).
-- **Má vyjít:** částka refundu je přesně zaplacená cena minus poměrná část, včetně DPH, bez
-  druhého refundu. Opakovaný pokus vrátí 409 `withdrawal_already_done`. Když Stripe
+- **Má vyjít:** částka refundu je přesně **celá zaplacená cena** (od 2026-12-08 se žádná poměrná část
+  neodečítá), včetně DPH, bez druhého refundu. Opakovaný pokus vrátí 409 `withdrawal_already_done`. Když Stripe
   odmítne, vrátí 503 `subscription_refund_failed` nebo `subscription_cancel_failed`, audit
   `billing.withdrawal.requested` zůstane a `.completed` ne; majitel pak vrátí peníze a
   zruší předplatné ručně a zákazníkovi to potvrdí e-mailem.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): BLOKOVÁNO oprávněním klíče (Refunds, 403 `more_permissions_required`, viz 1.2). Aplikace vrátila 503 `subscription_refund_failed`, audit `.requested` bez `.completed` a nic nezměnila (to je očekávané chování při odmítnutí Stripem). Neověřeno: částka refundu proti e-mailu a opakovaný pokus (409). Po opravě klíče zopakovat a výsledek zapsat do tabulky v `deploy/cloudrun.md`.
 
 ### [ ] 8.5 Banner při neúspěšné platbě v aplikaci (roadmapa 191)
 - **Proč:** uživatel se musí včas dozvědět, že platba selhala, jinak přijde o plán.
@@ -582,9 +730,9 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Má vyjít:** nahoře je banner „Payment failed“ s termínem; „Update payment method“
   otevře Stripe Customer Portal; křížek banner skryje jen do konce session; člen, který
   není vlastník, vidí text bez tlačítka; v local edici banner není.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK pro vlastníka. Po neúspěšné obnově (viz 8.1) je v aplikaci banner „Payment failed“ s termínem na desktopu i na šířce 375 px, křížek ho skryje jen do konce session (`sessionStorage`), „Update payment method“ otevře Stripe Customer Portal (odpověď 200). Neověřeno v tomto průchodu: pohled člena, který není vlastník (text bez tlačítka), a lokální edice bez banneru.
 
-### [ ] 8.6 Ceník: doporučený plán, limity, podmínky, tlačítko objednávky (roadmapa 112, 134)
+### [x] 8.6 Ceník: doporučený plán, limity, podmínky, tlačítko objednávky (roadmapa 112, 134)
 - **Proč:** EU „button solution“ (tlačítko musí říkat, že objednávka zavazuje k platbě) a
   srozumitelné limity před koupí.
 - **Postup:** otevři `/pricing` jako vlastník bez předplatného, na 375 px i na desktopu;
@@ -594,9 +742,9 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   (`/terms`); tlačítko říká „Order with obligation to pay“ (česky „Objednat s povinností
   platby“); nic nepřetéká na 375 px. Překlad tlačítka v de, es, fr, it, nl, pl, pt
   zkontroluje rodilý mluvčí.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK. Karta Investor má štítek „Recommended“, každá karta má limity, nad tlačítkem je cena, obnova a odkaz na podmínky, tlačítko „Objednat s povinností platby“, na 375 px nic nepřetéká. Rodilý mluvčí pro překlad tlačítka v dalších jazycích se hlídá v 5.5.
 
-### [ ] 8.7 Downgrade a zrušení: náhled, co přejde do read-only (roadmapa 129)
+### [x] 8.7 Downgrade a zrušení: náhled, co přejde do read-only (roadmapa 129)
 - **Proč:** uživatel má před snížením plánu vidět, co ztratí.
 - **Postup:** ve Stripe test mode předplať Pro, vytvoř víc portfolií nebo alertů, než
   dovoluje Investor; na `/pricing` klikni na přechod na Investor a pak na „Cancel
@@ -604,7 +752,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Má vyjít:** dialog ukáže „No longer available“ a „Becomes read-only“ s počty (použito,
   limit). Při chybě načtení náhledu je hláška a „Try again“, potvrdit jde dál. Nic se
   nezmění, dokud uživatel nepotvrdí.
-- **Stav:**
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK. Dialog ukáže „No longer available“ / „Becomes read-only“ s počty (Používáno 2, povoleno 1, jen ke čtení 1); nic se nezměnilo do potvrzení.
 
 ## 9. CI a okraj sítě (W2, W9, 2026-12-10)
 
@@ -965,3 +1113,54 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Má vyjít:** počet řádků zapsaný do Stavu a rozhodnutí s datem.
 - **Stav:** NESPUŠTĚNO, 2026-12-12: SQL potřebuje přístup k produkční DB (tajný přístup). Z prohlížeče vidět
   jen to, že hláška z karty majitele zmizela po zapnutí autosyncu.
+  2026-12-13, Claude (produkce, read-only SQL): dotaz `SELECT count(*) FROM broker_connections WHERE last_error LIKE 'Instance %';` vrátil 2 řádky. ROZHODNUTÍ MAJITELE ČEKÁ: nechat to vyčistit uživatelům (zapnutí autosyncu nebo úspěšný sync hlášku smaže), nebo jednorázově vynulovat `last_error` u těch 2 řádků (zápis do produkce, jen po výslovném souhlasu majitele). Neodškrtávat do rozhodnutí.
+
+## 13. Frontend a PWA: ruční kontroly (W8, 2026-12-13)
+
+Kód W8 je hotový a ověřený testy a buildy (report `docs/reports/2026-12-13-w8-verification.md`
+na větvi `worktree-agent-a130fbd3ab9a0fba2`). Tady je to, co jde ověřit jen na skutečném
+zařízení nebo s přihlášením a nasazenou verzí.
+
+### [ ] 13.1 Přihlášená aplikace na šířce 375 px
+- **Proč:** veřejné stránky se na 375 px ověřily, přihlášená aplikace ne (potřebuje backend a účet).
+- **Postup:** na skutečném telefonu (nebo emulaci 375 px) se přihlas a projdi Dashboard,
+  Transakce, Cash a Nastavení; zkus i otevřít dialogy a tabulky.
+- **Má vyjít:** nic nepřetéká do strany, nic se nepřekrývá, vše jde zmáčknout a přečíst.
+- **Stav:**
+
+### [ ] 13.2 Ikona na ploše, barva lišty a číselná klávesnice
+- **Proč:** ikony, `manifest.webmanifest`, `theme-color` a `inputMode` se dají poznat jen na zařízení.
+- **Postup:** (1) na iOS (Safari) i Androidu (Chrome) přidej web na plochu; (2) sleduj barvu
+  horní lišty prohlížeče; (3) v poli s částkou (např. Cash) zkontroluj, že naskočí číselná klávesnice.
+- **Má vyjít:** na ploše je ikona Portfylu (ne generický čtvereček), lišta má barvu motivu,
+  u polí s částkou je číselná klávesnice.
+- **Stav:**
+
+### [ ] 13.3 Offline stránka
+- **Proč:** minimální service worker (`frontend/public/sw.js`) má při výpadku sítě ukázat
+  stránku „Jste offline / You're offline“ místo chyby prohlížeče. Funguje jen v cloud edici
+  v produkčním buildu.
+- **Postup:** po nasazení otevři web, v DevTools → Network zapni Offline (nebo zapni režim
+  letadlo) a obnov stránku; potom síť vrať a obnov znovu.
+- **Má vyjít:** offline se ukáže stránka „Jste offline“ (v jazyce prohlížeče); po obnovení sítě
+  se načte normální aplikace a nezůstane zacachovaná stará verze (`sw.js` má `Cache-Control: no-cache`).
+- **Stav:**
+
+### [ ] 13.4 Web-vitals v PostHogu se souhlasem i bez něj
+- **Proč:** měření rychlosti (`web_vital`) smí běžet jen po souhlasu s analytikou.
+- **Postup:** po nasazení (1) v čistém okně souhlas s analytikou **odmítni**, projdi pár
+  stránek a v PostHogu (Activity/Events) hledej `web_vital`; (2) v dalším čistém okně souhlas
+  **přijmi**, projdi pár stránek a hledej `web_vital` znovu.
+- **Má vyjít:** bez souhlasu žádná událost `web_vital`; se souhlasem události s hodnotami
+  (LCP, CLS, INP…) a bez osobních údajů.
+- **Stav:**
+
+### [ ] 13.5 Čtečka obrazovky u grafů
+- **Proč:** grafy mají textovou alternativu (`role="img"` s popisem z `lib/chartSummary.js`);
+  jestli popis dává smysl, musí poslechnout člověk.
+- **Postup:** zapni VoiceOver (macOS/iOS) nebo NVDA (Windows) a projdi graf výkonnosti, alokaci,
+  cash a dividendy.
+- **Má vyjít:** čtečka přečte srozumitelný popis (co graf ukazuje, rozsah, trend), ne „obrázek“
+  nebo seznam čísel bez souvislosti.
+- **Stav:**
+

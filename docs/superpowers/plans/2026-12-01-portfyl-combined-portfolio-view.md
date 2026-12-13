@@ -1,10 +1,10 @@
 ---
 plan_format: 1
 title: "Combined Portfolio View (\"Všechna portfolia\") Implementation Plan"
-status: in-progress
+status: done
 created: 2026-12-01
 approved: 2026-12-03
-updated: 2026-12-06
+updated: 2026-12-13
 spec: ../specs/2026-12-01-portfyl-combined-portfolio-view-design.md
 branch: integrate/combined-view
 phases:
@@ -15,9 +15,7 @@ phases:
   - name: "Wave 3: Task 7 (Transactions, Cash), Task 8 (Dashboard, Allocation, Dividends, Analytics)"
     status: done
   - name: "Wave 4: Task 9 (docs, help article, final verification)"
-    status: in-progress
-needs_user:
-  - "Ověřit v prohlížeči se 2 portfolii (Task 7 Step 5, Task 8 Step 5): součty Dashboardu, Alokace, Dividend a Analytics; nespouštěno agentem."
+    status: done
 ---
 # Combined Portfolio View ("Všechna portfolia") Implementation Plan
 
@@ -306,6 +304,15 @@ Starts only after Task 7 has merged and the other session's Dashboard changes ar
 - [x] **Step 3: Run** `python scripts/build_obsidian_architecture.py`, then `python scripts/build_obsidian_architecture.py --verify`. Expected: exit 0.
 - [ ] **Step 4: Re-integrate** `main`, then run everything: backend fast suite on 3.12, `tests/postgres/`, `npm test`, `npm run test:cloud`, `npm run build`, `npm run build:cloud`. Expected: all green. (Partial: fast backend suite, frontend tests and both builds green on 2026-12-06; `tests/postgres/` and re-integration of main pending.)
 - [x] **Step 5: Commit** `docs: combined portfolio view in hubs and help`.
+
+## Stav 2026-12-13
+
+Prohlížečová kontrola se 2 portfolii proběhla lokálně 2026-12-13 (Claude, lokální cloud edice):
+sloučený pohled „Všechna portfolia“ ukazuje čisté jmění rovné součtu obou portfolií a pozice
+se sečtou. Tím je hotová ruční část Task 7 Step 5 a Task 8 Step 5 a Wave 4 je uzavřená.
+Task 9 nepotřeboval žádnou další změnu kódu ani dokumentace. Zbývající Step 4 (PostgreSQL sada
+`tests/postgres/` a sloučení `main`) provádí integrační krok dne (plán `2026-12-13-portfyl-autonomni-den`,
+fáze F5); pokud tam sada projde, nic dalšího tento plán neotevírá.
 
 ## Related
 

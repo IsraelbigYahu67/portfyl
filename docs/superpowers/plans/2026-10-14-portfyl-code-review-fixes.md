@@ -4,7 +4,7 @@ title: "Opravy z hloubkové code review (2026-10-14)"
 status: in-progress
 created: 2026-10-14
 approved: 2026-10-14
-updated: 2026-12-04
+updated: 2026-12-13
 phases:
   - name: "Vlna 1: A1-A8"
     status: done
@@ -20,7 +20,6 @@ phases:
     status: todo
 needs_user:
   - "Bylo provedeno Nasazení 1 (opravy vln 1 a 2) do produkce a ověřeno podle kontrolního seznamu v plánu? V gitu jsou merge z 2026-10-14, ale ne zmínka o deployi."
-  - "Spustit dotaz z Přílohy A (NaN/Inf v produkci); až vrátí 0 řádků, může začít vlna 3 (C1, migrace). Migrace 0024 už je obsazená (remove_ai_assistant), takže C1 musí dostat nové číslo."
   - "Úklid R1 (odstranit legacy CSRF větev 30 dní po nasazení) a R2 (po dvou týdnech zelené matrix přepnout dev na Python 3.14): provedeno?"
 ---
 # Opravy z hloubkové code review (2026-10-14)
@@ -621,6 +620,13 @@ GROUP BY workspace_id, portfolio_id;
 
 V PostgreSQL platí `'NaN'::float8 = 'NaN'::float8`, takže `IN` NaN najde.
 `NULL` se nevybere.
+
+## Stav 2026-12-13
+
+Dotaz z Přílohy A (NaN/Inf v produkci) se 2026-12-13 spustil read-only proti produkční databázi a vrátil
+0 řádků. Vlna 3 (C1, DB CHECK na konečná čísla) je tedy odblokovaná a může začít. Upozornění zůstává:
+migrace 0024 je obsazená (`remove_ai_assistant`) a od té doby přibyly další (produkce je na 0036), takže
+C1 musí dostat nové číslo hned za aktuální head a změnit `EXPECTED_ALEMBIC_HEAD`.
 
 ## Related
 

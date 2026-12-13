@@ -2,10 +2,10 @@
 plan_format: 1
 title: "W8 Frontend: vzhled, přístupnost, rychlost"
 project: portfyl
-status: in-progress
+status: done
 created: 2026-12-06
 approved: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-13
 branch: wave/w8-frontend
 phases:
   - name: "1. Ikony, manifest, theme-color, twitter:image (142, 143)"
@@ -27,7 +27,9 @@ phases:
   - name: "9. Stránka O nás (139)"
     status: skipped
   - name: "10. Ověření, architektura, report"
-    status: todo
+    status: done
+needs_user:
+  - "Ruční kontroly W8 na skutečném zařízení a po nasazení: CHECK.md 13.1 až 13.5 (přihlášená aplikace na 375 px, ikona na ploše a číselná klávesnice, offline stránka, web-vitals v PostHogu se souhlasem i bez něj, čtečka obrazovky u grafů)."
 ---
 
 # W8 Frontend: vzhled, přístupnost, rychlost
@@ -72,3 +74,11 @@ Dividends/Analytics/Dashboard (combined view).
 
 `npm test`, `npm run test:cloud`, `npm run build`, `npm run build:cloud`
 (prerender), `python scripts/build_obsidian_architecture.py`.
+
+## Stav 2026-12-13
+
+Úkol 10 hotový: ověření kódu W8 na `main` (commit `e83f7c0`) proběhlo bez nálezů, nic se nemuselo
+opravovat. `npm test` (2575 testů), `npm run test:cloud` (2580), `npm run build`, `npm run build:cloud`
+a kontrola architektury prošly. Report: `docs/reports/2026-12-13-w8-verification.md` (větev
+`worktree-agent-a130fbd3ab9a0fba2`, commit `47fa663`). Plán je hotový; zbývají jen ruční kontroly
+člověka v `CHECK.md` 13.1 až 13.5 (proto `needs_user` zůstává). Úkol 9 (O nás) zůstává přeskočený.

@@ -7,22 +7,29 @@ approved: 2026-12-13
 updated: 2026-12-13
 phases:
   - name: "F0 Příprava prostředí (Docker, testovací PostgreSQL, gcloud prod konfigurace)"
-    status: in-progress
+    status: done
   - name: "F1 Úklid stavu plánů a starých worktree"
-    status: todo
+    status: done
   - name: "F2 Stripe test režim: CHECK.md oddíly 1, 2, 3, 8 (a 4.2, 4.3)"
-    status: todo
+    status: done
   - name: "F3 Produkční kontroly jen ke čtení (7.5, 12.3, příloha A, W3, hlavičky)"
-    status: todo
+    status: done
   - name: "F4 Kódové úkoly přes Sonnet agenty (W8 T10, combined view T9, právní aktualizace 2 kód)"
-    status: todo
+    status: done
   - name: "F5 Integrace, plné testy, push"
-    status: todo
+    status: in-progress
   - name: "F6 Zápis výsledků (CHECK.md, plány, paměť) a závěrečná zpráva"
-    status: todo
+    status: in-progress
 needs_user:
-  - "F5: nasazení do produkce (build a deploy bez migrace) jen pokud ho automatická kontrola příkazů nepustí; pak ho majitel spustí jedním příkazem, který Claude připraví."
-  - "F2: e-maily z testovacích plateb (potvrzení smlouvy 2.3, dunning 8.1) chodí na adresu testovacího účtu; majitel ve schránce potvrdí, že přišly a jak vypadají (Claude schránku nevidí)."
+  - "Stripe: v Dashboardu (sandbox i před spuštěním ostrý klíč) doplnit oprávnění restricted klíče: Customers W, Checkout Sessions W, Customer portal W, Subscriptions W, Subscription schedules W, Invoices R, Invoice payments R, Refunds W (CHECK.md 1.2); pak zopakovat 3.1, 3.2, 3.5 až 3.8 a 8.4, které blokuje 403 u refundů."
+  - "Cloud Monitoring: vytvořit 2 chybějící alert politiky z deploy/monitoring-policies.json (billing sync quarantined, Stripe webhook rejected), CHECK.md 7.5."
+  - "Sentry: založit projekt a nastavit SENTRY_DSN na Cloud Run (CHECK.md 6.4); v produkci teď chyby backendu nikdo nevidí."
+  - "Rozhodnutí 8.2: Stripe pozastavení plateb (pause_collection) nechává předplatné aktivní a placený tarif; buď to přijmout, nebo nechat doplnit obsluhu v billing_sync (CHECK.md 8.2)."
+  - "Rozhodnutí 12.3: 2 řádky broker_connections.last_error 'Instance %' v produkci nechat vyčistit uživatelům, nebo jednorázově vynulovat (zápis do produkce jen s tvým souhlasem, CHECK.md 12.3)."
+  - "Rozhodnout 5 rozporů mezi podmínkami a aplikací (čl. 13.2 poznámky k verzi, čl. 2.3 zdroj a datum hodnocení analytiků, čl. 6.6 nová lhůta při změně tarifu, telefon a hlasová schránka, čl. 8.6 mazání dat po 30 dnech), CHECK.md 5.6."
+  - "Stripe sandbox webhook endpoint https://app.portfyl.com/api/billing/webhook dostává 503, dokud jsou platby vypnuté, a Stripe ho časem vypne: do spuštění ho vypnout, nebo před zapnutím plateb zkontrolovat, že je Enabled (CHECK.md 6.5)."
+  - "E-maily s nastaveným Brevo: lokálně neověřené potvrzení smlouvy (2.3, 2.4), dunning a 3-D Secure (8.1), zablokování účtu (4.1) a odstoupení; ve schránce testovací adresy potvrdit, že přišly a jak vypadají."
+  - "F5: nasazení do produkce (build a deploy bez migrace) jen pokud ho automatická kontrola příkazů nepustí; pak ho majitel spustí jedním příkazem, který Claude připraví (po nasazení projít CHECK.md 6.6, 12.1 a 12.2)."
 ---
 # Portfyl: autonomní pracovní den 2026-12-13
 
@@ -123,3 +130,13 @@ nenastaven; 9 Scheduler jobů OK; sandbox webhook endpoint na app.portfyl.com do
 build/build:cloud, commit, push), zápis výsledků do CHECK.md (Stav u položek výše, opravit 8.2 a 8.4 text „minus poměrná část“),
 needs_user: oprávnění Stripe klíče, 2 alert politiky, Sentry, rozhodnutí 8.2 a 12.3, 5 rozporů z právního reportu. Úklid: worktree
 `../portfyl-stripe-test` (wip edge token, nikdy nemergovat), docker DB `portfyl_stripe_test`.
+
+## Stav k 2026-12-13 (večer, zápis do CHECK.md a plánů)
+
+Fáze F0, F1, F3 a F4 jsou hotové. F2 je hotová s tím, že část kontrol je blokovaná mimo kód: refundy
+(3.1, 3.2, 3.5 až 3.8, 8.4) chybějícím oprávněním Stripe klíče, e-maily chybějícím Brevo lokálně, 8.2
+rozhodnutím majitele. F5 (integrace, plné testy, push) a F6 (tento zápis) jsou rozpracované. Výsledky jsou
+zapsané v `CHECK.md` (řádky Stav u 1.1, 2.1 až 2.4, 2.6, 3.1 až 3.8, 4.1 až 4.3, 7.5, 8.1 až 8.7, 12.3) a nové
+položky 1.2, 4.5, 4.6, 5.6, 6.4, 6.5, 6.6 a oddíl 13. Plány uzavřené nebo upravené dnes: W8 (done), combined view
+(done), právní aktualizace 2 (in-progress, čeká na majitele a advokáta), handoff 2026-12-10 (poznámka),
+code review fixes (příloha A čistá, C1 odblokované). Odškrtnuté dnes: 2.2, 2.6, 3.4, 4.2, 4.3, 8.3, 8.6, 8.7.
