@@ -66,12 +66,14 @@ def _export_routes() -> list:
 
 
 def test_export_route_has_only_authentication_dependencies():
-    """No entitlement check, capacity check or per-workspace rate limit may be
-    put in front of the export: it must work on Free and after a plan ended."""
+    """No entitlement check or capacity check may be put in front of the export:
+    it must work on Free and after a plan ended. The one extra dependency is the
+    plan-independent abuse guard (`export_rate_limit`: 10 an hour per workspace,
+    the same on every plan, see tests/test_account_export_rate_limit.py)."""
     [route] = _export_routes()
     names = _dependency_names(route.dependant)
 
-    allowed = {"get_db", "get_request_context", "csrf_guard"}
+    allowed = {"get_db", "get_request_context", "csrf_guard", "export_rate_limit"}
     assert names <= allowed, f"unexpected dependencies on the export: {names - allowed}"
 
 

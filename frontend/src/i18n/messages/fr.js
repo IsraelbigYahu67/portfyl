@@ -1433,6 +1433,7 @@ export default {
   "Confirm your identity again and retry.": "Confirmez à nouveau votre identité et réessayez.",
   "The signed-in identity does not match this account.": "L'identité connectée ne correspond pas à ce compte.",
   "Failed to prepare the workspace export.": "Impossible de préparer l'export de l'espace de travail.",
+  "You have exported your data several times in the last hour. Please try again later.": "Vous avez exporté vos données plusieurs fois au cours de la dernière heure. Veuillez réessayer plus tard.",
   "Could not cancel workspace deletion.": "Impossible d'annuler la suppression de l'espace de travail.",
   "Data and privacy": "Données et confidentialité",
   "Export or delete data for <b>{name}</b>.": "Exportez ou supprimez les données de <b>{name}</b>.",
