@@ -59,6 +59,13 @@ performance, allocation, dividends, benchmarks, alerts, and security research.
 8. **Benchmarks:** daily history for the indices/ETFs used in portfolio
    comparisons, with the licensed display form made explicit.
 
+9. **Quote timestamps:** every latest/delayed quote must carry the market time
+   of that price and, during market hours, its delay (or a real-time flag).
+   Portfyl shows these to the user and adds its own fetch time; when the vendor
+   stops answering, Portfyl keeps showing the last received price labelled
+   with that fetch time (see "Last known price" in
+   [[architecture/hubs/Market data]]). Added 2026-12-13.
+
 ### Valuable but separately priceable
 
 - analyst estimates/consensus and rating history;
@@ -82,6 +89,7 @@ identify any exchange-specific exception.
 | Authenticated customer display | Show prices, fundamentals, dividends, calendars, and source/freshness labels in a paid or free SaaS UI. |
 | Derived analytics | Compute and display portfolio value, P/L, TWR/XIRR inputs/results, allocation, risk, valuation, dividend statistics, charts, and comparisons. |
 | Server-side caching | Cache normalized values across requests/tenants for a stated duration and retain historical observations. |
+| Last known price during an outage | When the vendor feed is unavailable, keep displaying the last received quote (up to 24 hours after it was fetched), clearly labelled as the last known price with its fetch time. |
 | Database storage | Store the fields needed for reproducible calculations, corrections, and source timestamps in EU infrastructure. |
 | Browser/API transmission | Return the minimum chart/table fields to an authenticated user's browser; Portfyl has no public raw-data API. |
 | Reports/exports | Include derived figures and limited displayed observations in future PDF/CSV reports; exclude bulk/raw vendor redistribution. |

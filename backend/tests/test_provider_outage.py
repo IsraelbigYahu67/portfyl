@@ -700,14 +700,78 @@ def test_password_changed_notice_with_brevo_down_never_raises(db_session, test_u
         assert forbidden not in caplog.text, forbidden
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Known gap (not fixed here, product decision): once a cached quote is older than 5 minutes, "
-    "a failed refresh overwrites it with {} in market_data.get_infos, so a Yahoo outage longer "
-    "than the TTL values every holding at 0 (flagged price_status=missing) instead of keeping "
-    "the last known quote. Keeping it would need price_freshness to judge staleness from the "
-    "fetch time, because a 6-hour-old quote still says marketState=REGULAR."))
-def test_a_failed_refresh_keeps_the_last_known_quote(monkeypatch):
-    market_data._cache["AAPL"] = (time.time() - 400, {"currentPrice": 190.0, "currency": "USD"})
-    _yahoo_fails_with(monkeypatch, YAHOO_FAILURES["connection_error"])
+# --- Last known price (owner decision 2026-12-13) ---------------------------------
+# A Yahoo outage longer than the 5-minute quote TTL used to overwrite the cached
+# quote with {} and value every holding at 0. Now the last known quote is kept
+# (up to 24 h from its fetch) and reported as price_status=last_known with the
+# time it was fetched.
+
+
+@pytest.mark.parametrize("failure", sorted(YAHOO_FAILURES))
+def test_a_failed_refresh_keeps_the_last_known_quote(monkeypatch, failure):
+    fetched = time.time() - 400
+    market_data._cache["AAPL"] = (fetched, {"currentPrice": 190.0, "currency": "USD"})
+    _yahoo_fails_with(monkeypatch, YAHOO_FAILURES[failure])
 
     assert market_data.get_info("AAPL").get("currentPrice") == 190.0
+    assert market_data.quote_fetched_at("AAPL") == datetime.fromtimestamp(fetched, tz=timezone.utc)
+
+
+def test_after_a_failed_refresh_yahoo_is_retried_once_a_minute_not_on_every_request(monkeypatch):
+    market_data._cache["AAPL"] = (time.time() - 400, {"currentPrice": 190.0})
+    calls = []
+
+    def boom(*args, **kwargs):
+        calls.append(args)
+        raise ConnectionError("yahoo is down")
+
+    monkeypatch.setattr(yf, "Ticker", boom)
+    for _ in range(3):
+        assert market_data.get_info("AAPL")["currentPrice"] == 190.0
+    assert len(calls) == 1
+
+    # A minute later the provider is asked again, and a fresh answer wins.
+    fetched, info, checked = market_data._cache.get("AAPL")
+    market_data._cache["AAPL"] = (fetched, info, checked - 61)
+
+    class Fresh:
+        def __init__(self, *_):
+            pass
+
+        def history(self, **_):
+            return pd.DataFrame({"Close": [1.0]})
+
+        info = {"currentPrice": 201.0}
+
+    monkeypatch.setattr(yf, "Ticker", Fresh)
+    assert market_data.get_info("AAPL")["currentPrice"] == 201.0
+    assert market_data.quote_fetched_at("AAPL") > datetime.fromtimestamp(fetched, tz=timezone.utc)
+
+
+def test_the_last_known_quote_is_dropped_a_day_after_it_was_fetched(monkeypatch):
+    market_data._cache["AAPL"] = (time.time() - 25 * 3600, {"currentPrice": 190.0})
+    _yahoo_down(monkeypatch)
+
+    assert market_data.get_info("AAPL") == {}
+    assert market_data.quote_fetched_at("AAPL") is None
+
+
+def test_summary_reports_last_known_prices_with_their_fetch_time(
+        db_session, default_portfolio, monkeypatch):
+    fetched = time.time() - 30 * 60
+    quote_time = int(fetched) - 60
+    market_data._cache["AAPL"] = (fetched, {
+        "currentPrice": 190.0, "currency": "USD", "shortName": "Apple",
+        "regularMarketTime": quote_time, "marketState": "REGULAR",
+    })
+    _yahoo_down(monkeypatch)
+    db_session.add(make_txn("AAPL", "buy", 10, 100.0, currency="USD",
+                            portfolio_id=default_portfolio.id, fx_to_czk=20.0))
+    db_session.commit()
+
+    result = get_summary(currency="USD", db=db_session, portfolio=default_portfolio)
+
+    fetched_iso = datetime.fromtimestamp(fetched, tz=timezone.utc).isoformat().replace("+00:00", "Z")
+    assert result["total_value"] > 0  # not valued at 0
+    assert result["price_issues"] == [{"ticker": "AAPL", "status": "last_known"}]
+    assert result["prices_fetched_at"] == fetched_iso

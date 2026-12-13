@@ -64,6 +64,44 @@ def test_no_quote_time_is_unknown_not_fresh():
     assert f["price_delay_minutes"] is None
 
 
+def test_a_quote_fetched_recently_keeps_its_market_status():
+    f = market_data.price_freshness(
+        _info(16), price=100.0, now=NOW, fetched_at=NOW - timedelta(minutes=10))
+    assert f["price_status"] == "delayed"
+    assert f["price_fetched_at"] == "2026-10-09T17:50:00Z"
+
+
+def test_a_quote_not_refreshed_for_15_minutes_is_the_last_known_price():
+    # The provider stopped answering: the quote still says the market is open,
+    # but Portfyl fetched it 40 minutes ago.
+    f = market_data.price_freshness(
+        _info(45), price=100.0, now=NOW, fetched_at=NOW - timedelta(minutes=40))
+    assert f["price_status"] == "last_known"
+    assert f["price_fetched_at"] == "2026-10-09T17:20:00Z"
+    assert f["price_as_of"] == "2026-10-09T17:15:00Z"
+
+
+def test_last_known_also_covers_a_quote_without_a_quote_time():
+    f = market_data.price_freshness(
+        {}, price=100.0, now=NOW, fetched_at=NOW - timedelta(hours=2))
+    assert f["price_status"] == "last_known"
+
+
+def test_stale_and_missing_win_over_last_known():
+    old = NOW - timedelta(hours=2)
+    assert market_data.price_freshness(
+        _info(60 * 24 * 6, state="CLOSED"), price=100.0, now=NOW, fetched_at=old
+    )["price_status"] == "stale"
+    assert market_data.price_freshness(
+        _info(1), price=0.0, now=NOW, fetched_at=old)["price_status"] == "missing"
+
+
+def test_the_provider_name_is_a_parameter_for_a_future_vendor():
+    f = market_data.price_freshness(_info(16), price=100.0, now=NOW, source="Example Data")
+    assert f["price_source"] == "Example Data"
+    assert f["price_fetched_at"] is None
+
+
 def test_garbage_quote_time_is_treated_as_unknown():
     f = market_data.price_freshness(
         {"regularMarketTime": "not-a-time", "marketState": "REGULAR"}, price=100.0, now=NOW)

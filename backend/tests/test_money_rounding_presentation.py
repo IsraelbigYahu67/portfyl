@@ -137,7 +137,7 @@ SUMMARY_EXPECTED = {
     "total_value": 1069.4, "total_invested": 716.29, "total_pnl": 374.12, "total_pnl_percent": 28.4,
     "day_change": None, "day_change_percent": None, "total_dividends": 1.23, "cash": 0.0,
     "accrued_interest": 0.0, "net_worth": 1069.4, "cash_as_of": None, "cash_updated_at": None,
-    "prices_as_of": None, "price_delay_minutes": None,
+    "prices_as_of": None, "price_delay_minutes": None, "prices_fetched_at": None,
 }
 DAY_CHANGE_EXPECTED = (9.59, 0.9)
 DIVIDEND_ROW_EXPECTED = {"shares": 7.12345679, "dividend_rate": 2.3457, "dividend_yield": 1.56,

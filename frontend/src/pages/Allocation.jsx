@@ -9,7 +9,7 @@ import { TickerLink, useStockDetail } from "../components/StockDetail";
 import BreakdownChart from "../components/BreakdownChart";
 import { AsyncSection } from "../components/ui";
 import AllocationTargets from "../components/AllocationTargets";
-import { hasPriceProblem, priceFreshnessTitle } from "../lib/priceFreshness";
+import { hasPriceProblem, priceFreshnessTitle, priceProblemLabel } from "../lib/priceFreshness";
 import { useIsPhone } from "../hooks/useMediaQuery";
 import { CardSortBar, HoldingCards, SoldCards, SORT_OPTIONS, SOLD_SORT_OPTIONS } from "../components/HoldingCards";
 import { msg, useT } from "../i18n/I18nProvider";
@@ -285,7 +285,7 @@ export default function Allocation() {
                               className={`financial-meta leading-tight ${h.price_status === "missing" ? "text-loss" : "text-[color:var(--chart-3)]"}`}
                               title={priceFreshnessTitle(h, { t })}
                             >
-                              {h.price_status === "missing" ? t("no price") : t("out of date")}
+                              {priceProblemLabel(h, { t })}
                             </div>
                           )}
                           {closed && h.live_price != null && (

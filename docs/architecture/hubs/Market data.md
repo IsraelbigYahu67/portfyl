@@ -22,6 +22,17 @@ The commercial market-data question (licence to show data to paying customers) i
 - **Frontend**: [[pages.Stock]] (with [[components.stock (folder)]] and [[components.StockDetail]]), [[pages.Search]], [[pages.Watchlists]] (with [[components.watchlists (folder)]]), plus [[hooks.useStockDetail]], [[hooks.useStockIntentPrefetch]] and [[hooks.useStockReportConfig]] for loading and prefetching. [[lib.priceFreshness]] shows how old a price is, and [[components.TickerLink]] links any ticker to its page.
 - **Not built yet**: a PostgreSQL market-data cache is designed and planned (docs below) but no code for it exists on this branch. Today only the in-memory caches above exist.
 
+## Last known price (rule for every price provider)
+Owner decision 2026-12-13: when the price provider stops answering, Portfyl shows the **last known price with the time it was fetched**, never 0. This applies to Yahoo today and to any paid vendor that replaces it.
+
+- **Backend**: [[market_data]] `get_infos` never replaces a cached quote with an empty answer. The old quote stays up to 24 hours from its fetch (`_STALE_FALLBACK_TTL`), and the provider is retried once a minute (`_EMPTY_TTL`), not on every request. `quote_fetched_at(ticker)` gives Portfyl's own fetch time.
+- **Status**: `price_freshness(info, price, fetched_at=..., source=...)` returns `price_status="last_known"` once a quote has not been refreshed for 15 minutes (`LAST_KNOWN_AFTER`), plus `price_fetched_at`. `missing` (no price, valued at 0) and `stale` (quote older than 5 days) take precedence.
+- **API**: each holding row has `price_status`, `price_as_of` (market time of the quote), `price_fetched_at`, `price_delay_minutes` and `price_source`. The summary has `prices_fetched_at` (the oldest fetch among last known prices) and lists them in `price_issues`.
+- **UI**: [[lib.priceFreshness]] shows the badge "last known price {time}" next to the price (visible on a phone too), a tooltip with source, fetch time and quote time, and the dashboard line "Prices from {source} are not updating · showing last known prices fetched {time}".
+- **For a new (paid) provider**: the UI and these fields are provider-neutral. The new client has to (1) return the price, currency and the market time of the quote (plus the delay or a real-time flag), (2) return an empty answer or raise on failure, never a 0 price, (3) go through the same cache (or the planned PostgreSQL cache, which must keep the same rule and also survives restarts), and (4) pass its display name as `source`. Then `last_known` works without any frontend change. The vendor contract must allow this display; see the "Last known price during an outage" row in [[research/market-data-vendor-requirements-2026-09-07]].
+- **Limit today**: the cache is in memory per Cloud Run instance, so a restart or a new instance during an outage has no last known price and falls back to `missing`. The PostgreSQL cache would remove that limit.
+- Tests: `tests/test_provider_outage.py` (section "Last known price"), `tests/test_price_freshness.py`, `src/lib/priceFreshness.test.js`.
+
 ## Key code
 - [[market_data]]: bounded, cached yfinance lookups.
 - [[cache]]: size-bounded TTL cache.

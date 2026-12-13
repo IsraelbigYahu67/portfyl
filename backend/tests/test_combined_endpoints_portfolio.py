@@ -113,7 +113,8 @@ def test_holdings_single_unchanged(db_session, request_context, two):
 
     # Captured from `main` before the scope change (prices stubbed).
     price = {"price_status": "unknown", "price_as_of": None,
-             "price_delay_minutes": None, "price_source": "Yahoo Finance"}
+             "price_delay_minutes": None, "price_source": "Yahoo Finance",
+             "price_fetched_at": None}  # added 2026-12-13 (last known price)
     expected = [
         {"ticker": "AAPL", "name": "AAPL", "shares": 10.0, "avg_cost": 100.0,
          "current_price": 150.0, "market_value": 1500.0, "cost_basis": 1000.0,
