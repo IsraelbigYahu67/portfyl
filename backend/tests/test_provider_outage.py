@@ -36,6 +36,8 @@ def _clean_state():
     market_data._inflight.clear()
     yield
     provider_health.reset()
+    market_data._cache.clear()
+    market_data._inflight.clear()
 
 
 def _status(name):

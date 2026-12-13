@@ -149,6 +149,8 @@ def test_health_route_answers_while_yahoo_and_brevo_are_really_down(db_session, 
     from database import get_db
 
     _fresh_jobs(db_session)
+    market_data._cache.clear()  # a quote another test cached would hide the failing call
+    market_data._inflight.clear()
 
     def yahoo_down(*args, **kwargs):
         raise ConnectionError("yahoo is down xkeysib-secret")
