@@ -88,6 +88,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   v 3.1 vytvoří ve Stripe refund celé částky.
 - **Stav:** 2026-12-13, Claude: NEPROŠLO, příčina potvrzená. `GET /v1/refunds` 403 `more_permissions_required`
   u sandbox klíče. Zbývá na majiteli (nastavení klíče v Dashboardu), potom opakování 3.1, 3.2, 3.5 až 3.8 a 8.4.
+  2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): Klíč `portfyl-stripe-secret-key-sandbox` už má všech 8 oprávnění: čtení ověřeno 2026-12-13 voláním GET, `POST /v1/refunds` ověřen skutečnými refundy (3.1, 3.5, 3.8: 8 refundů, všechny `succeeded`). OPRAVENO pro sandbox. ZBÝVÁ: stejná oprávnění nastavit u **ostrého** klíče (Dashboard v ostrém režimu) před zapnutím plateb a zkoušku zopakovat; proto položka zůstává neodškrtnutá.
 
 ---
 
@@ -216,6 +217,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
     (s `amount_cents` rovnou zaplacené částce a bez `retained_cents`).
   - Po odstoupení tlačítko zmizí; další pokus vrátí chybu `withdrawal_already_done`.
 - **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): BLOKOVÁNO oprávněními klíče. Klíč `portfyl-stripe-secret-key-sandbox` (je to ten, který produkční služba dnes používá jako `STRIPE_SECRET_KEY`) je restricted a nemá oprávnění Refunds: `GET /v1/refunds` vrací 403 `more_permissions_required`. Aplikace se zachovala správně: vrátila 503 `subscription_refund_failed` a nic nezměnila. Opravit klíč viz položka 1.2, potom tuto položku znovu projít. Neověřeno všechno z „Má vyjít“ (částka refundu, předplatné `canceled`, e-mail, audit `.completed`, `withdrawal_already_done`).
+  2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): OK kromě e-mailu. Uživatel `a` (Investor 5,99 EUR, zrušený ke konci období a potom okamžitě ve Stripe, ve lhůtě; předplatné `sub_1UmAl7DkvgExbOX4WEM7zoDG`). `GET /api/billing/withdrawal-preview` 200: `refund_cents` 599, `paid_cents` 599, `currency` eur. `POST /api/billing/withdraw` s tělem jako posílá frontend (`lang`, `full_name`, `contact_email` jen když je vyplněný) 200: `withdrawal.refunded` true, `amount_cents` 599, `currency` eur, plán `free`, `subscription` null, `withdrawal_window` null. Stripe: refund `re_3UmAl6DkvgExbOX41brwBFL4` 599 EUR `succeeded`, důvod `requested_by_customer`, platba `pi_3UmAl6DkvgExbOX415fQ3WEq`, poplatek `ch_3UmAl6DkvgExbOX417FcJSdG` `amount_refunded` 599. Předplatné v DB i ve Stripe `canceled`. Audit: `billing.withdrawal.requested` (`received_at` 12:24:21Z; první, selhaný pokus z dopoledne má vlastní `.requested` bez `.completed`) a `billing.withdrawal.completed` s `amount_cents` 599, `currency` eur, `refunded` true, bez `retained_cents`. Druhý pokus: 409 `withdrawal_already_done` (preview taky). Dialog v prohlížeči se neprocházel, volalo se přímo API stejným tělem. NEOVĚŘENO: e-mail `withdrawal_confirmed` (lokálně není Brevo, odpověď `confirmation_sent` false); proto zůstává neodškrtnuto.
 
 ### [ ] 3.2 Plný refund a DPH u Managed Payments
 - **Proč:** u Stripe Managed Payments je prodávajícím Link a odvádí DPH; nevíme
@@ -228,8 +230,9 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   jinak rozdělí daň, zapiš
   sem čísla a **nezapínej platby**, dokud se to nevyřeší.
 - **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): BLOKOVÁNO oprávněními klíče. Klíč `portfyl-stripe-secret-key-sandbox` (je to ten, který produkční služba dnes používá jako `STRIPE_SECRET_KEY`) je restricted a nemá oprávnění Refunds: `GET /v1/refunds` vrací 403 `more_permissions_required`. Aplikace se zachovala správně: vrátila 503 `subscription_refund_failed` a nic nezměnila. Opravit klíč viz položka 1.2, potom tuto položku znovu projít. Neověřeno: plná částka včetně DPH a doklad o vrácení u Managed Payments.
+  2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): Refund `re_3UmAl6DkvgExbOX41brwBFL4` (faktura `in_1UmAl5DkvgExbOX4wIBn0iem`, sandbox účet Link, DPH 21 % v ceně): faktura `total` 599, z toho daň 104 (`tax_behavior` inclusive, základ 495), `amount_paid` 599, měna eur. Refund 599 EUR = celé zaplacené včetně DPH, poplatek `amount_refunded` 599 `refunded` true, bez druhého refundu. Dobropis (credit note) se u refundu nevytvořil (`credit_notes` pro fakturu prázdné, `post_payment_credit_notes_amount` 0), faktura zůstala `paid` s `amount_paid` 599. NEOVĚŘENO: doklad o vrácení a e-mail od Stripe/Link zákazníkovi (sandbox je neposílá, `receipt_number` null); zkontrolovat na ostrém účtu nebo v Dashboardu, kdyby šlo o zákonný doklad.
 
-### [ ] 3.3 Tlačítko je vidět i po zrušení předplatného
+### [x] 3.3 Tlačítko je vidět i po zrušení předplatného
 - **Proč:** funkce pro odstoupení musí být dostupná po celou lhůtu (čl. 11a).
 - **Postup:**
   1. Nový testovací účet, nová objednávka.
@@ -242,6 +245,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   s plným vrácením a okamžitě zrušené předplatné se znovu neruší (jen se vrátí
   peníze).
 - **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): ČÁSTEČNĚ. Tlačítko „Zde odstoupit od smlouvy“ je vidět po zrušení ke konci období i po okamžitém zrušení ve Stripe (obojí OK). Samotné odstoupení s plným vrácením nešlo dokončit, viz blokace refundů v 3.1 a položka 1.2; po opravě klíče zopakuj krok 4.
+  2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): OK. Uživatel `a`: zrušení ke konci období a okamžité zrušení ve Stripe (stav `canceled`) už dopoledne ukázaly tlačítko; teď odstoupení po okamžitém zrušení prošlo 200 s plným refundem 599 EUR (`re_3UmAl6DkvgExbOX41brwBFL4`), a protože předplatné bylo už `canceled`, aplikace ho podruhé nerušila: `canceled_at` ve Stripe zůstalo z původního zrušení (1797160889, `cancellation_requested`, komentář z původního zrušení), nové zrušení se nezapsalo.
 
 ### [x] 3.4 Lhůta skončí po 14 dnech
 - **Proč:** po lhůtě se odstoupit nedá; konec lhůty je v kódu nastavený velkoryse.
@@ -260,7 +264,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   poslední den lhůty podle českého data.
 - **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK. Metoda: Stripe test clock nepomůže, okno měří serverový čas proti `subscriptions.created_at` v lokální DB, proto se `created_at` posouvalo zpět v DB (po zkoušce vráceno). Výsledky (konec lhůty je konec dne D+14 podle UTC-4, u víkendu až další pracovní den): beze změny okno otevřené, `withdrawal_ends_at` 2026-12-29T04:00Z, `/api/billing/withdrawal-preview` 200 s vracenými 599 centy z 599; `created_at` o 14 d 1 h zpět: stále otevřené (konec 2026-12-15T04:00Z, víkend); o 15 d zpět: otevřené; o 16 d zpět (27. 11., pátek): okno zavřené, `withdrawal_window` je null a `/api/billing/withdrawal-preview` i `/api/billing/withdraw` vrací 409 `withdrawal_window_closed`. Lhůta u objednávky z 13. 12. končí 28. 12. (27. 12. je neděle). Odstoupení při otevřeném okně se nezkoušelo (blokace refundů, 1.2).
 
-### [ ] 3.5 Verze souhlasu nemění vrácenou částku
+### [x] 3.5 Verze souhlasu nemění vrácenou částku
 - **Proč:** od 2026-12-08 se vrací všechno bez ohledu na verzi souhlasu u objednávky
   (dřívější verze `2026-11-24` a `2026-12-07` se nesmí chovat jinak než aktuální
   `2026-12-08`). Verze se jen ukládá do auditu.
@@ -270,6 +274,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Má vyjít:** při každé verzi okno ukáže vrácení celé částky a ve Stripe je refund
   **celé** částky.
 - **Stav:** 2026-12-13, Claude: NEOVĚŘENO, závisí na refundu (blokace oprávněním klíče, položka 1.2). Po opravě klíče projdi.
+  2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): OK, všechny tři varianty, nic nezbývá (nejde o e-mail). Metoda: předplatné se zakládalo přes Stripe CLI (hostovaný Checkout s Managed Payments nejde lokálně proklikat), proto jsem do `audit_logs` vložil řádek `billing.checkout.created` s požadovanou `consent_version` a odstoupil přes API. Uživatel `d` (`2026-12-07`): preview a refund 1198 EUR-centů = všechno zaplacené (dvě faktury po 599: první platba a obnova z dřívější zkoušky 8.5), refundy `re_3UmAtmDkvgExbOX441N5Fqgr` 599 a `re_3UmAulDkvgExbOX42zkiv7IB` 599, `amount_cents` 1198, předplatné `canceled`. Uživatel `g` (`2026-11-24`): preview 599/599, refund `re_3UmBqhDkvgExbOX43sLOpWjF` 599 EUR, `amount_cents` 599. Uživatel `h` (bez `consent_version` v řádku): preview 599/599, refund `re_3UmBqqDkvgExbOX43bLP8Lrt` 599 EUR, `amount_cents` 599. Verze souhlasu částku neovlivnila (kód ji při odstoupení vůbec nečte), pracovní prostory na Free.
 
 ### [ ] 3.6 Smazání pracovního prostoru ve lhůtě
 - **Proč:** smazání ve lhůtě je odstoupení; zákazník musí vidět částky a dostat
@@ -281,6 +286,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   ve Stripe je refund celé částky; e-mail o odstoupení přišel na adresu účtu, i když
   účet už neexistuje.
 - **Stav:** 2026-12-13, Claude: BLOKOVÁNO stejnou příčinou jako 3.1 (klíč bez oprávnění Refunds, položka 1.2). Po opravě klíče projdi.
+  2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): BLOKOVÁNO, nelze lokálně. `POST /api/settings/account/deletion` vyžaduje čerstvé opětovné přihlášení: `reauth_id_token` ověřuje `FirebaseIdentityVerifier.verify_id_token` (skutečný Firebase) a smazání při posledním pracovním prostoru maže i Firebase identitu (`routers/account.py`, `delete_workspace`). Lokální testovací uživatelé nemají Firebase účet. Nepředstíráno ani nepodvrženo ověřovačem. Prověřit na prostředí s Firebase (staging nebo ostrý test účet). Předplatné a refund při smazání používají stejný `billing_withdrawal.refund_all_payments` jako tlačítko, které je ověřené v 3.1.
 
 ### [ ] 3.7 Smazání ve lhůtě po zrušení v Customer Portalu vrátí celou částku, podruhé nic
 - **Proč:** zákazník, který zaplatil, zrušil předplatné v Customer Portalu a do 14 dnů
@@ -311,6 +317,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
     jen jeden refund, okno před smazáním už vrácení neslibuje (nebo smazání skončí
     hláškou, že vrácení už neplatí a nic se nesmazalo).
 - **Stav:** 2026-12-13, Claude: BLOKOVÁNO stejnou příčinou jako 3.1 (klíč bez oprávnění Refunds, položka 1.2). Po opravě klíče projdi.
+  2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): BLOKOVÁNO, stejná příčina jako 3.6 (smazání vyžaduje Firebase reauth, nejde lokálně). Co jde ověřit bez smazání a prošlo: u zrušeného předplatného a odstoupení po okamžitém zrušení (3.3) vznikl jeden refund a podruhé `withdrawal_already_done` (uživatel `a`, také `i`), takže stejný mechanismus (`find_withdrawable_order`) by smazání po odstoupení druhý refund neposlal; samotné smazání ale ne.
 
 ### [ ] 3.8 Odstoupení nebo smazání po dřívějším částečném vrácení téže platby
 - **Proč:** Link nebo podpora mohou platbu vrátit jen zčásti, ještě než zákazník
@@ -333,6 +340,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
     vráceno).
   - Měna refundu je stejná jako měna faktury (EUR).
 - **Stav:** 2026-12-13, Claude: BLOKOVÁNO stejnou příčinou jako 3.1 (klíč bez oprávnění Refunds, položka 1.2). Po opravě klíče projdi.
+  2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): OK kromě e-mailu. Uživatel `i` (Investor 599, platba `pi_3UmBqvDkvgExbOX43m5Myga4`): ručně přes CLI nejdřív částečný refund `re_3UmBqvDkvgExbOX43Y92EgLn` 200 EUR-centů (bez důvodu), potom `withdrawal-preview` 599/599 EUR (ukazuje celou zaplacenou částku) a `POST /api/billing/withdraw` 200 bez chyby: druhý refund `re_3UmBqvDkvgExbOX43WGp1DNC` přesně zbytek **399** EUR (`requested_by_customer`), celkem 599, `amount_refunded` 599, jiný refund se nevytvořil, `amount_cents` v odpovědi i v auditu `.completed` je **599**, měna refundu eur = měna faktury eur. Bonus: uživatel `e` s dřívějším částečným refundem 100 (`re_3UmAtsDkvgExbOX43aLlArYP`): odstoupení vrátilo zbytek 499 (`re_3UmAtsDkvgExbOX43lvDPXhg`), celkem 599, `amount_cents` 599. NEOVĚŘENO: částka v e-mailu (lokálně není Brevo); proto zůstává neodškrtnuto.
 
 ---
 
@@ -718,6 +726,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   `billing.withdrawal.requested` zůstane a `.completed` ne; majitel pak vrátí peníze a
   zruší předplatné ručně a zákazníkovi to potvrdí e-mailem.
 - **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): BLOKOVÁNO oprávněním klíče (Refunds, 403 `more_permissions_required`, viz 1.2). Aplikace vrátila 503 `subscription_refund_failed`, audit `.requested` bez `.completed` a nic nezměnila (to je očekávané chování při odmítnutí Stripem). Neověřeno: částka refundu proti e-mailu a opakovaný pokus (409). Po opravě klíče zopakovat a výsledek zapsat do tabulky v `deploy/cloudrun.md`.
+  2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): OK kromě e-mailu. Refund proti Stripe: celá zaplacená cena, bez druhého refundu (uživatel `a`: 599 EUR `re_3UmAl6DkvgExbOX41brwBFL4`, DPH 104 v ceně vrácena v rámci 599; viz 3.1, 3.2). Opakovaný pokus: 409 `withdrawal_already_done`. Dřívější ranní výsledek (403 `more_permissions_required` ze Stripe, aplikace 503 `subscription_refund_failed`, audit `.requested` bez `.completed`, nic se nezměnilo) potvrdil chování při odmítnutí. Do tabulky v `deploy/cloudrun.md` (řádek „Withdrawal refund (item 130)“) zapsáno. NEOVĚŘENO: porovnání s e-mailem `withdrawal_confirmed` (lokálně není Brevo); řádky 128, 133, 190 tabulky jsou jiné zkoušky a zůstaly „not run“.
 
 ### [ ] 8.5 Banner při neúspěšné platbě v aplikaci (roadmapa 191)
 - **Proč:** uživatel se musí včas dozvědět, že platba selhala, jinak přijde o plán.
