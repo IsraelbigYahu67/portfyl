@@ -181,6 +181,21 @@ describe("DataPrivacySettings", () => {
     await waitFor(() => expect(mocks.downloadWorkspaceExport).toHaveBeenCalledWith("json"));
   });
 
+  it("explains an export limit (429 on a blob request) instead of a generic failure", async () => {
+    // The export is requested as a blob, so the error body is not readable JSON:
+    // only the status tells that the hourly export limit was hit.
+    mocks.downloadWorkspaceExport.mockRejectedValue({
+      response: { status: 429, data: new Blob(['{"code":"rate_limit_exceeded"}']) },
+    });
+    mount();
+
+    fireEvent.click(await screen.findByRole("button", { name: /download json export/i }));
+
+    expect(await screen.findByText(
+      "You have exported your data several times in the last hour. Please try again later.",
+    )).toBeInTheDocument();
+  });
+
   it("the warning says what backups and service providers still hold (audit 187)", async () => {
     mount();
     const opener = await screen.findByRole("button", { name: /^delete workspace$/i });

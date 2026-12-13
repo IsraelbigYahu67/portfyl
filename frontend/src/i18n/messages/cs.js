@@ -1433,6 +1433,7 @@ export default {
   "Confirm your identity again and retry.": "Znovu potvrďte svou totožnost a zkuste to znovu.",
   "The signed-in identity does not match this account.": "Přihlášená identita neodpovídá tomuto účtu.",
   "Failed to prepare the workspace export.": "Export pracovního prostoru se nepodařilo připravit.",
+  "You have exported your data several times in the last hour. Please try again later.": "V poslední hodině jste export dat spustili několikrát. Zkuste to prosím později.",
   "Could not cancel workspace deletion.": "Smazání pracovního prostoru se nepodařilo zrušit.",
   "Data and privacy": "Data a soukromí",
   "Export or delete data for <b>{name}</b>.": "Exportujte nebo smažte data pracovního prostoru <b>{name}</b>.",

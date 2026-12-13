@@ -188,7 +188,13 @@ export default function DataPrivacySettings() {
       URL.revokeObjectURL(url);
       setError(null);
     },
-    onError: (err) => setError(errorMessage(err, t("Failed to prepare the workspace export."), t)),
+    // The request asks for a blob, so an error body arrives as a Blob and has no
+    // readable `code`: the 429 (export limit) is recognised by its status.
+    onError: (err) => setError(
+      err?.response?.status === 429
+        ? t("You have exported your data several times in the last hour. Please try again later.")
+        : errorMessage(err, t("Failed to prepare the workspace export."), t),
+    ),
   });
 
   const deleteMutation = useMutation({

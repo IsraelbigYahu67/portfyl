@@ -1433,6 +1433,7 @@ export default {
   "Confirm your identity again and retry.": "Bevestig je identiteit opnieuw en probeer het nog eens.",
   "The signed-in identity does not match this account.": "De ingelogde identiteit komt niet overeen met dit account.",
   "Failed to prepare the workspace export.": "De export van de werkruimte kon niet worden voorbereid.",
+  "You have exported your data several times in the last hour. Please try again later.": "Je hebt je gegevens het afgelopen uur meerdere keren geëxporteerd. Probeer het later opnieuw.",
   "Could not cancel workspace deletion.": "De verwijdering van de werkruimte kon niet worden geannuleerd.",
   "Data and privacy": "Gegevens en privacy",
   "Export or delete data for <b>{name}</b>.": "Exporteer of verwijder de gegevens van <b>{name}</b>.",
