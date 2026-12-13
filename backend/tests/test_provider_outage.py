@@ -696,3 +696,16 @@ def test_password_changed_notice_with_brevo_down_never_raises(db_session, test_u
     assert _status("brevo") == "degraded"
     for forbidden in ("xkeysib", test_user.email, "oobCode"):
         assert forbidden not in caplog.text, forbidden
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "Known gap (not fixed here, product decision): once a cached quote is older than 5 minutes, "
+    "a failed refresh overwrites it with {} in market_data.get_infos, so a Yahoo outage longer "
+    "than the TTL values every holding at 0 (flagged price_status=missing) instead of keeping "
+    "the last known quote. Keeping it would need price_freshness to judge staleness from the "
+    "fetch time, because a 6-hour-old quote still says marketState=REGULAR."))
+def test_a_failed_refresh_keeps_the_last_known_quote(monkeypatch):
+    market_data._cache["AAPL"] = (time.time() - 400, {"currentPrice": 190.0, "currency": "USD"})
+    _yahoo_fails_with(monkeypatch, YAHOO_FAILURES["connection_error"])
+
+    assert market_data.get_info("AAPL").get("currentPrice") == 190.0
