@@ -23,9 +23,12 @@ from account_deletion import (
 )
 from audit import record_audit_event
 from auth import clear_session_cookie
+import rate_limit
 from billing_sync import make_stripe_client
 from database import get_db, release_connection
+from edition import Edition
 from models import ErasureRecord
+from rate_limit import RateLimitRule
 from firebase_identity import FirebaseIdentityVerifier, IdentityVerificationError
 from routers.auth import get_identity_verifier
 from routers.auth_email import Mailer, get_mailer
@@ -43,6 +46,13 @@ from workspace_export_csv import build_csv_archive
 logger = logging.getLogger("portfyl.account")
 
 router = APIRouter(prefix="/account", tags=["account"])
+
+# Building the export reads the whole workspace, so a loop of requests is real
+# load. Ten an hour is far more than anyone needs to take their data and still
+# stops scripted repeats. A code default, deliberately not in rate_limit's
+# mandatory env table: the cloud image must not need a new variable for this.
+# Per workspace (not per user or IP), so members share one allowance.
+EXPORT_RATE_LIMIT = RateLimitRule(name="account_export", limit=10, window_seconds=3600)
 
 
 class DeletionRequestPayload(BaseModel):
@@ -76,7 +86,27 @@ def get_stripe_client_factory(request: Request) -> Callable[[], Any]:
     return factory
 
 
-@router.get("/export", response_class=Response)
+def export_rate_limit(
+    request: Request,
+    context: RequestContext = Depends(get_request_context),
+) -> None:
+    """At most EXPORT_RATE_LIMIT exports per workspace and window, JSON and CSV
+    sharing one budget. A dependency, so a refused call is answered (429) before
+    the payload is built and before the audit row is written. Like every limiter
+    rule it only runs in the cloud edition and uses the shared fixed-window
+    buckets (no table of its own)."""
+    if request.app.state.portfyl_edition is Edition.CLOUD:
+        rate_limit.consume_rate_limit(
+            rule=EXPORT_RATE_LIMIT,
+            identity=f"account_export:{context.workspace.public_id}",
+        )
+
+
+@router.get(
+    "/export",
+    response_class=Response,
+    dependencies=[Depends(export_rate_limit)],
+)
 def export_workspace_data(
     db: Session = Depends(get_db),
     context: RequestContext = Depends(get_request_context),
