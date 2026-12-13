@@ -142,7 +142,7 @@ Zranitelnosti v Pythonu hlídá týdenní pip-audit.
 
 **Stav W4 k 2026-12-08** (větve `feat/w4-money`, `feat/w4-checks`, `feat/w4-import`, sloučené):
 - **82** vlna 1 hotova (migrace `0035_money_numeric_shadow`, dvojí zápis, backfill a `check`:
-  `docs/operations/money-numeric-migration.md`); vlny 2 a 3 jen popsané (další migrace 0037, 0038; 0036 převzalo W10).
+  `docs/operations/money-numeric-migration.md`); vlny 2 a 3 jen popsané (další migrace 0038, 0039; 0036 převzalo W10, 0037 C1 DB CHECK na konečná čísla).
 - **83** hotovo pro `fx.py`, `cash_ledger`, `analytics._to_czk`, `routers/cash|ibkr|portfolios`,
   `allocation_targets`, `t212_sync`. Dokončeno 2026-12-09 (merge f83db87): peněžní zaokrouhlení
   v `routers/portfolio.py`, `routers/analytics.py`, `routers/market.py` a `jobs.py` jde přes
@@ -216,7 +216,7 @@ doporučený plán a limity, 190 důvod zrušení (kód v auditu, volný text je
 500 znaků), 191 banner `past_due`. Zbývá jen běh ve Stripe test režimu a ruční kontrola
 (128, 130 a ověření ostatních): CHECK.md 8.1–8.7. Plány:
 [[2026-12-10-portfyl-w6-billing-backend]], [[2026-12-10-portfyl-w6-billing-frontend]].
-Migrace žádná, `EXPECTED_ALEMBIC_HEAD` zůstává `0035_money_numeric_shadow` (další vlny W4 jsou 0037, 0038; 0036 převzalo W10).
+Migrace žádná, `EXPECTED_ALEMBIC_HEAD` zůstává `0035_money_numeric_shadow` (další vlny W4 jsou 0038, 0039; 0036 převzalo W10, 0037 C1 DB CHECK).
 
 Brána před `PORTFYL_BILLING_ENABLED=1`: W6 hotové, 122 vyřešené, 87/88
 zrevidované, 89/118 vyplněné, 92 (Brevo DPA) podepsané, W1 nasazené,
@@ -282,7 +282,7 @@ ruční ověření a rozhodnutí (CHECK.md oddíl 10). 178/179 a 181 zatím neza
   [[2026-12-10-portfyl-w10-lifecycle-emails]].
 - **Schéma:** migrace `0036_w10_notifications_feedback` (3 tabulky), [[2026-12-10-portfyl-w10-schema]].
   `EXPECTED_ALEMBIC_HEAD` je nyní 0036; vlny 2 a 3 přechodu na Numeric (W4, dosud nezačaté) se
-  přečíslují na 0037 a 0038 s `down_revision` na tuto revizi.
+  přečíslují na 0038 a 0039 (0037 vzala migrace C1 `0037_transactions_finite_numbers`) a jejich `down_revision` míří na ni.
 - Export dat (čl. 15/20) obsahuje nové tabulky, `EXPORT_SCHEMA_VERSION` = 11.
 
 ## Vlny a souběh

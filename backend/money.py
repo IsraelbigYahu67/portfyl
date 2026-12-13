@@ -137,6 +137,28 @@ def fill_missing_fx(rows: Iterable[MutableMapping[str, Any]], fx_map: FxMap) -> 
             row["fx_to_czk"] = lookup_fx(fx_map, normalize_currency(row["currency"]), row["date"])
 
 
+# The ledger columns `ck_transactions_finite_numbers` (migration 0037) keeps
+# NaN and +-Infinity out of; the application rejects them first so the CHECK is
+# only a last line of defence and never turns into an HTTP 500.
+FINITE_LEDGER_FIELDS: tuple[str, ...] = ("shares", "price", "amount", "cash_amount", "fx_to_czk")
+
+
+def require_finite_ledger_row(row: Mapping[str, Any]) -> None:
+    """Raise `ValueError` naming the first ledger number of a row dict that is
+    NaN or infinite (None is fine: those columns are nullable or defaulted).
+    Callers collect the message into the import preview's row errors."""
+    for field in FINITE_LEDGER_FIELDS:
+        value = row.get(field)
+        if value is None:
+            continue
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            raise ValueError(f"{field} must be a number, got {value!r}") from None
+        if not math.isfinite(number):
+            raise ValueError(f"{field} must be a finite number, got {value!r}")
+
+
 def settlement_cash_amount(shares: float, price: float, fx_to_czk: float | None) -> float | None:
     """CZK settlement of a manual trade: `shares x price x fx` to cents, or
     None without a rate (settlement stays unset, `signed_cash` falls back to

@@ -14,7 +14,7 @@ generated: true
 Per-transaction FX snapshots: rate from txn currency to CZK on txn date.
 
 **Hub:** [[Market data]] · [[Portfolio analytics]]
-**Source:** `backend/fx.py` (243 lines)
+**Source:** `backend/fx.py` (244 lines)
 
 ## Imports
 - [[cache]]

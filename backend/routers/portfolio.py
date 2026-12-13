@@ -118,9 +118,11 @@ def _t212_num(row, col) -> float | None:
     if v is None or pd.isna(v):
         return None
     try:
-        return float(v)
+        number = float(v)
     except (TypeError, ValueError):
         return None
+    # A cell such as "Infinity" parses as a float; it is not a usable number.
+    return number if math.isfinite(number) else None
 
 
 def _t212_str(row, col, default="") -> str:
@@ -1082,6 +1084,7 @@ def _prepare_import_transactions(
     for row in prepared_rows:
         try:
             money.fill_missing_fx([row], fx_map)
+            money.require_finite_ledger_row(row)
             prepared.append(Transaction(
                 **row,
                 workspace_id=portfolio.workspace_id,
@@ -1458,6 +1461,7 @@ def import_csv(
     for r in new_rows:
         try:
             money.fill_missing_fx([r], fx_map)
+            money.require_finite_ledger_row(r)
             r["source"] = "t212_csv" if fmt == "Trading 212" else "csv"
             prepared.append(Transaction(
                 **r, workspace_id=portfolio.workspace_id, portfolio_id=portfolio.id,
