@@ -19,6 +19,14 @@ class IdentityVerificationError(RuntimeError):
     """Raised when Firebase cannot provide a usable verified identity."""
 
 
+class IdentityNotFoundError(IdentityVerificationError):
+    """Firebase answered that the user does not exist (no tokens to revoke).
+
+    A subclass, so every caller that handles `IdentityVerificationError` keeps
+    its behaviour; only a caller that cares (the operator CLI) tells it apart.
+    """
+
+
 # Firebase `firebase.sign_in_provider` values Portfyl enables. Anything else is
 # reported as None rather than echoed, so audit metadata never carries an
 # arbitrary claim string.
@@ -173,6 +181,10 @@ class FirebaseIdentityVerifier:
     def revoke_refresh_tokens(self, uid: str) -> None:
         try:
             self._auth_client.revoke_refresh_tokens(uid, app=self._app)
+        except firebase_auth.UserNotFoundError as exc:
+            raise IdentityNotFoundError(
+                "Firebase user not found for refresh-token revocation"
+            ) from exc
         except Exception as exc:
             raise IdentityVerificationError(
                 "Firebase refresh-token revocation failed"

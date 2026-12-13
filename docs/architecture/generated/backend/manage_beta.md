@@ -14,7 +14,7 @@ generated: true
 Operator CLI for private-beta invitations.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/manage_beta.py` (324 lines)
+**Source:** `backend/manage_beta.py` (435 lines)
 
 ## Imports
 - [[audit]]
@@ -28,6 +28,7 @@ Operator CLI for private-beta invitations.
 - [[workspace_export_csv]]
 
 ## Tables used
+- [[audit_logs (table)]]
 - [[auth_sessions (table)]]
 - [[beta_invites (table)]]
 - [[memberships (table)]]
