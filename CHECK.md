@@ -94,7 +94,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 
 ## 2. Objednávka a potvrzení smlouvy
 
-### [ ] 2.1 Informace před objednávkou a souhlas s okamžitým startem
+### [x] 2.1 Informace před objednávkou a souhlas s okamžitým startem
 - **Proč:** směrnice 2011/83 čl. 8 odst. 2 a 8 – bez toho zákazník není smlouvou
   vázán a mohl by žádat všechno zpět.
 - **Postup:**
@@ -118,6 +118,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   - V dalších jazycích jsou texty přeložené; nic nezůstalo česky ani jako
     anglický klíč.
 - **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK na stránce Tarify. Políčko „Chci, aby předplatné začalo ihned po zaplacení…“ je na začátku nezaškrtnuté, tlačítko „Objednat s povinností platby“ je do zaškrtnutí neaktivní, text u políčka říká, že při odstoupení do 14 dnů se vrací celá zaplacená cena (bez poměrné části). Neověřeno v tomto průchodu: onboarding (krok 5) a další jazyky (krok 6); zkontroluj okem.
+  2026-12-13 večer, Claude (Playwright, lokální cloud edice): doplněno, zbytek OK. Onboarding (nový uživatel bez portfolia, `/onboarding` → Trading 212 → „Připojit Trading 212“, krok „Automatická synchronizace je součástí plánu Investor“): stejné políčko, stejný text o plném vrácení do 14 dnů, věta o tlačítku „Zde odstoupit od smlouvy“ pod ním, nad tlačítkem cena a podmínky, políčko na začátku nezaškrtnuté a „Objednat s povinností platby“ je neaktivní (`disabled`), po zaškrtnutí se aktivuje (neklikáno dál do Stripe). Stejně i na `/pricing` (obě karty, Investor i Pro). Jazyky cs, en a de: na obou místech vše přeloženo (en „Order with obligation to pay“, de „Zahlungspflichtig bestellen“, de text „… den vollen von mir gezahlten Betrag erstattet“), nic česky ani jako anglický klíč; políčko vždy nezaškrtnuté a tlačítko neaktivní. Snímky: `ui-checks/A-*.png` ve scratchpadu relace. Drobnost bez vlivu na tuto položku: cena v textu nad tlačítkem je ve všech jazycích ve tvaru „€5.99“ (pevně `en` v `CheckoutDisclosure.jsx` `euro()`), zatímco věta nad ní má „5,99 €“; názvy tarifů „Free/Investor/Pro“ se nepřekládají. Rodilý mluvčí pro další jazyky se hlídá v 5.5.
 
 ### [x] 2.2 Text tlačítka v checkoutu Link (snímek)
 - **Proč:** tlačítko, kterým se platí, musí jasně říkat, že objednávka zavazuje
@@ -729,7 +730,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): BLOKOVÁNO oprávněním klíče (Refunds, 403 `more_permissions_required`, viz 1.2). Aplikace vrátila 503 `subscription_refund_failed`, audit `.requested` bez `.completed` a nic nezměnila (to je očekávané chování při odmítnutí Stripem). Neověřeno: částka refundu proti e-mailu a opakovaný pokus (409). Po opravě klíče zopakovat a výsledek zapsat do tabulky v `deploy/cloudrun.md`.
   2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): OK kromě e-mailu. Refund proti Stripe: celá zaplacená cena, bez druhého refundu (uživatel `a`: 599 EUR `re_3UmAl6DkvgExbOX41brwBFL4`, DPH 104 v ceně vrácena v rámci 599; viz 3.1, 3.2). Opakovaný pokus: 409 `withdrawal_already_done`. Dřívější ranní výsledek (403 `more_permissions_required` ze Stripe, aplikace 503 `subscription_refund_failed`, audit `.requested` bez `.completed`, nic se nezměnilo) potvrdil chování při odmítnutí. Do tabulky v `deploy/cloudrun.md` (řádek „Withdrawal refund (item 130)“) zapsáno. NEOVĚŘENO: porovnání s e-mailem `withdrawal_confirmed` (lokálně není Brevo); řádky 128, 133, 190 tabulky jsou jiné zkoušky a zůstaly „not run“.
 
-### [ ] 8.5 Banner při neúspěšné platbě v aplikaci (roadmapa 191)
+### [x] 8.5 Banner při neúspěšné platbě v aplikaci (roadmapa 191)
 - **Proč:** uživatel se musí včas dozvědět, že platba selhala, jinak přijde o plán.
 - **Postup:**
   1. Ve Stripe test mode vytvoř předplatné kartou `4000 0000 0000 0341` (první platba
@@ -741,6 +742,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   otevře Stripe Customer Portal; křížek banner skryje jen do konce session; člen, který
   není vlastník, vidí text bez tlačítka; v local edici banner není.
 - **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): OK pro vlastníka. Po neúspěšné obnově (viz 8.1) je v aplikaci banner „Payment failed“ s termínem na desktopu i na šířce 375 px, křížek ho skryje jen do konce session (`sessionStorage`), „Update payment method“ otevře Stripe Customer Portal (odpověď 200). Neověřeno v tomto průchodu: pohled člena, který není vlastník (text bez tlačítka), a lokální edice bez banneru.
+  2026-12-13 večer, Claude (Playwright, lokální cloud edice): doplněno, zbytek OK. Člen, který není vlastník (role `member`, `GET /api/billing/status` má `past_due: true`, `can_manage_billing: false`): banner „Payment failed“ s textem „Your last payment failed. The workspace owner needs to update the payment method by December 27, 2026 to keep the plan.“, tlačítko „Update payment method“ chybí, zůstává jen křížek „Hide payment notice for now“; na 375 px bez horizontálního přetékání. Vlastník stejného workspace vidí text „Update your payment method by …“ a tlačítko „Update payment method“. Stav past_due byl nasimulován v DB (jednorázový uživatel `q`, řádek `subscriptions` se simulovaným `sub_SIMULATED_…`, `grace_ends_at` +14 dní, člen `r` vložen do `memberships`; po zkoušce smazáno), ne skutečným selháním ve Stripe; skutečné selhání vlastníka viz 8.1. Pozn.: aplikace nemá přepínač workspace, člen vidí jako první workspace ten, jehož členství je nejstarší (`/auth/me` řadí podle `created_at`), proto jsem členství zpětně datoval. Lokální edice bez banneru ověřena z kódu, ne během běhu: `frontend/src/editions/local.jsx` `EditionShell()` vrací `null`, banner `PastDueBanner` je jen v `CloudShell.jsx` (`editions/cloud.jsx` `EditionShell = CloudShell`). Snímky: `ui-checks/B-*.png` ve scratchpadu relace.
 
 ### [x] 8.6 Ceník: doporučený plán, limity, podmínky, tlačítko objednávky (roadmapa 112, 134)
 - **Proč:** EU „button solution“ (tlačítko musí říkat, že objednávka zavazuje k platbě) a
