@@ -136,3 +136,54 @@ def test_database_failure_response_is_unchanged_by_providers():
     assert result["status"] == "degraded"
     assert result["checks"]["database"] == {"status": "error", "error_type": "RuntimeError"}
     assert "secret" not in str(result)
+
+
+def test_health_route_answers_while_yahoo_and_brevo_are_really_down(db_session, monkeypatch):
+    """The outages come from real failing calls (not hand-written flags), and
+    /health must then answer 200, show both as degraded, keep the overall
+    status ok, and not call either provider again."""
+    import yfinance
+    from fastapi.testclient import TestClient
+
+    import market_data
+    from database import get_db
+
+    _fresh_jobs(db_session)
+
+    def yahoo_down(*args, **kwargs):
+        raise ConnectionError("yahoo is down xkeysib-secret")
+
+    monkeypatch.setattr(yfinance, "Ticker", yahoo_down)
+    monkeypatch.setattr(yfinance, "download", yahoo_down)
+    assert market_data.get_info("AAPL") == {}
+
+    transport = _brevo_transport(lambda request: httpx.Response(503, json={}))
+    monkeypatch.setattr(main.app.state, "portfyl_mailer", _Mailer(transport))
+    for _ in range(3):
+        with pytest.raises(EmailSendError):
+            transport.send(to="a@b.cz", email=_Mail, tag="t")
+    assert transport.available() is False
+
+    # From here on any provider call fails the test.
+    outbound: list[str] = []
+
+    def counted(*args, **kwargs):
+        outbound.append("call")
+        raise AssertionError("/health must not call a provider")
+
+    monkeypatch.setattr(httpx.Client, "send", counted)
+    monkeypatch.setattr(yfinance, "Ticker", counted)
+    monkeypatch.setattr(yfinance, "download", counted)
+    main.app.dependency_overrides[get_db] = lambda: db_session
+    try:
+        response = TestClient(main.app).get("/health")
+    finally:
+        main.app.dependency_overrides.pop(get_db, None)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["checks"]["providers"]["yahoo"]["status"] == "degraded"
+    assert body["checks"]["providers"]["brevo"]["status"] == "degraded"
+    assert outbound == []
+    assert "xkeysib" not in response.text and "secret" not in response.text
