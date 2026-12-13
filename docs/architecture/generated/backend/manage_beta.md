@@ -14,7 +14,7 @@ generated: true
 Operator CLI for private-beta invitations.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `backend/manage_beta.py` (374 lines)
+**Source:** `backend/manage_beta.py` (485 lines)
 
 ## Imports
 - [[audit]]
@@ -28,6 +28,7 @@ Operator CLI for private-beta invitations.
 - [[workspace_export_csv]]
 
 ## Tables used
+- [[audit_logs (table)]]
 - [[auth_sessions (table)]]
 - [[beta_invites (table)]]
 - [[memberships (table)]]
@@ -43,5 +44,6 @@ Operator CLI for private-beta invitations.
 - [[operations/private-beta-access]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
+- [[superpowers/plans/2026-12-13-portfyl-autonomni-den]]
 - [[superpowers/plans/ux-08-browser-closeout-2026-09-17]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
