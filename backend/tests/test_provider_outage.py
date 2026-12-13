@@ -20,6 +20,7 @@ from firebase_admin import exceptions as firebase_exceptions
 
 import market_data
 import provider_health
+import shibui_client
 from emails import notify
 from emails.catalog import EmailKind
 from emails.transport import COOLDOWN_SECONDS, BrevoTransport, MailerSettings
@@ -239,3 +240,459 @@ def test_firebase_success_is_recorded():
     FirebaseIdentityVerifier(auth_client=Ok(), app=object()).verify_id_token("t")
 
     assert _status("firebase") == "ok"
+
+
+# --- The HTTP routes with Yahoo down --------------------------------------------
+#
+# The tests above call helpers and router functions. These go through the real
+# routes (FastAPI, auth context, response models), because "answers 200, never
+# 500" is a statement about the HTTP answer. Yahoo is faked at the boundary
+# (yfinance's Ticker and download), never the market_data helpers, so the
+# real bounded/cached/never-raising layer is what is exercised.
+
+import socket  # noqa: E402
+import time  # noqa: E402
+from datetime import date  # noqa: E402
+
+from fastapi import FastAPI  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from database import get_db  # noqa: E402
+from edition import Edition  # noqa: E402
+from models import Transaction  # noqa: E402
+from routers import analytics as analytics_router  # noqa: E402
+from routers import benchmarks as benchmarks_router  # noqa: E402
+from routers import portfolio as portfolio_router  # noqa: E402
+from tenancy import get_request_context  # noqa: E402
+
+
+class _ReadTimeout(Exception):
+    """Stands in for the timeout classes of yfinance's HTTP stack."""
+
+
+YAHOO_FAILURES = {
+    "connection_error": ConnectionError("yahoo is down"),
+    "timeout": TimeoutError("read timed out"),
+    "http_5xx": RuntimeError("HTTP Error 503: Service Unavailable"),
+    "http_429": RuntimeError("Too Many Requests. Rate limited."),
+    "read_timeout": _ReadTimeout("curl: (28) Operation timed out"),
+}
+
+
+def _yahoo_fails_with(monkeypatch, error):
+    def boom(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(yf, "Ticker", boom)
+    monkeypatch.setattr(yf, "download", boom)
+
+
+@pytest.fixture
+def no_network(monkeypatch):
+    """Fail the test if anything tries to reach a real host (DNS or connect).
+    Loopback stays open: the test client's event loop uses it."""
+    attempts: list[str] = []
+    local = {"localhost", "127.0.0.1", "::1"}
+    real_lookup, real_connect = socket.getaddrinfo, socket.socket.connect
+
+    def lookup(host, *args, **kwargs):
+        if str(host) not in local:
+            attempts.append(f"dns:{host}")
+            raise OSError("network is blocked in this test")
+        return real_lookup(host, *args, **kwargs)
+
+    def connect(self, address, *args, **kwargs):
+        if not (isinstance(address, tuple) and str(address[0]) in local):
+            attempts.append(f"connect:{address}")
+            raise OSError("network is blocked in this test")
+        return real_connect(self, address, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    yield attempts
+    assert attempts == [], f"a test reached for the real network: {attempts}"
+
+
+@pytest.fixture
+def api(db_session, request_context, default_portfolio, monkeypatch, no_network):
+    """A mini app with the portfolio, analytics and benchmarks routers, signed
+    in as the test user (the edition is local, so every capability is on).
+    The other outside data source on these pages, Shibui (an MCP server), is
+    down as well; yfinance is broken per test by `_yahoo_fails_with`."""
+    # The last-known-good FX table is module state; one test must not feed the next.
+    monkeypatch.setattr(portfolio_router, "_LAST_GOOD_FX", {})
+
+    async def shibui_down(*args, **kwargs):
+        raise ConnectionError("shibui is down")
+
+    monkeypatch.setattr(shibui_client, "_query_async", shibui_down)
+    app = FastAPI()
+    app.state.portfyl_edition = Edition.LOCAL
+    for module in (portfolio_router, analytics_router, benchmarks_router):
+        app.include_router(module.router, prefix="/api")
+    app.dependency_overrides[get_db] = lambda: db_session
+    app.dependency_overrides[get_request_context] = lambda: request_context
+    return TestClient(app)
+
+
+@pytest.fixture
+def holdings(db_session, default_portfolio):
+    """An open AAPL position, a closed MSFT one, a dividend and a USD cash row."""
+    pid = default_portfolio.id
+    db_session.add_all([
+        make_txn("AAPL", "buy", 10, 100.0, date=date(2024, 1, 15), portfolio_id=pid, fx_to_czk=22.0),
+        make_txn("MSFT", "buy", 5, 300.0, date=date(2024, 2, 1), portfolio_id=pid, fx_to_czk=22.5),
+        make_txn("MSFT", "sell", 5, 350.0, date=date(2024, 5, 1), portfolio_id=pid, fx_to_czk=23.0),
+        make_txn("AAPL", "dividend", 10, 0.5, date=date(2024, 7, 1), portfolio_id=pid, fx_to_czk=23.0),
+        # A trade written while the rate lookup was down: no rate stored yet.
+        make_txn("NVDA", "buy", 2, 500.0, date=date(2024, 8, 1), portfolio_id=pid, fx_to_czk=None),
+    ])
+    db_session.commit()
+
+
+@pytest.mark.parametrize("failure", YAHOO_FAILURES)
+def test_summary_and_holdings_answer_200_with_prices_flagged_missing(api, holdings, monkeypatch, failure):
+    _yahoo_fails_with(monkeypatch, YAHOO_FAILURES[failure])
+
+    summary = api.get("/api/portfolio/summary?currency=USD")
+    held = api.get("/api/portfolio/holdings?currency=USD&include_closed=true")
+
+    assert summary.status_code == 200, summary.text
+    assert held.status_code == 200, held.text
+    body = summary.json()
+    assert {issue["ticker"] for issue in body["price_issues"]} == {"AAPL", "NVDA"}
+    assert all(issue["status"] == "missing" for issue in body["price_issues"])
+    assert body["prices_as_of"] is None
+    assert body["price_source"] == "Yahoo Finance"
+    assert body["day_change"] is None and body["day_change_percent"] is None
+    by_ticker = {h["ticker"]: h for h in held.json()}
+    assert by_ticker["AAPL"]["price_status"] == "missing"
+    assert by_ticker["AAPL"]["market_value"] == 0
+    assert by_ticker["MSFT"]["closed"] is True
+    assert by_ticker["MSFT"]["pnl_if_held"] is None  # no live price: not guessed
+    assert _status("yahoo") == "degraded"
+
+
+def test_a_fresh_cached_quote_is_still_served_when_yahoo_goes_down(api, holdings, monkeypatch):
+    now = datetime.now(timezone.utc)
+    quote = {"currentPrice": 190.0, "shortName": "Apple", "currency": "USD",
+             "regularMarketTime": int(now.timestamp()), "marketState": "CLOSED"}
+    for symbol in ("AAPL", "NVDA", "USDCZK=X"):
+        market_data._cache[symbol] = (time.time(), {**quote, "currentPrice": 190.0})
+    _yahoo_fails_with(monkeypatch, YAHOO_FAILURES["connection_error"])
+
+    held = api.get("/api/portfolio/holdings?currency=USD")
+
+    assert held.status_code == 200
+    aapl = next(h for h in held.json() if h["ticker"] == "AAPL")
+    assert aapl["current_price"] == 190.0
+    assert aapl["price_status"] == "closed"
+
+
+@pytest.mark.parametrize("path", [
+    "/api/portfolio/performance?period=1y&currency=USD",
+    "/api/portfolio/dividends?currency=USD",
+    "/api/portfolio/dividends/forecast?currency=USD",
+    "/api/portfolio/dividends/growth",
+    "/api/portfolio/movers",
+    "/api/portfolio/heatmap",
+    "/api/portfolio/benchmarks",
+    "/api/portfolio/earnings",
+    "/api/analytics/sector-breakdown",
+    "/api/analytics/risk-metrics",
+    "/api/analytics/correlation",
+])
+def test_dashboard_and_analytics_routes_never_500_when_yahoo_is_down(api, holdings, monkeypatch, path):
+    _yahoo_fails_with(monkeypatch, YAHOO_FAILURES["connection_error"])
+
+    response = api.get(path)
+
+    assert response.status_code < 500, f"{path}: {response.status_code} {response.text[:300]}"
+    assert response.headers["content-type"].startswith("application/json")
+
+
+@pytest.mark.parametrize("failure", ["connection_error", "http_5xx"])
+def test_transaction_lists_do_not_touch_yahoo_at_all(api, holdings, monkeypatch, failure):
+    # The ledger is the user's own data: a Yahoo outage must not even be visible.
+    def must_not_be_called(*args, **kwargs):
+        raise AssertionError("a transaction list must not call Yahoo")
+
+    monkeypatch.setattr(yf, "Ticker", must_not_be_called)
+    monkeypatch.setattr(yf, "download", must_not_be_called)
+
+    plain = api.get("/api/portfolio/transactions")
+    paged = api.get("/api/portfolio/transactions/page?limit=25")
+
+    assert plain.status_code == 200 and len(plain.json()) == 5
+    assert paged.status_code == 200 and paged.json()["total"] == 5
+    nvda = next(t for t in plain.json() if t["ticker"] == "NVDA")
+    assert nvda["fx_to_czk"] is None  # a row without a stored rate is shown as such
+
+
+# --- Adding a transaction while Yahoo (prices and FX) is down -------------------
+
+
+def _new_trade(**overrides):
+    body = {"ticker": "aapl", "type": "buy", "shares": 3, "price": 150.0,
+            "currency": "USD", "date": "2024-06-03"}
+    body.update(overrides)
+    return body
+
+
+@pytest.mark.parametrize("failure", YAHOO_FAILURES)
+def test_manual_trade_is_saved_without_a_rate_when_yahoo_is_down(api, db_session, monkeypatch, failure):
+    _yahoo_fails_with(monkeypatch, YAHOO_FAILURES[failure])
+
+    response = api.post("/api/portfolio/transactions", json=_new_trade())
+
+    assert response.status_code == 200, response.text
+    row = db_session.query(Transaction).one()
+    # Documented fallback (money.py / create_transaction): the name falls back
+    # to the typed ticker, no rate is stored and the CZK settlement is left
+    # unset, so the FX fill job and the display rate complete it later.
+    assert row.ticker == "AAPL" and row.name == "aapl"
+    assert row.fx_to_czk is None
+    assert row.cash_amount is None and row.cash_currency is None
+    assert response.json()["fx_to_czk"] is None
+
+
+def test_manual_trade_in_czk_needs_no_rate_so_an_outage_changes_nothing(api, db_session, monkeypatch):
+    _yahoo_fails_with(monkeypatch, YAHOO_FAILURES["connection_error"])
+
+    response = api.post("/api/portfolio/transactions", json=_new_trade(currency="CZK", price=100.0))
+
+    assert response.status_code == 200, response.text
+    row = db_session.query(Transaction).one()
+    assert row.fx_to_czk == 1.0
+    assert row.cash_amount == 300.0 and row.cash_currency == "CZK"
+
+
+def test_a_trade_saved_without_a_rate_is_valued_at_todays_rate_when_read(api, db_session, monkeypatch):
+    # First Yahoo is down while the trade is added...
+    _yahoo_fails_with(monkeypatch, YAHOO_FAILURES["timeout"])
+    assert api.post("/api/portfolio/transactions", json=_new_trade()).status_code == 200
+    assert db_session.query(Transaction).one().fx_to_czk is None
+
+    # ...then it recovers: the read uses the live rate (money.DisplayFx) and the
+    # stored row stays as it was (the fill job, not a read, writes rates).
+    now = datetime.now(timezone.utc)
+    info = {
+        "USDCZK=X": {"regularMarketPrice": 25.0, "currency": "CZK"},
+        "AAPL": {"currentPrice": 200.0, "shortName": "Apple", "currency": "USD",
+                 "regularMarketTime": int(now.timestamp()), "marketState": "CLOSED"},
+    }
+    monkeypatch.setattr(market_data, "get_info", lambda symbol, *a, **k: info.get(symbol, {}))
+    monkeypatch.setattr(market_data, "get_infos",
+                        lambda symbols, *a, **k: {s: info.get(s, {}) for s in symbols})
+
+    summary = api.get("/api/portfolio/summary?currency=CZK")
+
+    assert summary.status_code == 200, summary.text
+    assert summary.json()["total_invested"] == pytest.approx(3 * 150.0 * 25.0)
+    assert db_session.query(Transaction).one().fx_to_czk is None
+
+
+# --- The e-mail routes with Brevo down ------------------------------------------
+#
+# The real BrevoTransport is used, only its HTTP layer is faked (httpx's
+# MockTransport, which raises the timeouts / connection errors / 5xx a real
+# outage produces). The frontend's rule (frontend/src/auth/authEmail.js):
+# every answer except 429 means "the backend did not send", and Firebase's own
+# mail is the fallback. So a Brevo outage must come out as a clean JSON error
+# (verification) or the usual 202 (password reset), never a 500 or a 429.
+
+import logging  # noqa: E402
+
+from firebase_identity import VerifiedIdentity  # noqa: E402
+from routers import auth as auth_router  # noqa: E402
+from routers import auth_email  # noqa: E402
+
+ADDRESS = "jana@example.com"
+SECRET_TEXT = f"key=xkeysib-secret to={ADDRESS} https://app.portfyl.com/auth/action?oobCode=C"
+VERIFY_URL = "/api/auth/email/verification"
+RESET_URL = "/api/auth/email/password-reset"
+IP_HEADERS = {"CF-Connecting-IP": "203.0.113.9"}
+
+# What an outage looks like from httpx. The exception texts carry secrets on
+# purpose: the transport must not repeat them anywhere.
+BREVO_OUTAGES = {
+    "read_timeout": lambda request: (_ for _ in ()).throw(httpx.ReadTimeout(SECRET_TEXT, request=request)),
+    "connect_timeout": lambda request: (_ for _ in ()).throw(httpx.ConnectTimeout(SECRET_TEXT, request=request)),
+    "connection_error": lambda request: (_ for _ in ()).throw(httpx.ConnectError(SECRET_TEXT, request=request)),
+    "dns_failure": lambda request: (_ for _ in ()).throw(httpx.ConnectError("[Errno 11001] getaddrinfo failed")),
+    "http_500": lambda request: httpx.Response(500, text=SECRET_TEXT),
+    "http_503": lambda request: httpx.Response(503, json={"message": SECRET_TEXT}),
+    "http_429": lambda request: httpx.Response(429, json={}),
+}
+
+
+class _FakeLinks:
+    """Firebase is not part of this test: a link builder that always works."""
+
+    def verification_url(self, email, lang):
+        return f"https://app.portfyl.com/auth/action#mode=verifyEmail&oobCode=C&lang={lang}"
+
+    def password_reset_url(self, email, lang):
+        return f"https://app.portfyl.com/auth/action#mode=resetPassword&oobCode=C&lang={lang}"
+
+
+class _Verifier:
+    def verify_id_token(self, token):
+        return VerifiedIdentity(uid="uid-1", email=ADDRESS, email_verified=False, display_name=None)
+
+
+class _MailApp:
+    def __init__(self, db_session, outage, monkeypatch):
+        self.calls: list[str] = []
+        self.clock = _Clock()
+        self.outage = outage
+
+        def handler(request):
+            self.calls.append(f"{request.method} {request.url.path}")
+            return self.outage(request)
+
+        self.transport = BrevoTransport(
+            SETTINGS, client=httpx.Client(transport=httpx.MockTransport(handler)), clock=self.clock)
+        self.mailer = auth_email.Mailer(self.transport, _FakeLinks())
+        monkeypatch.setattr(auth_email, "_sleep", lambda seconds: None)  # the 1.5 s answer floor
+        app = FastAPI()
+        app.state.portfyl_edition = Edition.LOCAL
+        app.add_exception_handler(auth_router.AuthAPIError, auth_router.auth_api_error_handler)
+        app.include_router(auth_email.router, prefix="/api")
+        app.dependency_overrides[get_db] = lambda: db_session
+        app.dependency_overrides[auth_router.get_identity_verifier] = lambda: _Verifier()
+        app.dependency_overrides[auth_email.get_mailer] = lambda: self.mailer
+        self.client = TestClient(app)
+
+    def verify(self):
+        return self.client.post(VERIFY_URL, json={"id_token": "tok", "lang": "en"}, headers=IP_HEADERS)
+
+    def reset(self):
+        return self.client.post(RESET_URL, json={"email": ADDRESS, "lang": "en"}, headers=IP_HEADERS)
+
+
+@pytest.fixture
+def mail(db_session, monkeypatch, no_network):
+    def build(outage):
+        return _MailApp(db_session, outage, monkeypatch)
+
+    return build
+
+
+@pytest.mark.parametrize("outage", BREVO_OUTAGES)
+def test_verification_with_brevo_down_is_a_clean_503_the_frontend_falls_back_on(mail, outage):
+    app = mail(BREVO_OUTAGES[outage])
+
+    response = app.verify()
+
+    assert response.status_code == 503
+    assert response.json() == {"code": "email_send_failed"}
+    assert response.headers["cache-control"] == "no-store"
+    assert response.status_code != 429  # 429 is the one answer that stops the Firebase fallback
+    assert len(app.calls) == 1
+    assert _status("brevo") == "degraded"
+
+
+@pytest.mark.parametrize("outage", BREVO_OUTAGES)
+def test_password_reset_with_brevo_down_still_answers_the_usual_202(mail, outage):
+    app = mail(BREVO_OUTAGES[outage])
+
+    response = app.reset()
+
+    assert response.status_code == 202
+    assert response.json() == {"status": "accepted"}  # same body as a successful send
+    assert len(app.calls) == 1
+    assert _status("brevo") == "degraded"
+
+
+def test_the_answer_for_an_outage_is_the_same_as_for_a_working_brevo(mail):
+    working = mail(lambda request: httpx.Response(201, json={"messageId": "<m>"})).reset()
+    down = mail(BREVO_OUTAGES["http_503"]).reset()
+
+    assert (working.status_code, working.json()) == (down.status_code, down.json())
+
+
+@pytest.mark.parametrize("endpoint", ["verify", "reset"])
+def test_after_three_failures_the_routes_say_unavailable_without_calling_brevo(mail, endpoint):
+    app = mail(BREVO_OUTAGES["http_503"])
+    call = getattr(app, endpoint)
+
+    for _ in range(3):
+        call()
+    assert len(app.calls) == 3
+    after = call()
+
+    assert after.status_code == 503
+    assert after.json() == {"code": "email_unavailable"}
+    assert len(app.calls) == 3  # switched off: no outbound call
+    # Both endpoints share the one flag, so the other one is off too.
+    other = app.reset() if endpoint == "verify" else app.verify()
+    assert other.status_code == 503 and other.json() == {"code": "email_unavailable"}
+    assert len(app.calls) == 3
+
+
+def test_the_routes_work_again_after_the_cooldown_when_brevo_recovers(mail):
+    state = {"down": True}
+
+    def outage_then_ok(request):
+        if state["down"]:
+            return httpx.Response(503, json={})
+        return httpx.Response(201, json={"messageId": "<m>"})
+
+    app = mail(outage_then_ok)
+    for _ in range(3):
+        app.verify()
+    assert app.verify().json() == {"code": "email_unavailable"}
+
+    state["down"] = False
+    app.clock.t = COOLDOWN_SECONDS + 1
+    response = app.verify()
+
+    assert response.status_code == 202
+    assert response.json() == {"status": "sent"}
+    assert _status("brevo") == "ok"
+
+
+@pytest.mark.parametrize("outage", BREVO_OUTAGES)
+def test_nothing_secret_reaches_the_logs_during_a_brevo_outage(mail, caplog, outage):
+    caplog.set_level(logging.DEBUG)
+    app = mail(BREVO_OUTAGES[outage])
+
+    for _ in range(4):  # failures, then the switched-off answer
+        app.verify()
+        app.reset()
+
+    assert "auth_email" in caplog.text  # the failure was logged, so this is not vacuous
+    for forbidden in ("xkeysib", ADDRESS, "jana@", "oobCode", "auth/action"):
+        assert forbidden not in caplog.text, forbidden
+    # Apart from httpx's own request line (Brevo's public URL, no key), no URL either.
+    own_lines = "\n".join(r.getMessage() for r in caplog.records if r.name != "httpx")
+    assert "https://" not in own_lines
+    assert "brevo_" in own_lines or "Mailer switched off" in own_lines
+
+
+def test_password_changed_notice_with_brevo_down_never_raises(db_session, test_user, monkeypatch, caplog, no_network):
+    from emails import notify
+
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setenv("PORTFYL_BREVO_API_KEY", "xkeysib-secret")
+    monkeypatch.setenv("PORTFYL_EMAIL_APP_URL", "https://app.portfyl.com")
+    calls: list[str] = []
+
+    def handler(request):
+        calls.append(request.method)
+        raise httpx.ConnectError(SECRET_TEXT, request=request)
+
+    transport = BrevoTransport(
+        SETTINGS, client=httpx.Client(transport=httpx.MockTransport(handler)), clock=_Clock())
+    notify.set_default_mailer(auth_email.Mailer(transport, _FakeLinks()))
+    try:
+        # Returns normally: the sign-in that triggered the notice is not undone.
+        assert auth_router.notify_password_change(db_session, test_user, "en") is None
+    finally:
+        notify.set_default_mailer(None)
+
+    assert calls == ["POST"]
+    assert _status("brevo") == "degraded"
+    for forbidden in ("xkeysib", test_user.email, "oobCode"):
+        assert forbidden not in caplog.text, forbidden
