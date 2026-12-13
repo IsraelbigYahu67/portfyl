@@ -340,7 +340,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 
 ### [ ] 4.1 E-mail při zablokování účtu (DSA)
 - **Předpoklad:** na `main` bez opravy (commit `63ed5d7` na větvi
-  `worktree-agent-ae9d98eaf2c9af0f9`, zatím nesloučeno) `revoke` vyžaduje řádek
+  `worktree-agent-ae9d98eaf2c9af0f9`, sloučeno do `main` 2026-12-13) `revoke` vyžaduje řádek
   v `beta_invites`, i když účet už existuje; jinak skončí „no beta invitation exists“.
   Nejdřív tedy `python manage_beta.py invite <e-mail>`. Po sloučení opravy to
   potřeba není (zablokovat jde i účet bez pozvánky, `--reason` zůstává povinné).
