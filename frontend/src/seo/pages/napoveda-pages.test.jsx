@@ -9,6 +9,7 @@ import ContentPage, { formatUpdated } from "../../pages/content/ContentPage";
 import AnalyticsProvider from "../../analytics/AnalyticsProvider";
 import { createMemoryAdapter } from "../../analytics/analyticsClient";
 import { languagePathsFor, normalizeContentPages } from "../contentPages";
+import { CONTENT_PAGES } from "./index";
 
 const META = import.meta.glob("./napoveda-*.js", { eager: true, import: "default" });
 const BODIES = import.meta.glob("../../pages/content/bodies/napoveda-*.jsx", { eager: true, import: "default" });
@@ -19,9 +20,12 @@ const normalized = normalizeContentPages(pages);
 const bodyFor = (page) => BODIES[`../../pages/content/bodies/${page.body}.jsx`];
 const sourceFor = (page) => BODY_SOURCES[`../../pages/content/bodies/${page.body}.jsx`];
 
-// The only internal link that points outside the help articles: the Trading 212
-// export guide of SEO plan S8, whose final path is set in one constant of article 2.
-const S8_GUIDE_PATH = "/jak-stahnout-export-trading-212/";
+// The only internal link that may point outside the help articles: the Trading 212
+// export guide of SEO plan S8. Its path is one constant in article 2, null until that
+// page is registered (a placeholder path answered 404 in production on 2026-12-13).
+const S8_GUIDE_PATH = /const T212_EXPORT_GUIDE_PATH = (?:null|"([^"]+)");/.exec(
+  BODY_SOURCES["../../pages/content/bodies/napoveda-import-csv-nahled-a-vraceni.jsx"],
+)?.[1] ?? null;
 
 function renderPage(page) {
   const Body = bodyFor(page);
@@ -98,7 +102,7 @@ describe.each(normalized.map((page) => [page.path, page]))("%s", (_path, page) =
     const hrefs = [...renderToStaticMarkup(<Body />).matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
     for (const href of hrefs) {
       if (href.startsWith("mailto:")) expect(href).toBe("mailto:support@portfyl.com");
-      else if (href === S8_GUIDE_PATH) expect(page.path).toBe("/napoveda/import-csv-nahled-a-vraceni/");
+      else if (S8_GUIDE_PATH && href === S8_GUIDE_PATH) expect(page.path).toBe("/napoveda/import-csv-nahled-a-vraceni/");
       else expect(normalized.map((other) => other.path), `${page.path} links to ${href}`).toContain(href);
       expect(href, href).not.toBe(page.path);
     }
@@ -111,13 +115,16 @@ describe.each(normalized.map((page) => [page.path, page]))("%s", (_path, page) =
   });
 });
 
-it("article 2 names the S8 guide through one constant and mentions the TODO at the top of the file", () => {
+it("article 2 names the S8 guide through one constant, null or the path of a registered page", () => {
   const page = normalized.find((candidate) => candidate.path === "/napoveda/import-csv-nahled-a-vraceni/");
   const source = sourceFor(page);
-  expect(source).toMatch(/const T212_EXPORT_GUIDE_PATH = "\/jak-stahnout-export-trading-212\/";/);
+  expect(source).toMatch(/const T212_EXPORT_GUIDE_PATH = (null|"[^"]+");/);
   expect(source).toMatch(/TODO\(SEO plan S8\)/);
-  expect(source.match(/jak-stahnout-export-trading-212/g)).toHaveLength(1);
+  if (S8_GUIDE_PATH) {
+    expect(CONTENT_PAGES.map((other) => other.path), "S8 guide path must be a registered page").toContain(S8_GUIDE_PATH);
+  }
   expect(source.indexOf("T212_EXPORT_GUIDE_PATH")).toBeLessThan(source.indexOf("export default function Body"));
+  expect(source).not.toMatch(/jak-stahnout-export-trading-212/);
 });
 
 it("every article links to at least one sibling, so the set reads as one help centre", () => {

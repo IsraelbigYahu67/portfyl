@@ -6,10 +6,13 @@
 // pages/Import.jsx and the Czech strings in i18n/messages/cs.js. When one of those
 // changes, change this text and the lastmod in seo/pages/napoveda-import-csv-nahled-a-vraceni.js.
 
-// TODO(SEO plan S8): the guide "how to download the Trading 212 export" is being
-// written elsewhere and its final path is not known yet. Set the real path here
-// once that page is registered; this is the only place in this article that names it.
-const T212_EXPORT_GUIDE_PATH = "/jak-stahnout-export-trading-212/";
+// TODO(SEO plan S8): the guide "how to download the Trading 212 export" is not published
+// yet (draft: docs/seo/content-drafts/jak-stahnout-vypis-z-trading-212.md, planned path
+// "/jak-stahnout-vypis-z-trading-212/"). Until it is registered the path stays null and
+// the link is not rendered: a placeholder path answered 404 in production (2026-12-13).
+// Set the real path here once that page is registered; this is the only place in this
+// article that names it, and napoveda-pages.test.jsx checks it against the registered pages.
+const T212_EXPORT_GUIDE_PATH = null;
 
 export default function Body() {
   return (
@@ -22,8 +25,12 @@ export default function Body() {
       <h2>Než začnete: soubor z Trading 212</h2>
       <p>
         Nejčastější je export historie z Trading 212. V Trading 212 otevřete History a zvolte Export history. Vyberte celé
-        období a všechny typy dat, stáhněte CSV a nahrajte ho do Portfylu. Podrobný návod s obrázky je v článku{" "}
-        <a href={T212_EXPORT_GUIDE_PATH}>Jak stáhnout export z Trading 212</a>.
+        období a všechny typy dat, stáhněte CSV a nahrajte ho do Portfylu.
+        {T212_EXPORT_GUIDE_PATH ? (
+          <>
+            {" "}Podrobný návod s obrázky je v článku <a href={T212_EXPORT_GUIDE_PATH}>Jak stáhnout export z Trading 212</a>.
+          </>
+        ) : null}
       </p>
 
       <h2>Import krok za krokem</h2>

@@ -14,4 +14,4 @@ generated: true
 Help article 2 (growth plan G2): importing a CSV, the duplicate-aware preview and the 24-hour undo. Written from backend/routers/portfolio.py (import-csv/preview, commit, undo), backend/import_workflow.py (duplicates), backend/import_undo.py (the 24-hour recovery point), backend/routers/portfolio.p…
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/content/bodies/napoveda-import-csv-nahled-a-vraceni.jsx` (170 lines)
+**Source:** `frontend/src/pages/content/bodies/napoveda-import-csv-nahled-a-vraceni.jsx` (177 lines)
