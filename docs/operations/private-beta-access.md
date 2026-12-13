@@ -99,6 +99,19 @@ works through the wrapper. A failed send is printed as a warning and audited
 (`account.restriction_notice.failed`); the block stands, so send the reasons by
 hand from support@portfyl.com without delay.
 
+**Finishing a block by running the command again.** The block is committed first;
+the Firebase token revocation and the e-mail are separate best-effort steps
+that cannot stop each other. If Firebase fails (outage, missing credentials) the
+command prints a `WARNING`, still sends the statement of reasons, and **exits
+with code 1**; a Firebase user that no longer exists is only a warning ("nothing
+to revoke"). Run the same command again to retry: it keeps the original block
+time, ends any Portfyl session still open, retries Firebase, and sends the
+statement of reasons only if none was sent for that block (the stored reason and
+language are reused when `--reason` is left out; a notice already sent is never
+repeated). An account with no `beta_invites` row (purged after 90 days, or
+signed up when admission is open) is blocked the same way and still needs
+`--reason`; only an e-mail with neither an invitation nor an account is refused.
+
 ## Public bypass for e-mail action links
 
 Firebase's verify-e-mail and reset-password links must open for someone who has

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -17,8 +18,8 @@ from audit import record_audit_event
 from database import SessionLocal, set_rls_context
 from emails.catalog import EmailKind, normalize_language
 from emails.notify import send_account_notice
-from firebase_identity import FirebaseIdentityVerifier
-from models import AuthSession, BetaInvite, Membership, Subscription, User, Workspace
+from firebase_identity import FirebaseIdentityVerifier, IdentityNotFoundError
+from models import AuditLog, AuthSession, BetaInvite, Membership, Subscription, User, Workspace
 from tenancy import RequestContext
 from workspace_export import EXPORT_SCHEMA_VERSION, build_workspace_export
 from workspace_export_csv import build_csv_archive
@@ -72,13 +73,42 @@ def _scope_to_user(db, user_id) -> None:
         set_rls_context(db, user_id=user_id, workspace_id=None)
 
 
+def _latest_restriction(db, user_id):
+    """The newest `account.restricted` audit row of ``user_id`` (None if there is none)."""
+    return db.scalar(
+        select(AuditLog)
+        .where(AuditLog.actor_user_id == user_id, AuditLog.action == "account.restricted")
+        .order_by(AuditLog.created_at.desc())
+        .limit(1)
+    )
+
+
+def _notice_sent_for(db, user_id, restriction_id) -> bool:
+    """Whether a statement of reasons was sent for that block.
+
+    The `sent` audit row names the block it belongs to (`restriction`), so a
+    later block of the same account (after a re-invite) is owed its own notice.
+    A `sent` row from before that field existed counts for any block.
+    """
+    rows = db.scalars(
+        select(AuditLog).where(
+            AuditLog.actor_user_id == user_id,
+            AuditLog.action == "account.restriction_notice.sent",
+        )
+    ).all()
+    return any(
+        (row.event_metadata or {}).get("restriction") in (None, str(restriction_id))
+        for row in rows
+    )
+
+
 def revoke(
     email: str,
     *,
     reason: str | None = None,
     lang: str = "en",
     notify: bool = True,
-) -> None:
+) -> bool:
     """Block ``email``: invitation revoked, account disabled, sessions ended.
 
     An account that is blocked or restricted is owed a statement of reasons by
@@ -90,58 +120,131 @@ def revoke(
     anything without it; ``notify=False`` (CLI ``--no-notice``) is for the cases
     where no notice is owed. The e-mail goes out after the block is committed,
     best effort: the block stands if it cannot be sent, and the command says so.
+
+    The block does not need an invitation row: an account without one (the
+    invitation was purged after its retention, or public sign-up is open) is
+    blocked all the same. Only an e-mail with neither invitation nor account is
+    refused.
+
+    Running it again on an account this command already blocked is the way to
+    finish the job: it keeps the original block time, ends any Portfyl session
+    still open, retries the Firebase token revocation, and sends the statement
+    of reasons if none was sent since the block (the stored reason and language
+    are reused when ``reason`` is not given). A notice that was already sent is
+    never sent twice.
+
+    Returns False when the Firebase refresh tokens could not be revoked (the
+    block and the notice still happened; run the command again to retry), True
+    otherwise. A Firebase user that no longer exists counts as nothing to revoke.
     """
     now = _utcnow()
     firebase_uid: str | None = None
     user_id = None
     user_email: str | None = None
+    send_notice = False
+    notice_reason: str | None = None
+    notice_lang = lang
+    blocked_at = now
+    restriction_id = None
+    notice_already_sent = False
     reason = (reason or "").strip()[:MAX_REASON_LENGTH] or None
     with SessionLocal() as db:
         row = db.scalar(select(BetaInvite).where(BetaInvite.email == email))
-        if row is None:
-            raise SystemExit(f"no beta invitation exists for {email}")
         user = db.scalar(select(User).where(User.email == email))
-        if user is not None and notify and reason is None:
-            raise SystemExit(
-                f"{email} has an account, which is owed a statement of reasons "
-                "(DSA art. 17): pass --reason \"<facts and grounds>\" (and --lang), "
-                "or --no-notice if no notice is owed. Nothing was changed."
-            )
-        row.status = "revoked"
-        row.revoked_at = now
+        if row is None and user is None:
+            raise SystemExit(f"no beta invitation or account exists for {email}")
+
+        prior = None
+        if user is not None and user.disabled_at is not None:
+            _scope_to_user(db, user.id)  # personal audit rows: visible to their actor only
+            prior = _latest_restriction(db, user.id)
+        already_blocked = prior is not None
+        if already_blocked:
+            restriction_id = prior.id
+        if user is not None and notify:
+            if already_blocked:
+                notice_already_sent = _notice_sent_for(db, user.id, prior.id)
+                send_notice = not notice_already_sent
+                if reason is None:
+                    stored = prior.event_metadata or {}
+                    reason = stored.get("reason") or None
+                    notice_lang = stored.get("lang") or lang
+            else:
+                send_notice = True
+            if send_notice and reason is None:
+                raise SystemExit(
+                    f"{email} has an account, which is owed a statement of reasons "
+                    "(DSA art. 17): pass --reason \"<facts and grounds>\" (and --lang), "
+                    "or --no-notice if no notice is owed. Nothing was changed."
+                )
+            notice_reason = reason
+
+        if row is not None:
+            row.status = "revoked"
+            if row.revoked_at is None:
+                row.revoked_at = now
         if user is not None:
-            user.disabled_at = now
             firebase_uid = user.firebase_uid
             user_id = user.id
             user_email = user.email
+            if already_blocked:
+                blocked_at = user.disabled_at or now
+            else:
+                user.disabled_at = now
             db.execute(
                 update(AuthSession)
                 .where(AuthSession.user_id == user.id, AuthSession.revoked_at.is_(None))
                 .values(revoked_at=now)
             )
-            _scope_to_user(db, user.id)
-            record_audit_event(
-                db,
-                actor_user_id=user.id,
-                action="account.restricted",
-                target_type="user",
-                target_id=str(user.id),
-                metadata={
-                    "via": "operator",
-                    "restriction": "account_blocked",
-                    "reason": reason,
-                    "lang": normalize_language(lang),
-                    "notice_owed": bool(notify),
-                },
-            )
+            if not already_blocked:
+                _scope_to_user(db, user.id)
+                restricted = record_audit_event(
+                    db,
+                    actor_user_id=user.id,
+                    action="account.restricted",
+                    target_type="user",
+                    target_id=str(user.id),
+                    metadata={
+                        "via": "operator",
+                        "restriction": "account_blocked",
+                        "reason": reason,
+                        "lang": normalize_language(lang),
+                        "notice_owed": bool(notify),
+                    },
+                )
+                restriction_id = restricted.id
         db.commit()
+
+    # The block is committed. Neither step below may stop the other: a Firebase
+    # outage must not keep the statement of reasons from going out.
+    firebase_ok = True
     if firebase_uid:
-        FirebaseIdentityVerifier().revoke_refresh_tokens(firebase_uid)
+        try:
+            FirebaseIdentityVerifier().revoke_refresh_tokens(firebase_uid)
+        except IdentityNotFoundError:
+            print(
+                f"WARNING: Firebase has no user for {email} (uid {firebase_uid}); "
+                "nothing to revoke there."
+            )
+        except Exception as exc:  # noqa: BLE001 - outage, missing credentials, ...
+            firebase_ok = False
+            print(
+                f"WARNING: the Firebase refresh tokens of {email} were NOT revoked "
+                f"({type(exc).__name__}: {exc}). The account is blocked and its Portfyl "
+                "sessions are ended; run the same command again to retry the Firebase "
+                "revocation."
+            )
     print(f"revoked {email}")
     if user_id is not None:
         _warn_about_paid_workspaces(user_id, email)
-    if user_id is not None and notify and reason is not None:
-        _send_restriction_notice(user_id, user_email or email, reason, lang, now)
+    if send_notice and user_id is not None and notice_reason is not None:
+        _send_restriction_notice(
+            user_id, user_email or email, notice_reason, notice_lang, blocked_at,
+            restriction_id=restriction_id,
+        )
+    elif notice_already_sent:
+        print(f"the statement of reasons to {email} was already sent; not sending it again")
+    return firebase_ok
 
 
 def _warn_about_paid_workspaces(user_id, email: str) -> list[str]:
@@ -192,7 +295,9 @@ def _warn_about_paid_workspaces(user_id, email: str) -> list[str]:
     return found
 
 
-def _send_restriction_notice(user_id, email: str, reason: str, lang: str, when: datetime) -> bool:
+def _send_restriction_notice(
+    user_id, email: str, reason: str, lang: str, when: datetime, *, restriction_id=None
+) -> bool:
     """The DSA art. 17 statement of reasons. Best effort: never raises; the
     outcome is audited and printed (the operator must act on a failure)."""
     sent = send_account_notice(
@@ -210,7 +315,10 @@ def _send_restriction_notice(user_id, email: str, reason: str, lang: str, when: 
                 action="account.restriction_notice.sent" if sent else "account.restriction_notice.failed",
                 target_type="user",
                 target_id=str(user_id),
-                metadata={"lang": normalize_language(lang)},
+                metadata={
+                    "lang": normalize_language(lang),
+                    "restriction": str(restriction_id) if restriction_id else None,
+                },
             )
             db.commit()
     except Exception as exc:  # noqa: BLE001 - the block itself is already committed
@@ -327,7 +435,8 @@ def main() -> None:
 
     revoke_parser = commands.add_parser(
         "revoke",
-        help="block the account, revoke Portfyl sessions and e-mail the statement of reasons",
+        help="block the account, revoke Portfyl sessions and e-mail the statement of reasons "
+        "(run again to retry a failed Firebase revocation or a notice that was not sent)",
     )
     revoke_parser.add_argument("email", type=_email)
     revoke_parser.add_argument(
@@ -362,7 +471,9 @@ def main() -> None:
                 parser.error("--expires-days must be at least 1")
             invite(args.email, args.expires_days)
     elif args.command == "revoke":
-        revoke(args.email, reason=args.reason, lang=args.lang, notify=not args.no_notice)
+        done = revoke(args.email, reason=args.reason, lang=args.lang, notify=not args.no_notice)
+        if done is False:  # Firebase tokens not revoked: tell the job runner to look
+            sys.exit(1)
     elif args.command == "export":
         export_account(args.email, args.output_dir)
     else:

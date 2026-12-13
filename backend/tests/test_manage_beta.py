@@ -278,6 +278,210 @@ def test_cli_passes_reason_lang_and_no_notice(monkeypatch):
     ]
 
 
+# --- a Firebase failure must not swallow the notice; re-running finishes it -----
+
+
+class _FirebaseStub:
+    """Stands in for FirebaseIdentityVerifier: raises ``outcome`` when set."""
+
+    def __init__(self, outcome=None):
+        self.outcome, self.calls = outcome, []
+
+    def __call__(self):
+        return self
+
+    def revoke_refresh_tokens(self, uid):
+        self.calls.append(uid)
+        if self.outcome is not None:
+            raise self.outcome
+
+
+@pytest.fixture
+def firebase(monkeypatch):
+    stub = _FirebaseStub()
+    monkeypatch.setattr(manage_beta, "FirebaseIdentityVerifier", stub)
+    return stub
+
+
+def _live_session(db_session, user):
+    from models import AuthSession
+
+    row = AuthSession(
+        user_id=user.id,
+        token_digest="h" * 64,
+        csrf_digest="c" * 64,
+        expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+    )
+    db_session.add(row)
+    db_session.commit()
+    return row
+
+
+def test_a_firebase_outage_does_not_stop_the_notice_and_is_reported(
+    cli, db_session, blockable, mailer, firebase, capsys
+):
+    from firebase_identity import IdentityVerificationError
+
+    firebase.outcome = IdentityVerificationError("Firebase refresh-token revocation failed")
+    session_row = _live_session(db_session, blockable)
+
+    ok = cli.revoke(blockable.email, reason="Account sharing between persons.", lang="en")
+
+    assert ok is False
+    assert blockable.disabled_at is not None and session_row.revoked_at is not None
+    assert len(mailer.sent) == 1
+    assert _audit_actions(db_session) == ["account.restricted", "account.restriction_notice.sent"]
+    out = capsys.readouterr().out
+    assert "WARNING" in out and "Firebase" in out and "run the same command again" in out
+
+
+def test_a_user_missing_in_firebase_is_nothing_to_revoke_not_a_failure(
+    cli, db_session, blockable, mailer, firebase, capsys
+):
+    from firebase_identity import IdentityNotFoundError
+
+    firebase.outcome = IdentityNotFoundError("gone")
+
+    ok = cli.revoke(blockable.email, reason="Account sharing between persons.")
+
+    assert ok is True
+    assert len(mailer.sent) == 1
+    assert _audit_actions(db_session) == ["account.restricted", "account.restriction_notice.sent"]
+    assert "nothing to revoke" in capsys.readouterr().out
+
+
+def test_rerun_retries_firebase_without_repeating_a_sent_notice(
+    cli, db_session, blockable, mailer, firebase
+):
+    from firebase_identity import IdentityVerificationError
+
+    firebase.outcome = IdentityVerificationError("outage")
+    assert cli.revoke(blockable.email, reason="Scraping of market data.") is False
+    disabled_at = blockable.disabled_at
+
+    firebase.outcome = None
+    assert cli.revoke(blockable.email, reason="Scraping of market data.") is True
+
+    assert len(firebase.calls) == 2
+    assert len(mailer.sent) == 1  # not duplicated
+    assert blockable.disabled_at == disabled_at  # block time not moved
+    assert _audit_actions(db_session) == ["account.restricted", "account.restriction_notice.sent"]
+
+
+def test_rerun_resends_a_notice_that_failed_using_the_stored_reason(
+    cli, db_session, blockable, mailer, firebase
+):
+    mailer.ok = False
+    cli.revoke(blockable.email, reason="Account sharing between persons.", lang="cs")
+    assert mailer.sent == []
+
+    mailer.ok = True
+    ok = cli.revoke(blockable.email)  # no --reason: the stored one is used
+
+    assert ok is True
+    (to, email, tag), = mailer.sent
+    assert to == blockable.email and "Account sharing between persons." in email.text
+    assert "omezen" in email.subject  # the stored language, Czech
+    assert _audit_actions(db_session) == [
+        "account.restricted",
+        "account.restriction_notice.failed",
+        "account.restriction_notice.sent",
+    ]
+
+
+def test_rerun_after_no_notice_sends_one_when_a_reason_is_given(
+    cli, db_session, blockable, mailer, firebase
+):
+    cli.revoke(blockable.email, notify=False)
+    assert mailer.sent == []
+
+    cli.revoke(blockable.email, reason="Terms 10.3 breach, see the ticket.")
+
+    assert len(mailer.sent) == 1
+    assert _audit_actions(db_session) == ["account.restricted", "account.restriction_notice.sent"]
+
+
+def test_rerun_after_no_notice_without_a_reason_refuses(cli, db_session, blockable, mailer, firebase):
+    cli.revoke(blockable.email, notify=False)
+
+    with pytest.raises(SystemExit, match="statement of reasons"):
+        cli.revoke(blockable.email)
+
+    assert mailer.sent == []
+
+
+def test_rerun_with_no_notice_only_retries_firebase(cli, db_session, blockable, mailer, firebase):
+    mailer.ok = False
+    cli.revoke(blockable.email, reason="Account sharing between persons.")
+
+    cli.revoke(blockable.email, notify=False)
+
+    assert mailer.sent == []
+    assert len(firebase.calls) == 2
+    assert _audit_actions(db_session) == ["account.restricted", "account.restriction_notice.failed"]
+
+
+def test_an_account_without_an_invite_row_can_be_blocked_with_a_reason(
+    cli, db_session, test_user, mailer, firebase
+):
+    assert _row(db_session, test_user.email) is None
+
+    with pytest.raises(SystemExit, match="statement of reasons"):
+        cli.revoke(test_user.email)
+    assert test_user.disabled_at is None
+
+    cli.revoke(test_user.email, reason="Automated scraping of market data.")
+
+    assert test_user.disabled_at is not None
+    assert _row(db_session, test_user.email) is None  # no invite row is invented
+    assert len(mailer.sent) == 1
+    assert _audit_actions(db_session) == ["account.restricted", "account.restriction_notice.sent"]
+
+
+def test_revoke_of_an_unknown_e_mail_still_refuses(cli, db_session, mailer, firebase):
+    with pytest.raises(SystemExit, match="no beta invitation or account"):
+        cli.revoke("nobody@example.com", reason="x")
+
+
+def test_cli_exits_non_zero_when_the_firebase_revocation_failed(monkeypatch):
+    monkeypatch.setattr(manage_beta, "revoke", lambda email, **kwargs: False)
+    monkeypatch.setattr("sys.argv", ["manage_beta.py", "revoke", "a@example.com", "--no-notice"])
+    with pytest.raises(SystemExit) as exc:
+        manage_beta.main()
+    assert exc.value.code == 1
+
+    monkeypatch.setattr(manage_beta, "revoke", lambda email, **kwargs: True)
+    manage_beta.main()  # exits normally
+
+
+def test_verifier_reports_a_missing_firebase_user_as_not_found():
+    from firebase_admin import auth as firebase_auth
+
+    from firebase_identity import (
+        FirebaseIdentityVerifier,
+        IdentityNotFoundError,
+        IdentityVerificationError,
+    )
+
+    class _Auth:
+        def __init__(self, outcome):
+            self.outcome = outcome
+
+        def revoke_refresh_tokens(self, uid, *, app):
+            raise self.outcome
+
+    gone = FirebaseIdentityVerifier(
+        auth_client=_Auth(firebase_auth.UserNotFoundError("gone")), app=object()
+    )
+    with pytest.raises(IdentityNotFoundError):
+        gone.revoke_refresh_tokens("uid")
+
+    outage = FirebaseIdentityVerifier(auth_client=_Auth(RuntimeError("outage")), app=object())
+    with pytest.raises(IdentityVerificationError) as exc:
+        outage.revoke_refresh_tokens("uid")
+    assert not isinstance(exc.value, IdentityNotFoundError)
+
+
 @pytest.mark.parametrize("lang", ["cs", "en", "de", "fr", "es", "it", "pt", "pl", "nl"])
 def test_the_statement_of_reasons_carries_the_reason_in_every_language(lang):
     from emails.catalog import EmailKind
