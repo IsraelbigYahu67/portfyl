@@ -16,3 +16,6 @@ Registers public/sw.js, the worker that shows /offline.html when a page cannot b
 **Hub:** [[Frontend structure]]
 **Source:** `frontend/src/lib/offlineFallback.js` (17 lines)
 **Exports:** `registerOfflineFallback`
+
+## Mentioned in docs
+- [[reports/2026-12-13-w8-verification]]

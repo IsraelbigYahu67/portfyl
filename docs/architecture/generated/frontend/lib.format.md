@@ -16,6 +16,7 @@ generated: true
 **Exports:** `LOCALE_BY_LANGUAGE`, `setFormatLanguage`, `languageLocale`, `dateLocale`, `currencyParts`, `formatMoney`, `displayLocale`, `formatQuantity`, `formatPercent`, `formatCompact`, `formatNumber`, `formatShortDate` …
 
 ## Mentioned in docs
+- [[reports/2026-12-13-w8-verification]]
 - [[superpowers/plans/2026-09-13-portfyl-ux-overhaul-roadmap]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]

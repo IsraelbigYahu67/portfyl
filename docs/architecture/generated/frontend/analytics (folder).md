@@ -42,6 +42,7 @@ generated: true
 - [[operations/free-tier-limits]]
 - [[operations/onboarding-funnel]]
 - [[operations/posthog-activation-analytics]]
+- [[reports/2026-12-13-w8-verification]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]

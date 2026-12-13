@@ -60,6 +60,7 @@ generated: true
 
 ## Mentioned in docs
 - [[operations/press-fact-sheet]]
+- [[reports/2026-12-13-w8-verification]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-dividend]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

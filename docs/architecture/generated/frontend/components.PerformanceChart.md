@@ -21,3 +21,6 @@ generated: true
 - [[lib.chartTheme]]
 - [[lib.format]]
 - [[lib.growthLineSegments]]
+
+## Mentioned in docs
+- [[reports/2026-12-13-w8-verification]]

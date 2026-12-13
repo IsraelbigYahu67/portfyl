@@ -27,6 +27,7 @@ generated: true
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[ideas]]
+- [[reports/2026-12-13-w8-verification]]
 - [[superpowers/plans/2026-09-19-portfyl-activation-analytics]]
 - [[superpowers/plans/2026-11-09-portfyl-seo]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
