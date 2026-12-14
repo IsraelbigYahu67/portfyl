@@ -903,7 +903,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Proč:** stránka je zaregistrovaná v `main`, ale tvrdí věci o logování, zálohách a právních textech, které Claude nemůže ověřit v konzolách.
 - **Postup:** 1) Google Cloud, Logging, bucket `_Default`: retence 30 dní. 2) Neon, PITR: retence nejvýše 7 dní (stránka říká „zálohy nejpozději do 7 dní“). 3) Ověř, že `/privacy`, `/terms`, `/security` jsou veřejné a nemají hlavičku „NÁVRH – NEZVEŘEJŇOVAT“ (stránka na ně odkazuje jako na závazné znění). 4) Přečti českou (`/zdroje-dat-a-soukromi/`) i anglickou (`/en/data-sources-and-privacy/`) verzi. 5) Po nasazení je projdi v prohlížeči (tabulky, odkaz v patičce) a zkontroluj, že výpadek zdroje dat ukáže poslední cenu, ne nulu.
 - **Má vyjít:** všechna čísla na stránce odpovídají skutečnosti; jinak stránku oprav nebo ji nenasazuj.
-- **Stav:**
+- **Stav:** 2026-12-14, Claude: nasazeno jako revize portfyl-00046-2xw (main cf2f501), obě stránky vrací 200 a jsou v sitemap (40 adres). Ověřeno: retence bucketu `_Default` je 30 dní (gcloud). ZBÝVÁ: Neon PITR ≤ 7 dní, `/privacy` `/terms` `/security` bez označení návrhu, přečtení obou verzí, kontrola vzhledu v prohlížeči a chování při výpadku dat.
 
 ### [ ] 9.13 SEO: návod na export z Trading 212 s reálným souborem (S8)
 - **Proč:** kroky v draftu `docs/seo/content-drafts/jak-stahnout-vypis-z-trading-212.md` jsou z oficiální nápovědy, ne z účtu; 13 tvrzení kód potvrdit nemůže. Draft proto není zaregistrovaný.
