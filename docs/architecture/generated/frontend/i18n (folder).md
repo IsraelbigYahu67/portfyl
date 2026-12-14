@@ -35,6 +35,7 @@ generated: true
 - [[reports/2026-12-13-w8-verification]]
 - [[seo/content-drafts/comparison-notes]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212-overeni]]
 - [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/rozlozeni-portfolia]]

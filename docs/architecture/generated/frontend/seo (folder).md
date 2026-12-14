@@ -61,8 +61,11 @@ generated: true
 - [[pages.welcomeCopy]]
 
 ## Mentioned in docs
+- [[operations/2026-12-14-seo-performance]]
+- [[operations/2026-12-14-seo-registrace-vyhledavacu]]
 - [[operations/press-fact-sheet]]
 - [[reports/2026-12-13-w8-verification]]
+- [[seo/2026-12-14-earned-links-plan]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-dividend]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

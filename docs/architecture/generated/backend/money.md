@@ -18,3 +18,6 @@ Money, rounding and FX rules: the one place that states them.
 
 ## Imports
 - [[currency_codes]]
+
+## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212-overeni]]

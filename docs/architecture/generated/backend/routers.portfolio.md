@@ -83,6 +83,7 @@ generated: true
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[research/t212-corporate-action-encoding]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212-overeni]]
 - [[seo/content-drafts/metodika-vypoctu]]
 - [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/porovnani-portfolia-s-indexem]]

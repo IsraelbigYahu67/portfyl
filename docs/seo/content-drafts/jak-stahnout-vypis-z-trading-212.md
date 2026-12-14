@@ -30,11 +30,12 @@ verified_against:
   - frontend/src/pages/Settings.jsx (T212ApiGuide v sekci Připojení)
   - frontend/src/components/layout/navigation.js (položka menu Import)
   - frontend/src/i18n/messages/cs.js (české popisky importu)
+verification_report: docs/seo/content-drafts/jak-stahnout-vypis-z-trading-212-overeni.md  # kontrola 2026-12-14: kód + oficiální nápověda Trading 212 (bez skutečného exportu)
 needs_real_export_verification:
-  - "T1: Export se v Trading 212 spouští v sekci History volbou Export history; zda to platí na webu i v mobilní aplikaci a jak se položky jmenují v české verzi rozhraní."
-  - "T2: Jaké typy dat jde v dialogu exportu zaškrtnout a jak se přesně jmenují (obchody, dividendy, vklady a výběry, úroky, převody měn, karetní platby)."
-  - "T3: Zda má jeden export omezenou délku období a jakou (veřejné zdroje uvádějí až 12 měsíců, neověřeno)."
-  - "T4: Jak se hotový export doručí (přímé stažení, seznam posledních exportů, e-mail) a jak dlouho příprava trvá."
+  - "T1: Export se v Trading 212 spouští v sekci History tlačítkem exportu (oficiální nápověda: menu, History, tlačítko exportu; komunitní příspěvek: Export history vpravo nahoře); zda to platí na webu i v mobilní aplikaci a jak se položky jmenují v české verzi rozhraní."
+  - "T2: Oficiální nápověda jmenuje typy orders, transactions, dividends; komunitní příspěvek říká, že jde vypnout Transactions (vklady, výběry, převody). Zda existuje zvláštní volba pro úroky a převody měn a jak se jmenují v české verzi, neověřeno."
+  - "T3: Limit jednoho exportu: komunitní oznámení Trading 212 uvádí nejvýš 1 kalendářní rok, oficiální nápověda k účtu CFD uvádí 12 měsíců, oficiální nápověda k Invest/ISA limit neuvádí. Platnost pro dnešní export neověřena."
+  - "T4: Oficiální nápověda: soubor se stáhne do zařízení; komunitní příspěvek: žádost se zpracuje a přijde oznámení, že je soubor ke stažení. Zda existuje seznam Recent exports u účtu Invest a jak dlouho příprava trvá, neověřeno."
   - "T5: Že stažený soubor je CSV oddělené čárkami v UTF-8 s hlavičkou Action, Time (nebo Time (UTC)), ISIN, Ticker, Name, Notes, ID, No. of shares, Price / share, Currency (Price / share), Exchange rate, Result, Total, Currency (Total), Withholding tax a sloupci pro převody měn."
   - "T6: Že sloupec Total je v měně účtu a u nákupu obsahuje i poplatek za převod měny, u prodeje je po jeho odečtení (takto s ním počítá kód Portfylu)."
   - "T7: Že částka dividendy ve sloupci Total je částka připsaná po srážkové dani (napovídá tomu jeden řádek v testovacích datech, obecně neověřeno)."
@@ -62,21 +63,21 @@ Portfyl nepřipravuje daňové přiznání ani podklady pro něj; tento návod s
 
 ## Krok 1: Najděte export historie
 
-V Trading 212 otevřete **History** a zvolte **Export history**. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T1 – umístění tlačítka, web i mobilní aplikace, názvy v české verzi]
+V Trading 212 otevřete menu (☰), pak **History** a klepněte na tlačítko exportu (v angličtině **Export history**, vpravo nahoře). *(Z oficiální nápovědy, neověřeno na účtu: [Can I export the trading data from my account?](https://helpcentre.trading212.com/hc/en-us/articles/360016898917-Can-I-export-the-trading-data-from-my-account), staženo 2026-12-14; název „Export history“ a umístění vpravo nahoře je z [oznámení v komunitě Trading 212](https://community.trading212.com/t/new-feature-export-your-investing-history/35612), není to oficiální nápověda.)* [OVĚŘIT NA SKUTEČNÉM EXPORTU: T1 – web i mobilní aplikace, názvy v české verzi]
 
-Pokud máte u Trading 212 víc účtů, export se týká vždy jednoho z nich. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T12 – export po účtech, obsah exportu z účtu CFD] Tento návod počítá s investičním účtem s akciemi a ETF.
+Pokud máte u Trading 212 víc účtů, export se týká vždy jednoho z nich. Tento návod počítá s účtem Invest nebo ISA s akciemi a ETF. Účet CFD má podle oficiální nápovědy vlastní export s jiným členěním (jeden soubor, ve kterém řádek označuje sloupec RecordType); takový soubor Portfyl nepozná, protože v něm podle popisu nejsou sloupce Action, Ticker, No. of shares a Price / share. *(Z oficiální nápovědy, neověřeno na účtu: [How to export the trading data from my CFD account](https://helpcentre.trading212.com/hc/en-us/articles/36243765206301-How-to-export-the-trading-data-from-my-CFD-account), staženo 2026-12-14; závěr o nerozpoznání je odvozený z kódu, ne vyzkoušený.)* [OVĚŘIT NA SKUTEČNÉM EXPORTU: T12 – export po účtech, ISA, CFD]
 
 ## Krok 2: Zaškrtněte všechny typy dat
 
-V dialogu exportu zaškrtněte všechny typy dat, které Trading 212 nabízí. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T2 – přesné názvy a počet zaškrtávacích políček] Portfyl z nich potřebuje tohle:
+V dialogu exportu nechte zapnuté všechny typy dat, které Trading 212 nabízí. Oficiální nápověda jmenuje **orders** (obchody), **transactions** (vklady, výběry a další pohyby peněz) a **dividends** (dividendy); komunitní oznámení dodává, že **Transactions** jde vypnout, a to vypnout nesmíte. *(Z oficiální nápovědy a komunitního oznámení, neověřeno na účtu; odkazy a datum viz kroky výše a Ověření tvrzení, staženo 2026-12-14.)* Zda je v dialogu zvláštní volba pro úroky a převody měn, zdroje neříkají. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T2 – přesné názvy a počet zaškrtávacích políček v české verzi] Portfyl z exportu potřebuje tohle (jak se řádky jmenují ve sloupci Action, viz níže):
 
 | Data | Proč je Portfyl potřebuje |
 |---|---|
 | Obchody (nákupy a prodeje) | Z nich vznikají pozice: počet kusů, nákupní cena a realizovaný zisk nebo ztráta. |
 | Dividendy | Příjem z dividend po měsících a po titulech. |
 | Vklady a výběry | Podle nich Portfyl pozná, co jste na účet vložili a co vybrali. Když ve výpisu jsou, počítá výkonnost celého účtu včetně hotovosti a vklady a výběry bere jako peníze zvenku. Když chybí, počítá jen s drženými pozicemi a hotovost nevidí. |
-| Úroky z hotovosti | Zvyšují hotovost a tím i hodnotu účtu. Portfyl rozpozná úroky z hotovosti i úroky z půjčování akcií. |
-| Převody měn | Bez nich by neseděla hotovost v jednotlivých měnách. |
+| Úroky z hotovosti | Zvyšují hotovost a tím i hodnotu účtu. Portfyl rozpozná řádky Interest on cash i Lending interest (úroky z půjčování akcií). Ve které volbě exportu tyto řádky jsou, neověřeno. |
+| Převody měn | Bez nich by neseděla hotovost v jednotlivých měnách. Ve které volbě exportu tyto řádky jsou, neověřeno. |
 
 Pokud ve výpisu máte i platby kartou a cashback, Portfyl je také načte a započítá do hotovosti.
 
@@ -84,13 +85,13 @@ Jak se z těchto řádků počítá výnos, popisuje [metodika výpočtu](/metod
 
 ## Krok 3: Zvolte celé období
 
-Jako začátek zvolte den, kdy jste účet otevřeli, a jako konec dnešek. Trading 212 může délku jednoho exportu omezit. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T3 – zda limit existuje a jak je dlouhý] Pokud vám celé období najednou nepovolí, budete potřebovat několik exportů spojených do jednoho souboru; postup je níže v části o spojení více exportů.
+Jako začátek zvolte den, kdy jste účet otevřeli, a jako konec dnešek. Trading 212 ale délku jednoho exportu pravděpodobně omezuje: komunitní oznámení Trading 212 uvádí nejvýš jeden kalendářní rok a oficiální nápověda k účtu CFD uvádí 12 měsíců na jeden export; oficiální nápověda k účtům Invest a ISA limit neuvádí. *(Neověřeno na účtu, staženo 2026-12-14: [oznámení v komunitě](https://community.trading212.com/t/new-feature-export-your-investing-history/35612), [nápověda k CFD](https://helpcentre.trading212.com/hc/en-us/articles/36243765206301-How-to-export-the-trading-data-from-my-CFD-account).)* [OVĚŘIT NA SKUTEČNÉM EXPORTU: T3 – zda a jak dlouhý limit platí dnes u účtu Invest/ISA] Pokud vám celé období najednou nepovolí, budete potřebovat několik exportů spojených do jednoho souboru; postup je níže v části o spojení více exportů.
 
 Nenahrávejte do Portfylu jednotlivé roky postupně. Každý soubor z Trading 212 portfolio nahradí, takže by zůstal jen ten poslední.
 
 ## Krok 4: Stáhněte soubor
 
-Po potvrzení Trading 212 připraví soubor CSV ke stažení. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T4 – jak se export doručí a jak dlouho to trvá]
+Po potvrzení Trading 212 žádost zpracuje a soubor CSV se stáhne do zařízení. Zpracování může chvíli trvat; podle komunitního oznámení přijde oznámení, že je soubor ke stažení. *(Z oficiální nápovědy a komunitního oznámení, neověřeno na účtu, staženo 2026-12-14; odkazy viz krok 1.)* [OVĚŘIT NA SKUTEČNÉM EXPORTU: T4 – jak se export doručí a jak dlouho to trvá]
 
 Stažený soubor do Portfylu nahrajte tak, jak je. Pokud si ho chcete prohlédnout v Excelu, otevřete si kopii a původní soubor znovu neukládejte. Excel s českým nastavením často ukládá CSV se středníky místo čárek a s desetinnými čárkami, a takový soubor Portfyl jako export z Trading 212 nepozná. Portfyl očekává soubor oddělený čárkami a uložený v kódování UTF-8. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T5 – oddělovač, kódování a hlavička originálního souboru]
 
@@ -105,7 +106,7 @@ Import má čtyři kroky: **Výběr zdroje**, **Náhled změn**, **Potvrzení im
 
 1. **Vyberte soubor.** Přetáhněte ho do vyznačeného pole, nebo na pole klikněte a soubor vyberte. Portfyl formát rozpozná sám podle názvů sloupců. Dokud změny nepotvrdíte, nic se neuloží.
 2. **Zobrazte náhled.** Po kliknutí na **Náhled importu** uvidíte čtyři čísla: **Aktuálně** (kolik transakcí v portfoliu je teď), **Přidáno**, **Odstraněno** a **Po importu**. Pod nimi je prvních 20 řádků, které se uloží, a počet přesných duplikátů, které se přeskočí. U exportu z Trading 212 je navíc červené upozornění, že se nahradí celé portfolio a kolik stávajících transakcí se odstraní. Pokud jste si k obchodům psali poznámky, náhled ukáže i to, kolik poznámek se s nimi odstraní.
-3. **Potvrďte.** Tlačítkem **Pokračovat k potvrzení** se dostanete ke shrnutí a import potvrdíte tlačítkem **Nahradit portfolio**.
+3. **Potvrďte.** Tlačítkem **Pokračovat k potvrzení** se dostanete ke shrnutí a import potvrdíte tlačítkem **Nahradit portfolio (transakcí: …)**, kde je za dvojtečkou počet transakcí v souboru.
 4. **Zkontrolujte výsledek.** Portfyl ukáže, kolik transakcí naimportoval a kolik předchozích odstranil, a do kdy jde import vrátit. Tlačítkem **Zobrazit portfolio** přejdete na přehled.
 
 **Každý broker ve vlastním portfoliu.** Pokud vybrané portfolio už obsahuje data z jiného brokera nebo vaše vlastní transakce, Portfyl je nepřepíše. Pro Trading 212 založí nové portfolio s názvem „Trading 212“ a import pošle tam. V náhledu to uvidíte a můžete zvolit **Raději importovat do „…“**, pokud chcete data opravdu do původního portfolia. Pokud váš typ účtu další portfolio nedovolí, náhled vás upozorní, že import půjde do stávajícího portfolia, a v takovém případě ho nahradí.
@@ -126,7 +127,7 @@ Portfyl pozná export z Trading 212 podle sloupců **Action**, **Time** (nebo **
 
 | Sloupec | K čemu ho Portfyl používá |
 |---|---|
-| Action | Druh řádku. Market buy, Limit buy, Stop buy a Buy jsou nákupy, obdobné „sell“ jsou prodeje, vše se slovem „Dividend“ je dividenda. Dále Portfyl zná Deposit, Withdrawal, Interest on cash, Lending interest, Card debit, Spending cashback, Currency conversion, ADR Fee a Stock split open / close. |
+| Action | Druh řádku. Market buy, Limit buy, Stop buy a Buy jsou nákupy, Market sell, Limit sell, Stop sell a Sell jsou prodeje, vše se slovem „Dividend“ je dividenda. Dále Portfyl zná Deposit, Withdrawal, Interest on cash, Lending interest, Card debit, Spending cashback, Currency conversion, ADR Fee a Stock split open / close. Jiná hodnota (například „Stop limit buy“, pokud ji Trading 212 používá) vyvolá chybu „unsupported Trading 212 action“, viz níže. |
 | Time / Time (UTC) | Datum a čas pohybu. Portfyl čas čte jako UTC. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T10 – časové pásmo sloupce Time] |
 | Ticker, Name, ISIN | Titul. Podle tickeru Portfyl dohledává ceny, ISIN si ukládá jako identifikátor nástroje. |
 | No. of shares, Price / share, Currency (Price / share) | Počet kusů, cena za kus a měna titulu. |
@@ -134,13 +135,13 @@ Portfyl pozná export z Trading 212 podle sloupců **Action**, **Time** (nebo **
 | Exchange rate | Kurz pro přepočet do korun, pokud máte účet v korunách. |
 | ID | Jednoznačné označení řádku. Podle něj Portfyl pozná duplikáty. |
 | Currency conversion from / to amount a jejich měny | Obě strany převodu měny. |
-| Notes, Merchant name, Merchant category | Poznámka u transakce. |
+| Notes, Merchant name, Merchant category | Poznámka u pohybů hotovosti a převodů měn (Notes) a u plateb kartou (Merchant name a category). U nákupů, prodejů a dividend sloupec Notes Portfyl nečte. |
 
 Tři sloupce Portfyl záměrně nečte:
 
 - **Result.** Zisk a ztrátu si Portfyl počítá sám z nákupů a prodejů, aby čísla odpovídala jeho [metodice](/metodika-vypoctu/).
 - **Withholding tax.** Dividendu Portfyl ukládá jako částku, která vám byla připsána (sloupec Total). Jak s dividendami pracuje dál, popisuje stránka [Sledování dividend](/sledovani-dividend/).
-- **Currency conversion fee.** Poplatek už je obsažený ve sloupci Total.
+- **Currency conversion fee.** U nákupů a prodejů je poplatek už obsažený ve sloupci Total. U řádku „Currency conversion“ Portfyl poplatek bere ze sloupce Total (ten je u převodu poplatek) a oba směry převodu ze sloupců „Currency conversion from / to amount“.
 
 ## Účet ve více měnách
 
@@ -154,7 +155,7 @@ Měnu, ve které chcete hodnoty vidět, si v Portfylu zvolíte sami. Jak přepo�
 ## Pies a zlomkové akcie
 
 - **Zlomkové akcie:** počet kusů s desetinami Portfyl přijme tak, jak je ve výpisu, například 0,67 kusu. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T9 – zápis zlomkových kusů v exportu]
-- **Pies:** Portfyl Pies jako samostatné skupiny nezná. Každý obchod bere podle tickeru, takže akcie koupené přes Pie a stejné akcie koupené mimo Pie se sečtou do jedné pozice. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T8 – jak se obchody z Pies v exportu zapisují]
+- **Pies:** Portfyl Pies jako samostatné skupiny nezná. Každý obchod bere podle tickeru, takže akcie koupené přes Pie a stejné akcie koupené mimo Pie se sečtou do jedné pozice. Oficiální nápověda Trading 212 popisuje u Pies jiný export (informace o Pie se exportují dlouhým stisknutím grafu Pie v Holdings), než je export historie; ten Portfyl nečte a nahrávat ho nemáte. *(Z oficiální nápovědy, neověřeno na účtu, staženo 2026-12-14: [Can I export the trading data from my account?](https://helpcentre.trading212.com/hc/en-us/articles/360016898917-Can-I-export-the-trading-data-from-my-account).)* [OVĚŘIT NA SKUTEČNÉM EXPORTU: T8 – zda a jak se obchody a dividendy z Pies objeví v exportu historie]
 
 ## Když Trading 212 nepovolí celé období najednou: spojení více exportů
 
@@ -176,7 +177,7 @@ Pokud import neprojde, Portfyl ukáže **Import se neprovedl** a pod tím zpráv
 | Zpráva | Co znamená | Co s tím |
 |---|---|---|
 | `Upload exceeds the 5 MiB limit` | Soubor je větší než 5 MiB. | Rozdělit ho nejde, protože každý export portfolio nahradí. Můžete ze souboru odstranit sloupce, které Portfyl nečte (Result, Currency (Result), Withholding tax, Currency (Withholding tax)), nebo použít napojení přes API. |
-| `Unrecognised CSV format. Missing columns: …` | Portfyl v souboru nenašel sloupce, podle kterých pozná export z Trading 212 (Action, Time, Ticker, No. of shares, Price / share). | Nejčastěji jde o soubor znovu uložený v Excelu se středníky, nebo o jiný soubor než export historie. Stáhněte export znovu a nahrajte ho neupravený. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T11 – zda export bez obchodů tyto sloupce obsahuje] |
+| `Unrecognised CSV format. Missing columns: …` | Soubor nevypadá jako export z Trading 212 (chybí Action, Time, Ticker, No. of shares nebo Price / share) a zároveň není ve vlastním formátu Portfylu. Zpráva proto vypisuje sloupce vlastního formátu (date, shares, type …) a končí větou „Expected either the native format (date, ticker, type, shares, price) or a Trading 212 export.“ Seznam sloupců ve zprávě tedy není seznam sloupců Trading 212. | Nejčastěji jde o soubor znovu uložený v Excelu se středníky, nebo o jiný soubor než export historie (například export z účtu CFD). Stáhněte export znovu a nahrajte ho neupravený. [OVĚŘIT NA SKUTEČNÉM EXPORTU: T11 – zda export bez obchodů tyto sloupce obsahuje] |
 | `Could not parse CSV: …` | Soubor nejde přečíst jako text v UTF-8. | Stáhněte export znovu a neukládejte ho přes jiný program. |
 | `Trading 212 import is not lossless; existing data was preserved: Row …` | Některý řádek nejde převést bez ztráty informací. Portfyl proto neuloží nic a stávající data nechá, jak jsou. Za dvojtečkou je číslo řádku v souboru a důvod. | Podle důvodu v tabulce níže. Vypíše se nejvýš 100 problémů. |
 | `CSV validation failed: CSV contains no importable rows` | V souboru není žádný řádek, který by šel uložit. | Zkontrolujte, že jste vybrali celé období a všechny typy dat. |
@@ -223,7 +224,7 @@ Portfyl zobrazuje vaše vlastní data. Není to investiční poradenství a rozh
 
 ## Ověření tvrzení
 
-Čísla řádků platí k commitu a21149d.
+Čísla řádků platí k commitu a21149d a v `backend/routers/portfolio.py` už se posunula (kontrola 2026-12-14: např. `MAX_IMPORT_BYTES` je na ř. 72, `_T212_CASH_ACTIONS` na ř. 88, `_normalize_t212_detailed` na ř. 145, `_parse_import_content` na ř. 474). Aktuální čísla řádků u tvrzení o CSV jsou v souboru `jak-stahnout-vypis-z-trading-212-overeni.md`.
 
 | # | Tvrzení v textu | Důkaz v repu |
 |---|---|---|
@@ -273,7 +274,7 @@ Portfyl zobrazuje vaše vlastní data. Není to investiční poradenství a rozh
 
 Všechno, co se týká rozhraní a obsahu exportu Trading 212, je v textu označené značkou `[OVĚŘIT NA SKUTEČNÉM EXPORTU: T…]` a vyjmenované v hlavičce (`needs_real_export_verification`). Navíc:
 
-- **Komunitní tvrzení, která v textu jako fakt nejsou:** limit 12 měsíců na jeden export, seznam „Recent exports“, omezení API na jeden požadavek za minutu (z `keyword-research-cs.md`). Text jen říká, že limit může existovat.
+- **Limit jednoho exportu:** text ho nyní uvádí jako pravděpodobný (komunitní oznámení Trading 212: 1 kalendářní rok; oficiální nápověda k CFD: 12 měsíců; oficiální nápověda k Invest/ISA: neuvádí). Seznam „Recent exports“ je jen v nápovědě k CFD, v textu není. Omezení API na jeden požadavek za minutu (z `keyword-research-cs.md`) se zdrojem nepotvrdilo a v textu není. Všechno z webu je podle stavu 2026-12-14 a neověřeno na účtu.
 - **Hlavička a řádky exportu** v `backend/tests/test_t212_import.py` jsou podle docstringu „verbatim lines from a real Trading 212 export“ jednoho korunového účtu. Je to nejlepší důkaz v repu, ale nejde o ověření aktuální podoby exportu ani účtů v jiné měně.
 - **Dividenda po srážce:** testovací řádek SPGI (0,35 ks × 0,8245 USD × 20,9675 = 6,05 CZK, Withholding tax 0,05 USD) naznačuje, že Price / share i Total jsou u dividendy už po srážce. Jeden řádek nestačí, proto značka T7.
 - **Excel a středníky:** že Excel s českým nastavením ukládá CSV se středníky, je obecná zkušenost, ne ověření v tomto repu. Text proto říká „často“. Že soubor se středníky Portfyl nepozná, plyne z kódu (`pd.read_csv` s výchozí čárkou).
