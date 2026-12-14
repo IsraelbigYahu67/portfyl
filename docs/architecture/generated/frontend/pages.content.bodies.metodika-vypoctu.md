@@ -17,4 +17,5 @@ Body of /metodika-vypoctu/ (see seo/pages/metodika-vypoctu.js). Every product cl
 **Source:** `frontend/src/pages/content/bodies/metodika-vypoctu.jsx` (405 lines)
 
 ## Mentioned in docs
+- [[seo/content-drafts/comparison-review-checklist]]
 - [[seo/content-drafts/metodika-vypoctu]]

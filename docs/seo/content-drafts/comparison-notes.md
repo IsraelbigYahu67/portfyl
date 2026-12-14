@@ -1,5 +1,12 @@
 # Comparison pages (SEO plan S12): evidence and decisions
 
+## Refresh 2026-12-14 (technical build of S12)
+
+All four pages are built as registered content pages (`frontend/src/pages/content/bodies/<name>.jsx`, `frontend/src/seo/pages/<name>.js`, `lastmod` 2026-12-14) on a worktree branch that waits for the owner review. The competitor facts were re-read on official pages on 2026-12-14 (one pass per competitor, WebFetch summaries). The per-claim table for the owner is `comparison-review-checklist.md`; the sections below that date from 2026-11-30 and are kept as history.
+
+What changed since 2026-11-30: Snowball dropped the Black Friday banner (annual prices 79.99 / 149.99 / 249.99 USD; monthly prices are unreadable on the pricing page), changed the Free benchmark wording to index funds only, shows CSV export on all plans, and published no new changelog entry; Sharesight is unchanged (its "over 200 brokers" claim comes from a July 2023 post, the home page now says "hundreds of brokers and apps"); Parqet prices are unchanged, the IBKR Autosync and DEGIRO conflicts between pages persist, and the "default return metric" claim was dropped because no page states a default; getquin's help center now confirms Trading 212, Interactive Brokers and DEGIRO (not XTB, not eToro). Wording decisions: "hodí se spíš, pokud" instead of "lepší", price variant B (billing off, planned prices non-binding), no Tax Report or Screener mentions, internal links only to registered pages.
+
+
 Date read: 2026-11-30. Scope: drafts `porovnani-portfyl-vs-snowball-analytics`, `porovnani-portfyl-vs-sharesight`, `porovnani-portfyl-vs-parqet`, `alternativy-ke-snowball-analytics`. A getquin comparison page was not drafted: official pages did not confirm support for Trading 212, IBKR, XTB or DEGIRO, so getquin appears only inside the alternatives page.
 
 ## How the competitor facts were collected

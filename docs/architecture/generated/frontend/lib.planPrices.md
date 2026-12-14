@@ -19,4 +19,5 @@ Monthly plan prices in euro cents, VAT included. One source for the pricing page
 
 ## Mentioned in docs
 - [[operations/press-fact-sheet]]
+- [[seo/content-drafts/comparison-review-checklist]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]

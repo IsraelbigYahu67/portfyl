@@ -84,6 +84,10 @@ import calculatorXirr from "./calculator-xirr";
 import calculators from "./calculators";
 import zdrojeDatASoukromi from "./zdroje-dat-a-soukromi";
 import enDataSourcesAndPrivacy from "./en-data-sources-and-privacy";
+import porovnaniPortfylVsSnowballAnalytics from "./porovnani-portfyl-vs-snowball-analytics";
+import porovnaniPortfylVsSharesight from "./porovnani-portfyl-vs-sharesight";
+import porovnaniPortfylVsParqet from "./porovnani-portfyl-vs-parqet";
+import alternativyKeSnowballAnalytics from "./alternativy-ke-snowball-analytics";
 
 export const CONTENT_PAGES = [
   sledovaniPortfoliaTrading212,
@@ -123,4 +127,8 @@ export const CONTENT_PAGES = [
   calculators,
   zdrojeDatASoukromi,
   enDataSourcesAndPrivacy,
+  porovnaniPortfylVsSnowballAnalytics,
+  porovnaniPortfylVsSharesight,
+  porovnaniPortfylVsParqet,
+  alternativyKeSnowballAnalytics,
 ];

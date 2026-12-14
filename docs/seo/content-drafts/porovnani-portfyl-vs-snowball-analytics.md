@@ -5,7 +5,8 @@ title: "Portfyl vs Snowball Analytics: srovnání pro investory z Trading 212 a 
 meta_description: "Věcné srovnání Portfyl a Snowball Analytics k 30. 11. 2026: podporovaní brokeři, bezplatný plán, benchmark, TWR a XIRR, měny, jazyk a cena. Včetně toho, v čem je lepší Snowball."
 h1: "Portfyl vs Snowball Analytics"
 language: cs
-status: draft-needs-owner-review
+status: built-2026-12-14-needs-owner-review
+superseded_by: frontend/src/pages/content/bodies/porovnani-portfyl-vs-snowball-analytics.jsx (facts re-read 2026-12-14; this draft keeps the 2026-11-30 text for history; claim review in comparison-review-checklist.md)
 ---
 
 # Portfyl vs Snowball Analytics

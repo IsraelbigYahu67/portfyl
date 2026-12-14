@@ -5,7 +5,8 @@ title: "Portfyl vs Parqet: srovnání sledovačů portfolia"
 meta_description: "Věcné srovnání Portfyl a Parqet k 30. 11. 2026: napojení brokerů, bezplatný plán, ceny, srovnání s benchmarkem, TTWROR a jazyk. Včetně toho, v čem je lepší Parqet."
 h1: "Portfyl vs Parqet"
 language: cs
-status: draft-needs-owner-review
+status: built-2026-12-14-needs-owner-review
+superseded_by: frontend/src/pages/content/bodies/porovnani-portfyl-vs-parqet.jsx (facts re-read 2026-12-14; this draft keeps the 2026-11-30 text for history; claim review in comparison-review-checklist.md)
 ---
 
 # Portfyl vs Parqet

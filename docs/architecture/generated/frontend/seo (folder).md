@@ -12,10 +12,11 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/seo/` (1067 lines)
+**Source:** `frontend/src/seo/` (1139 lines)
 
 ## Files
 - `frontend/src/seo/contentPages.js`: Validation and defaults for the content-page registry (src/seo/pages/index.js). Pure data in, pure data out: publicPages.js merges the result into PUBLIC_PAGES, and pages/content/ContentRoute.jsx reads it to render. A bad entry throws here, so the prerender (and with it `npm run build:cloud`) fails…
+- `frontend/src/seo/pages/alternativy-ke-snowball-analytics.js`: Metadata of /alternativy-ke-snowball-analytics/ (contract: seo/pages/index.js). Comparison page, plan S12. Competitor facts were re-read on official pages on 2026-12-14; `lastmod` moves only after a full re-read (quarterly, and whenever a competitor changes prices or plans). Claim review: docs/seo/…
 - `frontend/src/seo/pages/calculator-compound-interest.js`: English version of the compound interest calculator (growth plan G1, W2-c2). Shares the hreflang group with the Czech page. Amounts stay in CZK. targetQuery still needs the keyword check (Search Console, autocomplete) before it is final.
 - `frontend/src/seo/pages/calculator-fee-impact.js`: English version of the fee impact calculator (growth plan G1, W2-c2). Shares the hreflang group with the Czech page. No broker fee table: the visitor types their own fees. Amounts stay in CZK. targetQuery still needs the keyword check (Search Console, autocomplete) before it is final.
 - `frontend/src/seo/pages/calculator-xirr.js`: English version of the XIRR calculator (growth plan G1, W2-c2). Shares the hreflang group with the Czech page. Amounts stay in CZK. targetQuery still needs the keyword check (Search Console, autocomplete) before it is final.
@@ -47,6 +48,9 @@ generated: true
 - `frontend/src/seo/pages/napoveda-vice-portfolii.js`: Metadata of the help article "vice-portfolii" (growth plan G2, owner decision D5). The text is in src/pages/content/bodies/napoveda-vice-portfolii.jsx. Registered in CONTENT_PAGES (index.js). Pure how-to, so no "not investment advice" note. Update `lastmod` whenever the flow the article describes c…
 - `frontend/src/seo/pages/napoveda.js`: Index of the Czech help centre (growth plan G2). Its body lists the help articles from the registry by path prefix (/napoveda/), so nothing here names them. A plain list that does not touch a decision, so no "not investment advice" note.
 - `frontend/src/seo/pages/porovnani-portfolia-s-indexem.js`: Metadata of /porovnani-portfolia-s-indexem/ (contract: seo/pages/index.js). Target query from docs/seo/keyword-research-cs.md, section S10c (how-to phrasing, weak top results). This is the EXPLAINER: how to compare fairly, with worked examples; the product is only a pointer. The product page /vykon…
+- `frontend/src/seo/pages/porovnani-portfyl-vs-parqet.js`: Metadata of /porovnani-portfyl-vs-parqet/ (contract: seo/pages/index.js). Comparison page, plan S12. Competitor facts were re-read on official pages on 2026-12-14; `lastmod` moves only after a full re-read (quarterly, and whenever a competitor changes prices or plans). Claim review: docs/seo/conten…
+- `frontend/src/seo/pages/porovnani-portfyl-vs-sharesight.js`: Metadata of /porovnani-portfyl-vs-sharesight/ (contract: seo/pages/index.js). Comparison page, plan S12. Competitor facts were re-read on official pages on 2026-12-14; `lastmod` moves only after a full re-read (quarterly, and whenever a competitor changes prices or plans). Claim review: docs/seo/co…
+- `frontend/src/seo/pages/porovnani-portfyl-vs-snowball-analytics.js`: Metadata of /porovnani-portfyl-vs-snowball-analytics/ (contract: seo/pages/index.js). Comparison page, plan S12. Competitor facts were re-read on official pages on 2026-12-14; `lastmod` moves only after a full re-read (quarterly, and whenever a competitor changes prices or plans). Claim review: doc…
 - `frontend/src/seo/pages/rozlozeni-portfolia.js`: Metadata of /rozlozeni-portfolia/ (contract: seo/pages/index.js). Target query from docs/seo/keyword-research-cs.md, section S9c. The angle is the split by sector, country and currency for an investor who thinks in CZK (currency exposure), with the plan boundary and the ETF limit stated plainly. Re…
 - `frontend/src/seo/pages/sledovani-dividend.js`: Metadata of /sledovani-dividend/ (contract: seo/pages/index.js). Target query from docs/seo/keyword-research-cs.md, section S9a. The angle is received and expected dividends by month and company, with the paid-plan boundary stated plainly and no tax claims. Registered in index.js by the lead, not h…
 - `frontend/src/seo/pages/sledovani-portfolia-trading-212.js`: Metadata of /sledovani-portfolia-trading-212/ (contract: seo/pages/index.js). Target query from docs/seo/keyword-research-cs.md, section S7. The angle is performance, allocation and dividends in the user's currency, with no tax claims. Registered in index.js by the lead, not here.
@@ -66,6 +70,8 @@ generated: true
 - [[operations/press-fact-sheet]]
 - [[reports/2026-12-13-w8-verification]]
 - [[seo/2026-12-14-earned-links-plan]]
+- [[seo/content-drafts/comparison-notes]]
+- [[seo/content-drafts/comparison-review-checklist]]
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
 - [[seo/content-drafts/sledovani-dividend]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

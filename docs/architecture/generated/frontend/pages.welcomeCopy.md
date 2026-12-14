@@ -21,6 +21,7 @@ generated: true
 - [[ideas]]
 - [[operations/press-fact-sheet]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
+- [[seo/content-drafts/comparison-review-checklist]]
 - [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/rozlozeni-portfolia]]
 - [[seo/content-drafts/sledovani-dividend]]
