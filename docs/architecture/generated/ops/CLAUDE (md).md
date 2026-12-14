@@ -89,6 +89,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[operations/dependency-policy]]
 - [[operations/press-fact-sheet]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
+- [[seo/2026-12-14-earned-links-plan]]
 - [[seo/content-drafts/comparison-notes]]
 - [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/porovnani-portfyl-vs-snowball-analytics]]

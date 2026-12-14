@@ -18,5 +18,6 @@ Pure CSV import comparison primitives.
 
 ## Mentioned in docs
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212-overeni]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]

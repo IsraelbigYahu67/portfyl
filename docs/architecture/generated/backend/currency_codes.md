@@ -18,6 +18,7 @@ Currency-code normalization shared by importers and FX conversion.
 
 ## Mentioned in docs
 - [[seo/content-drafts/jak-stahnout-vypis-z-trading-212]]
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212-overeni]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

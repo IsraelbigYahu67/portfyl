@@ -15,3 +15,6 @@ Help article 2 (growth plan G2): importing a CSV, the duplicate-aware preview an
 
 **Hub:** [[Frontend structure]]
 **Source:** `frontend/src/pages/content/bodies/napoveda-import-csv-nahled-a-vraceni.jsx` (177 lines)
+
+## Mentioned in docs
+- [[seo/content-drafts/jak-stahnout-vypis-z-trading-212-overeni]]
