@@ -82,6 +82,10 @@ import calculatorCompoundInterest from "./calculator-compound-interest";
 import calculatorFeeImpact from "./calculator-fee-impact";
 import calculatorXirr from "./calculator-xirr";
 import calculators from "./calculators";
+import porovnaniPortfylVsSnowballAnalytics from "./porovnani-portfyl-vs-snowball-analytics";
+import porovnaniPortfylVsSharesight from "./porovnani-portfyl-vs-sharesight";
+import porovnaniPortfylVsParqet from "./porovnani-portfyl-vs-parqet";
+import alternativyKeSnowballAnalytics from "./alternativy-ke-snowball-analytics";
 
 export const CONTENT_PAGES = [
   sledovaniPortfoliaTrading212,
@@ -119,4 +123,8 @@ export const CONTENT_PAGES = [
   calculatorFeeImpact,
   calculatorXirr,
   calculators,
+  porovnaniPortfylVsSnowballAnalytics,
+  porovnaniPortfylVsSharesight,
+  porovnaniPortfylVsParqet,
+  alternativyKeSnowballAnalytics,
 ];

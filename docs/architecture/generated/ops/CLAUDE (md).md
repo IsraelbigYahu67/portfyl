@@ -90,6 +90,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[operations/press-fact-sheet]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[seo/content-drafts/comparison-notes]]
+- [[seo/content-drafts/comparison-review-checklist]]
 - [[seo/content-drafts/o-nas]]
 - [[seo/content-drafts/porovnani-portfyl-vs-snowball-analytics]]
 - [[seo/content-drafts/sledovani-portfolia-trading-212]]

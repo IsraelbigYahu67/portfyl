@@ -5,7 +5,8 @@ title: "Alternativy ke Snowball Analytics pro české investory"
 meta_description: "Srovnání sledovačů portfolia jako alternativ ke Snowball Analytics k 30. 11. 2026: Portfyl, Sharesight, Parqet a getquin. Brokeři, ceny, bezplatné plány, jazyk a pro koho se hodí."
 h1: "Alternativy ke Snowball Analytics"
 language: cs
-status: draft-needs-owner-review
+status: built-2026-12-14-needs-owner-review
+superseded_by: frontend/src/pages/content/bodies/alternativy-ke-snowball-analytics.jsx (facts re-read 2026-12-14; this draft keeps the 2026-11-30 text for history; claim review in comparison-review-checklist.md)
 ---
 
 # Alternativy ke Snowball Analytics
