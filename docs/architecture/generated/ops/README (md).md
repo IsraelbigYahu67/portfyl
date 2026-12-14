@@ -69,5 +69,6 @@ Markdown outside the vault; its top headings are listed below.
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
+- [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-18-portfyl-mobile-design]]

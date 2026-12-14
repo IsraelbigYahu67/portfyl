@@ -29,3 +29,4 @@ Add the W10 tables: e-mail preferences, in-app feedback, lifecycle e-mail log.
 - [[superpowers/plans/2026-12-10-portfyl-handoff-co-zbyva-ty]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-feedback-roadmap]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-schema]]
+- [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]

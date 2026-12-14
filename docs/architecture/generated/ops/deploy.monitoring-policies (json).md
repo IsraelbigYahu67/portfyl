@@ -21,3 +21,4 @@ generated: true
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/2026-12-13-portfyl-autonomni-den]]
+- [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]

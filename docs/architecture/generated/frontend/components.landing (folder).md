@@ -57,3 +57,4 @@ generated: true
 - [[reports/2026-12-13-w8-verification]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
+- [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]

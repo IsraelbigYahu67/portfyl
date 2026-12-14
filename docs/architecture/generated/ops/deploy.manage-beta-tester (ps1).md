@@ -18,3 +18,4 @@ generated: true
 - [[operations/private-beta-access]]
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
+- [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]

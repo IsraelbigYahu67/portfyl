@@ -36,6 +36,7 @@ generated: true
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
+- [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-09-07-portfyl-onboarding-import-safety-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]

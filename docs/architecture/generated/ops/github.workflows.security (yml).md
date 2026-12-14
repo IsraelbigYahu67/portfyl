@@ -17,3 +17,4 @@ generated: true
 ## Mentioned in docs
 - [[operations/dependency-policy]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
+- [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]
