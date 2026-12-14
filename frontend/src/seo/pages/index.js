@@ -82,6 +82,8 @@ import calculatorCompoundInterest from "./calculator-compound-interest";
 import calculatorFeeImpact from "./calculator-fee-impact";
 import calculatorXirr from "./calculator-xirr";
 import calculators from "./calculators";
+import zdrojeDatASoukromi from "./zdroje-dat-a-soukromi";
+import enDataSourcesAndPrivacy from "./en-data-sources-and-privacy";
 
 export const CONTENT_PAGES = [
   sledovaniPortfoliaTrading212,
@@ -119,4 +121,6 @@ export const CONTENT_PAGES = [
   calculatorFeeImpact,
   calculatorXirr,
   calculators,
+  zdrojeDatASoukromi,
+  enDataSourcesAndPrivacy,
 ];
