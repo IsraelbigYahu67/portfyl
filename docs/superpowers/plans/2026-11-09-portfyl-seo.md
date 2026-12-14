@@ -17,9 +17,10 @@ phases:
   - name: "Wave 4: instrument/dividend pages, /demo (S15-S16)"
     status: todo
 needs_user:
-  - "Wave 0 / S1: je doména registrovaná v Google Search Console, Bing Webmaster a Seznam Webmaster a odeslána sitemap.xml? V gitu je jen verifikace Seznamu (6a604f3); o Google a Bingu ani o odeslání sitemap v repozitáři nic není. Potvrdit a zapsat do docs/operations/."
-  - "S12 srovnávací stránky (Portfyl vs Snowball, Sharesight, Parqet, getquin) a alternativy ke Snowballu: drafty z 2026-11-30 (0a22e68) v docs/seo/content-drafts/ čekají na review vlastníka."
-  - "S6 a S8: drafty o-nas.md, zdroje-dat-a-soukromi.md a jak-stahnout-vypis-z-trading-212.md nejsou zaregistrované. O5 (kdo se podepíše pod obsah, jméno na stránce O nás) je stále otevřené; návod na export z Trading 212 se musí ověřit proti skutečnému exportu."
+  - "S1 (CHECK.md 9.9-9.11): registrace v Google Search Console, Bing Webmaster a Seznam Webmaster a odeslání sitemap.xml; postup v docs/operations/2026-12-14-seo-registrace-vyhledavacu.md."
+  - "S12 (CHECK.md 9.14): větev worktree-agent-a37255e6e5c70b00e (7c89e0b) se čtyřmi srovnávacími stránkami čeká na tvoje schválení tvrzení o konkurenci (docs/seo/content-drafts/comparison-review-checklist.md); do main se nesloučila."
+  - "S8 (CHECK.md 9.13): návod na export z Trading 212 ověřit se skutečným exportem (docs/seo/content-drafts/jak-stahnout-vypis-z-trading-212-overeni.md); do té doby se nezaregistruje."
+  - "S6 / O5 (CHECK.md 9.15): rozhodnout, kdo se podepíše pod obsah a zda bude jméno na stránce O nás; do té doby se o-nas.md nezaregistruje. Stránka Zdroje dat a soukromí je v main, před nasazením projít CHECK.md 9.12."
 ---
 # Portfyl SEO — research and plan
 
@@ -27,9 +28,13 @@ Date: 2026-11-09. Status (2026-12-14): **Wave 1 is merged (56707687,
 2026-11-10) and live; the live baseline of 2026-11-22 and the edge checks of
 2026-12-11 (CHECK.md 9.3-9.6, 9.8) confirm it. Wave 2 and the English part of
 Wave 3 are published (35 registered content pages in Czech and English, see
-section 4b). Still open: search-console registration (S1), owner review of the
-S12 comparison drafts and the S6/S8 drafts, German pages (S13), links (S14),
-Wave 4.** The owner
+section 4b); on 2026-12-14 the trust page "Zdroje dat a soukromí" (CS + EN) was
+added on `main` (37 registered, not yet deployed). Everything that Claude can do
+without the owner is done. Still open and waiting for the owner: search-console
+registration (S1), the real Trading 212 export for the S8 guide, review of the
+S12 comparison pages (built on a separate branch, not merged), the O5 author
+decision for "O nás", German pages (S13, waits for traction data from S1),
+links (S14, texts prepared), Wave 4.** The owner
 accepted every recommendation in §7 (O1–O6) on 2026-11-09. This plan
 covers only the public marketing host `portfyl.com`. The tracker on
 `app.portfyl.com` and every authenticated route stay out of search on purpose.
@@ -292,19 +297,19 @@ and `CHECK.md` section 9. The code wins if this table disagrees.
 
 | Task | Status | Evidence / what is left |
 |---|---|---|
-| S0 live baseline | done | `docs/operations/2026-11-22-seo-baseline.md`: SEO 100 on all three landings, search bots not challenged; CLS on `/en/` and `/de/` fixed afterwards (4f6e38e, CLS 0 in the lab). Performance score was not measured. |
-| S1 register properties | **open** | Only the Seznam verification is in git (6a604f3). Google Search Console, Bing Webmaster and the sitemap submission are not recorded. IndexNow undecided. |
+| S0 live baseline | done | `docs/operations/2026-11-22-seo-baseline.md`: SEO 100 on all three landings, search bots not challenged; CLS on `/en/` and `/de/` fixed afterwards (4f6e38e, CLS 0 in the lab). Performance measured 2026-12-14 (`docs/operations/2026-12-14-seo-performance.md`): 98-100 on 3 landings and 3 content pages, SEO 100, LCP <= 2.1 s, CLS 0; sitemap has 38 URLs, all 200. Lab data only. |
+| S1 register properties | **open (owner)** | Only the Seznam verification is in git (6a604f3, tag is live). Step-by-step runbook: `docs/operations/2026-12-14-seo-registrace-vyhledavacu.md` (CHECK 9.9-9.11). IndexNow: Bing supports it, Seznam unverified, recommendation: not yet. |
 | S2-S5 foundation | done | Merged 2026-11-10, live. W9 added real HTTP 404s, immutable `/assets`, 301 for http to https and www to apex (CHECK 9.3-9.6 ticked 2026-12-11); JSON-LD emits no `offers` (9.8). |
-| S6 trust pages | partly | `metodika-vypoctu` (+ EN) published. Drafts `o-nas` and `zdroje-dat-a-soukromi` are not registered (O5 open). |
+| S6 trust pages | partly | `metodika-vypoctu` (+ EN) published. `zdroje-dat-a-soukromi` + `en/data-sources-and-privacy` registered on `main` 2026-12-14 (not deployed; CHECK 9.12 before deploy). `o-nas` is not registered: O5 and operator details (name, IČO, address) are open. |
 | S7 Trading 212 broker page | done | `sledovani-portfolia-trading-212`, EN `en-trading-212-portfolio-tracker`. |
-| S8 T212 CSV import guide | **open** | Draft `jak-stahnout-vypis-z-trading-212` only. Help article 2 no longer links it (8483decd). Verify each step against a real export first. |
+| S8 T212 CSV import guide | **open (owner)** | Draft only, corrected 2026-12-14 against the parser: of 39 claims 17 are confirmed by code or tests, 9 only as how Portfyl reads them, 13 need a real export (`...-overeni.md`, CHECK 9.13). Help article 2 no longer links it (8483decd). |
 | S9 feature pages | done | `sledovani-dividend`, `rozlozeni-portfolia`, `vykonnost-portfolia-vs-benchmark` (+ EN). |
 | S10 explainers | done | `twr-vs-xirr`, `yield-on-cost`, `porovnani-portfolia-s-indexem` (+ EN). |
 | Beyond the plan | done | Calculators (`kalkulacky` and 6 more, + EN) and a help section (`napoveda` and 7 articles). Meta lengths shortened after the OpenSEO audit (93dde152). Landing footer links the guides (30800854). |
 | S11 EN versions | done | Every Czech page above has an English sibling in an hreflang group, except the help articles and the Czech-only calculators. |
-| S12 comparison pages | **open** | Drafts only (`porovnani-portfyl-vs-snowball-analytics`, `-sharesight`, `-parqet`, `alternativy-ke-snowball-analytics`); owner review pending. |
+| S12 comparison pages | **built, awaiting owner** | Four pages built, facts refreshed 2026-12-14, tests and builds green, on branch `worktree-agent-a37255e6e5c70b00e` (7c89e0b), not merged. Review `docs/seo/content-drafts/comparison-review-checklist.md` (CHECK 9.14), then merge and update the dates before deploy. |
 | S13 DE versions | not started | No German content page; only the German landing. Waits for EN traction. |
-| S14 earned links | not started | Not code. |
+| S14 earned links | prepared | `docs/seo/2026-12-14-earned-links-plan.md`: 16 targets with submission steps and CS/EN texts; nothing sent. Waits for O5 and, for most directories, public launch and billing (CHECK 9.15). |
 | S15 instrument/dividend pages | not started | Waits for market-data rights (Workstream A). |
 | S16 index `/demo` | void | `/demo` was retired on 2026-11-19 and 301s to the home page. |
 

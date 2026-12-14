@@ -881,6 +881,48 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   `/pricing`.
 - **Stav:** 2026-12-11, Claude: OK, 0 výskytů `"offers"` na `https://portfyl.com/`.
 
+### [ ] 9.9 SEO: Google Search Console a odeslání sitemap (plán SEO, S1)
+- **Proč:** bez registrace nevíme, co Google indexuje a na jaké dotazy se stránky zobrazují; plán SEO na tom staví výběr dalších stránek.
+- **Postup:** podle `docs/operations/2026-12-14-seo-registrace-vyhledavacu.md`, část Google: doménová vlastnost `portfyl.com` (TXT záznam v Cloudflare), pak `https://portfyl.com/sitemap.xml`.
+- **Má vyjít:** vlastnost je ověřená, sitemap má stav „Úspěch“ a zjistila 38 adres (35 obsahových stránek a 3 úvodní; po nasazení nových stránek víc).
+- **Stav:**
+
+### [ ] 9.10 SEO: Bing Webmaster Tools (S1)
+- **Proč:** Bing a z něj navazující vyhledávače a asistenti berou odsud pokrytí.
+- **Postup:** `docs/operations/2026-12-14-seo-registrace-vyhledavacu.md`, část Bing (import z Search Console, až je 9.9 hotová). IndexNow zatím nezapínej (doporučení v návodu).
+- **Má vyjít:** web ověřený, sitemap přijatá.
+- **Stav:**
+
+### [ ] 9.11 SEO: Seznam Webmaster (S1)
+- **Proč:** v git je jen ověřovací značka `seznam-wmt` (commit 6a604f3, na živém webu je); z repozitáře nepoznáš, zda ověření doběhlo a zda je odeslaná sitemap.
+- **Postup:** `docs/operations/2026-12-14-seo-registrace-vyhledavacu.md`, část Seznam. Značku nenahrazuj novou.
+- **Má vyjít:** `https://portfyl.com/` ověřený, sitemap odeslaná; výsledky zapsané do nového souboru v `docs/operations/` (struktura je na konci návodu).
+- **Stav:**
+
+### [ ] 9.12 SEO: stránka „Zdroje dat a soukromí“ před nasazením (S6, CS i EN)
+- **Proč:** stránka je zaregistrovaná v `main`, ale tvrdí věci o logování, zálohách a právních textech, které Claude nemůže ověřit v konzolách.
+- **Postup:** 1) Google Cloud, Logging, bucket `_Default`: retence 30 dní. 2) Neon, PITR: retence nejvýše 7 dní (stránka říká „zálohy nejpozději do 7 dní“). 3) Ověř, že `/privacy`, `/terms`, `/security` jsou veřejné a nemají hlavičku „NÁVRH – NEZVEŘEJŇOVAT“ (stránka na ně odkazuje jako na závazné znění). 4) Přečti českou (`/zdroje-dat-a-soukromi/`) i anglickou (`/en/data-sources-and-privacy/`) verzi. 5) Po nasazení je projdi v prohlížeči (tabulky, odkaz v patičce) a zkontroluj, že výpadek zdroje dat ukáže poslední cenu, ne nulu.
+- **Má vyjít:** všechna čísla na stránce odpovídají skutečnosti; jinak stránku oprav nebo ji nenasazuj.
+- **Stav:**
+
+### [ ] 9.13 SEO: návod na export z Trading 212 s reálným souborem (S8)
+- **Proč:** kroky v draftu `docs/seo/content-drafts/jak-stahnout-vypis-z-trading-212.md` jsou z oficiální nápovědy, ne z účtu; 13 tvrzení kód potvrdit nemůže. Draft proto není zaregistrovaný.
+- **Postup:** projdi checklist v `docs/seo/content-drafts/jak-stahnout-vypis-z-trading-212-overeni.md` se skutečným exportem (snímek každého kroku, porovnání hlaviček sloupců, import přes náhled). Pak řekni Claudovi, ať stránku opraví a zaregistruje.
+- **Má vyjít:** každé tvrzení v tabulce ověření je „potvrzeno“; neověřená věta „History, Export history“ je i v `BrokerGuides.jsx` a v nápovědném článku, tam se oprava udělá také.
+- **Stav:**
+
+### [ ] 9.14 SEO: srovnávací stránky konkurence (S12), větev čeká na schválení
+- **Proč:** stránky jmenují konkurenty a tvrdí o nich fakta; chybné tvrzení stojí důvěru i právní riziko (srovnávací reklama). Proto nejsou v `main`.
+- **Postup:** větev `worktree-agent-a37255e6e5c70b00e` (commit 7c89e0b). Projdi `docs/seo/content-drafts/comparison-review-checklist.md` (tabulka tvrzení s odkazy a daty), odškrtni ověřené a rozhodni o větě „novější, zkontrolujte náhled“ u importérů. Potvrď, že Portfyl nemá nativní aplikaci v obchodech. Pak řekni Claudovi, ať větev sloučí.
+- **Má vyjít:** všechna tvrzení odškrtnutá; údaje mají datum „k 14. 12. 2026“ a po sloučení je třeba je před nasazením aktualizovat.
+- **Stav:**
+
+### [ ] 9.15 SEO: plán získávání odkazů (S14) a jméno autora (O5)
+- **Proč:** odkazy a zmínky jsou jediná část plánu mimo kód; texty jsou připravené, ale nic se bez tvého jména a souhlasu neodesílá.
+- **Postup:** `docs/seo/2026-12-14-earned-links-plan.md`: nejdřív rozhodni O5 (kdo se podepíše pod obsah, jméno na stránce „O nás“), pak projdi, které cíle jdou hned a které čekají na veřejnou registraci a platby.
+- **Má vyjít:** rozhodnutí O5 zapsané v plánu SEO; první odeslané pitche uvedené v tabulce plánu odkazů.
+- **Stav:**
+
 ## 10. Růst a interní nástroje (W10, 2026-12-10)
 
 Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce na ni spoléhají.
