@@ -33,6 +33,8 @@ def parse_number(raw, *, decimal: str) -> float | None:
     if isinstance(raw, (int, float)):
         if isinstance(raw, float) and math.isnan(raw):
             return None
+        if isinstance(raw, float) and not math.isfinite(raw):
+            raise ValueError(f"not a finite number: {raw!r}")
         return float(raw)
     text = _strip_spaces(str(raw).strip())
     if text in _EMPTY:

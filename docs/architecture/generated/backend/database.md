@@ -13,10 +13,10 @@ generated: true
 
 **Hub:** [[Backend]] · [[Database and migrations]]
 **Source:** `backend/database.py` (229 lines)
-`EXPECTED_ALEMBIC_HEAD` = `0036_w10_notifications_feedback`
+`EXPECTED_ALEMBIC_HEAD` = `0037_transactions_finite_numbers`
 
 ## Expected Alembic head
-- [[0036_w10_notifications_feedback]]
+- [[0037_transactions_finite_numbers]]
 
 ## Mentioned in docs
 - [[operations/sqlite-to-neon-migration]]

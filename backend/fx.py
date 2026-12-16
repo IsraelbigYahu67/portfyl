@@ -6,6 +6,7 @@ not today's rate applied retroactively.
 from __future__ import annotations
 
 import logging
+import math
 import os
 from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from datetime import date, timedelta
@@ -96,7 +97,7 @@ def fetch_fx_to_czk(currency: str, txn_date: date) -> float | None:
             v = float(series.iloc[0])
         else:
             v = float(earlier.iloc[-1])
-        return v if v > 0 else None
+        return v if math.isfinite(v) and v > 0 else None
     except Exception:
         return None
 
@@ -176,7 +177,7 @@ def bulk_fetch_fx(pairs: Iterable[tuple[str, date]]) -> dict[tuple[str, date], f
                 ts = pd.Timestamp(d)
                 earlier = series[series.index <= ts]
                 v = float(earlier.iloc[-1]) if not earlier.empty else float(series.iloc[0])
-                if v > 0:
+                if math.isfinite(v) and v > 0:
                     out[(ccy, d)] = v
             except Exception:
                 pass

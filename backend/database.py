@@ -79,7 +79,7 @@ class Base(DeclarativeBase):
     pass
 
 
-EXPECTED_ALEMBIC_HEAD = "0036_w10_notifications_feedback"
+EXPECTED_ALEMBIC_HEAD = "0037_transactions_finite_numbers"
 
 
 def assert_alembic_head(
