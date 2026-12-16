@@ -21,7 +21,8 @@ phases:
 needs_user:
   - "Nasazení 2: spustit migrační Job (deploy/run-migrations.ps1) a nasadit; ověřit constraints v Neonu (CHECK.md, položka migrace 0037)."
   - "Bylo provedeno Nasazení 1 (opravy vln 1 a 2) do produkce a ověřeno podle kontrolního seznamu v plánu? V gitu jsou merge z 2026-10-14, ale ne zmínka o deployi."
-  - "Úklid R1 (odstranit legacy CSRF větev 30 dní po nasazení) a R2 (po dvou týdnech zelené matrix přepnout dev na Python 3.14): provedeno?"
+  - "Úklid R1 (odstranit legacy CSRF větev 30 dní po nasazení): provedeno?"
+  - "Úklid R2 (dev na Python 3.14 a 3.12 z CI pryč) čeká na dva týdny zelené matrix: poslední červený backend job byl 2026-12-11 16:11 UTC (Python 3.12, fast suite, 3e69a13), od 2026-12-11 16:23 UTC je zelená matrix 3.12 i 3.14, 14 dní se naplní 2026-12-25; po tomto datu start.bat a CLAUDE.md přepnout na 3.14."
 ---
 # Opravy z hloubkové code review (2026-10-14)
 
