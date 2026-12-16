@@ -168,12 +168,21 @@ def test_health_route_answers_while_yahoo_and_brevo_are_really_down(db_session, 
 
     # From here on any provider call fails the test.
     outbound: list[str] = []
+    real_send = httpx.Client.send
 
     def counted(*args, **kwargs):
         outbound.append("call")
         raise AssertionError("/health must not call a provider")
 
-    monkeypatch.setattr(httpx.Client, "send", counted)
+    def guarded_send(self, request, *args, **kwargs):
+        # Starlette's TestClient is itself an httpx.Client and sends the
+        # request to the app through Client.send (Python 3.14 / newer
+        # starlette), so only block real outbound provider calls.
+        if request.url.host == "testserver":
+            return real_send(self, request, *args, **kwargs)
+        return counted()
+
+    monkeypatch.setattr(httpx.Client, "send", guarded_send)
     monkeypatch.setattr(yfinance, "Ticker", counted)
     monkeypatch.setattr(yfinance, "download", counted)
     main.app.dependency_overrides[get_db] = lambda: db_session
