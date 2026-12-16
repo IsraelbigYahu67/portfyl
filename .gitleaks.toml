@@ -1,0 +1,17 @@
+# gitleaks configuration (read automatically by gitleaks/gitleaks-action from
+# the repo root; see .github/workflows/security.yml, job "gitleaks").
+#
+# Policy: keep the whole default ruleset on, with NO path or regex allowlist,
+# so every new secret-like string is reported. Findings that were reviewed by
+# hand and are fake test fixtures or documentation placeholders are suppressed
+# one by one by their exact fingerprint in .gitleaksignore (commit:file:rule:line),
+# so a real key pasted into the same file later is still caught.
+#
+# To suppress a new false positive: confirm it is not a real credential (if it
+# is, rotate it, do not ignore it), then append its Fingerprint line from the
+# job log to .gitleaksignore with a short reason.
+
+title = "Portfyl gitleaks config"
+
+[extend]
+useDefault = true
