@@ -525,8 +525,15 @@ def test_responses_never_contain_secrets_ips_or_full_emails(client, db_session, 
 
 # --- review fixes: existence leak, session age, cost limits ----------------------
 
+def _allowed_methods(response):
+    """The Allow header as a set: Starlette builds it from a set, so the order
+    of methods ('GET, HEAD' vs 'HEAD, GET') changes with the hash seed."""
+    allow = response.headers.get("allow")
+    return None if allow is None else frozenset(m.strip() for m in allow.split(","))
+
+
 def _answer(response):
-    return (response.status_code, response.headers.get("allow"), response.content)
+    return (response.status_code, _allowed_methods(response), response.content)
 
 
 @pytest.mark.parametrize("method", ["get", "head", "post", "put", "delete", "patch"])
@@ -553,8 +560,8 @@ def test_admin_paths_answer_exactly_like_an_unknown_api_path_for_every_method(
 def test_admin_post_is_405_with_the_allow_header_of_an_unknown_path_not_get_only(client, db_session):
     response = client.post(PAGES["overview"])
     assert response.status_code == 405
-    assert response.headers["allow"] == client.post("/api/nope").headers["allow"]
-    assert "HEAD" in response.headers["allow"]
+    assert _allowed_methods(response) == _allowed_methods(client.post("/api/nope"))
+    assert "HEAD" in _allowed_methods(response)
 
 
 def test_an_allowlisted_admin_still_gets_get_and_head(client, db_session, monkeypatch):

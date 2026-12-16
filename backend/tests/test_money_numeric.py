@@ -38,12 +38,16 @@ BACKEND = Path(__file__).resolve().parents[1]
 
 def test_every_float_column_is_shadowed_or_explicitly_left_alone():
     shadowed = {(s.table, s.float_col) for s in mn.SHADOW_COLUMNS}
+    # Float is a subclass of Numeric in SQLAlchemy 2.0 but a sibling of it in
+    # 2.1, so "Float and not Numeric" is empty on 2.0; a plain Float check is
+    # right on both (the Numeric shadow columns are never Float instances).
     floats = {
         (table.name, column.name)
         for table in Base.metadata.sorted_tables
         for column in table.columns
-        if isinstance(column.type, Float) and not isinstance(column.type, Numeric)
+        if isinstance(column.type, Float)
     }
+    assert len(floats) > 0, "the model scan found no Float columns: the check would be vacuous"
     assert floats == shadowed | mn.UNCHANGED_FLOAT_COLUMNS, (
         "a new Float column needs a shadow in money_numeric.SHADOW_COLUMNS "
         "(and migration) or an entry in UNCHANGED_FLOAT_COLUMNS with a reason in "
