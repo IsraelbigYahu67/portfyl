@@ -1178,6 +1178,8 @@ export default {
   "Price Targets": "Objectifs de cours",
   "{pct} avg upside": "potentiel moyen {pct}",
   "No price targets available.": "Aucun objectif de cours disponible.",
+  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation.": "Source : {source}, avis d'analystes tiers, pas une recommandation de Portfyl.",
+  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation. Data fetched {date}.": "Source : {source}, avis d'analystes tiers, pas une recommandation de Portfyl. Données récupérées le {date}.",
   "Financials and ratios below are sourced from Shibui Finance (analyst rating/estimates are always from yfinance — Shibui doesn't cover those).": "Les résultats et ratios ci-dessous proviennent de Shibui Finance (l'avis et les estimations des analystes viennent toujours de yfinance — Shibui ne les couvre pas).",
   "Shibui doesn't cover this ticker, or is unavailable right now (e.g. rate-limited) — financials and ratios below fell back to yfinance.": "Shibui ne couvre pas ce ticker ou est indisponible (p. ex. limite de requêtes) — les résultats et ratios ci-dessous viennent de yfinance en secours.",
   "yfinance fallback": "secours yfinance",

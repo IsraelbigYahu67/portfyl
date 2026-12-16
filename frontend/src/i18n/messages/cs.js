@@ -1178,6 +1178,8 @@ export default {
   "Price Targets": "Cílové ceny",
   "{pct} avg upside": "prům. potenciál {pct}",
   "No price targets available.": "Cílové ceny nejsou k dispozici.",
+  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation.": "Zdroj: {source}, názory analytiků třetích stran, nejde o doporučení Portfylu.",
+  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation. Data fetched {date}.": "Zdroj: {source}, názory analytiků třetích stran, nejde o doporučení Portfylu. Data načtena {date}.",
   "Financials and ratios below are sourced from Shibui Finance (analyst rating/estimates are always from yfinance — Shibui doesn't cover those).": "Výsledky a ukazatele níže pocházejí ze Shibui Finance (hodnocení a odhady analytiků jsou vždy z yfinance — Shibui je nepokrývá).",
   "Shibui doesn't cover this ticker, or is unavailable right now (e.g. rate-limited) — financials and ratios below fell back to yfinance.": "Shibui tento ticker nepokrývá nebo teď není dostupné (např. kvůli limitu) — výsledky a ukazatele níže jsou náhradně z yfinance.",
   "yfinance fallback": "záloha yfinance",

@@ -4,7 +4,7 @@ title: "Právní aktualizace 2: odstoupení (poměrná část nahrazena plnou n�
 status: in-progress
 approved: 2026-12-07
 created: 2026-12-07
-updated: 2026-12-13
+updated: 2026-12-16
 spec: ../../compliance/2026-12-07-posouzeni/2026-12-07-navrhy-zneni-podminek.md
 branch: claude/project-thread-68lcta
 phases:
@@ -24,7 +24,7 @@ needs_user:
   - "Advokát: je plné vrácení ceny do 14 dnů i po využití služby (rozhodnutí vlastníka 2026-12-08) slučitelné se zněním souhlasu s okamžitým zahájením (poznámky, otázka 38)?"
   - "Advokát: stačí v potvrzení smlouvy (A4) hlavní obsah podmínek + odkaz, nebo přiložit PDF/plný text (trvalý nosič)?"
   - "Dodat telefonní číslo do kontaktů (A1); vlastník 2026-12-07: přidáme později, do té doby zůstává [[DOPLNIT]] a platby se nezapínají. Podle čl. 6 odst. 1 písm. c) směrnice 2011/83 je povinné; samotná hlasová schránka nemusí stačit."
-  - "Rozhodnout o hodnocení analytiků (ponechat se zdrojem a datem, nebo skrýt v cloud edici)."
+  - "Rozhodnout o hodnocení analytiků: kód od 2026-12-16 ukazuje zdroj a datum načtení (varianta „ponechat“, CHECK 4.8); zbývá potvrdit, že to stačí, nebo widget v cloud edici skrýt."
   - "Dodat snímky Stripe Checkout z test režimu: obsah účtenky (A4) a přesný text tlačítka pro zaplacení v checkoutu Link (B16)."
   - "Ověřit u Link, jak jejich podpora posuzuje žádosti o vrácení po 14 dnech (Service Terms §3.3, 60 dní)."
   - "Rozhodnout (nebo nechat na advokátovi), zda přechod na vyšší tarif zakládá novou 14denní lhůtu pro odstoupení (B13). Návrh: ano."
@@ -560,6 +560,42 @@ placícího účtu v `manage_beta.py` (B18). Žádná položka nevyžaduje migra
 Fáze E (ověření ve Stripe test režimu) je rozdělaná: 2026-12-13 prošly 2.1, 2.2, 2.6, 3.3 (částečně),
 3.4, 4.2, 4.3, 8.3, 8.5 až 8.7; odstoupení a refundy (3.1, 3.2, 3.5 až 3.8, 8.4) blokuje chybějící oprávnění
 Refunds u Stripe klíče (`CHECK.md` 1.2). Texty podmínek se neměnily.
+
+## Stav 2026-12-16 (zbytek kódu fází A a B)
+
+Druhý průchod kódem proti plánu (Claude, 2026-12-16, větev `worktree-agent-ace69dffb1a6dc8dd`).
+Žádná migrace, `EXPECTED_ALEMBIC_HEAD` beze změny.
+
+- **B3 (hodnocení analytiků): kód hotový pro variantu „ponechat se zdrojem a datem“.**
+  `GET /market/fundamentals` vrací `analyst.source` a `analyst.as_of` (den načtení dat; odpověď je
+  v cache nejvýš hodinu a Yahoo datum zveřejnění nedává), detail akcie ukazuje pod kartami
+  Hodnocení analytiků a Cílové ceny poznámku, že jde o názory třetích stran a ne o doporučení
+  Portfylu (8 jazykových katalogů, testy `StockDetail.valuation.test.jsx`, `test_market.py`).
+  Rozpor č. 2 z auditu 2026-12-13 tím mizí; rozhodnutí vlastníka (ponechat, nebo skrýt)
+  zůstává v `needs_user`. Ruční kontrola: `CHECK.md` 4.8.
+- **Ověřeno jako hotové beze změny kódu:** A4 (e-mail `subscription_confirmed` před aktivací
+  tarifu, 8 jazyků), A5 a B14 (plná náhrada, políčko, okamžik odeslání), B1, B2 (export), B6, B15,
+  B16, B18. Zbývající otevřené body fází A a B nejsou kód, ale rozhodnutí nebo podklad od vlastníka
+  či advokáta:
+  - A1 / B17: telefonní číslo a identita a adresa Link (`[[DOPLNIT]]`). Až číslo bude, doplnit ho i
+    do e-mailu `subscription_confirmed` (adresa prodávajícího je v `backend/emails/catalog.py` a
+    v 8 souborech `locales/`, i v řádku „To:“ vzorového formuláře); do té doby zůstává e-mail bez
+    telefonu, protože do zákaznického e-mailu nepatří značka.
+  - A3: text čl. 13.2 slibuje „poznámky k verzi“, stránka Co je nového byla odstraněna (text
+    mění jen advokát, nebo rozhodnutí vlastníka vrátit poznámky).
+  - B2: čl. 8.6 slibuje smazání dat 30 dní po skončení smlouvy, kód nic takového nedělá. Automatické
+    mazání by bylo nový job a pravděpodobně migrace (datum skončení smlouvy), proto zde **není
+    založeno**: rozhodnout, zda mazat automaticky (jiný wave, vlastník migrací), nebo text upravit.
+  - B13: zda změna tarifu zakládá novou lhůtu pro odstoupení (kód počítá od vzniku předplatného).
+  - B5: `[[OVĚŘIT: název tarifu Neon]]`.
+  - `LEGAL_TERMS_VERSION` zvednout až při zveřejnění v0.3 (CHECK 5.4).
+- **Známá mezera, nezaložená:** smazání pracovního prostoru nebo odstoupení vrací jen **jednu**
+  objednávku (živou, nebo nejnovější odstoupitelnou). Zákazník se dvěma zaplacenými, dosud
+  neodstoupenými objednávkami uvnitř 14 dnů (dřív skončené předplatné a nová objednávka) dostane
+  zpět jen novější. Oprava (`find_withdrawable_order` a `_refund_subscription_payments` pro více
+  objednávek) sahá do stavového automatu vrácení peněz a nejde ji bez Stripe test režimu ověřit
+  (Fáze E, CHECK 3.7 a 3.8), proto je to odloženo na Fázi E.
+- Fáze A i B zůstávají `in-progress`: zbytek čeká na majitele, advokáta a Fázi E, ne na kód.
 
 ## Related
 

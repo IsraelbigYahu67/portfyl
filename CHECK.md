@@ -449,6 +449,25 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   hranici hodiny projde krátce až kolem 20 exportů; po jejím uplynutí export znovu funguje.
 - **Stav:**
 
+### [ ] 4.8 Hodnocení analytiků ukazuje zdroj a datum (čl. 2.3, B3)
+- **Proč:** čl. 2.3 podmínek slibuje, že hodnocení analytiků a cílové ceny zobrazujeme „s uvedením
+  zdroje a data“ a že nejde o doporučení Portfylu. Widget je do 2026-12-16 ukazoval bez obojího.
+  Kód teď vrací `analyst.source` a `analyst.as_of` (den načtení dat, odpověď se drží v cache nejvýš
+  hodinu; Yahoo datum zveřejnění nedává) a detail akcie ukazuje pod oběma kartami poznámku.
+  Vlastník dál rozhoduje, zda widget v cloudu raději neskrýt (`needs_user` plánu právní
+  aktualizace 2, B3).
+- **Postup:**
+  1. Spusť cloud edici (CHECK 1.1) a otevři detail akcie s pokrytím analytiků (např. AAPL),
+     záložka s oceněním (Hodnocení analytiků, Cílové ceny).
+  2. Pod kartou Cílové ceny najdi malou šedou poznámku.
+  3. Přepni jazyk aplikace na češtinu a angličtinu a přečti poznámku v obou.
+  4. Otevři detail akcie bez pokrytí analytiků (drobný ticker) a ověř, že se poznámka neukazuje.
+- **Má vyjít:** poznámka říká zdroj (Yahoo Finance), že jde o názory třetích stran a ne o
+  doporučení Portfylu, a dnešní datum načtení dat (EN „Data fetched {date}“, CS „Data načtena
+  {date}“). U akcie bez pokrytí poznámka není. Překlady do dalších šesti jazyků (de, es, fr, it,
+  nl, pl, pt) nejsou nativně zkontrolované (CHECK 5.5).
+- **Stav:**
+
 ## 5. Texty a právo
 
 ### [ ] 5.1 Telefonní číslo v podmínkách
@@ -507,6 +526,8 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   3. Po úpravě znovu prohlédni příslušné místo (čl. 13.2, čl. 2.3 a detail akcie, čl. 6.6 a okno
      odstoupení, čl. 1 a 8.6).
 - **Má vyjít:** u všech pěti bodů je zapsáno rozhodnutí s datem a text i aplikace říkají totéž.
+  Bod (b) je od 2026-12-16 v aplikaci vyřešen variantou „doplnit zdroj a datum“ (CHECK 4.8);
+  zbývá jen rozhodnutí vlastníka, zda widget přesto neskrýt.
 - **Stav:**
 
 ---
@@ -1240,5 +1261,111 @@ zařízení nebo s přihlášením a nasazenou verzí.
   cash a dividendy.
 - **Má vyjít:** čtečka přečte srozumitelný popis (co graf ukazuje, rozsah, trend), ne „obrázek“
   nebo seznam čísel bez souvislosti.
+- **Stav:**
+
+## 14. Doporučovací program (W3-a, růstový plán G5)
+
+Program je hotový v kódu a za vypínačem: `PORTFYL_REFERRALS_ENABLED` je ve výchozím stavu **vypnuté**
+a zapíná se **až po** `PORTFYL_BILLING_ENABLED=1` (odměna se váže na platícího zákazníka).
+Podmínky zapnutí jsou v `deploy/cloudrun.md`, oddíl „Referral program switches“. Nic z tohoto oddílu
+se nedá dokázat jen testy: potřebuje skutečné přihlášení přes Firebase a Stripe sandbox.
+
+### [ ] 14.1 Celý průchod: odkaz, registrace, první platba, odměna
+- **Proč:** odměna (1 měsíc Pro) vzniká až po první zaplacené faktuře pozvaného. Řetěz
+  odkaz, `/auth/session`, `referrals`, `billing_sync`, `entitlements` prověřují automatické testy
+  jen po částech; jen živý průchod ukáže, že kód cestou nezmizí (například při přechodu mezi
+  `portfyl.com` a `app.portfyl.com`).
+- **Postup:**
+  1. Na **zkušebním prostředí** (ne v produkci) nastav `PORTFYL_REFERRALS_ENABLED=1`, platný
+     `PORTFYL_TRIAL_FINGERPRINT_KEY` (aspoň 32 znaků) a Stripe test klíče (CHECK 1.1, 1.2).
+  2. Přihlas se účtem A (bez předplatného) a otevři Nastavení, kartu „Doporučte Portfyl“.
+     Zkopíruj odkaz tlačítkem „Kopírovat odkaz“.
+  3. V novém anonymním okně z **jiné sítě nebo zařízení než účet A** otevři zkopírovaný odkaz
+     (`…/?ref=<kód>`). V adrese po načtení už `?ref=` nemá být.
+  4. Klikni na registraci, zaregistruj účet B a dokonči e-mailové ověření **ve stejném okně,
+     bez opětovného načtení stránky** (viz poznámka níže).
+  5. U účtu B objednej Investor testovací kartou `4242 4242 4242 4242` a nech doběhnout webhook.
+  6. Přihlas se zpět jako A: Nastavení, karta „Doporučte Portfyl“. Zkontroluj tarif ve Stripe
+     a na stránce Plány.
+  7. V PostHogu (po souhlasu) hledej `referral_link_copied` a `signup_started` se
+     `source_surface = referral`.
+- **Má vyjít:** karta u A ukazuje „Přátelé, kteří se přidali: 1“ a po platbě „Získané odměny: 1“;
+  A má Pro na 30 dní (zdroj `referral grant`, ne Stripe), B má normální 10denní zkušební období
+  a po zaplacení Investor. Karta nikdy neukáže, kdo se přidal. V DevTools, záložka Application
+  (Local storage, Session storage, Cookies), není nikde uložený referral kód ani odkaz.
+  Poznámka: plné načtení stránky nebo ověřovací odkaz z e-mailu kód zapomene (záměr, ePrivacy), takový
+  zápis se k doporučovateli nepřiřadí. Pokud ten kód přesto zůstane, je to chyba.
+- **Stav:**
+
+### [ ] 14.2 Kontrola zneužití tiše odmítne a nic neprozradí
+- **Proč:** doporučení sebe sama, stejný e-mail (včetně aliasu `jmeno+1@…`) nebo stejná IP
+  se mají odmítnout bez jakéhokoli viditelného rozdílu (podmínky čl. 4a.6).
+- **Postup:**
+  1. Se zapnutým programem (CHECK 14.1, bod 1) zkopíruj odkaz účtu A.
+  2. Ze **stejné sítě** jako A (stejná domácí nebo firemní IP) zaregistruj účet C přes odkaz.
+  3. Zaregistruj účet D s e-mailem, který je aliasem e-mailu účtu A (`a+x@…`), přes odkaz.
+  4. Porovnej, co C a D při registraci vidí, s tím, co vidí B z CHECK 14.1.
+  5. U C i D objednej Investor testovací kartou.
+  6. U A zkontroluj kartu a v databázi (jen čtení, zkušební) `referrals.status` obou řádků.
+- **Má vyjít:** registrace C a D proběhne stejně jako B, bez hlášky. U A karta ukazuje
+  „Přátelé, kteří se přidali“ včetně C a D (odmítnutí nikde nevidět), ale „Získané odměny“ se
+  nezvýší. V databázi mají C a D `status = rejected` a důvod `ip_match`, resp. `email_match`.
+- **Stav:**
+
+### [ ] 14.3 Stripe kredit pro platícího doporučovatele (otevřená otázka D1)
+- **Proč:** doporučovatel, který už platí, nezíská od odměny „1 měsíc Pro“ nic, protože ho Stripe
+  dál účtuje. Vlastník chce Stripe kredit. Dokumentace Managed Payments zákaznický kredit ani slevu
+  na předplatné nepotvrzuje ani nevylučuje; kód odměnu jen eviduje (`stripe_credit` / `earned`)
+  a `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` nic nedělá.
+- **Postup:**
+  1. Ve Stripe sandboxu „Portfyl sandbox“ vytvoř zákazníka s předplatným Managed Payments.
+  2. Zkus mu přidat zůstatek zákazníka (Customer balance, záporná částka) a zkontroluj, zda
+     další faktura kredit použije; zkus také sleva (kupón) na existující předplatné.
+  3. Výsledek (povoleno, zamítnuto, chybová hláška) zapiš sem a do plánu růstových kanálů, D1.
+  4. Dokud není výsledek a rozhodnutí vlastníka, nic dalšího nestav.
+- **Má vyjít:** zapsáno, zda Managed Payments kredit či slevu u předplatného umožňuje. Teprve
+  podle toho se rozhodne, zda kód vůbec stavět.
+- **Stav:**
+
+### [ ] 14.4 Odměna po vrácení první platby pozvaného (rozhodnutí vlastníka)
+- **Proč:** podle rozhodnutí z 2026-12-08 se při odstoupení do 14 dnů vrací celá cena. Odměna
+  doporučovatele ale vzniká už při první zaplacené faktuře a po vrácení peněz **zůstává** (čl. 4a.3
+  podmínek má značku `[[ROZHODNOUT]]`, poznámky pro právníka bod 11 a). Kdo by chtěl program zneužít,
+  může zaplatit, odstoupit a odměnu si nechat; zbrzdí to jen roční limit 12 a kontrola zneužití.
+- **Postup:**
+  1. Se zapnutým programem (CHECK 14.1) nech účet B zaplatit a pak ve lhůtě odstoupit tlačítkem
+     „Zde odstoupit od smlouvy“ (CHECK 3.1).
+  2. U A zkontroluj, zda odměna zůstala.
+  3. Rozhodni (nebo nech rozhodnout advokáta), zda odměnu při vrácení rušit, nebo odměnu vyplácet
+     až po uplynutí 14denní lhůty pozvaného. Rozhodnutí zapiš sem a do čl. 4a.3.
+- **Má vyjít:** zapsané rozhodnutí. Pokud je „rušit“ nebo „čekat 14 dnů“, je to nový úkol pro kód
+  (`billing_withdrawal.py` nebo `referrals.py`), ne součást tohoto kroku.
+- **Stav:**
+
+### [ ] 14.5 Po nasazení je program vypnutý a nikde se nic neukazuje
+- **Proč:** program nesmí být vidět ani nic ukládat, dokud ho vlastník nezapne (fail closed).
+- **Postup:**
+  1. Na produkci (nebo zkušebním prostředí bez `PORTFYL_REFERRALS_ENABLED`) se přihlas.
+  2. V DevTools, záložka Network, otevři Nastavení a zkontroluj odpověď `GET /api/referrals/me`.
+  3. V Nastavení hledej kartu „Doporučte Portfyl“.
+  4. Zaregistruj nový testovací účet přes odkaz `…/?ref=cokoli` a zkontroluj, že registrace proběhla
+     bez chyby.
+- **Má vyjít:** odpověď je `{"enabled": false}`, karta v Nastavení není a registrace s
+  libovolným kódem proběhla normálně. V databázi nevznikl žádný řádek v `referral_codes` ani
+  `referrals`.
+- **Stav:**
+
+### [ ] 14.6 Bezpečnostní kontrola tří globálních tabulek a právník
+- **Proč:** `referral_codes`, `referrals` a `referral_rewards` jsou globální tabulky bez RLS (nesou jen ID
+  uživatelů). Matice izolace má řádky označené „k potvrzení bezpečnostní revizí“; podmínky čl. 4a
+  a zásady OOÚ jsou nerevidovaný návrh se značkami `[[PRÁVNÍK]]`/`[[ROZHODNOUT]]`.
+- **Postup:**
+  1. Nech projít `docs/security/tenant-isolation-matrix.md` (řádky Referral) a migraci
+     `0030_referrals` bezpečnostní revizí; výsledek zapiš do matice.
+  2. Pošli advokátovi čl. 4a, zásady OOÚ (čl. 2, 3, 6, 7) a poznámky bod 11 (otázky a až f).
+  3. Rozhodni o době uchování `referrals` a `email_fingerprint` (návrh 365 dní) v
+     `docs/compliance/zaznamy-o-cinnostech-zpracovani.md`.
+- **Má vyjít:** matice izolace má potvrzení bez „k potvrzení“; z čl. 4a a zásad zmizely značky;
+  doba uchování je rozhodnutá a zapsaná. Teprve potom smí být `PORTFYL_REFERRALS_ENABLED=1`.
 - **Stav:**
 

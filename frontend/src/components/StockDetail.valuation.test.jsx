@@ -56,6 +56,27 @@ describe("analyst rating", () => {
     expect(screen.queryByText("STRONG_BUY")).toBeNull();
   });
 
+  it("names the source and the date of the data (Terms art. 2.3)", () => {
+    renderOverview(
+      { ticker: "AAPL", currency: "USD", analyst: { ...analyst, source: "Yahoo Finance", as_of: "2026-12-15" } },
+      ["ratiosAnalyst"],
+    );
+    const note = screen.getByTestId("analyst-source");
+    expect(note).toHaveTextContent("Yahoo Finance");
+    expect(note).toHaveTextContent("third-party analyst opinions, not a Portfyl recommendation");
+    expect(note).toHaveTextContent(/2026/);
+  });
+
+  it("still names the source when the data carries no date", () => {
+    renderOverview({ ticker: "AAPL", currency: "USD", analyst }, ["ratiosAnalyst"]);
+    expect(screen.getByTestId("analyst-source")).toHaveTextContent("Yahoo Finance");
+  });
+
+  it("shows no note when there is no analyst coverage at all", () => {
+    renderOverview({ ticker: "AAPL", currency: "USD", analyst: { total: 0 } }, ["ratiosAnalyst"]);
+    expect(screen.queryByTestId("analyst-source")).toBeNull();
+  });
+
   it("bars use token colors, never palette classes", () => {
     const { container } = renderOverview({ ticker: "AAPL", currency: "USD", analyst }, ["ratiosAnalyst"]);
     const fills = [...container.querySelectorAll("div.rounded-full[style*='width']")];

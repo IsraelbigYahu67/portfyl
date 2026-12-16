@@ -4,7 +4,7 @@ title: "Portfyl growth channels: traffic and SEO beyond the SEO plan"
 status: in-progress
 created: 2026-11-28
 approved: 2026-11-29
-updated: 2026-12-04
+updated: 2026-12-16
 phases:
   - name: "Wave 0: akce majitele bez kódu (G6, G7, G8)"
     status: todo
@@ -17,6 +17,7 @@ phases:
 needs_user:
   - "Wave 0 (bez kódu): rozjet komunity (G6), building in public a BetaList (G7) a fact sheet s adresáři (G8; fact sheet v docs/ops existuje, 510f8e8). Co z toho je hotové?"
   - "D1: co dostane referrer, který už platí (Stripe credit)? Je nutný test v Stripe sandboxu, zda Managed Payments zákaznický kredit umožňují; do té doby se odměna jen eviduje."
+  - "W3-a: kód je hotový za vypínačem (backend, karta v Nastavení, testy); nezbývá žádný kód, který by šel dokončit bez tebe. Čeká se na: bezpečnostní revizi tří globálních tabulek, advokáta (čl. 4a, zásady OOÚ, poznámky bod 11), rozhodnutí, co s odměnou po vrácení první platby pozvaného (plná náhrada 2026-12-08 ji dnes nechává doporučovateli), a dobu uchování `referrals` a `email_fingerprint`. Ruční ověření: CHECK.md oddíl 14."
   - "D2: kde bude tlačítko roční karty (Dashboard nebo Analytics) a potvrdit výchozí procenta a váhy bez částek."
   - "W3-b (read-only sdílené odkazy) čeká na tři podmínky: práva k tržním datům pro veřejné zobrazení, security review a řádky izolační matice; navíc po sloučení W3-a. Zapnout PORTFYL_REFERRALS_ENABLED až po zapnutí plateb."
   - "D3-D6: potvrdit doporučení (syntetické ceny ve videích, stavba veřejně pod vlastním jménem, cesty nápovědy /napoveda/ /en/help/ /de/hilfe/, kalkulačky nejdřív česky)."
@@ -314,6 +315,16 @@ Rules (owner decision D1 confirms the reward):
   `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` (default off) has no implementation.
 - **Switch:** `PORTFYL_REFERRALS_ENABLED` (default off), applied only after
   `PORTFYL_BILLING_ENABLED=1`.
+- **Code status 2026-12-16:** W3-a is complete in code and tests behind the switch (migration
+  `0030_referrals`, `backend/referrals.py`, `GET /api/referrals/me`, the "Recommend Portfyl"
+  card, `referral_link_copied`, `source_surface=referral`, PostgreSQL RLS/isolation tests). No
+  further migration is needed. What is open is not code: the security review of the three global
+  tables, the lawyer review of article 4a, the Stripe credit sandbox test (D1), the owner's
+  decision on what happens to the reward when the invitee's first payment is refunded (since the
+  2026-12-08 full-refund rule the reward stays with the referrer; a possible fix, cancelling the
+  reward on withdrawal or paying it only after the 14-day window, changes decision D1 and is a
+  later code task), and the retention period of `referrals` and `email_fingerprint`. Manual
+  checks: `CHECK.md` section 14.
 - **Status of wave 3 (2026-11-29):** W3-a (this program) is **in progress
   behind the switch**: backend, docs and legal drafts are being written and
   nothing is switched on. W3-b (read-only share links, G4 part B) is **not
