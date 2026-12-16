@@ -14,7 +14,7 @@ generated: true
 Money, rounding and FX rules: the one place that states them.
 
 **Hub:** [[Backend]]
-**Source:** `backend/money.py` (280 lines)
+**Source:** `backend/money.py` (302 lines)
 
 ## Imports
 - [[currency_codes]]

@@ -38,7 +38,7 @@ Portfyl stores its data in PostgreSQL (Neon in production, a Docker container in
 - Alerts and notifications: [[price_alerts (table)]], [[discord_webhooks (table)]], [[dividend_notifications (table)]], [[notification_outbox (table)]].
 - Operations and security: [[job_runs (table)]], [[audit_logs (table)]], [[rate_limit_buckets (table)]], [[beta_invites (table)]], [[data_migration_runs (table)]].
 
-**W10 tables (migration 0036):** `email_preferences` and `lifecycle_email_log` are user-level with no RLS (the `user_id` filter in code is the only guard); `feedback_messages` is a tenant table with forced RLS. Head is `0036_w10_notifications_feedback`; the W4 money waves become 0037 and 0038.
+**W10 tables (migration 0036):** `email_preferences` and `lifecycle_email_log` are user-level with no RLS (the `user_id` filter in code is the only guard); `feedback_messages` is a tenant table with forced RLS. Migration 0037 adds `ck_transactions_finite_numbers` (NaN/Infinity refused in the five float ledger columns, added NOT VALID then validated in its own transaction). Head is `0037_transactions_finite_numbers`; the W4 money waves become 0038 and 0039.
 
 ## Related hubs
 - [[Portfyl]], [[Backend]], [[Tenancy and RLS]], [[Deploy and operations]], [[Testing]], [[Billing and Stripe]], [[Free trial]], [[Broker importers and sync]]

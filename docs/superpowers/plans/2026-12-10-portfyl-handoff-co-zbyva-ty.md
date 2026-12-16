@@ -98,7 +98,7 @@ U každé položky vyplň v řádku **Stav** datum, kdo a výsledek.
 - Nasazení: `deploy/cloudrun.md`, sekce "Routine redeploy", spouštět z Windows
   PowerShell 5.1 bez `2>&1` a bez `Select-Object` za `run-migrations.ps1` (stderr z
   `gcloud` skript shodí).
-- Další vlny přechodu na Numeric (W4) jsou přečíslované na migrace 0037 a 0038 a čekají
+- Další vlny přechodu na Numeric (W4) jsou přečíslované na migrace 0038 a 0039 (0037 vzala C1, DB CHECK na konečná čísla) a čekají
   na čistou kontrolu shody a výslovný souhlas majitele před destruktivním krokem.
 - W7 a W8 mají kód sloučený; zbývají ruční kontroly (Firebase, EAA audit, 375 px).
 
