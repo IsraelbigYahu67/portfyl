@@ -4,7 +4,7 @@ title: "Opravy z hloubkové code review (2026-10-14)"
 status: in-progress
 created: 2026-10-14
 approved: 2026-10-14
-updated: 2026-12-13
+updated: 2026-12-16
 phases:
   - name: "Vlna 1: A1-A8"
     status: done
@@ -646,6 +646,14 @@ obsazené) s `EXPECTED_ALEMBIC_HEAD` na ní. Rozdíly proti textu úkolu:
 - Aplikace odmítá NaN/Inf dřív: `money.require_finite_ledger_row` v `_prepare_import_transactions` (soubory
   a API syncy IBKR/eToro) a v nativním/T212 CSV importu, `_t212_num` bere Infinity jako prázdnou buňku,
   `fx.py` nevrací nekonečný kurz, `importers/numbers.parse_number` odmítá Infinity.
+
+### Integrace C1 (2026-12-16)
+
+Commit C1 (původně na větvi `worktree-agent-a0bc04a72f9996d3c`) byl přenesen na čerstvý `main`
+(cherry-pick, jediný konflikt ve vygenerovaných poznámkách architektury, ty se přegenerovaly).
+Alembic má jediný head `0037_transactions_finite_numbers`, rovný `EXPECTED_ALEMBIC_HEAD`.
+Migrace je dopředu kompatibilní (`NOT VALID` a potom `VALIDATE` ve vlastní transakci). Zbývá
+Nasazení 2: migrační Job na Neonu před nasazením služby (`CHECK.md` 7.10).
 
 ## Related
 

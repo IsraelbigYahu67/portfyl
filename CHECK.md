@@ -701,6 +701,25 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Má vyjít:** hlavička je v odpovědi a UI ukazuje všechny záznamy.
 - **Stav:**
 
+### [ ] 7.10 Migrace 0037 (CHECK na konečná čísla v `transactions`) na Neonu před dalším nasazením
+- **Proč:** migrace `0037_transactions_finite_numbers` přidá `ck_transactions_finite_numbers`, který
+  databázi zakáže NaN a nekonečno v `shares`, `price`, `amount`, `cash_amount`, `fx_to_czk`. Kód
+  v `main` už `EXPECTED_ALEMBIC_HEAD = 0037_...` očekává, takže služba po nasazení bez migrace
+  při startu odmítne naběhnout. Migrace jde nejdřív `NOT VALID` (jen krátký zámek) a potom se
+  validuje ve vlastní transakci (čtení i zápisy dál běží); kdyby validace našla špatný řádek,
+  migrace selže, verze zůstane 0036 a constraint chrání nové zápisy. Produkce měla 2026-12-13
+  0 takových řádků. Lokálně migrace neběžela proti ostré databázi.
+- **Postup:** (1) **před** nasazením služby spusť migrační Job `deploy/run-migrations.ps1`
+  (migrační údaje, ne runtime); (2) v Neon SQL editoru `SELECT version_num FROM alembic_version;`;
+  (3) `SELECT conname, convalidated FROM pg_constraint WHERE conname = 'ck_transactions_finite_numbers';`;
+  (4) teprve potom nasaď službu; (5) kdyby migrace selhala na validaci, spusť dotaz z přílohy A
+  plánu `docs/superpowers/plans/2026-10-14-portfyl-code-review-fixes.md`, špatné řádky oprav a Job
+  spusť znovu (krok 1 je idempotentní).
+- **Má vyjít:** `0037_transactions_finite_numbers`; dotaz na constraint vrátí jeden řádek
+  s `convalidated = true`; po nasazení aplikace nehlásí chyby a import i ruční přidání transakce
+  fungují.
+- **Stav:**
+
 ## 8. Platby: dunning, pozastavení, důvod zrušení, ceník (W6, 2026-12-10)
 
 Kód W6 byl z velké části hotový už 6. 12. (odstoupení 3.1–3.8). Tady je to, co jde
