@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 from unittest.mock import patch
 
 import pytest
@@ -867,6 +868,9 @@ class TestFundamentalViews:
         assert payload["sector_avg"] == {"pe": 25.0}
         assert "ownership" not in payload
         assert "financials" not in payload
+        # Terms art. 2.3: analyst data is shown with its source and a date.
+        assert payload["analyst"]["source"] == "Yahoo Finance"
+        assert payload["analyst"]["as_of"] == datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 
     def test_ownership_does_not_load_statements_or_valuation(self, monkeypatch):
         import routers.market as market

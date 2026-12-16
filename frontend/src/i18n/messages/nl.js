@@ -1178,6 +1178,8 @@ export default {
   "Price Targets": "Koersdoelen",
   "{pct} avg upside": "gem. opwaarts {pct}",
   "No price targets available.": "Geen koersdoelen beschikbaar.",
+  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation.": "Bron: {source}, meningen van externe analisten, geen aanbeveling van Portfyl.",
+  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation. Data fetched {date}.": "Bron: {source}, meningen van externe analisten, geen aanbeveling van Portfyl. Gegevens opgehaald op {date}.",
   "Financials and ratios below are sourced from Shibui Finance (analyst rating/estimates are always from yfinance — Shibui doesn't cover those).": "De cijfers en ratio's hieronder komen van Shibui Finance (analistenoordeel en -schattingen altijd van yfinance — Shibui dekt die niet).",
   "Shibui doesn't cover this ticker, or is unavailable right now (e.g. rate-limited) — financials and ratios below fell back to yfinance.": "Shibui dekt deze ticker niet of is nu niet beschikbaar (bijv. limiet) — de cijfers hieronder komen als terugval van yfinance.",
   "yfinance fallback": "yfinance-terugval",

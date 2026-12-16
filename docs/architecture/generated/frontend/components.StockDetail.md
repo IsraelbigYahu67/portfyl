@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Market data]]
-**Source:** `frontend/src/components/StockDetail.jsx` (2885 lines)
+**Source:** `frontend/src/components/StockDetail.jsx` (2897 lines)
 **Exports:** `METRIC_NAMES`, `financialPeriodAxisLayout`, `shortPeriodLabel`, `MetricBarChart`, `DividendGrowthSection`, `StockOverview`, `layoutEdgePills`, `MergedMetricBarChart`, `toggleSetValue`, `attachSecCodes`, `InsiderTransactionsSection`
 
 ## Imports

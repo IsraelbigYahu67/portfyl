@@ -1373,6 +1373,11 @@ def get_fundamentals(ticker: str, view: Optional[str] = None):
         "score": _f(info.get("recommendationMean")),
         "upside": upside,
         "analyst_count": int(info.get("numberOfAnalystOpinions") or 0),
+        # Terms of Service art. 2.3 promise the source and the date of the
+        # analyst data. Yahoo gives no publication date, so this is the day
+        # the data was fetched (the response is cached for up to an hour).
+        "source": "Yahoo Finance",
+        "as_of": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
     })
 
     # ---- Forward estimates (revenue & EPS) -------------------------------
