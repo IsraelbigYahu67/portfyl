@@ -1,0 +1,40 @@
+# Fingerprints of gitleaks findings reviewed by hand on 2026-12-16 and judged
+# NOT to be real secrets (fake test fixtures, redaction-test inputs and
+# `${variable}` references in documentation). Format: commit:file:rule:line.
+# One entry per finding; this file never contains a secret value. A new finding
+# is NOT covered, so real secret detection stays on. See .gitleaks.toml.
+#
+# backend/tests, fake values:
+#   test_logging_setup.py / test_broker_secrets.py / test_audit.py /
+#   test_assistant.py: short sk_live_/sk-live-/xkeysib- strings with an
+#     "abcdef"/"abcd" or numeric tail, fed to redaction tests (a real key tail
+#     is 24+ random characters);
+#   conftest.py / test_secrets_crypto.py / postgres/test_secret_migration.py:
+#     fixed Fernet key "never used outside PORTFYL_TESTING" (see conftest.py);
+#   test_feedback.py, test_account_deletion.py, test_trial_broker_check.py,
+#   test_etoro_router.py, test_account_identity.py: descriptive placeholders.
+# CHECK.md and docs/superpowers/plans: `curl -u "${k}:"` takes the key from a
+#   shell variable, so no key is written down.
+2c11475ebacdfc444bea2fb709723c4709a57d3d:CHECK.md:curl-auth-user:83
+6f347d7c2a9b07df4f3c275d59e5417e6c88d56d:docs/superpowers/plans/2026-12-14-portfyl-co-udelat-majitel.md:curl-auth-user:646
+9afdea1a6975f99896e4994a91bf08585f39dc24:backend/tests/test_feedback.py:generic-api-key:172
+5277aad8afd9a3d13b562cdd4ca84eb1ad33d6f2:backend/tests/test_account_deletion.py:generic-api-key:757
+7d2674bcd0a0052b6af07c1dc126e481e8177908:backend/tests/test_trial_broker_check.py:generic-api-key:508
+e5a9138c3c0a6a28ff1c6ef8aedfdb11eac7ff0d:backend/tests/test_logging_setup.py:generic-api-key:60
+1a006906ab6d162c4d0bb5e4afc7bb60dfd0dec8:docs/superpowers/plans/2026-11-15-portfyl-own-emails-wave1.md:generic-api-key:431
+86f82f5aef4ade1a5b97ba5abc8c31539d719747:backend/tests/test_logging_setup.py:generic-api-key:44
+4593e16593b81736c676494191d9db972ec7afb8:backend/tests/test_etoro_router.py:generic-api-key:104
+4593e16593b81736c676494191d9db972ec7afb8:backend/tests/test_etoro_router.py:generic-api-key:106
+6ff6c15c23ed29b087d9eb3d495b3fe32b146b8a:backend/tests/test_account_identity.py:generic-api-key:8
+2addc8e0e0b79bf5b58be525e18b4a22f11394ff:backend/tests/test_audit.py:generic-api-key:78
+2b3e18123c93e3fb2ab878603b857384e79964a2:backend/tests/test_logging_setup.py:stripe-access-token:27
+2b3e18123c93e3fb2ab878603b857384e79964a2:backend/tests/test_logging_setup.py:stripe-access-token:29
+0fc91ff93f87b67957cd73a474dd06b11ea1223f:backend/tests/test_assistant.py:generic-api-key:18
+0fc91ff93f87b67957cd73a474dd06b11ea1223f:backend/tests/test_assistant.py:generic-api-key:32
+0fc91ff93f87b67957cd73a474dd06b11ea1223f:backend/tests/test_assistant.py:generic-api-key:43
+2772d5d7df3da8f0cb6e0351947722d5f7c23dba:backend/tests/test_broker_secrets.py:stripe-access-token:28
+2772d5d7df3da8f0cb6e0351947722d5f7c23dba:backend/tests/test_broker_secrets.py:stripe-access-token:31
+05d7064420f7939ee39218fff6dcd1ee9b2c0041:backend/tests/conftest.py:generic-api-key:15
+2772d5d7df3da8f0cb6e0351947722d5f7c23dba:backend/tests/postgres/test_secret_migration.py:generic-api-key:71
+05d7064420f7939ee39218fff6dcd1ee9b2c0041:backend/tests/test_secrets_crypto.py:generic-api-key:16
+05d7064420f7939ee39218fff6dcd1ee9b2c0041:backend/tests/test_secrets_crypto.py:generic-api-key:53
