@@ -581,7 +581,7 @@ Pravidla pro všechny příkazy: nejdřív v každém novém okně PowerShellu `
   - Krok 2: `/docs -> 302`, `/redoc -> 302`, `/openapi.json -> 302` (přesměrování na `portfyl.cloudflareaccess.com`, tedy anonymně nedostupné, to je správně), `/neexistuje-xyz -> 404`. `/livez -> 200`, `/health` a `/api/*` jdou na 302.
   - Krok 3 (**já jsem ho nemohl provést, vyžaduje přihlášení**): v kódu je u cloudu `docs_url=None, redoc_url=None, openapi_url=None` (`backend/main.py`), takže všechny tři cesty mají po přihlášení vrátit `404` s `content-type: text/html` (aplikace vrací svůj „stránka nenalezena“), **ne** `200` s JSON schématem ani Swagger UI. Kdyby některá cesta vrátila `200` a `application/json`, je to chyba, řekni to Claudovi.
 - **Má vyjít:** všechny čtyři hlavičky z kroku 1 na místě, anonymně `302`/`404` (ne `200`), po přihlášení `404` HTML u `/docs`, `/redoc`, `/openapi.json`.
-- **Stav:**
+- **Stav:** 2026-12-17, Claude (anonymní curl i přihlášená relace majitele v Chrome, jen čtení): HOTOVO. Krok 1: `HTTP/1.1 200`, HSTS `max-age=31536000; includeSubDomains`, CSP, `permissions-policy`, `referrer-policy`, `x-content-type-options: nosniff`, `x-frame-options: DENY` na místě. Krok 2 anonymně: `/docs`, `/redoc`, `/openapi.json` 302 (Cloudflare Access), `/neexistuje-xyz` 404, `/livez` 200. Krok 3 po přihlášení na `app.portfyl.com`: `/docs`, `/redoc`, `/openapi.json` vrací 404 `text/html`, ne JSON schéma ani Swagger.
 
 ---
 
