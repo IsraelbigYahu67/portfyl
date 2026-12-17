@@ -44,5 +44,7 @@ The free Pro trial: grant, abuse guards, lookup and purge.
 - [[operations/press-fact-sheet]]
 - [[seo/content-drafts/comparison-notes]]
 - [[seo/content-drafts/comparison-review-checklist]]
+- [[superpowers/plans/2026-09-01-portfyl-saas-monetization]]
+- [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]

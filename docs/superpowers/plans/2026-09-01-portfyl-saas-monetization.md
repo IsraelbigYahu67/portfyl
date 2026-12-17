@@ -4,7 +4,7 @@ title: "Portfyl SaaS & Monetization Master Plan"
 status: in-progress
 created: 2026-09-01
 approved: 2026-09-01
-updated: 2026-12-04
+updated: 2026-12-17
 spec: ../specs/2026-09-01-portfyl-multiuser-foundation-design.md
 phases:
   - name: "Phase 0: validation, edition boundary, licensing"
@@ -20,11 +20,12 @@ phases:
   - name: "Phase 5: public founder launch"
     status: todo
 needs_user:
-  - "Master plán z 2026-09-01 popisuje stav před zavedením Stripe Managed Payments (commity z 2026-10-28; platební části jsou v textu označené jako „superseded“). Má zůstat jako aktuální plán, nebo jen jako historický kontext?"
-  - "Phase 0: proběhly rozhovory s 10-15 uživateli a byly odeslány a zodpovězeny dotazy na komerční licenci tržních dat? Položky jsou v plánu stále neodškrtnuté."
-  - "Phase 4: proběhla soukromá beta s 20-50 uživateli a security review? V plánu je odškrtnutý jen restore drill."
+  - "Phase 0: rozhovory s 10-15 uživateli (Workstream A) a písemná komerční licence tržních dat: proběhly, odešly dotazy a přišly odpovědi? Bez licence se platby nezapínají (CHECK 6.3); viz closing plan 2026-09-11."
+  - "Phase 4: soukromá beta s 20-50 uživateli a bezpečnostní revize autorizace: proběhly? Odškrtnutý je jen restore drill; zbytek vyžaduje tvoje potvrzení nebo důkaz."
 ---
 # Portfyl SaaS & Monetization Master Plan
+
+> **Aktualizace 2026-12-17 (majitel: plán zůstává aktuální):** platební část, která byla od 2026-09-05 označená „superseded“, je od října nahrazená **Stripe Managed Payments** (Stripe/Link je prodávající a řeší DPH; viz `CLAUDE.md` a `deploy/cloudrun.md`). Tarify jsou **Free / Investor EUR 5,99 / Pro EUR 9,99** měsíčně včetně DPH, zkouška Pro **10 dní bez karty** (`backend/trials.py`); ceny 4,99/7,99, roční varianty a 7denní zkouška níže jsou původní hypotéza. Hotové od vzniku plánu: webhooky s podpisem a idempotencí (`stripe_events`), dunning s 14denní lhůtou, zrušení s důvodem, odstoupení od smlouvy, trial se spadnutím na Free bez mazání dat, e-maily přes Brevo, veřejné `/terms` `/privacy` `/security`, nápověda s kontaktem, admin panel. Platby jsou vypnuté do `PORTFYL_BILLING_ENABLED=1`. Otevřené brány spuštění jsou v closing plánu `2026-09-11-portfyl-revenue-launch-closing-plan.md` a v `CHECK.md`.
 
 > **Operational remediation (2026-09-09, after the audit):** Five recurring
 > Scheduler jobs are enabled and have successful production heartbeats;
@@ -1035,14 +1036,14 @@ Portfyl is ready to accept public payments only when every item below is true:
 - [x] The complete Alice/Bob isolation test matrix passes.
 - [x] Broker, AI, and webhook secrets are encrypted and absent from logs.
 - [x] Background jobs are external, tenant-aware, and idempotent.
-- [ ] A future payment-provider webhook cannot duplicate or corrupt
+- [x] A future payment-provider webhook cannot duplicate or corrupt
       subscription state (deferred until a provider is selected).
 - [x] Every currently active plan capability and quota is backend-enforced.
 - [x] Cloud OpenAPI, frontend routes, navigation, pricing, help, and direct-URL
       tests expose neither Tax Report nor Screener.
 - [x] The private local build still exposes and tests Tax Report and Screener
       without requiring Stripe.
-- [ ] Trial expiry downgrades without deleting data.
+- [x] Trial expiry downgrades without deleting data.
 - [ ] Founder pricing behavior is covered by subscription tests.
 - [ ] Privacy, terms, export, deletion, cancellation, and support flows work.
 - [ ] Monitoring and internal alert delivery work; an operator-attended incident

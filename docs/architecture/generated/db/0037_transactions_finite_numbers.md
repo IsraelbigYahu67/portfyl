@@ -21,4 +21,6 @@ CHECK constraint: the five float ledger numbers of `transactions` are finite.
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]
+- [[superpowers/plans/2026-11-09-portfyl-market-data-cache]]
+- [[superpowers/plans/2026-11-12-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]

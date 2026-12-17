@@ -4,10 +4,10 @@ title: "Portfyl → Revenue-Generating SaaS: Consolidated Closing Plan"
 status: in-progress
 created: 2026-09-11
 approved: 2026-09-11
-updated: 2026-12-04
+updated: 2026-12-17
 phases:
   - name: "2.1 Controller identity"
-    status: todo
+    status: done
   - name: "2.2 Commercial market-data licence"
     status: todo
   - name: "2.3 Payment provider integration"
@@ -17,10 +17,18 @@ phases:
   - name: "2.5 Flip pricing page live and widen access"
     status: todo
 needs_user:
-  - "Je plán ještě aktuální? Volba platebního poskytovatele padla na Stripe Managed Payments (01bc872 2026-10-19, 86f82f5 2026-10-28), ale položky v 2.1, 2.2 a 2.5 nejsou odškrtnuté. Které z nich jsou hotové (identita správce, licence tržních dat, otevření přístupu)?"
-  - "Byly odeslány dotazy na licenci tržních dat (EODHD, Twelve Data) a odpověděli poskytovatelé?"
+  - "Licence tržních dat (2.2): odeslal jsi dotazy EODHD a Twelve Data a přišly písemné odpovědi? Bez písemných práv ke všem řádkům tabulky v docs/research/market-data-vendor-requirements-2026-09-07.md se platby nezapínají (CHECK 6.3). Plány market-data-cache jsou odložené do předplacení dat."
+  - "Rozhovory s 10-15 uživateli (Workstream A, 3.4) a ověření cen EUR 5,99 / 9,99: proběhly? Ceny jsou už v kódu, ale plán je považuje za neověřenou hypotézu."
+  - "Právní revize textů (2.4, CHECK 5.3) a model přístupu nezletilých (private-test-legal-status.md): schválil advokát CS i EN texty? Do té doby se veřejný start a platby nezapínají."
 ---
 # Portfyl → Revenue-Generating SaaS: Consolidated Closing Plan
+
+> **Aktualizace 2026-12-17 (majitel: plán zůstává aktuální; stav proti kódu a `CHECK.md`):**
+> - **2.1 hotovo:** provozovatel je OSVČ s IČO, ověřeno v `docs/compliance/2026-12-06-legal-review/overeni/03-provozovatel.md`.
+> - **2.3:** poskytovatel je **Stripe Managed Payments** (Stripe/Link je prodávající a řeší DPH), ne Paddle; checkout, webhooky, dunning s 14denní lhůtou, zrušení a odstoupení jsou v kódu (`backend/routers/billing.py`, `billing_sync.py`). Platby jsou vypnuté do `PORTFYL_BILLING_ENABLED=1`; e-mail posílá Brevo. Stripe pause_collection je jen ruční výjimka provozovatele (`CHECK.md` 8.2).
+> - **2.4:** veřejné `/terms`, `/privacy`, `/security`, nápověda a kontakt existují; chybí advokátova revize (`CHECK.md` 5.3) a rozhodnutí o nezletilých.
+> - **2.2 a 2.5 čekají:** licence tržních dat a otevření přístupu. Ceny jsou EUR 5,99 / 9,99 měsíčně a zkouška Pro trvá 10 dní bez karty (`backend/trials.py`), ne 4,99/7,99 a 7 dní, jak uvádí text níže.
+> - Sekce níže jsou psané k 2026-09-11 a zůstávají pro historii; kde se liší od tohoto bloku, platí tento blok a `CHECK.md`.
 
 **Status date:** 2026-09-11
 
@@ -195,10 +203,10 @@ Once the provider decision (§5.1) is made:
       continuously-subscribed customers keep their signup price) as an
       actual stored attribute on the subscription record, not just a promise
       in copy.
-- [ ] Add billing-recovery/dunning handling (payment-failed retries, grace
+- [x] Add billing-recovery/dunning handling (payment-failed retries, grace
       period, forced downgrade on exhaustion) — flagged open in master spec
       Phase 2.
-- [ ] Retire the `/api/test-plans` private-tester entitlement switch
+- [x] Retire the `/api/test-plans` private-tester entitlement switch
       (`backend/routers/test_plans.py`) from any public-facing path once
       real checkout exists — keep it only as an internal QA tool, and make
       sure it can no longer silently grant paid entitlements to a real

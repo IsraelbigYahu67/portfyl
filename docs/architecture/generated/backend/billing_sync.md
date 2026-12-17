@@ -39,6 +39,7 @@ Project canonical Stripe subscription state into Portfyl (cloud only).
 - [[compliance/data-processing-inventory]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
+- [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]

@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/content/ContentRoute.jsx` (32 lines)
+**Source:** `frontend/src/pages/content/ContentRoute.jsx` (41 lines)
 
 ## Imports
 - [[pages.content.ContentPage]]
