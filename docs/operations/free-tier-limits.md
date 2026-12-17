@@ -22,7 +22,7 @@ Rules for this page:
 |---|---|---|---|---|
 | Neon, compute | 100 CU-hours per project per month; compute scales to zero after 5 minutes idle | Neon console, project, Billing / Usage ("Compute") | Warn at 80 CU-hours | vendor page (2026-12-06); the figure 100 also in `deploy/cloudrun.md` (code) |
 | Neon, storage | 1 GB per project, 20 GB total across projects | Neon console, project dashboard, "Storage" | Warn at 0.8 GB | vendor page (2026-12-06) |
-| Brevo, transactional e-mail | 300 e-mails per day (resets daily, no rollover); a monthly cap is not stated by Brevo | Brevo, Transactional, Logs / Statistics; no in-app counter | Warn at 240 sends in a day | daily figure: vendor search result only (Brevo pricing and help pages did not load); monthly cap UNVERIFIED - check vendor console |
+| Brevo, transactional e-mail | 300 e-mails per day (resets daily, no rollover); a monthly cap is not stated by Brevo | Brevo, Transactional, Logs / Statistics; no in-app counter | Warn at 240 sends in a day | vendor console (Brevo, Campaign usage and plan, 2026-12-17): Free plan, 300 e-mails per day, no monthly cap shown in the console; usage 2026-11-10 to 2026-12-17: 14 transactional e-mails; HTTP status at the limit still unknown |
 | Sentry (backend and frontend) | 5k errors, 5M spans, 50 replays (Developer plan); the reset period is not stated on the pricing page | Sentry, Settings, Subscription / Stats | Warn at 4k errors | vendor page (2026-12-06); whether Portfyl actually has `SENTRY_DSN` / `VITE_SENTRY_DSN` set in production: UNVERIFIED - check vendor console |
 | PostHog | 1,000,000 analytics events per month, shared across projects, resets monthly with or without a card | PostHog, Billing / Usage; the runbook's "Quota remaining" check | Warn at 800,000 events | vendor page (2026-12-06); same number recorded in `docs/operations/posthog-activation-analytics.md` section 2 (code) |
 | Firebase Authentication | No hard MAU cap is stated on the limits page; it lists daily quotas instead (below). A free MAU allowance exists for Identity Platform but the pricing page did not load | Firebase console, Authentication, Usage; Google Cloud console, Quotas | Warn at 80% of any daily quota in the next table | daily quotas: vendor page (2026-12-06); MAU allowance UNVERIFIED - check vendor console |
@@ -115,10 +115,10 @@ is not a risk today (code).
   fallback, so new users could not verify their address.
 - **Action threshold.** 240 sends in one day (80% of 300). Also act when the
   logs show `Mailer switched off for 300 s`.
-- **Verified.** 300 per day: from a web search summary of Brevo pages, not a page
-  that loaded for me; mark as UNVERIFIED - check vendor console. A monthly cap
-  of about 9,000 appears on third-party sites only: UNVERIFIED - check vendor
-  console.
+- **Verified.** Vendor console, Brevo "Campaign usage and plan" (2026-12-17): Free plan,
+  300 e-mails left for the day (daily limit 300), 0 prepaid e-mail credits, no monthly
+  cap shown. Usage from 2026-11-10 to 2026-12-17: 14 transactional e-mails. The HTTP
+  status Brevo returns when the daily cap is hit is still UNVERIFIED (not in the console).
 
 ## Sentry
 
@@ -230,9 +230,7 @@ Monthly, owner: the founder. Put a reminder on the first day of each month.
 
 ## Things I could not verify
 
-- Brevo free-plan limit: the pricing page and help article did not load (one
-  returned 403). The 300 per day figure comes from a web search summary.
-- Brevo monthly cap, and what HTTP status Brevo returns when the daily cap is hit.
+- What HTTP status Brevo returns when the daily cap is hit (the limit and plan were verified in the vendor console on 2026-12-17).
 - Firebase Authentication monthly-active-user free allowance and the plan
   (Spark or Blaze, Identity Platform upgrade) the production project uses; the
   Identity Platform pricing page did not load.
