@@ -14,7 +14,7 @@ phases:
   - name: "Wave 3: integrace a dokumentace (Task 5)"
     status: in-progress
 needs_user:
-  - "Zapnout v Cloudflare zónové nastavení IP Geolocation (aby chodil CF-IPCountry); je to nezbytné pro zemi u sessions."
+  - "Země u relací: přepínač Cloudflare (Add visitor location headers) je zapnutý, ale CF-IPCountry se přes Worker k backendu nedostane (země je u všech relací prázdná). Dodělat před launchem, viz CHECK.md 11.2 (Worker doplní zemi sám, nasazení Workeru je na majiteli)."
   - "Task 5: provést ruční kontrolu přes dva profily prohlížeče (dvě sessions, odhlášení jedné) a nasadit: nejdřív migrační Job (0031), pak služba. Bylo nasazeno?"
 ---
 # Portfyl session security: devices, sign-in alerts, idle timeout

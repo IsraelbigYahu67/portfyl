@@ -718,7 +718,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Má vyjít:** `0037_transactions_finite_numbers`; dotaz na constraint vrátí jeden řádek
   s `convalidated = true`; po nasazení aplikace nehlásí chyby a import i ruční přidání transakce
   fungují.
-- **Stav:**
+- **Stav:** 2026-12-17, Claude: migrační Job `portfyl-migrate` (execution `portfyl-migrate-q9b8m`) skončil úspěšně a potom se nasadila revize `portfyl-00047-p7h`, která naběhla (kontrola hlavy Alembicu při startu prošla, `/livez` 200, v logu revize žádné chyby). Nezkoušeno: dotaz na `convalidated = true` v Neon SQL editoru a ruční import i přidání transakce.
 
 ## 8. Platby: dunning, pozastavení, důvod zrušení, ceník (W6, 2026-12-10)
 
@@ -921,23 +921,23 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   `/pricing`.
 - **Stav:** 2026-12-11, Claude: OK, 0 výskytů `"offers"` na `https://portfyl.com/`.
 
-### [ ] 9.9 SEO: Google Search Console a odeslání sitemap (plán SEO, S1)
+### [x] 9.9 SEO: Google Search Console a odeslání sitemap (plán SEO, S1)
 - **Proč:** bez registrace nevíme, co Google indexuje a na jaké dotazy se stránky zobrazují; plán SEO na tom staví výběr dalších stránek.
 - **Postup:** podle `docs/operations/2026-12-14-seo-registrace-vyhledavacu.md`, část Google: doménová vlastnost `portfyl.com` (TXT záznam v Cloudflare), pak `https://portfyl.com/sitemap.xml`.
 - **Má vyjít:** vlastnost je ověřená, sitemap má stav „Úspěch“ a zjistila 38 adres (35 obsahových stránek a 3 úvodní; po nasazení nových stránek víc).
-- **Stav:**
+- **Stav:** 2026-12-17, vlastník + Claude: OK. Search Console, vlastnost `portfyl.com` (TXT záznam v DNS je); sitemap `https://portfyl.com/sitemap.xml` odeslaná 2026-11-22, poslední čtení 2026-12-15, stav „Úspěšné“, 40 objevených stránek.
 
-### [ ] 9.10 SEO: Bing Webmaster Tools (S1)
+### [x] 9.10 SEO: Bing Webmaster Tools (S1)
 - **Proč:** Bing a z něj navazující vyhledávače a asistenti berou odsud pokrytí.
 - **Postup:** `docs/operations/2026-12-14-seo-registrace-vyhledavacu.md`, část Bing (import z Search Console, až je 9.9 hotová). IndexNow zatím nezapínej (doporučení v návodu).
 - **Má vyjít:** web ověřený, sitemap přijatá.
-- **Stav:**
+- **Stav:** 2026-12-17, vlastník + Claude: OK. Bing Webmaster Tools, sitemap `https://portfyl.com/sitemap.xml` odeslaná 2026-11-22, poslední procházení 2026-12-13, stav Success, 38 URL, 0 chyb a 0 varování.
 
 ### [ ] 9.11 SEO: Seznam Webmaster (S1)
 - **Proč:** v git je jen ověřovací značka `seznam-wmt` (commit 6a604f3, na živém webu je); z repozitáře nepoznáš, zda ověření doběhlo a zda je odeslaná sitemap.
 - **Postup:** `docs/operations/2026-12-14-seo-registrace-vyhledavacu.md`, část Seznam. Značku nenahrazuj novou.
 - **Má vyjít:** `https://portfyl.com/` ověřený, sitemap odeslaná; výsledky zapsané do nového souboru v `docs/operations/` (struktura je na konci návodu).
-- **Stav:**
+- **Stav:** 2026-12-17, vlastník + Claude: web `https://portfyl.com/` je ověřený (Webmaster ukazuje přehled: 47 stránek objevených robotem, 3 v indexu). Seznam při opakovaném přidání webu vydal nový kód a starou meta značku neuznal, proto ověření proběhlo souborem `frontend/public/seznam-wmt-fPPmtA91dyf6SK3sdk1z0ajuZWh2iqha.txt` (commit `d70e0ea1`, nasazeno v revizi `portfyl-00047-p7h`). Zbývá: zjistit, jestli je v nástroji odeslaná sitemapa (jinak se čte z `robots.txt`) a zapsat výsledek do nového souboru v `docs/operations/`.
 
 ### [ ] 9.12 SEO: stránka „Zdroje dat a soukromí“ před nasazením (S6, CS i EN)
 - **Proč:** stránka je zaregistrovaná v `main`, ale tvrdí věci o logování, zálohách a právních textech, které Claude nemůže ověřit v konzolách.
@@ -1178,6 +1178,23 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   `auth.identity_relinked` bez e-mailu a uid. Nový zkušební Pro trial se nepřidá. V kroku 5
   se ukáže chyba o jiném způsobu přihlášení a v logu `outcome=old_identity_exists`.
 - **Stav:**
+
+### [ ] 11.2 Země u přihlášených zařízení (hlavička `CF-IPCountry` přes Worker), dodělat před launchem
+- **Proč:** Nastavení, Zabezpečení má u každé relace ukazovat zemi (dvoupísmenný kód z `CF-IPCountry`, IP
+  se neukládá) a e-mail „Nové přihlášení“ ji má porovnávat. Dnes všech 5 relací ukazuje „Neznámé místo“
+  (`country: null` v `GET /api/auth/sessions`), i když je v Cloudflare zapnuté **Add visitor location
+  headers** (Rules, Settings, Managed Transforms; zapnuto 2026-12-17, relace vzniklé po zapnutí zemi
+  pořád nemají) a `https://app.portfyl.com/cdn-cgi/trace` ukazuje `loc=CZ`. Cloudflare tedy zemi zná,
+  ale hlavička se přes Worker `portfyl-beta-proxy` (`deploy/cloudflare/proxy.js`) k backendu nedostane.
+  Bez ní e-mail o novém přihlášení porovnává jen prohlížeč a systém: nic nepadá, jen je to slabší.
+- **Postup:** (1) Claude upraví Worker, aby zemi doplnil sám z `request.cf.country` do vlastní hlavičky
+  (klientskou kopii předem smaže), a backend ji čte jen u požadavků s edge tokenem; testy. (2) Nasazení
+  Workeru (`npm run deploy` v `deploy/cloudflare/`) je na tobě a nasadí i novou stránku o výpadku (oddíl
+  „Outage page“ v `deploy/cloudrun.md`), takže ji nejdřív zkontroluj. (3) Nasadit backend. (4) Odhlas se
+  a znovu přihlas na telefonu i na PC, Nastavení, Zabezpečení.
+- **Má vyjít:** u „Toto zařízení“ stojí země (Česko); `GET /api/auth/sessions` vrací `country: "CZ"`.
+  Při přihlášení z jiné země přijde e-mail „Nové přihlášení“.
+- **Stav:** 2026-12-17, rozhodnutí vlastníka: odloženo na dobu před launchem, beta to neblokuje.
 
 ## 12. Trading 212: automatická synchronizace a indikátor importu (2026-12-12)
 

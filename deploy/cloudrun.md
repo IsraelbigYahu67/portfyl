@@ -1555,6 +1555,18 @@ Network -> IP Geolocation; a free setting). Without it the country is null: the
 Settings -> Security list shows no country and the new sign-in alert compares
 on browser and operating system only. No env var or deploy change is needed.
 
+**Known gap (2026-12-17, to finish before launch, `CHECK.md` 11.2):** the zone
+setting alone did not work. The dashboard now offers it as the Managed
+Transform "Add visitor location headers" (Rules -> Settings -> Managed
+Transforms), and it is on, yet `GET /api/auth/sessions` still returns
+`country: null` for sessions created after it was switched on, while
+`/cdn-cgi/trace` on app.portfyl.com shows `loc=CZ`. So Cloudflare knows the
+country but `CF-IPCountry` does not reach the backend through the
+`portfyl-beta-proxy` Worker. The planned fix is for the Worker to set its own
+header from `request.cf.country` (deleting any client-sent copy first) and for
+the backend to read that; it needs a Worker deploy, which also ships the
+unreviewed outage page below.
+
 ## Outage page (our own page when the backend is down)
 
 > **CODE READY, NOT DEPLOYED.** Option A below is implemented in
