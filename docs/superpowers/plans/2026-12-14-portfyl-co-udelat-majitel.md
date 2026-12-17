@@ -650,7 +650,7 @@ Obecná pravidla pro všechny položky: žádný klíč, heslo ani token nikdy n
   8. Zápisová oprávnění (hlavně Refunds Write) se čtením neověří. Ověří je až opakování položek v CHECK.md. Tajný klíč webhooku (`portfyl-stripe-webhook-secret`) a přepnutí služby na ostré klíče řeší CHECK.md 6.3, ne tahle položka.
   9. **Napiš Claudovi tuhle větu:** `Ostrý klíč má oprávnění a je v Secret Manageru jako portfyl-stripe-secret-key. Zopakuj 3.1, 3.2, 3.5 až 3.8 a 8.4.` (Opakování běží v sandboxu; ostrý klíč se do produkce přepne až při zapnutí plateb, CHECK.md 6.3, a to jen s tvým schválením.)
 - **Má vyjít:** v kroku 7 všech sedm řádků končí `200` (ne `403`). Stránku **Developers → API keys** ukazuje klíč `portfyl-backend-live` s 8 oprávněními.
-- **Stav:** (sandbox klíč 2026-12-13 hotový, viz CHECK.md 1.2; ostrý klíč zbývá)
+- **Stav:** 2026-12-17, majitel a Claude: ostrý klíč `portfyl-backend-live` vytvořen (ostrý režim je aktivní, účet ověřen), uložen do Secret Manageru jako `portfyl-stripe-secret-key` (konzolí), `portfyl-runtime` má čtení, zkouška čtením prošla (200, žádné 403). Zápis (Refunds Write) se ověří až při přepnutí na ostrý klíč (CHECK.md 1.2 a 6.3). Přibyla položka CHECK.md 1.3 (Customer Portal v ostrém režimu). Seznam oprávnění v `deploy/cloudrun.md` opraven.
 
 ---
 

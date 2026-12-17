@@ -89,8 +89,20 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Stav:** 2026-12-13, Claude: NEPROŠLO, příčina potvrzená. `GET /v1/refunds` 403 `more_permissions_required`
   u sandbox klíče. Zbývá na majiteli (nastavení klíče v Dashboardu), potom opakování 3.1, 3.2, 3.5 až 3.8 a 8.4.
   2026-12-13 odpoledne, Claude (Stripe sandbox, klíč s Refunds, lokální cloud edice): Klíč `portfyl-stripe-secret-key-sandbox` už má všech 8 oprávnění: čtení ověřeno 2026-12-13 voláním GET, `POST /v1/refunds` ověřen skutečnými refundy (3.1, 3.5, 3.8: 8 refundů, všechny `succeeded`). OPRAVENO pro sandbox. ZBÝVÁ: stejná oprávnění nastavit u **ostrého** klíče (Dashboard v ostrém režimu) před zapnutím plateb a zkoušku zopakovat; proto položka zůstává neodškrtnutá.
+  2026-12-17, majitel a Claude: ostrý klíč `portfyl-backend-live` vytvořen ve Stripe (ostrý režim, 8 oprávnění, typ „Building your own integration“, Custom permissions; v novém UI Subscriptions Write kryje i schedules a Invoices Read i invoice payments), uložen v Secret Manageru jako `portfyl-stripe-secret-key` (verze 1, konzolí), `portfyl-runtime` má `secretAccessor`. Zkouška čtením: customers, checkout/sessions, subscriptions, subscription_schedules, invoices, refunds vrátily 200, invoice_payments s neplatným id 400 (ne 403). Služba ostrý klíč zatím nepoužívá (běží na sandbox klíči, platby vypnuté). ZBÝVÁ: zápisová oprávnění (hlavně Refunds Write) se čtením neověří; ověří se opakováním 3.1, 3.2, 3.5 až 3.8 a 8.4 až při přepnutí na ostrý klíč (CHECK.md 6.3), proto položka zůstává neodškrtnutá.
 
 ---
+
+### [ ] 1.3 Customer Portal v ostrém režimu Stripe před zapnutím plateb
+- **Proč:** ostrý režim Stripe nemá Customer Portal nastavený (Setup guide ukazuje „Create a customer portal“
+  jako nedokončený). Bez něj by tlačítko „Spravovat předplatné“ a „Update payment method“ v ostrém režimu
+  skončilo chybou. Sandbox portál (`bpc_1UVZbrDkvgExbOX4ueVGRGYR`) má nastavení, která se mají zopakovat.
+- **Postup:** (1) Stripe Dashboard v **ostrém** režimu, Settings, Billing, Customer portal; (2) nastav stejně jako
+  v sandboxu podle `deploy/cloudrun.md`, „Stripe Managed Payments“, krok 3 (změna plánu a pozastavení vypnuté,
+  zrušení povolené, odkazy na `https://portfyl.com/terms` a `/privacy`); (3) ulož.
+- **Má vyjít:** v ostrém režimu je portál aktivní a Setup guide už „Create a customer portal“ nenabízí; zkouška
+  „Spravovat předplatné“ po zapnutí plateb otevře portál.
+- **Stav:**
 
 ## 2. Objednávka a potvrzení smlouvy
 

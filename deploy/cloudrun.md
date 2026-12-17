@@ -1227,10 +1227,16 @@ sandbox webhook secret go into their own Secret Manager secrets; never reuse
 the live ones for testing.
 
 1. **Restricted API key** (Dashboard → Developers → API keys → Create
-   restricted key). Write access to *Customers*, *Checkout Sessions*,
-   *Customer portal*, *Subscription schedules* (plan changes booked for the
-   period end); read access to *Subscriptions*, *Prices*, *Products*.
-   Store it (never paste it into chat or a shell history):
+   restricted key, "Building your own integration", "Custom permissions").
+   Eight permissions, everything else None (the current Stripe UI groups them:
+   *Subscriptions* Write also covers subscription schedules, *Invoices* Read
+   also covers invoice payments): Customers Write, Checkout Sessions Write,
+   Customer portal Write, Subscriptions Write (incl. Subscription schedules),
+   Subscription schedules Write, Invoices Read (incl. Invoice payments),
+   Refunds Write. Prices and Products are not read by the backend
+   (`backend/stripe_client.py`). The live key `portfyl-backend-live` was created
+   2026-12-17 and stored in Secret Manager as `portfyl-stripe-secret-key` through the
+   console (Create secret), not the CLI. Store it (never paste it into chat or a shell history):
 
    ```powershell
    gcloud secrets create portfyl-stripe-secret-key --replication-policy=automatic
