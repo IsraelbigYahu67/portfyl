@@ -3,7 +3,7 @@ plan_format: 1
 title: "Market-Data Store v1 Implementation Plan"
 status: draft
 created: 2026-11-12
-updated: 2026-12-04
+updated: 2026-12-17
 spec: ../specs/2026-11-08-portfyl-market-data-cache-design.md
 phases:
   - name: "Wave 0: schema, role, grants, package skeleton"
@@ -14,10 +14,9 @@ phases:
     status: todo
   - name: "Wave 3: purge, documentation, final proof"
     status: todo
-needs_user:
-  - "Plán je podle bannerové poznámky (2026-11-25) zastaralý a nic z něj nebylo implementováno. Chcete ho obnovit (je nutné přečíslovat migraci a znovu ověřit předpoklady vůči aktuálnímu kódu), nebo zrušit (abandoned)?"
-  - "Rozhodnutí zakladatele z §16 specu (market-data cache) jsou stále otevřená."
 ---
+> **ODLOŽENO (rozhodnutí zakladatele 2026-12-17):** k tomuto plánu se vracíme až po předplacení placených tržních dat; do té doby se nic neimplementuje a nic na zakladatele nečeká. Před obnovením přečíslovat migraci (dnešní hlava je `0037_transactions_finite_numbers`) a znovu ověřit předpoklady proti aktuálnímu kódu.
+
 # Market-Data Store v1 Implementation Plan
 
 > **ZASTARALÉ (2026-11-25): nic z tohoto plánu není implementováno.** Složka

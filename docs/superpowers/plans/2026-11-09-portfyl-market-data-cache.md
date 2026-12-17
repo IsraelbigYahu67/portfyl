@@ -3,7 +3,7 @@ plan_format: 1
 title: "Market-data cache in PostgreSQL — implementation plan"
 status: draft
 created: 2026-11-09
-updated: 2026-12-04
+updated: 2026-12-17
 spec: ../specs/2026-11-08-portfyl-market-data-cache-design.md
 phases:
   - name: "Wave 1: schema"
@@ -14,10 +14,9 @@ phases:
     status: todo
   - name: "Wave 4: Twelve Data and cloud (deferred)"
     status: todo
-needs_user:
-  - "Gate G1: schválit spec a plán? Plán nahrazuje novější 2026-11-12-portfyl-market-data-cache.md (po adversarial review)? Pokud ano, označit tento jako superseded."
-  - "Wave 4 čeká na koupi plánu Twelve Data (rozhodnutí zakladatele 2026-11-09) a na komerční práva na tržní data (gate G5-G8)."
 ---
+> **ODLOŽENO (rozhodnutí zakladatele 2026-12-17):** k tomuto plánu se vracíme až po předplacení placených tržních dat; do té doby se nic neimplementuje a nic na zakladatele nečeká. Před obnovením přečíslovat migraci (dnešní hlava je `0037_transactions_finite_numbers`) a znovu ověřit předpoklady proti aktuálnímu kódu.
+
 # Market-data cache in PostgreSQL — implementation plan
 
 Date: 2026-11-09 · Status: **draft, waiting for spec approval (gate G1)**
