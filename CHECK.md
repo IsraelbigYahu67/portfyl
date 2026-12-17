@@ -572,6 +572,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   osobních údajů (`send_default_pii=False`).
 - **Stav:** 2026-12-13, Claude (Cloud Run, read-only): `SENTRY_DSN` NENÍ nastavené. Čeká na majitele
   (účet ve Sentry).
+  2026-12-17, majitel a Claude: projekt `portfyl-backend` (region EU, jen Error monitoring) založen, DSN v Secret Manageru `portfyl-sentry-dsn`, běhový účet má `secretAccessor`, služba `portfyl` má `SENTRY_DSN` z tajemství (revize `portfyl-00048-ckr`, `/livez` 200, v logu revize žádné chyby). Zkušební událost z PC (prostředí `cloud-test`) Sentry přijal a vrátil id události; zda se zobrazila v Issues, majitel zatím nepotvrdil. ZBÝVÁ: událost s prostředím `cloud` z ostré služby (přijde s první skutečnou chybou; zkušební adresa neexistuje) a ověřit, že v ní nejsou těla požadavků ani osobní údaje. Frontendové Sentry (`VITE_SENTRY_DSN`) zůstává vypnuté.
 
 ### [ ] 6.5 Stripe sandbox webhook míří na produkci, která ho odmítá
 - **Proč:** v sandboxu je endpoint `https://app.portfyl.com/api/billing/webhook`. Dokud je
