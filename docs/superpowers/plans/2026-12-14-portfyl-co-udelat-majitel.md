@@ -452,7 +452,7 @@ Pravidla pro všechny příkazy: nejdřív v každém novém okně PowerShellu `
      ```
 - **Má vyjít:** seznam má 8 policies (6 stávajících plus obě nové), všechny `enabled: True`, každá s kanálem „Portfyl operator e-mail“. V konzoli, Monitoring, Alerting, Policies, jsou obě vidět.
 - **Poznámky:** zápis `\S+` v extraktoru štítků Monitoring odmítal; v souboru je už opraveno na `[^ ]+`, nic neupravuj. Test doručení e-mailu je zvlášť (e-mail z kanálu musí přijít do schránky; to jde jen otestovat v konzoli tlačítkem „Send test notification“ u kanálu v Alerting, Edit notification channels).
-- **Stav:**
+- **Stav:** 2026-12-17, majitel: policy „Portfyl billing sync quarantined“ vytvořena, seznam má 7 policies, všechny `enabled True`. Druhá policy „Stripe webhook rejected“ čeká na CHECK.md 6.5 (nejpozději před zapnutím plateb). Test e-mailu z kanálu zatím neproveden.
 
 ---
 
