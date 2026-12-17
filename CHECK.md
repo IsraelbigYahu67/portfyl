@@ -746,7 +746,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod) + Stripe test clock: ČÁSTEČNĚ. OK: s kartou `pm_card_chargeCustomerFail` jako výchozí se po posunu hodin o období + 1 den přijaly události (`invoice.payment_failed` …), lokálně `subscriptions.status = past_due`, `grace_ends_at` = 14 dní (27. 12. 2026), `GET /api/billing/status` má `past_due: true`, `in_grace: true`, plán zůstává Investor po dobu odkladu; po dalším posunu a opakovaných pokusech Stripe zůstal řádek beze změny; po zaplacení faktury (`stripe invoices pay` s novou kartou, ta musí být zadaná výslovně) je `status = active`, `grace_ends_at` a `past_due_notified_at` prázdné a `past_due` je false. NEOVĚŘENO (bez Brevo): e-mail „payment_failed“ (`past_due_notified_at` zůstalo prázdné, protože odeslání lokálně není k dispozici; „žádný druhý e-mail“ šlo ověřit jen s ručně nastaveným příznakem) a Stripe e-mail s ověřovacím odkazem 3-D Secure (zkoušela se selhávající karta, ne SCA karta `4000 0025 0000 3155`, takže část SCA zůstává neověřená). Poznámka: aby se událost předplatného napojila na pracovní prostor, musí být `workspace` v metadatech **předplatného**, ne zákazníka, a musí existovat řádek `billing_customers`.
   2026-12-13 večer, Claude (Stripe sandbox, 3DS karta): ČÁSTEČNĚ, SCA část ověřena. Test clock + zákazník + předplatné Investor s kartou `pm_card_visa` (první platba prošla; varianta „SCA už u první platby“ se nezkoušela), pak výchozí karta `pm_card_threeDSecure2Required` (4000 0025 0000 3220, vyžaduje ověření při každé platbě; v postupu uvedená 3155 se ověřuje jen při založení a mimo ně platí off-session bez ověření, proto pro test obnovy je lepší 3220). Po posunu hodin o období + 1 den: faktura `open` (amount_due 599, bez dalšího pokusu), PaymentIntent `requires_action` (`next_action.type = use_stripe_sdk`), předplatné Stripe `past_due` (ne `incomplete`, to je jen u první faktury). Webhooky, všechny `processed`, 0 chyb: `invoice.created`, `customer.subscription.updated`, `invoice.updated`, `invoice.finalized`, `invoice.payment_failed`, `invoice.payment_action_required`, `customer.subscription.updated`. Lokálně `subscriptions.status = past_due`, `grace_ends_at` +14 dní, `GET /api/billing/status` má `past_due: true`, `in_grace: true`, plán Investor; banner `PastDueBanner` se podle kódu zobrazí (UI nefotografováno). `past_due_notified_at` zůstalo PRÁZDNÉ, protože lokálně není nastavené Brevo (odeslání vrací False, příznak se nastaví jen po odeslání). Zaplacení: `stripe invoices pay` s nově přiděleným `pm_card_visa` (musí být předtím připojený k zákazníkovi) vedlo k `invoice.paid` + `invoice.payment_succeeded`, `status = active`, `grace_ends_at` prázdné, `past_due: false`, `past_due_notified_at` prázdné. Pozorování: Stripe posílá `invoice.payment_failed` i u čekajícího ověření (SCA), takže by Portfyl poslal i e-mail „payment_failed“ (text „platba selhala“) vedle Stripe e-mailu s ověřovacím odkazem; banner a e-mail nabízejí „aktualizovat platební metodu“, ne „ověřit platbu“. NEOVĚŘENO (nejde bez Brevo a poštovní schránky): Stripe e-mail s odkazem na 3-D Secure (záleží na nastavení „Send emails when card payments require 3D Secure“ v Dashboardu), e-mail „payment_failed“ od Portfylu a že druhý nepřijde, skutečné ověření v prohlížeči na stránce faktury. Proto nechat nezaškrtnuté.
 
-### [ ] 8.2 Pozastavené předplatné a refund bez zrušení (roadmapa 133)
+### [x] 8.2 Pozastavené předplatné a refund bez zrušení (roadmapa 133)
 - **Proč:** Portfyl reaguje jen na stav předplatného. Pozastavení nebo ruční refund ve
   Stripi nesmí nechat zákazníka na placeném tarifu zdarma ani ho omylem smazat.
 - **Postup:**
@@ -754,18 +754,18 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
   2. Po příchodu webhooku otevři Tarify a zkontroluj `GET /api/billing/status`.
   3. Pokračuj v placení („Resume subscription“).
   4. Ve Stripi udělej částečný refund jedné platby, předplatné nerušit.
-- **Má vyjít:** po kroku 1 přijde `customer.subscription.paused`,
-  `subscriptions.status = 'paused'`, workspace je na Free (`plan: free`,
-  `past_due: false`). Po kroku 3 je zpět placený tarif. Po kroku 4 se v Portfylu nic
-  nezmění a `stripe_events` nemá chybové záznamy.
-- **Otevřené rozhodnutí majitele (2026-12-13):** Stripe „Pause payment collection“
-  není stav `paused`. Předplatné zůstává `active` a Portfyl ho nerozpozná, takže
-  pozastavený zákazník by dál měl placený tarif bez placení. Buď (a) přijmeme, že
-  pozastavení z Dashboardu je výjimka na straně provozovatele a placený tarif
-  zůstává (pak se tento očekávaný výsledek přepíše), nebo (b) se doplní obsluha
-  `pause_collection` v `billing_sync` (úkol pro Claude, vyžaduje rozhodnutí, jak se
-  pozastavení projeví v tarifu). Do rozhodnutí neodškrtávat.
-- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): NEODPOVÍDÁ očekávání v „Má vyjít“. Ve Stripe Dashboardu „Pause payment collection“ je `pause_collection` (u testu `behavior=void`): předplatné zůstane ve stavu `active`, nepřijde `customer.subscription.paused` a Portfyl na `pause_collection` nijak nereaguje (v backendu žádná obsluha). Pracovní prostor tedy zůstane na placeném tarifu a `subscriptions.status` je `active`, ne `paused`/Free. Obnovení (`pause_collection=` prázdné) a částečný refund bez zrušení (nic se v Portfylu nezmění, `stripe_events` bez chyb) odpovídají očekávání. Stav `paused` ve Stripe vzniká jen u konce zkušební doby bez platební metody. Je to OTEVŘENÉ ROZHODNUTÍ MAJITELE, viz poznámka u položky; pravidlo produktu se nezměnilo.
+- **Má vyjít** (podle rozhodnutí majitele 2026-12-17): po kroku 1 je ve Stripi u předplatného
+  nastavené `pause_collection`, předplatné zůstává `active` a workspace **zůstává na placeném
+  tarifu** (`subscriptions.status = 'active'`, `past_due: false`); `customer.subscription.paused`
+  nepřijde. Po kroku 3 se nic nezmění. Po kroku 4 se v Portfylu také nic nezmění a `stripe_events`
+  nemá chybové záznamy. Stav `paused` ve Stripi vzniká jen u konce zkušební doby bez platební
+  metody a ten Portfyl dál převádí na Free.
+- **Rozhodnutí majitele (2026-12-17):** pozastavení plateb z Dashboardu je jen výjimka provozovatele,
+  zákazníkům se nenabízí (v Customer Portalu je vypnuté) a Portfyl na `pause_collection` nereaguje.
+  Pravidlo: platby ve Stripi nepozastavuji; kdo chce skončit, ruší předplatné. Kdyby se pozastavení
+  někdy mělo nabídnout zákazníkům, vrátí se to jako úkol doplnit obsluhu `pause_collection`
+  v `billing_sync`.
+- **Stav:** 2026-12-13, Claude (lokální cloud edice + Stripe sandbox, metoda viz úvod): NEODPOVÍDÁ očekávání v „Má vyjít“. Ve Stripe Dashboardu „Pause payment collection“ je `pause_collection` (u testu `behavior=void`): předplatné zůstane ve stavu `active`, nepřijde `customer.subscription.paused` a Portfyl na `pause_collection` nijak nereaguje (v backendu žádná obsluha). Pracovní prostor tedy zůstane na placeném tarifu a `subscriptions.status` je `active`, ne `paused`/Free. Obnovení (`pause_collection=` prázdné) a částečný refund bez zrušení (nic se v Portfylu nezmění, `stripe_events` bez chyb) odpovídají očekávání. Stav `paused` ve Stripe vzniká jen u konce zkušební doby bez platební metody. Je to OTEVŘENÉ ROZHODNUTÍ MAJITELE, viz poznámka u položky; pravidlo produktu se nezměnilo. 2026-12-17, majitel: rozhodnuto přijmout chování popsané výše, očekávaný výsledek přepsán a položka odškrtnuta; výsledek testu z 2026-12-13 s ním souhlasí.
 
 ### [x] 8.3 Důvod zrušení (roadmapa 190)
 - **Proč:** jedna nepovinná otázka při rušení; kód důvodu se ukládá bez volného textu

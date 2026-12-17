@@ -166,7 +166,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
 - **MOJE DOPORUČENÍ: A.** Důvod: zákazníkům to nikdo nenabízí a ty to děláš jen ty; pro zákazníka, který chce přestat platit, existuje zrušení a pro vrácení peněz odstoupení. B je práce navíc pro situaci, která nenastane. Pravidlo si zapiš: „Nepozastavuji platby ve Stripe; kdo chce skončit, ruším předplatné.“ Kdyby ses to někdy chystal nabídnout zákazníkům, vrátí se to jako B.
 - **Co se stane po volbě:** A: Claude přepíše očekávaný výsledek u 8.2, položku zaškrtne a doplní do `deploy/cloudrun.md` větu o tom, že pozastavení je jen manuální výjimka. B: nová úloha s testy a opakování kroků 8.2 v sandboxu.
 - **Věta pro Claude:** „CHECK 8.2: přijímám, že pozastavení plateb ve Stripe je jen moje výjimka a tarif se nemění. Přepiš položku.“ (nebo: „Doplň obsluhu pause_collection; po dobu pozastavení má být tarif Free.“)
-- **Stav:**
+- **Stav:** 2026-12-17, majitel: varianta A přijata (pozastavení je jen výjimka provozovatele, tarif se nemění). CHECK.md 8.2 přepsán a odškrtnut, poznámka v `deploy/cloudrun.md`.
 
 ### M7. Staré hlášky „Instance …“ v `broker_connections.last_error` (CHECK.md 12.3)
 

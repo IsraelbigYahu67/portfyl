@@ -24,7 +24,6 @@ needs_user:
   - "Stripe: v Dashboardu (sandbox i před spuštěním ostrý klíč) doplnit oprávnění restricted klíče: Customers W, Checkout Sessions W, Customer portal W, Subscriptions W, Subscription schedules W, Invoices R, Invoice payments R, Refunds W (CHECK.md 1.2); pak zopakovat 3.1, 3.2, 3.5 až 3.8 a 8.4, které blokuje 403 u refundů."
   - "Cloud Monitoring: vytvořit 2 chybějící alert politiky z deploy/monitoring-policies.json (billing sync quarantined, Stripe webhook rejected), CHECK.md 7.5."
   - "Sentry: založit projekt a nastavit SENTRY_DSN na Cloud Run (CHECK.md 6.4); v produkci teď chyby backendu nikdo nevidí."
-  - "Rozhodnutí 8.2: Stripe pozastavení plateb (pause_collection) nechává předplatné aktivní a placený tarif; buď to přijmout, nebo nechat doplnit obsluhu v billing_sync (CHECK.md 8.2)."
   - "Rozhodnutí 12.3: 2 řádky broker_connections.last_error 'Instance %' v produkci nechat vyčistit uživatelům, nebo jednorázově vynulovat (zápis do produkce jen s tvým souhlasem, CHECK.md 12.3)."
   - "Rozhodnout 5 rozporů mezi podmínkami a aplikací (čl. 13.2 poznámky k verzi, čl. 2.3 zdroj a datum hodnocení analytiků, čl. 6.6 nová lhůta při změně tarifu, telefon a hlasová schránka, čl. 8.6 mazání dat po 30 dnech), CHECK.md 5.6."
   - "Stripe sandbox webhook endpoint https://app.portfyl.com/api/billing/webhook dostává 503, dokud jsou platby vypnuté, a Stripe ho časem vypne: do spuštění ho vypnout, nebo před zapnutím plateb zkontrolovat, že je Enabled (CHECK.md 6.5)."
