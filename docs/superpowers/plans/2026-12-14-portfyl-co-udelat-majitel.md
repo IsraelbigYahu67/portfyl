@@ -540,7 +540,7 @@ Pravidla pro všechny příkazy: nejdřív v každém novém okně PowerShellu `
 - **Má vyjít:** v Sentry se objeví událost s prostředím `cloud`, bez těl požadavků a bez osobních údajů; do té doby aspoň test 7a prošel a `/livez` je 200.
 - **Poznámka:** frontendové hlášení chyb je samostatné (`VITE_SENTRY_DSN` se zapéká do buildu, runtime proměnná na Cloud Run nepomůže, `deploy/cloudrun.md`). Zatím ho nezapínej.
 - **UI se může lišit, ověřeno z dokumentace ke dni 2026-12-14** (https://docs.sentry.io/platforms/python/integrations/fastapi/; cestu „Client Keys“ jsem v dokumentaci nepotvrdil, jde o zavedený postup Sentry).
-- **Stav:** 2026-12-17, majitel a Claude: nastaveno. Projekt `portfyl-backend` v Sentry (EU, jen Error monitoring), tajemství `portfyl-sentry-dsn`, služba `portfyl` revize `portfyl-00048-ckr` bere `SENTRY_DSN` z tajemství, `/livez` 200. Zkušební událost (`cloud-test`) Sentry přijal. Zbývá potvrdit její zobrazení v Issues a důkaz s prostředím `cloud` z ostré služby (CHECK.md 6.4).
+- **Stav:** 2026-12-17, majitel a Claude: nastaveno. Projekt `portfyl-backend` v Sentry (EU, jen Error monitoring), tajemství `portfyl-sentry-dsn`, služba `portfyl` revize `portfyl-00048-ckr` bere `SENTRY_DSN` z tajemství, `/livez` 200. Zkušební událost (`cloud-test`) Sentry přijal. V Issues se zobrazila (potvrzeno). Zbývá jen důkaz s prostředím `cloud` z ostré služby při první skutečné chybě (CHECK.md 6.4).
 
 ---
 
