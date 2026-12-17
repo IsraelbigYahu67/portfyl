@@ -721,6 +721,24 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   fungují.
 - **Stav:** 2026-12-17, Claude: migrační Job `portfyl-migrate` (execution `portfyl-migrate-q9b8m`) skončil úspěšně a potom se nasadila revize `portfyl-00047-p7h`, která naběhla (kontrola hlavy Alembicu při startu prošla, `/livez` 200, v logu revize žádné chyby). Nezkoušeno: dotaz na `convalidated = true` v Neon SQL editoru a ruční import i přidání transakce.
 
+### [ ] 7.11 Záloha databáze mimo Neon (denní `pg_dump`), před veřejným spuštěním
+- **Proč:** dnes je jediná záloha Neon point-in-time restore s oknem 6 hodin (plán Free; Protected branches a delší okno
+  jsou až od plánu Launch). Chybu v datech zjištěnou později než za 6 hodin nebo ztrátu celého Neon projektu pak nejde
+  vrátit. Majitel 2026-12-17 rozhodl: pro uzavřenou betu to stačí, kopii mimo Neon postavit **před veřejným spuštěním**
+  (plán `2026-12-06-portfyl-erasure-backups.md`, roadmapa položky 38 až 40). Slib v zásadách ochrany osobních údajů
+  (čl. 6) a v dialogu mazání účtu je „ze záloh nejpozději do 7 dní“, takže kopie mimo Neon smí žít nejvýše 7 dní.
+- **Postup:** (1) požádej Claudea o postavení: denní `pg_dump` z Neonu do privátního Google Cloud Storage bucketu
+  s lifecycle pravidlem „smazat po 7 dnech“, spuštěný Cloud Schedulerem pod vlastním servisním účtem s minimálními
+  právy, včetně tabulky `erasure_records` (znovu-výmaz po obnově, `deploy/reapply-erasures.py`);
+  (2) v konzoli Google Cloud, Cloud Storage, vybrat bucket, záložka **Lifecycle**: pravidlo Delete po 7 dnech;
+  (3) po prvním běhu zkontroluj, že v bucketu je dnešní soubor a že nejstarší má méně než 7 dní;
+  (4) zkušební obnova do jednorázové databáze podle `docs/operations/neon-backup-restore.md`, potom ověř, že
+  se smazaný účet po `reapply-erasures` znovu odstraní; (5) do `/health` nebo logu přidej heartbeat zálohy, aby
+  výpadek byl vidět.
+- **Má vyjít:** v bucketu je každý den nový soubor, soubory starší než 7 dní zmizí samy, zkušební obnova se povede
+  a smazaný účet se po obnově znovu neobjeví.
+- **Stav:**
+
 ## 8. Platby: dunning, pozastavení, důvod zrušení, ceník (W6, 2026-12-10)
 
 Kód W6 byl z velké části hotový už 6. 12. (odstoupení 3.1–3.8). Tady je to, co jde

@@ -501,7 +501,7 @@ Pravidla pro všechny příkazy: nejdřív v každém novém okně PowerShellu `
 - **Má vyjít:** History window ≤ 7 dní (dnes 6 h), plán a datum resetu opsané, produkční větev chráněná (pokud nabídka existuje), v `.env` žádná produkční URL, a zapsané rozhodnutí o zálohách mimo Neon.
 - **UI se může lišit, ověřeno z dokumentace ke dni 2026-12-14** (https://neon.com/docs/postgres/backup-restore/history-window, https://neon.com/docs/manage/projects).
 - **Do Stav zapiš:** datum, plán Neonu, hodnotu History window, zda je větev `main` protected, zda mimo Neon existuje záloha, a že `.env` neobsahuje produkční URL. Zároveň odškrtni retenci v CHECK.md 9.12 (krok 2).
-- **Stav:**
+- **Stav:** 2026-12-17, majitel a Claude: HOTOVO. Plán Neonu Free; History window 6 hodin (≤ 7 dní splněno); větev `main` není Protected a volba je šedá (Protected branches jsou až od plánu Launch), celý projekt chránit nejde; reset kvóty Neon nepíše, přehled projektů ukazuje „Usage since Dec 1, 2026“, reset tedy zřejmě 1. 1. 2027 (odvozeno). Lokální `.env` neobsahuje `neon.tech`. Záloha mimo Neon neexistuje; rozhodnutí majitele: pro betu stačí Neon PITR 6 h, kopie mimo Neon (denní `pg_dump`, retence ≤ 7 dní) před veřejným spuštěním, vedeno jako CHECK.md 7.11. Poznámka: odkaz „CHECK.md 9.12 (krok 2)“ výše je zastaralý, 9.12 je dnes SEO stránka.
 
 ---
 
