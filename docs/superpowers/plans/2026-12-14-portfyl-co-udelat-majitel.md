@@ -475,7 +475,7 @@ Pravidla pro všechny příkazy: nejdřív v každém novém okně PowerShellu `
   gcloud scheduler jobs run portfyl-billing-reconcile --location=europe-west1 --project=portfyl-prod-f6shqb
   ```
 - **Má vyjít:** `"status": "ok"` nahoře, `checks.scheduler.status` je `ok`, `billing_reconcile` má `status: ok` a `last_success_at` z posledních 26 hodin (limit v kódu `_JOB_MAX_AGES`). Žádný job nesmí být `missing` ani `stale`.
-- **Stav:**
+- **Stav:** 2026-12-17, majitel (`/health` v prohlížeči) a Claude (gcloud, read-only): OK. Nahoře `status: ok`, `scheduler.status: ok`, `billing_reconcile` `ok`, `last_success_at` 2026-12-17T04:43:02Z; žádný job není `missing` ani `stale`. Scheduler job ENABLED, 15. až 17. 12. vždy 200. Providers: `stripe: disabled` (billing vypnutý, správně), `brevo` zatím `unknown` (žádný e-mail od posledního startu instance).
 
 ---
 
