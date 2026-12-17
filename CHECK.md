@@ -1228,6 +1228,56 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   Při přihlášení z jiné země přijde e-mail „Nové přihlášení“.
 - **Stav:** 2026-12-17, rozhodnutí vlastníka: odloženo na dobu před launchem, beta to neblokuje.
 
+### [ ] 11.3 Odesílání pošty z `support@portfyl.com` (Gmail přes Brevo SMTP), nastavit před launchem
+- **Proč:** `support@portfyl.com` není schránka, Cloudflare Email Routing na ni poštu jen přijímá a
+  přeposílá do Gmailu vlastníka. Odpověď zákazníkovi dnes odejde ze soukromé gmailové adresy. K 2026-12-17
+  je v Brevu ověřená jen doména `mail.portfyl.com`, ne `portfyl.com`, a `portfyl.com` nemá DMARC záznam.
+- **Postup** (na počítači; názvy menu podle nápovědy Breva a Googlu z 2026-12-17):
+  1. https://app.brevo.com → název účtu → **Settings → Senders, Domains, IPs → Domains** →
+     **Add a domain** → `portfyl.com` (bez `mail.`) → **Add domain**.
+  2. **Authenticate the domain automatically** → **Continue** → přihlas se do Cloudflare a potvrď přidání
+     záznamů (Brevo code, DKIM, DMARC). MX záznamy `route1` až `route3.mx.cloudflare.net` **nemaž**, jinak
+     přestane chodit pošta na `support@`.
+  3. Počkej na stav **Authenticated** (může trvat až 48 hodin).
+  4. Brevo → **Settings → SMTP & API → SMTP → Generate a new SMTP key**: název `Gmail support`, varianta
+     **Standard**, **No expiration**. Klíč se ukáže jen jednou, ulož ho do správce hesel a nikomu ho
+     neposílej. Stávající klíče nemaž, jeden z nich používá Firebase.
+  5. Gmail → ozubené kolo → **Zobrazit všechna nastavení → Účty a import → Odesílat poštu jako → Přidat
+     další e-mailovou adresu**: jméno `Portfyl`, e-mail `support@portfyl.com`.
+  6. Server `smtp-relay.brevo.com`, port `587`, TLS; uživatelské jméno je **SMTP login** ze stránky SMTP & API
+     (tvar `…@smtp-brevo.com`), heslo je SMTP klíč z kroku 4. **Přidat účet** a klikni na odkaz v
+     potvrzovacím e-mailu, který přijde přes `support@` do Gmailu (i spam).
+  7. V **Účty a import** zapni **Odpovídat ze stejné adresy, na kterou byla zpráva odeslána**.
+  8. Test: z Gmailu pošli z `support@portfyl.com` zprávu na **jinou** schránku (Seznam, Outlook; ne sám sobě,
+     Gmail takovou zprávu deduplikuje), otevři její hlavičky a z té schránky odpověz.
+  9. Když přihlášení k SMTP selže i se správným klíčem, vygeneruj variantu **Short** (některé programy
+     dlouhý klíč oříznou). Když nejde spojení, zkus port `465` a SSL.
+- **Má vyjít:** příjemce vidí odesílatele `support@portfyl.com`, v hlavičkách je DKIM a DMARC `pass` pro
+  `portfyl.com`, odpověď dorazí do Gmailu. Pošta poslaná zvenku na `support@` chodí dál.
+- **Pozor potom:** tyhle zprávy se počítají do denního limitu Breva, Brevo v nich může přepisovat odkazy
+  a klíč vypne, když přes něj 90 dní nic neodejde (znovu se aktivuje v SMTP & API).
+- **Stav:**
+
+### [ ] 11.4 Brevo: přepisování odkazů, odhlášení z resetu hesla a placený tarif
+- **Proč:** Brevo přepisuje odkazy v ověřovacím e-mailu a resetu hesla přes `sendibt2.com` a ke každému
+  transakčnímu e-mailu přidává `List-Unsubscribe`. Není jasné, jestli kliknutí na odhlášení zablokuje
+  i další resety hesla. Tarif Free má 300 e-mailů denně, dalších až 1 000 čeká ve frontě, zbytek se
+  nedoručí; to na veřejnou registraci nestačí.
+- **Postup:**
+  1. Pošli podpoře Breva tiket přímo z účtu Brevo. Text je v
+     `docs/superpowers/plans/2026-12-14-portfyl-co-udelat-majitel.md`, položka B7.
+  2. Odpověď zapiš sem do Stavu a řekni ji Claudovi (případné `contactPixelTrackingConsent: false` je
+     změna v `backend/emails/transport.py`).
+  3. Před veřejnou registrací přejdi na placený tarif: Starter ruší denní limit, pro tento účet od 9 USD
+     měsíčně za 5 000 e-mailů **měsíčně** (cena z účtu 2026-12-17). Kartu zadáváš sám.
+  4. Zaregistruj testovací účet, v Gmailu **Zobrazit originál** a podívej se na odkaz tlačítka.
+  5. Až když podpora neodpoví jasně: na testovací adrese klikni v Gmailu na „Odhlásit odběr“ u resetu hesla a
+     vyžádej si další reset. Adresu pak v Brevu odblokuj.
+- **Má vyjít:** odpověď podpory je zapsaná. Odkaz míří přímo na `app.portfyl.com/auth/action#…`, nebo je tu
+  rozhodnutí vlastníka přepisování přijmout, či změnit poskytovatele. Je známo, co udělá odhlášení, a
+  tarif nemá denní limit.
+- **Stav:** 2026-12-17, Claude: prošel nápovědu, API dokumentaci a fórum Breva (závěry v `deploy/cloudrun.md`, oddíl „Portfyl e-mails“). Tiket zatím neodeslán.
+
 ## 12. Trading 212: automatická synchronizace a indikátor importu (2026-12-12)
 
 ### [ ] 12.1 Automatická synchronizace Trading 212 už nekončí chybou „Instance … has been deleted“

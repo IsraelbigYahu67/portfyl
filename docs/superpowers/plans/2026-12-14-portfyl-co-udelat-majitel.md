@@ -4,7 +4,7 @@ title: "Portfyl: co musí udělat majitel (krok za krokem, mobil a PC)"
 project: portfyl
 status: draft
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-17
 phases:
   - name: "M Rozhodnutí na mobilu (M1-M10)"
     status: todo
@@ -757,43 +757,50 @@ Obecná pravidla pro všechny položky: žádný klíč, heslo ani token nikdy n
 
 ### B7. Brevo: vypnutí sledování kliků a placený tarif před veřejnou registrací (plán own-emails-session-handoff, `deploy/cloudrun.md` oddíl „Portfyl e-mails“)
 
-- **Proč:** (a) Brevo v transakčních e-mailech přepisuje odkazy přes sledovací doménu `sendibt2.com` (zjištěno 2026-11-17). Odkaz na ověření e-mailu a reset hesla tak vede přes cizí server a část e-mailových klientů ho může zablokovat nebo ztratit část adresy za `#`; ověřeno je to jen v Chrome na PC, ne v Gmailu na telefonu, Outlooku ani Seznamu. Podle komunitních příspěvků Brevo (nelze považovat za oficiální, příspěvek je bez data) jde sledování u transakčních e-mailů vypnout jen na žádost a možná jen na vyšším tarifu; samoobslužný přepínač není. (b) Bezplatný tarif Brevo má podle poznámek v repu limit **300 e-mailů denně**, sdílený s e-maily z Firebase. Před veřejnou registrací to nestačí.
+- **Proč:** (a) Brevo v transakčních e-mailech přepisuje odkazy přes sledovací doménu `sendibt2.com` (zjištěno 2026-11-17). Odkaz na ověření e-mailu a reset hesla tak vede přes cizí server a část e-mailových klientů ho může zablokovat nebo ztratit část adresy za `#`; ověřeno je to jen v Chrome na PC, ne v Gmailu na telefonu, Outlooku ani Seznamu. Podle dokumentace a fóra Breva (prošlo se 2026-12-17) přepínač ani parametr API pro transakční e-maily není; zaměstnanec Breva na fóru v říjnu 2024 uvedl, že vypnutí je jen na žádost a jen pro Enterprise. (b) Bezplatný tarif Brevo má limit **300 e-mailů denně** včetně transakčních (nad limit čeká až 1 000 e-mailů ve frontě, další se nedoručí; nápověda Breva, 2026-12-17), sdílený s e-maily z Firebase. Před veřejnou registrací to nestačí.
 - **Postup:**
   1. Přihlas se do Brevo (https://app.brevo.com) účtem, který vlastní odesílací doménu `mail.portfyl.com`.
   2. Nejdřív zkus samoobslužnou variantu (jen anonymizace sledování, odkazy se ale přepisují dál): **Settings** → **Automation** → **Transactional** → **Tracking** (nápověda Brevo: Settings > Automations > Transactional emails > Tracking). UI se může lišit, ověřeno z dokumentace ke dni 2026-12-14. Podle poznámek v repu se **uložení tohoto nastavení nikdy nepotvrdilo**: zkontroluj, že tam hodnoty zůstaly.
-  3. Kontakt na podporu: v Brevo vpravo dole **Help** (ikona otazníku) → **Contact support** (na bezplatném tarifu bývá jen chat nebo formulář; neumím ověřit, co přesně nabízí tvůj tarif). Alternativně přes https://help.brevo.com.
-  4. Pošli tuhle zprávu (anglicky, zkopíruj):
+  3. Kontakt na podporu: tiket založ přímo z účtu Brevo (**Help**, ikona otazníku → podpora; tarif Free má e-mailovou podporu). Z `support@portfyl.com` nic posílat nemusíš, Brevo tě pozná podle účtu; nastavení odesílání z téhle adresy je `CHECK.md` 11.3.
+  4. Pošli tuhle zprávu (anglicky, zkopíruj; přepsaná 2026-12-17, ptá se jen na to, co dokumentace Breva jasně neříká):
      ```
-     Subject: Disable click tracking (link rewriting) for transactional e-mails
+     Subject: Link rewriting in password reset e-mails (transactional API)
 
      Hello,
 
-     We send account e-mails (e-mail verification and password reset) through the
-     Brevo transactional API (v3, POST /smtp/email) from noreply@mail.portfyl.com.
-     Brevo currently rewrites the links in these messages to your tracking domain
-     (sendibt2.com). This is a problem for us because the links contain one-time
-     codes after a "#" fragment, and rewritten links are unreliable in some mail
-     clients and expose the codes to a third-party redirect.
+     I send only account e-mails (e-mail verification and password reset) through
+     POST /v3/smtp/email from noreply@mail.portfyl.com, on the Free plan. The links
+     are rewritten to sendibt2.com. They contain one-time codes after a "#", so I
+     need them delivered unchanged.
 
-     Could you please:
-     1. Disable click tracking and link rewriting for transactional e-mails on our
-        account (or tell us exactly which plan is required and what it costs).
-     2. Disable open tracking for transactional e-mails as well, if possible.
-     3. Confirm whether the Free plan limit of 300 e-mails per day applies to
-        transactional e-mails and which paid plan removes the daily limit.
-     4. Tell us whether Brevo adds a List-Unsubscribe header to transactional
-        e-mails and whether it can be turned off for them.
+     I have read your help center, API reference and community forum. I understand
+     that anonymous tracking is available to everyone, and that removeTrackingPixel
+     and the List-Help header are Enterprise only. I could not find a clear answer
+     to these questions:
 
-     Account e-mail: <e-mail, pod kterým jsi v Brevo přihlášen>
+     1. A 2024 community post says click tracking can be disabled on request for
+        Enterprise customers only. Is that still the case, or can you disable it
+        for an account that sends only security e-mails, on Free or on a paid plan
+        such as Starter?
+     2. If I enable per-contact pixel tracking consent and send
+        "contactPixelTrackingConsent": false, are the links still rewritten? The
+        help center says clicks are not tracked, while the API reference says they
+        are anonymised. Is this setting available on the Free and Starter plans?
+     3. If a recipient uses the List-Unsubscribe button on a password reset e-mail,
+        will later password reset e-mails to that address be blocked? If so, how
+        can I prevent that without an Enterprise plan?
+
+     Account e-mail: support@portfyl.com
      Sender domain: mail.portfyl.com
+
      Thank you.
      ```
-  5. Samostatně přejdi na placený tarif před otevřením veřejné registrace: **Settings** → **Plans** (nebo **Upgrade**), cena a limity jsou na https://www.brevo.com/pricing/ (čísla se mi z webu nepodařilo načíst, ověř je tam). Vyber tarif **bez denního limitu** transakčních e-mailů. **Kartu zadáváš sám**; platby za služby nikdo za tebe nedělá.
+  5. Samostatně přejdi na placený tarif před otevřením veřejné registrace: **Settings** → **Plans** (nebo **Upgrade**), denní limit ruší už **Starter**, pro tento účet od 9 USD měsíčně (ceník v účtu, 2026-12-17). Pozor: první stupeň má 5 000 e-mailů **měsíčně**, tedy méně než Free při plném využití (300 denně je asi 9 000 měsíčně); 10 000 e-mailů stojí 17 USD. **Kartu zadáváš sám**; platby za služby nikdo za tebe nedělá.
   6. Po vyřízení pošli test: zaregistruj testovací účet a v surovém e-mailu (Gmail → ⋮ → **Zobrazit originál**) zkontroluj, že odkaz v tlačítku začíná `https://app.portfyl.com/…`, ne `sendibt2.com`.
   7. Do Brevo → **Security** nech **vypnuté** „block unknown IP addresses“ (Cloud Run nemá pevnou odchozí IP).
 - **Má vyjít:** v surovém e-mailu míří odkaz přímo na `app.portfyl.com/auth/action#…` (ne přes Brevo); účet je na placeném tarifu bez limitu 300 e-mailů denně.
 - **Co napsat Claudovi:** `Brevo: odpověď podpory je <shrnutí>; tarif <název>. Dokonči zbývající body ověřovacího seznamu e-mailů (Outlook, Seznam, Gmail v telefonu) a uprav runbook v cloudrun.md.` Neposílej API klíč.
-- **Stav:**
+- **Stav:** 2026-12-17, Claude: dokumentace, nápověda a fórum Breva prošlé, závěry v `deploy/cloudrun.md` (oddíl „Portfyl e-mails“), zpráva přepsaná. ZBÝVÁ: odeslat tiket, placený tarif, test odkazu. Stejné věci sleduje `CHECK.md` 11.4.
 
 ---
 

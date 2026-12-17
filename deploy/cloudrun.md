@@ -1017,19 +1017,47 @@ deploy with the key, with a real inbox):
   not Portfyl's. The fragment (`#`) survived that redirect in Chrome on a PC
   (the page opened and showed "Your e-mail is verified"). It is **not yet
   checked** in Gmail or Outlook on a phone, Outlook or Seznam (items 7 and 8).
-  Brevo has no self-service switch to turn click tracking off for transactional
-  e-mails; turning it off goes through Brevo support (it may need a higher
-  plan). Nobody has contacted support yet. The fallback in item 9 stays valid.
-- Still open: whether Brevo adds `List-Unsubscribe` (item 2), the "1 hour"
-  check (item 4), the no-account reset (item 5), the other mail clients
-  (items 7 and 8), and the free plan's daily cap (reported as 300 e-mails,
-  shared with the Firebase fallback; move to a paid plan before public sign-up
-  opens).
+  Nobody has contacted Brevo support yet (`CHECK.md` 11.4). The fallback in
+  item 9 stays valid.
+- Still open: the "1 hour" check (item 4), the no-account reset (item 5) and the
+  other mail clients (items 7 and 8).
 - **`support@portfyl.com`** is not a mailbox: it is a Cloudflare Email Routing
   address that forwards to the owner's own inbox. It is the Reply-To of these
   e-mails. When testing a reply, do not send it from the same address it is
   forwarded to: Gmail de-duplicates a message you sent to yourself and it
-  appears not to arrive. Use another sender.
+  appears not to arrive. Use another sender. Cloudflare only receives and
+  forwards, so sending *from* this address needs its own set-up (Gmail "Send
+  mail as" through Brevo SMTP, with `portfyl.com` authenticated in Brevo):
+  `CHECK.md` 11.3.
+
+**What Brevo's documentation says (read 2026-12-17; the account is on Free):**
+
+- **Click tracking / link rewriting:** no setting and no parameter of
+  `POST /v3/smtp/email` turns it off. Brevo staff said on the community forum
+  (2024-10-18) that disabling it is possible only on request and only for
+  Enterprise. Not confirmed by the help center.
+- **Anonymous tracking** (Settings > Automations > Transactional emails >
+  Tracking) is available to every plan, but forum users report that the links
+  are still rewritten.
+- **Open pixel:** `removeTrackingPixel: true` per recipient, Enterprise only;
+  other plans have the field silently ignored.
+- **Unclear, asked in the support ticket:** with per-contact pixel tracking
+  consent enabled, `contactPixelTrackingConsent: false` means "does not track
+  opens or clicks" in the help center but "anonymise" in the API reference.
+  Neither says whether the links stay unrewritten, nor which plans have it.
+- **`List-Unsubscribe`:** Brevo adds it to every transactional e-mail (item 2).
+  Replacing it with `List-Help` is Enterprise only and reviewed case by case.
+  Whether a click on it blocks later password resets is also in the ticket.
+- **Daily cap:** Free is 300 e-mails a day including transactional ones, shared
+  with the Firebase fallback. Up to 1,000 more wait in a retry queue, the rest
+  are not delivered. Starter and higher have no daily limit (Starter from USD 9
+  a month for 5,000 e-mails a month). Move to a paid plan before public sign-up
+  opens.
+- Sources: help.brevo.com articles 11643306229906 (anonymous tracking),
+  37114679474706 (tracking consent), 19100260472850 (`List-Unsubscribe`),
+  208580669 (Free plan limits), 208589409 (plans);
+  <https://developers.brevo.com/reference/sendtransacemail>;
+  <https://community.brevo.com/t/why-no-custom-domain-for-click-tracking/710>.
 
 #### Wave 2: account notices
 

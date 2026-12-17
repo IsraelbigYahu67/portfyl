@@ -15,8 +15,8 @@ phases:
     status: todo
 needs_user:
   - "Nasadit endpoint password-reset-done (commity po 59f401a) a opakovat krok 2 wave 2 checklistu; byl už nasazen?"
-  - "Brevo přepisuje odkazy (sledovací doména sendibt2.com): kontaktovat podporu Brevo o vypnutí sledování kliků u transakčních e-mailů? Uložení nastavení Transactional → Tracking a Retention rules nebylo potvrzeno."
-  - "Dokončit zbylé body ověřovacího checklistu: reset pro neexistující adresu, Outlook/Seznam/Gmail v telefonu, odkaz po 61 minutách, odpověď na support@ z jiné schránky, hlavička List-Unsubscribe."
+  - "Brevo přepisuje odkazy (sendibt2.com): odeslat tiket podpoře, text je v plánu 2026-12-14-portfyl-co-udelat-majitel, B7 (CHECK.md 11.4). Uložení nastavení Transactional → Tracking a Retention rules nebylo potvrzeno."
+  - "Dokončit zbylé body ověřovacího checklistu: reset pro neexistující adresu, Outlook/Seznam/Gmail v telefonu, odkaz po 61 minutách, odpověď na support@ z jiné schránky."
   - "account_deleted e-mail nebyl nikdy odeslán (testovací účet naplánován ke smazání 2026-12-17): počkat, nebo zkrátit lhůtu jen na tomto účtu s výslovným souhlasem?"
   - "Firebase fallback (authEmail.js) odstranit podle logů až po záložním plánu pro Brevo (Free tarif limit 300 e-mailů denně); před veřejnou registrací přejít na placený tarif Brevo."
   - "Ověřit shodu seznamů beta pozvánek a Cloudflare Access politiky (manage-beta-tester.ps1 -Action list -CheckCloudflare) a opravit poznámky v runbooku (Brevo přepisuje odkazy; PORTFYL_APP_URL pro Stripe má být app.portfyl.com)."
@@ -85,10 +85,13 @@ přišlo s datem +30 dní. Odpověď z Gmailu na `support@portfyl.com` byla Clou
    u transakčních e-mailů není; vypnutí jen přes podporu (možná Enterprise). Uživatel byl
    navigován na Transactional → Tracking („Anonymous email tracking“ → Yes) a Retention rules
    (1 měsíc, „Never store previews“); **uložení jsme nepotvrdili**. Podporu zatím nikdo nekontaktoval.
+   Aktualizace 2026-12-17: dokumentace Breva prošlá, závěry jsou v `deploy/cloudrun.md`, nový text tiketu v plánu
+   `2026-12-14-portfyl-co-udelat-majitel.md`, B7.
 5. **Zbývající položky checklistu**: reset pro neexistující adresu (stejná hláška, žádný e-mail);
    Outlook, Seznam a Gmail v telefonu (fragment `#` přes Brevo jen v Chrome na PC); odkaz po
    61 minutách (věta „Odkaz platí 1 hodinu“ ve všech jazycích, ověřit); odpověď na `support@portfyl.com`
-   z jiné schránky než cílové (Gmail deduplikuje); hlavička `List-Unsubscribe` nezkontrolována.
+   z jiné schránky než cílové (Gmail deduplikuje); hlavička `List-Unsubscribe`: podle nápovědy ji Brevo
+   přidává vždy (2026-12-17), ve skutečném e-mailu nezkontrolována.
 6. **`account_deleted`** nebyl odeslán. Testovací účet `tom.zoubek+1@gmail.com` je naplánovaný ke smazání
    na 17. 12. 2026. Buď počkat, nebo zkrátit lhůtu přes administrativní job (zásah do produkčních dat,
    jen s výslovným souhlasem a jen na tomto účtu).

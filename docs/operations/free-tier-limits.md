@@ -22,7 +22,7 @@ Rules for this page:
 |---|---|---|---|---|
 | Neon, compute | 100 CU-hours per project per month; compute scales to zero after 5 minutes idle | Neon console, project, Billing / Usage ("Compute") | Warn at 80 CU-hours | vendor page (2026-12-06); the figure 100 also in `deploy/cloudrun.md` (code) |
 | Neon, storage | 1 GB per project, 20 GB total across projects | Neon console, project dashboard, "Storage" | Warn at 0.8 GB | vendor page (2026-12-06) |
-| Brevo, transactional e-mail | 300 e-mails per day (resets daily, no rollover); a monthly cap is not stated by Brevo | Brevo, Transactional, Logs / Statistics; no in-app counter | Warn at 240 sends in a day | vendor console (Brevo, Campaign usage and plan, 2026-12-17): Free plan, 300 e-mails per day, no monthly cap shown in the console; usage 2026-11-10 to 2026-12-17: 14 transactional e-mails; HTTP status at the limit still unknown |
+| Brevo, transactional e-mail | 300 e-mails per day including transactional (resets daily, no rollover); up to 1,000 more transactional e-mails wait in a retry queue, the rest are not delivered; a monthly cap is not stated by Brevo | Brevo, Transactional, Logs / Statistics; no in-app counter | Warn at 240 sends in a day | vendor console (Brevo, Campaign usage and plan, 2026-12-17): Free plan, 300 e-mails per day, no monthly cap shown in the console; usage 2026-11-10 to 2026-12-17: 14 transactional e-mails; HTTP status at the limit still unknown |
 | Sentry (backend and frontend) | 5k errors, 5M spans, 50 replays (Developer plan); the reset period is not stated on the pricing page | Sentry, Settings, Subscription / Stats | Warn at 4k errors | vendor console (Settings, Subscription, 2026-12-17): Developer plan, 5,000 errors per month, usage period 2026-12-17 to 2027-01-16 (monthly), Business trial until 2026-12-31 with 995,000 gifted errors; backend `SENTRY_DSN` is set in production (Cloud Run revision `portfyl-00048-ckr`); frontend `VITE_SENTRY_DSN` not set: no `ingest.sentry.io` request on `portfyl.com` (owner, DevTools Network, 2026-12-17) |
 | PostHog | 1,000,000 analytics events per month, shared across projects, resets monthly with or without a card | PostHog, Billing / Usage; the runbook's "Quota remaining" check | Warn at 800,000 events | vendor page (2026-12-06); same number recorded in `docs/operations/posthog-activation-analytics.md` section 2 (code) |
 | Firebase Authentication | No hard MAU cap is stated on the limits page; it lists daily quotas instead (below). A free MAU allowance exists for Identity Platform but the pricing page did not load | Firebase console, Authentication, Usage; Google Cloud console, Quotas | Warn at 80% of any daily quota in the next table | daily quotas: vendor page (2026-12-06); plan Blaze, not upgraded to Identity Platform (Firebase console and Identity Toolkit config, 2026-12-17), 5 users; the MAU allowance for Identity Platform does not apply (not upgraded) |
@@ -101,8 +101,11 @@ is not a risk today (code).
   fallback therefore draw from the same Brevo account and the same daily limit.
 - **Where to see usage.** Brevo, Transactional, Logs and Statistics (menu names
   change). In the app there is no counter.
-- **What happens when exhausted.** The code has no quota-specific handling.
-  Brevo's answer when the daily cap is hit is not recorded in the repo; if it is
+- **What happens when exhausted.** Brevo's help center (2026-12-17) says up to
+  1,000 transactional e-mails over the cap are held in a retry queue and anything
+  beyond it is not delivered. So a verification or reset e-mail may arrive late,
+  after its one-time code has expired. The code has no quota-specific handling.
+  The HTTP status Brevo returns at that point is not documented; if it is
   HTTP 429 or 5xx, `BrevoTransport` counts it as an outage-type failure, and after
   3 in a row (`FAILURE_THRESHOLD`) the mailer reports unavailable for 300 s
   (`COOLDOWN_SECONDS`). Both e-mail endpoints then answer `503 email_unavailable`
@@ -118,7 +121,12 @@ is not a risk today (code).
 - **Verified.** Vendor console, Brevo "Campaign usage and plan" (2026-12-17): Free plan,
   300 e-mails left for the day (daily limit 300), 0 prepaid e-mail credits, no monthly
   cap shown. Usage from 2026-11-10 to 2026-12-17: 14 transactional e-mails. The HTTP
-  status Brevo returns when the daily cap is hit is still UNVERIFIED (not in the console).
+  status Brevo returns when the daily cap is hit is still UNVERIFIED (not in the console
+  or the help center).
+- **Way out.** Starter and higher have no daily limit; Starter costs USD 9 a month for
+  5,000 e-mails a **month** (price list of this account, 2026-12-17), which is less than
+  Free allows at full use. See `CHECK.md` 11.4. Mail sent by hand from
+  `support@portfyl.com` through Brevo SMTP (`CHECK.md` 11.3) uses the same quota.
 
 ## Sentry
 
@@ -263,8 +271,8 @@ All read on 2026-12-06.
 - PostHog pricing: <https://posthog.com/pricing>
 - Firebase Authentication limits: <https://firebase.google.com/docs/auth/limits>
 - Brevo: <https://www.brevo.com/features/email-api/> and
-  <https://help.brevo.com/hc/en-us/articles/208580669> (found by search; the
-  pages themselves did not load, so the daily figure is not confirmed)
+  <https://help.brevo.com/hc/en-us/articles/208580669> (the second one read in a
+  browser on 2026-12-17: confirms 300 a day and the retry queue)
 - Repo: `deploy/cloudrun.md`, `docs/operations/scheduler-monitoring.md`,
   `docs/operations/posthog-activation-analytics.md`, `backend/emails/transport.py`,
   `backend/error_monitoring.py`, `frontend/src/errorMonitoring.js`,
