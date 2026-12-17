@@ -26,7 +26,7 @@ Rules for this page:
 | Sentry (backend and frontend) | 5k errors, 5M spans, 50 replays (Developer plan); the reset period is not stated on the pricing page | Sentry, Settings, Subscription / Stats | Warn at 4k errors | vendor console (Settings, Subscription, 2026-12-17): Developer plan, 5,000 errors per month, usage period 2026-12-17 to 2027-01-16 (monthly), Business trial until 2026-12-31 with 995,000 gifted errors; backend `SENTRY_DSN` is set in production (Cloud Run revision `portfyl-00048-ckr`); frontend `VITE_SENTRY_DSN` not set: no `ingest.sentry.io` request on `portfyl.com` (owner, DevTools Network, 2026-12-17) |
 | PostHog | 1,000,000 analytics events per month, shared across projects, resets monthly with or without a card | PostHog, Billing / Usage; the runbook's "Quota remaining" check | Warn at 800,000 events | vendor page (2026-12-06); same number recorded in `docs/operations/posthog-activation-analytics.md` section 2 (code) |
 | Firebase Authentication | No hard MAU cap is stated on the limits page; it lists daily quotas instead (below). A free MAU allowance exists for Identity Platform but the pricing page did not load | Firebase console, Authentication, Usage; Google Cloud console, Quotas | Warn at 80% of any daily quota in the next table | daily quotas: vendor page (2026-12-06); plan Blaze, not upgraded to Identity Platform (Firebase console and Identity Toolkit config, 2026-12-17), 5 users; the MAU allowance for Identity Platform does not apply (not upgraded) |
-| Cloud Run | Not recorded in the repo | Google Cloud console, Billing | not set | UNVERIFIED - check vendor console |
+| Cloud Run | Not recorded in the repo; free-tier numbers still to verify on Google's pricing page | Google Cloud console, Billing | not set | vendor console (Billing, Credits, 2026-12-17): welcome credit CZK 6,313.64 left of 6,314.33, expires in 23 days (about 2027-01-10); free-tier numbers UNVERIFIED |
 | Cloudflare Turnstile | Not recorded in the repo | Cloudflare dashboard, Turnstile | not set | UNVERIFIED - check vendor console |
 
 Firebase Authentication daily quotas, from the Spark (free) plan section of
@@ -212,8 +212,10 @@ The repo has no free-tier numbers for these two. Facts that are in the repo:
 
 - Cloud Run runs with `--min-instances=0 --max-instances=5 --cpu=1 --memory=1Gi`
   and request-based billing (`deploy/cloudrun.md`). The memory notes say prod
-  runs on a GCP trial whose credit expires 2027-01-10; the current balance and
-  that date are UNVERIFIED - check vendor console (Google Cloud, Billing).
+  runs on a GCP trial whose credit expires about 2027-01-10. Vendor console
+  (Billing, Credits, 2026-12-17, production account `01FE9A-51DB4B-1D4009`): welcome
+  credit CZK 6,313.64 left of CZK 6,314.33, status "expiring in 23 days". After it
+  ends, the account bills the card normally.
 - Cloudflare Turnstile is a managed widget on new sign-ups only; existing users
   never load it (`deploy/cloudrun.md`, "Sign-up bot check"). If Turnstile or
   Cloudflare is unavailable, `/auth/session` answers `403 bot_check_failed` and
@@ -240,12 +242,13 @@ Monthly, owner: the founder. Put a reminder on the first day of each month.
 
 - What HTTP status Brevo returns when the daily cap is hit (the limit and plan were verified in the vendor console on 2026-12-17).
 - Firebase Authentication monthly-active-user allowance for an Identity Platform upgrade (the project is not upgraded, so it is not in use; plan and users verified 2026-12-17).
-- Sentry: what happens at the limit on the Developer plan (quota is monthly and production backend DSN is set, verified 2026-12-17); frontend DSN.
+- Sentry: what happens at the limit on the Developer plan (quota is monthly and production backend DSN is set, verified 2026-12-17).
 - Neon storage limit as applied to this project, and the exact reset day of the
-  compute quota. The project memory says it reset 2026-11-01; Neon's page says
-  only "next billing period". The Cloud Run runbook gives both 2026-10-19 and
-  2026-10-27 for the backfill-cron incident, so the exact date is unclear.
-- Cloud Run free tier and remaining trial credit; Cloudflare Turnstile limits.
+  compute quota. Console 2026-12-17: Free plan, History window 6 h, project list shows
+  "Usage since Dec 1, 2026" (so the period starts on the 1st; the next reset is
+  inferred as 2027-01-01, not written by Neon). The Cloud Run runbook gives both
+  2026-10-19 and 2026-10-27 for the backfill-cron incident (history only).
+- Cloud Run free-tier numbers (the remaining trial credit was read on 2026-12-17); Cloudflare Turnstile limits.
 - Current usage of every service. No usage number is stored in the repo.
 
 ## Sources
