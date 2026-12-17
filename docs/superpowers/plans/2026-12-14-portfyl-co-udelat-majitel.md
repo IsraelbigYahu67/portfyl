@@ -556,7 +556,7 @@ Pravidla pro všechny příkazy: nejdřív v každém novém okně PowerShellu `
   6. **Cloud Run a zbývající kredit:** Google Cloud, Billing, **Credits** (zbývající částka a konec 2027-01-10) a **Reports** (spotřeba). Bezplatná hladina Cloud Run: `https://cloud.google.com/run/pricing`, oddíl Free tier (stránka dokumentu uvádí odhad 2 M požadavků, 180 000 vCPU-s, 360 000 GiB-s měsíčně; ověř tam).
   7. **Cloudflare Turnstile, limity:** Cloudflare dashboard, **Turnstile**, vlastní widget, a dokumentace `https://developers.cloudflare.com/turnstile/` (stránka o plánech/limitech). Opiš limit počtu widgetů a ověření na Free plánu.
 - **Má vyjít:** u každé služby je v dokumentu konkrétní číslo, datum a odkud je. Mazání řádků „Things I could not verify“ udělá Claude podle tvých čísel.
-- **Stav:**
+- **Stav:** 2026-12-17, majitel a Claude: HOTOVO, zapsáno do `docs/operations/free-tier-limits.md`. Brevo: Free, 300 e-mailů za den, měsíční strop v konzoli není, 14 e-mailů za 10. 11. až 17. 12. Firebase: Blaze, 5 uživatelů, bez Identity Platform, napojený na starý fakturační účet `01951C-ABDF80-E73236` (Active, 1 Kč za 30 dní). Sentry: Developer, 5 000 chyb měsíčně, období od 17. dne, Business trial do 31. 12. Frontend bez Sentry i PostHog požadavků. Neon: Free, History window 6 h, období od 1. dne. Google Cloud: kredit 6 313,64 Kč, končí kolem 10. 1. 2027. Turnstile: widget „Portfyl sign-up“, Managed, 1 hostname, limity Free plánu v konzoli nejsou (zůstávají UNVERIFIED). Nezjištěno: HTTP kód Brevo po vyčerpání limitu, bezplatná hladina Cloud Run.
 
 ---
 

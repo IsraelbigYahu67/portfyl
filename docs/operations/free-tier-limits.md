@@ -1,6 +1,6 @@
 # Free-tier limits vs usage
 
-Last updated: 2026-12-06 (audit item 66)
+Last updated: 2026-12-17 (audit item 66; vendor consoles read for Brevo, Firebase, Sentry, PostHog bundle, Neon, Cloud Run credit, Turnstile)
 
 Portfyl runs on the free tier of several vendors. This page puts the limit, how
 Portfyl consumes it, where to read the current usage, and what happens at the
@@ -27,7 +27,7 @@ Rules for this page:
 | PostHog | 1,000,000 analytics events per month, shared across projects, resets monthly with or without a card | PostHog, Billing / Usage; the runbook's "Quota remaining" check | Warn at 800,000 events | vendor page (2026-12-06); same number recorded in `docs/operations/posthog-activation-analytics.md` section 2 (code) |
 | Firebase Authentication | No hard MAU cap is stated on the limits page; it lists daily quotas instead (below). A free MAU allowance exists for Identity Platform but the pricing page did not load | Firebase console, Authentication, Usage; Google Cloud console, Quotas | Warn at 80% of any daily quota in the next table | daily quotas: vendor page (2026-12-06); plan Blaze, not upgraded to Identity Platform (Firebase console and Identity Toolkit config, 2026-12-17), 5 users; the MAU allowance for Identity Platform does not apply (not upgraded) |
 | Cloud Run | Not recorded in the repo; free-tier numbers still to verify on Google's pricing page | Google Cloud console, Billing | not set | vendor console (Billing, Credits, 2026-12-17): welcome credit CZK 6,313.64 left of 6,314.33, expires in 23 days (about 2027-01-10); free-tier numbers UNVERIFIED |
-| Cloudflare Turnstile | Not recorded in the repo | Cloudflare dashboard, Turnstile | not set | UNVERIFIED - check vendor console |
+| Cloudflare Turnstile | Not recorded in the repo; the console shows no limit | Cloudflare dashboard, Turnstile | not set | vendor console (2026-12-17): one widget "Portfyl sign-up", mode Managed, 1 hostname, no pre-clearance; the Free-plan limits are not shown in the console and stay UNVERIFIED |
 
 Firebase Authentication daily quotas, from the Spark (free) plan section of
 Firebase's limits page (vendor page, 2026-12-06):
@@ -219,8 +219,10 @@ The repo has no free-tier numbers for these two. Facts that are in the repo:
 - Cloudflare Turnstile is a managed widget on new sign-ups only; existing users
   never load it (`deploy/cloudrun.md`, "Sign-up bot check"). If Turnstile or
   Cloudflare is unavailable, `/auth/session` answers `403 bot_check_failed` and
-  creates nothing, so new sign-ups fail closed. Turnstile's free limits are not
-  recorded: UNVERIFIED - check vendor console.
+  creates nothing, so new sign-ups fail closed. Vendor console (2026-12-17): one
+  widget "Portfyl sign-up", mode Managed, 1 hostname, no pre-clearance. Turnstile's
+  free limits are not shown in the console and are still UNVERIFIED (check Cloudflare's
+  Turnstile documentation).
 
 ## How to refresh this table
 
@@ -248,7 +250,7 @@ Monthly, owner: the founder. Put a reminder on the first day of each month.
   "Usage since Dec 1, 2026" (so the period starts on the 1st; the next reset is
   inferred as 2027-01-01, not written by Neon). The Cloud Run runbook gives both
   2026-10-19 and 2026-10-27 for the backfill-cron incident (history only).
-- Cloud Run free-tier numbers (the remaining trial credit was read on 2026-12-17); Cloudflare Turnstile limits.
+- Cloud Run free-tier numbers (the remaining trial credit was read on 2026-12-17); Cloudflare Turnstile Free-plan limits (the widget itself was read on 2026-12-17).
 - Current usage of every service. No usage number is stored in the repo.
 
 ## Sources
