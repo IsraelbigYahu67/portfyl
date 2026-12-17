@@ -800,7 +800,28 @@ Obecná pravidla pro všechny položky: žádný klíč, heslo ani token nikdy n
   7. Do Brevo → **Security** nech **vypnuté** „block unknown IP addresses“ (Cloud Run nemá pevnou odchozí IP).
 - **Má vyjít:** v surovém e-mailu míří odkaz přímo na `app.portfyl.com/auth/action#…` (ne přes Brevo); účet je na placeném tarifu bez limitu 300 e-mailů denně.
 - **Co napsat Claudovi:** `Brevo: odpověď podpory je <shrnutí>; tarif <název>. Dokonči zbývající body ověřovacího seznamu e-mailů (Outlook, Seznam, Gmail v telefonu) a uprav runbook v cloudrun.md.` Neposílej API klíč.
-- **Stav:** 2026-12-17, Claude: dokumentace, nápověda a fórum Breva prošlé, závěry v `deploy/cloudrun.md` (oddíl „Portfyl e-mails“), zpráva přepsaná. ZBÝVÁ: odeslat tiket, placený tarif, test odkazu. Stejné věci sleduje `CHECK.md` 11.4.
+- **Stav:** 2026-12-17: tiket odeslán a téhož dne zodpovězen (odpověď napsal AI agent Breva, shrnutí v `CHECK.md` 11.4 a `deploy/cloudrun.md`, oddíl „Brevo support answer“). Závěry: (1) vypnutí sledování kliků podpora zváží i pro Free, chce od tebe potvrzení; (2) `contactPixelTrackingConsent: false` se týká jen otevíracího pixelu, odkazy se přepisují dál, takže se `transport.py` nemění; (3) `List-Unsubscribe` nejde vypnout, odhlášení blokuje další e-maily, odblokuje se v Settings > Transactional emails > Blocked or Unsubscribed contacts. ZBÝVÁ: **tvoje rozhodnutí, jestli odpovědět** (koncept níže), placený tarif, test odkazu. Stejné věci sleduje `CHECK.md` 11.4.
+- **Koncept odpovědi podpoře Breva** (pošli jen když chceš, aby podpora vypnula sledování kliků; odpovídáš v téže konverzaci/e-mailem, Claude to za tebe poslat nemůže). Zkontroluj tři body, hlavně třetí: vzdáváš se statistik, automatizací a segmentů podle kliků.
+  ```
+  Hello,
+
+  Thank you for the detailed answer. Please review disabling click tracking
+  for my account.
+
+  - Scope: transactional e-mails only (e-mail verification and password reset,
+    sent through POST /v3/smtp/email from noreply@mail.portfyl.com). I send no
+    campaigns. Open tracking can stay as it is.
+  - Example: the button in the verification e-mail should open
+    https://app.portfyl.com/auth/action#<one-time code>. Brevo rewrites it to a
+    sendibt2.com address. In Chrome on a PC the page opens correctly, but I
+    have not been able to confirm that the part after "#" survives the redirect
+    in other mail clients, and I do not want a one-time security link to go
+    through a third-party redirect.
+  - I confirm that I accept the loss of click statistics, and of automations
+    and segments based on clicks, for this account.
+
+  Thank you.
+  ```
 
 ---
 

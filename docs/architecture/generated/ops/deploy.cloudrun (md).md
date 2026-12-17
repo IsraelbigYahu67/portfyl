@@ -14,7 +14,7 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/cloudrun.md` (1842 lines)
+**Source:** `deploy/cloudrun.md` (1867 lines)
 
 ## Headings
 - Cloud Run deploy — Neon PostgreSQL + Firebase identity, multi-instance
@@ -67,6 +67,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[deploy.validate-restore (py)]]
 - [[edge_trust]]
 - [[emails.catalog]]
+- [[emails.transport]]
 - [[error_monitoring]]
 - [[importers.openfigi]]
 - [[lifecycle_emails]]

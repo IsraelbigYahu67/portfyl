@@ -1017,8 +1017,9 @@ deploy with the key, with a real inbox):
   not Portfyl's. The fragment (`#`) survived that redirect in Chrome on a PC
   (the page opened and showed "Your e-mail is verified"). It is **not yet
   checked** in Gmail or Outlook on a phone, Outlook or Seznam (items 7 and 8).
-  Nobody has contacted Brevo support yet (`CHECK.md` 11.4). The fallback in
-  item 9 stays valid.
+  The support ticket was sent on 2026-12-17 and answered the same day (see
+  "Brevo support answer" below, `CHECK.md` 11.4). The fallback in item 9 stays
+  valid.
 - Still open: the "1 hour" check (item 4), the no-account reset (item 5) and the
   other mail clients (items 7 and 8).
 - **`support@portfyl.com`** is not a mailbox: it is a Cloudflare Email Routing
@@ -1041,13 +1042,12 @@ deploy with the key, with a real inbox):
   are still rewritten.
 - **Open pixel:** `removeTrackingPixel: true` per recipient, Enterprise only;
   other plans have the field silently ignored.
-- **Unclear, asked in the support ticket:** with per-contact pixel tracking
-  consent enabled, `contactPixelTrackingConsent: false` means "does not track
-  opens or clicks" in the help center but "anonymise" in the API reference.
-  Neither says whether the links stay unrewritten, nor which plans have it.
+- **Per-contact pixel tracking consent:** answered by support, see "Brevo
+  support answer" below: it affects only the open pixel, the links are still
+  rewritten.
 - **`List-Unsubscribe`:** Brevo adds it to every transactional e-mail (item 2).
   Replacing it with `List-Help` is Enterprise only and reviewed case by case.
-  Whether a click on it blocks later password resets is also in the ticket.
+  A click on it blocks later password resets: see "Brevo support answer".
 - **Daily cap:** Free is 300 e-mails a day including transactional ones, shared
   with the Firebase fallback. Up to 1,000 more wait in a retry queue, the rest
   are not delivered. Starter and higher have no daily limit (Starter from USD 9
@@ -1058,6 +1058,31 @@ deploy with the key, with a real inbox):
   208580669 (Free plan limits), 208589409 (plans);
   <https://developers.brevo.com/reference/sendtransacemail>;
   <https://community.brevo.com/t/why-no-custom-domain-for-click-tracking/710>.
+
+**Brevo support answer (ticket sent and answered 2026-12-17; written by
+Brevo's AI agent, not a person, so treat it as unconfirmed until it is seen in
+practice):**
+
+- **Click tracking:** the answer says disabling it is *not* limited to
+  Enterprise and does not depend on the plan, which contradicts the 2024 forum
+  post above. Support will review disabling it for the account on request,
+  after the owner confirms (a) the scope (transactional e-mails only; whether
+  open tracking is also meant), (b) an example of an affected link and what
+  happens on click, and (c) that the loss of click statistics, automations and
+  segments is accepted. It first recommends a one-time code (OTP) the user
+  types, or verification on a landing page. The owner has not replied yet
+  (`CHECK.md` 11.4).
+- **`contactPixelTrackingConsent: false`:** affects only the 1x1 open pixel
+  (opens are anonymised, 0 recorded). **Links are still rewritten.** Available
+  on Free and Starter (Settings > Contacts > Per-contact pixel tracking
+  consent, or the API field). Changing `backend/emails/transport.py` for it
+  would not fix the links, so it is not done.
+- **`List-Unsubscribe`:** mandatory on every e-mail sent through Brevo,
+  transactional ones included, and cannot be removed. If a recipient uses the
+  mail client's unsubscribe button, the address goes to the transactional
+  blocklist and later e-mails (password reset too) show as Blocked. A person who
+  did it by mistake is unblocked under Settings > Transactional emails >
+  Blocked or Unsubscribed contacts. Support article 19100260472850.
 
 #### Wave 2: account notices
 

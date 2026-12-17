@@ -27,4 +27,5 @@ E-mail transports: Brevo over HTTP (with a health flag) and a console stand-in.
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[operations/free-tier-limits]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-lifecycle-emails]]
+- [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

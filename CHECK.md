@@ -1228,7 +1228,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   Při přihlášení z jiné země přijde e-mail „Nové přihlášení“.
 - **Stav:** 2026-12-17, rozhodnutí vlastníka: odloženo na dobu před launchem, beta to neblokuje.
 
-### [ ] 11.3 Odesílání pošty z `support@portfyl.com` (Gmail přes Brevo SMTP), nastavit před launchem
+### [x] 11.3 Odesílání pošty z `support@portfyl.com` (Gmail přes Brevo SMTP), nastavit před launchem
 - **Proč:** `support@portfyl.com` není schránka, Cloudflare Email Routing na ni poštu jen přijímá a
   přeposílá do Gmailu vlastníka. Odpověď zákazníkovi dnes odejde ze soukromé gmailové adresy. K 2026-12-17
   je v Brevu ověřená jen doména `mail.portfyl.com`, ne `portfyl.com`, a `portfyl.com` nemá DMARC záznam.
@@ -1256,8 +1256,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   `portfyl.com`, odpověď dorazí do Gmailu. Pošta poslaná zvenku na `support@` chodí dál.
 - **Pozor potom:** tyhle zprávy se počítají do denního limitu Breva, Brevo v nich může přepisovat odkazy
   a klíč vypne, když přes něj 90 dní nic neodejde (znovu se aktivuje v SMTP & API).
-- **Stav:**
-
+- **Stav:** HOTOVO, 2026-12-17 (majitel a Claude): odpověď ze školní schránky na test dorazila do Gmailu majitele, tedy příjem na `support@` i odesílání fungují. Zbývající krok 7 („Odpovídat ze stejné adresy") majitel nepotvrdil; ověří se tím, že příští odpověď půjde z `support@portfyl.com`. Průběh: kroky 1 až 6 hotové. V Brevu je `portfyl.com` ve stavu Authenticated (DMARC `p=none` přibyl, MX `route1` až `route3.mx.cloudflare.net` zůstaly, ověřeno `nslookup`), SMTP klíč vytvořen, adresa přidána v Gmailu. Test z `support@portfyl.com` na školní schránku v Outlooku (`gymjh.cz`): v hlavičkách `spf=pass` (`gx.d.sender-sib.com`), `dkim=pass header.d=portfyl.com`, `dmarc=pass header.from=portfyl.com`, zpráva prošla serverem Breva a skončila v Doručené poště (SCL 1; Outlook ji označil `BulkCategory: Promotions`). Zpráva nese Brevo `List-Unsubscribe`.
 ### [ ] 11.4 Brevo: přepisování odkazů, odhlášení z resetu hesla a placený tarif
 - **Proč:** Brevo přepisuje odkazy v ověřovacím e-mailu a resetu hesla přes `sendibt2.com` a ke každému
   transakčnímu e-mailu přidává `List-Unsubscribe`. Není jasné, jestli kliknutí na odhlášení zablokuje
@@ -1276,7 +1275,12 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Má vyjít:** odpověď podpory je zapsaná. Odkaz míří přímo na `app.portfyl.com/auth/action#…`, nebo je tu
   rozhodnutí vlastníka přepisování přijmout, či změnit poskytovatele. Je známo, co udělá odhlášení, a
   tarif nemá denní limit.
-- **Stav:** 2026-12-17, Claude: prošel nápovědu, API dokumentaci a fórum Breva (závěry v `deploy/cloudrun.md`, oddíl „Portfyl e-mails“). Tiket zatím neodeslán.
+- **Stav:** 2026-12-17, Claude: prošel nápovědu, API dokumentaci a fórum Breva (závěry v `deploy/cloudrun.md`, oddíl „Portfyl e-mails“). 2026-12-17, majitel: tiket podpoře Breva odeslán z účtu Brevo (předmět „Link rewriting in password reset e-mails (transactional API)", kategorie API, Integrations & Plugins, téma API, endpoint `/v3/smtp/email`, metoda POST; text z `docs/superpowers/plans/2026-12-14-portfyl-co-udelat-majitel.md`, položka B7). Odpověď přišla ještě téhož dne, napsal ji AI agent Breva („Max"), ne člověk; jde o tvrzení, která se dají ověřit až v praxi:
+  1. **Přepisování odkazů:** vypnutí sledování kliků prý není jen pro Enterprise ani nezávisí na tarifu. Podpora ho na žádost zváží (i na Free), nejdřív ale doporučuje jednorázový kód (OTP) nebo ověření na vlastní stránce. Ke zvážení chce odpověď se třemi věcmi: (a) rozsah (jen transakční e-maily; jestli se týká i sledování otevření), (b) příklad dotčeného odkazu a co se stane po kliknutí, (c) výslovné potvrzení, že přijímáš ztrátu statistik, automatizací a segmentů podle kliků. **ČEKÁ NA ROZHODNUTÍ VLASTNÍKA**, jestli odpovědět (koncept níže v plánu B7).
+  2. **`contactPixelTrackingConsent: false`:** týká se jen otevíracího pixelu (0 otevření na kontaktu), **odkazy se přepisují dál**. Je dostupné na Free i Starter (Settings > Contacts > Per-contact pixel tracking consent, nebo parametr API). Změna v `backend/emails/transport.py` by tedy odkazy nevyřešila, **neděláme ji**.
+  3. **Odhlášení:** hlavička `List-Unsubscribe` je u všech e-mailů Breva povinná a nejde vypnout. Když příjemce klikne v Gmailu na „Odhlásit odběr", adresa se přidá na transakční blocklist a další e-maily (i reset hesla) se zobrazí jako Blocked. Odblokování: Settings > Transactional emails > Blocked or Unsubscribed contacts. Tím je krok 5 vyřešen z dokumentu, test na živé adrese není nutný.
+  **Test 2026-12-17 (majitel, Claude):** v Brevu nastavena branded subdomain `em.mail.portfyl.com` pro `mail.portfyl.com` (Automatic, Individual DNS records; CNAME míří na `em-mail-portfyl-com.brand.brevosend.com`, v Cloudflare DNS only; MX `route1` až `route3` a ověřovací záznamy beze změny). Ověřovací e-mail testovacího účtu přišel s DKIM `d=mail.portfyl.com`, SPF, DKIM a DMARC `pass`. **Odkaz tlačítka i List-Unsubscribe pořád míří na `sendibt2.com`**, branding se u transakčního e-mailu přes API (zatím) neprojevil; HTTPS adresy `em.mail.portfyl.com` neodpovídalo (timeout). Textová část e-mailu nese přímý odkaz `app.portfyl.com/auth/action#…`, přepisuje se jen HTML. Kliknutí na tlačítko v Chrome na PC: „Váš e-mail je ověřený" (část za `#` přežila, stejný výsledek jako 2026-11-17); pokračování do aplikace přihlásilo hlavní účet, protože v běžném okně už běžela jeho relace (registrace byla v anonymním okně), chyba to není.
+  ZBÝVÁ: opakovat test za hodinu až den (jestli se branding projeví), kliknutí v Gmailu na telefonu, v Outlooku a Seznamu; podle výsledku odpovědět podpoře (bod 1, koncept v plánu B7) nebo přepisování přijmout; přejít na placený tarif (krok 3).
 
 ## 12. Trading 212: automatická synchronizace a indikátor importu (2026-12-12)
 
