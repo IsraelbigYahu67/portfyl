@@ -6,7 +6,16 @@ import { languagePathsFor, normalizeContentPages } from "../../seo/contentPages"
 // name (`body: "<name>"` -> ./bodies/<name>.jsx); an entry whose `body` is an
 // import function (tests) is used as is. The prerender reads the same chunk
 // names from the build manifest, so a page's JS is preloaded.
-const BODIES = import.meta.glob("./bodies/*.jsx");
+//
+// HELD (2026-12-17): the four S12 comparison bodies stay in the repo but are not
+// bundled until the owner releases them (plan co-udelat-majitel M2: legal
+// reading first). To publish them, delete the two "!" patterns below and
+// restore the four entries commented out in seo/pages/index.js.
+const BODIES = import.meta.glob([
+  "./bodies/*.jsx",
+  "!./bodies/porovnani-portfyl-vs-*.jsx",
+  "!./bodies/alternativy-ke-snowball-analytics.jsx",
+]);
 const loaded = new Map();
 
 function lazyBody(page) {

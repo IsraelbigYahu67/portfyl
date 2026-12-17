@@ -84,10 +84,14 @@ import calculatorXirr from "./calculator-xirr";
 import calculators from "./calculators";
 import zdrojeDatASoukromi from "./zdroje-dat-a-soukromi";
 import enDataSourcesAndPrivacy from "./en-data-sources-and-privacy";
-import porovnaniPortfylVsSnowballAnalytics from "./porovnani-portfyl-vs-snowball-analytics";
-import porovnaniPortfylVsSharesight from "./porovnani-portfyl-vs-sharesight";
-import porovnaniPortfylVsParqet from "./porovnani-portfyl-vs-parqet";
-import alternativyKeSnowballAnalytics from "./alternativy-ke-snowball-analytics";
+// HELD (2026-12-17): S12 comparison pages wait for the legal reading (plan
+// co-udelat-majitel M2, CHECK.md 9.14). Files stay in the repo; to release them
+// uncomment these imports and the four entries at the end of CONTENT_PAGES, and
+// drop the "!" patterns in pages/content/ContentRoute.jsx.
+// import porovnaniPortfylVsSnowballAnalytics from "./porovnani-portfyl-vs-snowball-analytics";
+// import porovnaniPortfylVsSharesight from "./porovnani-portfyl-vs-sharesight";
+// import porovnaniPortfylVsParqet from "./porovnani-portfyl-vs-parqet";
+// import alternativyKeSnowballAnalytics from "./alternativy-ke-snowball-analytics";
 
 export const CONTENT_PAGES = [
   sledovaniPortfoliaTrading212,
@@ -127,8 +131,9 @@ export const CONTENT_PAGES = [
   calculators,
   zdrojeDatASoukromi,
   enDataSourcesAndPrivacy,
-  porovnaniPortfylVsSnowballAnalytics,
-  porovnaniPortfylVsSharesight,
-  porovnaniPortfylVsParqet,
-  alternativyKeSnowballAnalytics,
+  // HELD, see the note above the imports:
+  // porovnaniPortfylVsSnowballAnalytics,
+  // porovnaniPortfylVsSharesight,
+  // porovnaniPortfylVsParqet,
+  // alternativyKeSnowballAnalytics,
 ];
