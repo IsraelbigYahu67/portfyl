@@ -25,7 +25,7 @@ Rules for this page:
 | Brevo, transactional e-mail | 300 e-mails per day (resets daily, no rollover); a monthly cap is not stated by Brevo | Brevo, Transactional, Logs / Statistics; no in-app counter | Warn at 240 sends in a day | vendor console (Brevo, Campaign usage and plan, 2026-12-17): Free plan, 300 e-mails per day, no monthly cap shown in the console; usage 2026-11-10 to 2026-12-17: 14 transactional e-mails; HTTP status at the limit still unknown |
 | Sentry (backend and frontend) | 5k errors, 5M spans, 50 replays (Developer plan); the reset period is not stated on the pricing page | Sentry, Settings, Subscription / Stats | Warn at 4k errors | vendor page (2026-12-06); whether Portfyl actually has `SENTRY_DSN` / `VITE_SENTRY_DSN` set in production: UNVERIFIED - check vendor console |
 | PostHog | 1,000,000 analytics events per month, shared across projects, resets monthly with or without a card | PostHog, Billing / Usage; the runbook's "Quota remaining" check | Warn at 800,000 events | vendor page (2026-12-06); same number recorded in `docs/operations/posthog-activation-analytics.md` section 2 (code) |
-| Firebase Authentication | No hard MAU cap is stated on the limits page; it lists daily quotas instead (below). A free MAU allowance exists for Identity Platform but the pricing page did not load | Firebase console, Authentication, Usage; Google Cloud console, Quotas | Warn at 80% of any daily quota in the next table | daily quotas: vendor page (2026-12-06); MAU allowance UNVERIFIED - check vendor console |
+| Firebase Authentication | No hard MAU cap is stated on the limits page; it lists daily quotas instead (below). A free MAU allowance exists for Identity Platform but the pricing page did not load | Firebase console, Authentication, Usage; Google Cloud console, Quotas | Warn at 80% of any daily quota in the next table | daily quotas: vendor page (2026-12-06); plan Blaze, not upgraded to Identity Platform (Firebase console and Identity Toolkit config, 2026-12-17), 5 users; the MAU allowance for Identity Platform does not apply (not upgraded) |
 | Cloud Run | Not recorded in the repo | Google Cloud console, Billing | not set | UNVERIFIED - check vendor console |
 | Cloudflare Turnstile | Not recorded in the repo | Cloudflare dashboard, Turnstile | not set | UNVERIFIED - check vendor console |
 
@@ -194,9 +194,12 @@ is not a risk today (code).
   (`deploy/cloudrun.md`).
 - **Action threshold.** 80% of any daily quota in the Firebase table above, for
   example 2,400 daily active users or 120 password-reset e-mails per day.
-- **Verified.** Daily quotas: vendor page (2026-12-06). Monthly active user
-  allowance and which plan the project is on (Spark or Blaze, Identity Platform
-  upgrade): UNVERIFIED - check vendor console.
+- **Verified.** Daily quotas: vendor page (2026-12-06). Plan and users (2026-12-17):
+  project `portfyl-cloud-fstxby` is on the Blaze plan (owner, Firebase console), has 5
+  users, and is not upgraded to Identity Platform (Identity Toolkit config
+  `subtype: FIREBASE_AUTH`, read-only), so the Identity Platform monthly-active-user
+  allowance does not apply. The project is billed to the old billing account
+  `01951C-ABDF80-E73236`, not to the production account used by Cloud Run.
 
 ## Cloud Run and Cloudflare Turnstile
 
@@ -231,9 +234,7 @@ Monthly, owner: the founder. Put a reminder on the first day of each month.
 ## Things I could not verify
 
 - What HTTP status Brevo returns when the daily cap is hit (the limit and plan were verified in the vendor console on 2026-12-17).
-- Firebase Authentication monthly-active-user free allowance and the plan
-  (Spark or Blaze, Identity Platform upgrade) the production project uses; the
-  Identity Platform pricing page did not load.
+- Firebase Authentication monthly-active-user allowance for an Identity Platform upgrade (the project is not upgraded, so it is not in use; plan and users verified 2026-12-17).
 - Sentry: whether the error quota is monthly, what happens at the limit on the
   Developer plan, and whether production has a DSN set.
 - PostHog: whether the live production bundle still has the analytics key
