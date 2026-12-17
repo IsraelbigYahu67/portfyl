@@ -23,7 +23,7 @@ Rules for this page:
 | Neon, compute | 100 CU-hours per project per month; compute scales to zero after 5 minutes idle | Neon console, project, Billing / Usage ("Compute") | Warn at 80 CU-hours | vendor page (2026-12-06); the figure 100 also in `deploy/cloudrun.md` (code) |
 | Neon, storage | 1 GB per project, 20 GB total across projects | Neon console, project dashboard, "Storage" | Warn at 0.8 GB | vendor page (2026-12-06) |
 | Brevo, transactional e-mail | 300 e-mails per day (resets daily, no rollover); a monthly cap is not stated by Brevo | Brevo, Transactional, Logs / Statistics; no in-app counter | Warn at 240 sends in a day | vendor console (Brevo, Campaign usage and plan, 2026-12-17): Free plan, 300 e-mails per day, no monthly cap shown in the console; usage 2026-11-10 to 2026-12-17: 14 transactional e-mails; HTTP status at the limit still unknown |
-| Sentry (backend and frontend) | 5k errors, 5M spans, 50 replays (Developer plan); the reset period is not stated on the pricing page | Sentry, Settings, Subscription / Stats | Warn at 4k errors | vendor console (Settings, Subscription, 2026-12-17): Developer plan, 5,000 errors per month, usage period 2026-12-17 to 2027-01-16 (monthly), Business trial until 2026-12-31 with 995,000 gifted errors; backend `SENTRY_DSN` is set in production (Cloud Run revision `portfyl-00048-ckr`); frontend `VITE_SENTRY_DSN` not checked |
+| Sentry (backend and frontend) | 5k errors, 5M spans, 50 replays (Developer plan); the reset period is not stated on the pricing page | Sentry, Settings, Subscription / Stats | Warn at 4k errors | vendor console (Settings, Subscription, 2026-12-17): Developer plan, 5,000 errors per month, usage period 2026-12-17 to 2027-01-16 (monthly), Business trial until 2026-12-31 with 995,000 gifted errors; backend `SENTRY_DSN` is set in production (Cloud Run revision `portfyl-00048-ckr`); frontend `VITE_SENTRY_DSN` not set: no `ingest.sentry.io` request on `portfyl.com` (owner, DevTools Network, 2026-12-17) |
 | PostHog | 1,000,000 analytics events per month, shared across projects, resets monthly with or without a card | PostHog, Billing / Usage; the runbook's "Quota remaining" check | Warn at 800,000 events | vendor page (2026-12-06); same number recorded in `docs/operations/posthog-activation-analytics.md` section 2 (code) |
 | Firebase Authentication | No hard MAU cap is stated on the limits page; it lists daily quotas instead (below). A free MAU allowance exists for Identity Platform but the pricing page did not load | Firebase console, Authentication, Usage; Google Cloud console, Quotas | Warn at 80% of any daily quota in the next table | daily quotas: vendor page (2026-12-06); plan Blaze, not upgraded to Identity Platform (Firebase console and Identity Toolkit config, 2026-12-17), 5 users; the MAU allowance for Identity Platform does not apply (not upgraded) |
 | Cloud Run | Not recorded in the repo | Google Cloud console, Billing | not set | UNVERIFIED - check vendor console |
@@ -146,7 +146,7 @@ is not a risk today (code).
   2026-12-17 to 2027-01-16, no payment method on file. A Business trial with 995,000
   gifted errors runs until 2026-12-31, after which only the 5,000 apply. Backend DSN is set in
   production (secret `portfyl-sentry-dsn`, revision `portfyl-00048-ckr`); the
-  frontend `VITE_SENTRY_DSN` is baked into the build and was not checked.
+  frontend `VITE_SENTRY_DSN` is baked into the build and is not set (no request to `ingest.sentry.io` on `portfyl.com`, DevTools Network, owner, 2026-12-17).
 
 ## PostHog
 
@@ -172,7 +172,9 @@ is not a risk today (code).
 - **Action threshold.** 800,000 events in the month. Do not add a card
   reactively (runbook rule).
 - **Verified.** 1,000,000 events per month: vendor page (2026-12-06) and the
-  runbook (code, recorded 2026-09-19).
+  runbook (code, recorded 2026-09-19). Production bundle (2026-12-17, owner, DevTools
+  Network on `portfyl.com` in a private window): no request to `eu.i.posthog.com`, so the
+  analytics key is still withheld. PostHog usage in the console was not read.
 
 ## Firebase Authentication
 
@@ -239,8 +241,6 @@ Monthly, owner: the founder. Put a reminder on the first day of each month.
 - What HTTP status Brevo returns when the daily cap is hit (the limit and plan were verified in the vendor console on 2026-12-17).
 - Firebase Authentication monthly-active-user allowance for an Identity Platform upgrade (the project is not upgraded, so it is not in use; plan and users verified 2026-12-17).
 - Sentry: what happens at the limit on the Developer plan (quota is monthly and production backend DSN is set, verified 2026-12-17); frontend DSN.
-- PostHog: whether the live production bundle still has the analytics key
-  withheld.
 - Neon storage limit as applied to this project, and the exact reset day of the
   compute quota. The project memory says it reset 2026-11-01; Neon's page says
   only "next billing period". The Cloud Run runbook gives both 2026-10-19 and
