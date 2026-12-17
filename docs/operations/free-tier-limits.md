@@ -199,7 +199,7 @@ is not a risk today (code).
   users, and is not upgraded to Identity Platform (Identity Toolkit config
   `subtype: FIREBASE_AUTH`, read-only), so the Identity Platform monthly-active-user
   allowance does not apply. The project is billed to the old billing account
-  `01951C-ABDF80-E73236`, not to the production account used by Cloud Run.
+  `01951C-ABDF80-E73236`, not to the production account used by Cloud Run. That old account is Active, spend in the last 30 days 1 CZK (owner, Google Cloud Billing, 2026-12-17); card and remaining credits not checked.
 
 ## Cloud Run and Cloudflare Turnstile
 
