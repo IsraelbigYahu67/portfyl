@@ -24,7 +24,9 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
+import multitasking
 import yfinance as yf
+from yfinance._http import new_session
 
 import provider_health
 from cache import BoundedTTLCache
@@ -144,6 +146,36 @@ _DOWNLOAD_CACHE_MAX = 128
 TICKER_ATTR_TTL = 6 * 3600.0
 _ATTR_CACHE_MAX = 2048
 _shared_lock = threading.Lock()
+# How many tickers all running ``yf.download`` calls fetch at once, together.
+# yfinance starts one thread per ticker through the global pool of the
+# ``multitasking`` package, which is sized from the CPU count on import. On the
+# single CPU of Cloud Run it fetched one or two tickers at a time (a 20 s first
+# Dashboard load); the work is waiting for the network, so the CPU count must
+# not decide. A bigger pool alone is not enough: a new thread means a new TLS
+# connection per ticker, and Yahoo lets a burst of those time out, which loses
+# prices. So the tickers run on long-lived workers that keep their connection.
+DOWNLOAD_THREADS = 8
+_download_executor = ThreadPoolExecutor(max_workers=DOWNLOAD_THREADS, thread_name_prefix="yf-download")
+# yf.download() swaps in a new session on every call, for every yfinance user in
+# the process: all connections and the Yahoo cookie are lost, and quotes fetched
+# at that moment get a 401. One shared session keeps them.
+_yahoo_session = new_session()
+
+
+class _DownloadTask:
+    """The part of ``threading.Thread`` that ``multitasking`` uses, run on
+    :data:`_download_executor` instead of a new thread."""
+
+    def __init__(self, target, args=(), kwargs=None, daemon=None):
+        self._call = (target, args, kwargs or {})
+
+    def start(self) -> None:
+        target, args, kwargs = self._call
+        _download_executor.submit(target, *args, **kwargs)
+
+
+multitasking.createPool("portfyl-yahoo", threads=DOWNLOAD_THREADS, engine="thread")
+multitasking.config["POOLS"]["portfyl-yahoo"]["engine"] = _DownloadTask
 # key -> result; each entry carries its own TTL (DOWNLOAD_TTL or _EMPTY_TTL)
 _download_cache: BoundedTTLCache = BoundedTTLCache(_DOWNLOAD_CACHE_MAX)
 _download_inflight: dict[tuple, Future] = {}
@@ -194,13 +226,17 @@ def download(*args, **kwargs):
     if not owner:
         return _private_copy(pending.result())
     try:
-        result = yf.download(*args, **kwargs)
+        result = yf.download(*args, session=_yahoo_session, **kwargs)
     except BaseException as exc:
         provider_health.record_failure("yahoo")
         with _shared_lock:
             _download_inflight.pop(key, None)
         pending.set_exception(exc)
         raise
+    finally:
+        # ``multitasking`` keeps every task it ever started; nothing here joins
+        # them, and the instance lives for days.
+        multitasking.config["TASKS"].clear()
     ttl = _EMPTY_TTL if getattr(result, "empty", False) else DOWNLOAD_TTL
     if not getattr(result, "empty", False):
         provider_health.record_success("yahoo")

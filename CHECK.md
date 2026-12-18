@@ -752,6 +752,21 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   a smazaný účet se po obnově znovu neobjeví.
 - **Stav:**
 
+### [ ] 7.12 První načtení Dashboardu po nečinnosti (oprava 2026-12-18)
+- **Proč:** první načtení trvalo v produkci asi 20 s, protože se historie cen stahovala z Yahoo skoro
+  po jednom titulu. Oprava je změřená jen na vývojovém počítači; rychlost na Cloud Run se dá ověřit
+  až po nasazení.
+- **Postup:**
+  1. Po nasazení nové revize počkej aspoň 10 minut, aby vypršely ceny v paměti.
+  2. Přihlas se do aplikace a otevři Dashboard s portfoliem, které má víc titulů.
+  3. V Google Cloud Console otevři Cloud Run → `portfyl` → Logs a vyhledej `/api/portfolio/performance`.
+     U prvního dotazu po přihlášení si přečti dobu odpovědi (latency). Totéž udělej pro
+     `/api/portfolio/summary`.
+  4. Na Dashboardu zkontroluj, že nechybí žádná cena a hodnota portfolia odpovídá brokerovi.
+- **Má vyjít:** oba dotazy do 10 s (dřív 19 až 28 s), žádný titul bez ceny. Když vyjde víc než 10 s
+  nebo ceny chybí, položku neodškrtávej a pošli časy Claudovi.
+- **Stav:**
+
 ## 8. Platby: dunning, pozastavení, důvod zrušení, ceník (W6, 2026-12-10)
 
 Kód W6 byl z velké části hotový už 6. 12. (odstoupení 3.1–3.8). Tady je to, co jde

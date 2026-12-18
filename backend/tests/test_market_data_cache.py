@@ -10,8 +10,12 @@ ticker after another, never cached. Measured with 22 holdings that cost
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 import threading
 import time
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -156,3 +160,56 @@ def test_ticker_attrs_turn_a_failure_into_none(monkeypatch):
     monkeypatch.setattr(yf, "Ticker", Broken)
 
     assert market_data.ticker_attrs(["X"], "calendar") == {"X": None}
+
+
+# yfinance downloads the tickers of one yf.download() through the global pool
+# of the `multitasking` package, sized from the CPU count when yfinance is
+# imported. Cloud Run has one CPU, so production downloaded the price history
+# one or two tickers at a time while a developer machine used a dozen: the
+# first Dashboard load took 20 s there and never showed it here. Hence a fresh
+# interpreter that sees one CPU. The workers and the Yahoo session must also
+# outlive a download: a burst of new connections makes Yahoo time some out.
+_ONE_CPU_DOWNLOAD = """
+import multiprocessing
+multiprocessing.cpu_count = lambda: 1
+import threading
+import pandas as pd
+import market_data
+import multitasking
+import yfinance.multi as multi
+from yfinance.data import YfData
+
+workers = set()
+together = threading.Barrier(4)
+
+class Ticker:
+    _price_history = None
+    def __init__(self, symbol):
+        pass
+    def history(self, **kwargs):
+        workers.add(threading.current_thread())
+        together.wait(timeout=10)  # breaks unless 4 tickers are in flight
+        return pd.DataFrame({"Close": [1.0]}, index=pd.to_datetime(["2026-01-15"]))
+
+multi.Ticker = Ticker
+sessions = set()
+for period in ("2d", "5d", "1mo", "1y", "5y"):
+    frame = market_data.download(["A", "B", "C", "D"], period=period, progress=False)
+    assert frame["Close"].notna().all().all() and frame["Close"].shape == (1, 4), frame
+    sessions.add(id(YfData()._session))
+assert len(workers) <= market_data.DOWNLOAD_THREADS, "a new thread per ticker"
+assert len(sessions) == 1, "every download drops the Yahoo connections"
+assert multitasking.config["TASKS"] == [], "finished threads pile up"
+print("parallel")
+"""
+
+
+def test_one_cpu_still_downloads_tickers_in_parallel():
+    result = subprocess.run(
+        [sys.executable, "-c", _ONE_CPU_DOWNLOAD],
+        cwd=Path(market_data.__file__).parent, env=dict(os.environ),
+        capture_output=True, text=True, timeout=90,
+    )
+
+    assert result.returncode == 0, result.stderr[-2000:]
+    assert result.stdout.strip() == "parallel"
