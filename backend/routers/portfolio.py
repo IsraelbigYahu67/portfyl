@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, List
 from dataclasses import dataclass, field
 import yfinance as yf
+import numpy as np
 import pandas as pd
 import pytz
 import functools
@@ -2538,6 +2539,87 @@ def _resolve_start_date(period: str, first_txn_date) -> datetime:
     return max(calculated, first_txn_date)
 
 
+def _period_mwrr_series(values: pd.Series, flows: pd.Series) -> list[float | None]:
+    """Money-weighted return from the window start to every row, not annualised.
+
+    ``values`` is the daily portfolio value (first row = window start, time 0),
+    ``flows`` the external flows on the same dates (deposit +, withdrawal -; the
+    flow on the first row is already inside ``V0`` and ignored). For the row on
+    day ``d`` the return ``R`` solves, with ``tau_i = (t_i - start) / (d - start)``:
+
+        V0 * (1 + R) + sum_i C_i * (1 + R) ** (1 - tau_i) = V_d
+
+    i.e. the IRR rescaled to the window length. Newton starts from the Modified
+    Dietz estimate and falls back to it when it does not converge. Percent,
+    2 decimals; ``None`` when no capital was at work; first row is ``0.0``.
+    Pure and vectorised (rows are processed in chunks).
+    """
+    n = len(values)
+    out: list[float | None] = [None] * n
+    if n == 0:
+        return out
+    out[0] = 0.0
+    if n == 1:
+        return out
+
+    idx = pd.DatetimeIndex(values.index).normalize()
+    v = np.array(values, dtype=float)
+    c = np.array(flows.reindex(values.index).fillna(0.0), dtype=float)
+    c[0] = 0.0  # the start-day flow is already inside V0
+    days = np.asarray((idx - idx[0]).days, dtype=float)
+    v0 = v[0]
+
+    cum_c = np.cumsum(c)
+    cum_ct = np.cumsum(c * days)
+    T = days[1:]
+    vd = v[1:]
+    pnl = vd - v0 - cum_c[1:]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        denom = v0 + (T * cum_c[1:] - cum_ct[1:]) / T  # V0 + sum C_i*(1 - tau_i)
+        r0 = pnl / denom
+    usable = (T > 0) & (denom > 0) & np.isfinite(r0)
+
+    flow_pos = np.flatnonzero(c)
+    result = np.where(usable, r0, np.nan)
+    if flow_pos.size and usable.any():
+        fc = c[flow_pos]
+        ft = days[flow_pos]
+        rows = np.flatnonzero(usable)
+        chunk = 512
+        for lo in range(0, rows.size, chunk):
+            sel = rows[lo:lo + chunk]
+            row_pos = sel + 1  # position in the full series
+            Tm = T[sel][:, None]
+            valid = flow_pos[None, :] <= row_pos[:, None]
+            w = np.where(valid, fc[None, :], 0.0)
+            a = 1.0 - np.minimum(ft[None, :] / Tm, 1.0)  # 1 - tau_i
+            scale = abs(v0) + np.abs(w).sum(axis=1) + np.abs(vd[sel])
+            x = 1.0 + r0[sel]
+            ok = np.isfinite(x) & (x > 0)
+            x = np.where(ok, x, 1.0)
+            done = np.zeros(sel.size, dtype=bool)
+            for _ in range(25):
+                with np.errstate(all="ignore"):
+                    pw = np.exp(a * np.log(x)[:, None])
+                    f = v0 * x + (w * pw).sum(axis=1) - vd[sel]
+                    done = np.abs(f) <= 1e-10 * scale
+                    if done.all():
+                        break
+                    df = v0 + (w * a * pw).sum(axis=1) / x
+                    x_new = x - f / df
+                bad = ~np.isfinite(x_new) | (x_new <= 0)
+                ok &= ~bad
+                x = np.where(done | bad, x, x_new)
+            converged = ok & done
+            result[sel] = np.where(converged, x - 1.0, result[sel])
+
+    for k in range(n - 1):
+        r = result[k]
+        if np.isfinite(r):
+            out[k + 1] = round(float(r) * 100.0, 2)
+    return out
+
+
 @router.get("/performance")
 @_accepts_direct_portfolio
 def get_performance(
@@ -2568,12 +2650,13 @@ def get_performance(
     if V is None or V.empty:
         return []
 
-    def metrics_from(start) -> list[dict]:
+    def metrics_from(start, with_mwrr: bool = False) -> list[dict]:
         mask = V.index >= pd.Timestamp(start)
         values = V.loc[mask]
         if values.empty:
             return []
         flows = C.reindex(values.index).fillna(0.0)
+        mwrr = _period_mwrr_series(values, flows) if with_mwrr else None
         daily_returns = _modified_dietz_daily_returns(V, C, start)
         baseline = float(values.iloc[0])
         cumulative_external = 0.0
@@ -2592,9 +2675,11 @@ def get_performance(
                 "pnl": money.round_money(pnl),
                 "pnl_pct": round((cumulative_twr - 1.0) * 100.0, 2),
             })
+            if mwrr is not None:
+                rows[-1]["pnl_mwrr"] = mwrr[i]
         return rows
 
-    result = metrics_from(window_start)
+    result = metrics_from(window_start, with_mwrr=True)
     lifetime = {
         row["date"]: row for row in metrics_from(transactions[0].date)
     }

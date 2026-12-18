@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Onboarding and CSV import]]
-**Source:** `frontend/src/demo/` (355 lines)
+**Source:** `frontend/src/demo/` (377 lines)
 
 ## Files
 - `frontend/src/demo/demoPortfolio.js`

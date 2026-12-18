@@ -12,7 +12,8 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/components/PerformanceChart.jsx` (319 lines)
+**Source:** `frontend/src/components/PerformanceChart.jsx` (310 lines)
+**Exports:** `CustomTooltip`
 
 ## Imports
 - [[i18n (folder)]]
@@ -24,3 +25,4 @@ generated: true
 
 ## Mentioned in docs
 - [[reports/2026-12-13-w8-verification]]
+- [[superpowers/plans/2026-12-18-performance-mwrr-tooltip]]

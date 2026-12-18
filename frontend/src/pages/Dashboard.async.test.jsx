@@ -195,6 +195,22 @@ it("orders dashboard widgets by purpose", async () => {
   }
 });
 
+it("renders the performance period selector as a labelled group with All pressed by default", async () => {
+  renderPage();
+
+  await screen.findByText("Healthy performance chart");
+  const group = screen.getByRole("group", { name: "Performance period" });
+  expect(within(group).getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+  expect(within(group).getByRole("button", { name: "1M" })).toHaveAttribute("aria-pressed", "false");
+
+  fireEvent.click(within(group).getByRole("button", { name: "1M" }));
+  expect(within(group).getByRole("button", { name: "1M" })).toHaveAttribute("aria-pressed", "true");
+  expect(within(group).getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "false");
+
+  const mode = screen.getByRole("group", { name: "Chart mode" });
+  expect(within(mode).getByRole("button", { name: "Growth %" })).toHaveAttribute("aria-pressed", "true");
+});
+
 it("shows no Attention signals block when there is nothing to flag", async () => {
   api.fetchHoldings.mockResolvedValue([{ ticker: "MSFT", weight: 10, market_value: 1000 }]);
   renderPage();

@@ -77,40 +77,33 @@ function GrowthFillGradient({ yAxisMap, domain }) {
   );
 }
 
-function CustomTooltip({ active, payload, label, currency, benchmarkMeta, mode }) {
+export function CustomTooltip({ active, payload, label, currency, benchmarkMeta }) {
   const t = useT();
   if (!active || !payload?.length) return null;
 
   const row = payload[0]?.payload;
   if (!row) return null;
 
-  const pnl = row.pnl;
-  const pnlPct = row.pnl_pct;
-  const totalPnl = row.total_pnl;
-  const totalPnlPct = row.total_pnl_pct;
-
+  const gainLossColor = (v) => (v >= 0 ? "text-gain" : "text-loss");
   const line = (name, val, color) => (
     <div className="flex justify-between gap-6">
       <span className="text-muted">{name}</span>
       <span className={`font-sans tabular-nums font-medium ${color}`}>{val}</span>
     </div>
   );
-  const moneyColor = (v) => (v >= 0 ? "text-gain" : "text-loss");
+  // A null figure (no capital yet, or an older API response) shows a dash, not 0.
+  const metric = (name, value, format) => (
+    value == null ? line(name, "\u2014", "text-muted") : line(name, format(value), gainLossColor(value))
+  );
 
+  // max-w keeps the one-sentence footnote wrapping instead of stretching the tooltip across the chart.
   return (
-    <div className="bg-surface-card-elevated border border-hairline rounded-xl shadow-pop px-3 py-2 text-xs">
+    <div className="max-w-[16rem] bg-surface-card-elevated border border-hairline rounded-xl shadow-pop px-3 py-2 text-xs">
       <p className="text-muted mb-1.5">{label}</p>
       <div className="space-y-1">
-        {mode === "value" && (
-          <>
-            {line(t("Value"), formatMoney(row.value, currency), "text-ink")}
-            {line(t("Deposited"), formatMoney(row.invested, currency), "text-muted")}
-          </>
-        )}
-        {pnl != null && line(t("Period P&L"), formatMoney(pnl, currency), moneyColor(pnl))}
-        {pnlPct != null && line(t("Period % (TWR)"), formatPercent(pnlPct), moneyColor(pnlPct))}
-        {totalPnl != null && line(t("Total P&L"), formatMoney(totalPnl, currency), moneyColor(totalPnl))}
-        {totalPnlPct != null && line(t("Total % (TWR)"), formatPercent(totalPnlPct), moneyColor(totalPnlPct))}
+        {metric(t("P&L"), row.pnl, (v) => formatMoney(v, currency))}
+        {metric(t("MWRR"), row.pnl_mwrr, formatPercent)}
+        {metric(t("TWRR"), row.pnl_pct, formatPercent)}
         {benchmarkMeta?.map((b) => {
           const val = row[`bench_${b.key}`];
           if (val == null) return null;
@@ -124,11 +117,9 @@ function CustomTooltip({ active, payload, label, currency, benchmarkMeta, mode }
           );
         })}
       </div>
-      {(pnlPct != null || totalPnlPct != null) && (
-        <p className="financial-meta mt-1.5 pt-1.5 border-t border-hairline">
-          {t("% = time-weighted return, excludes deposits/withdrawals")}
-        </p>
-      )}
+      <p className="financial-meta mt-1.5 pt-1.5 border-t border-hairline">
+        {t("MWRR = money-weighted return incl. timing of deposits; TWRR = time-weighted return, excludes deposits/withdrawals")}
+      </p>
     </div>
   );
 }
@@ -216,7 +207,7 @@ export default function PerformanceChart({ data, currency = "USD", mode = "value
                 axisLine={false}
                 tickLine={false}
               />
-              <Tooltip content={<CustomTooltip currency={currency} benchmarkMeta={benchmarkMeta} mode={mode} />} />
+              <Tooltip content={<CustomTooltip currency={currency} benchmarkMeta={benchmarkMeta} />} />
               <Legend
                 verticalAlign="top"
                 align="right"
@@ -278,7 +269,7 @@ export default function PerformanceChart({ data, currency = "USD", mode = "value
                   tickLine={false}
                 />
               )}
-              <Tooltip content={<CustomTooltip currency={currency} benchmarkMeta={benchmarkMeta} mode={mode} />} />
+              <Tooltip content={<CustomTooltip currency={currency} benchmarkMeta={benchmarkMeta} />} />
               <Legend
                 verticalAlign="top"
                 align="right"

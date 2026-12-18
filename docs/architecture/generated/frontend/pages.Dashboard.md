@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Portfolio analytics]]
-**Source:** `frontend/src/pages/Dashboard.jsx` (649 lines)
+**Source:** `frontend/src/pages/Dashboard.jsx` (632 lines)
 
 ## Imports
 - [[analytics (folder)]]
@@ -54,6 +54,7 @@ generated: true
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache]]
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
+- [[superpowers/plans/2026-12-18-performance-mwrr-tooltip]]
 - [[superpowers/plans/ux-08-assistant-performance-verification]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-08-30-portfyl-premium-redesign-design]]

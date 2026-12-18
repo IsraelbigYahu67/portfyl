@@ -414,40 +414,23 @@ export default function Dashboard() {
 
           performance: (
             <Card className="h-full flex flex-col animate-fade-up" style={{ animationDelay: "100ms" }}>
-              <SectionHeader icon={TrendingUp} action={<div className="flex flex-wrap items-center gap-3">
-                  <div className="flex shrink-0 gap-0.5 bg-surface-hover rounded-lg p-0.5">
-                    {["value", "growth"].map((m) => (
-                      <button
-                        key={m}
-                        onClick={() => setChartMode(m)}
-                        aria-pressed={chartMode === m}
-                        className={`min-h-10 px-3 py-2 text-xs rounded-md md:min-h-0 font-medium transition-colors md:px-2.5 md:py-1 ${
-                          chartMode === m
-                            ? "bg-surface-card text-brand font-semibold shadow-sm"
-                            : "text-muted hover:text-ink"
-                        }`}
-                      >
-                        {m === "value" ? t("Value") : t("Growth %")}
-                      </button>
-                    ))}
-                  </div>
-                  {/* One row that scrolls sideways on a phone instead of dropping "All" onto a second line. */}
-                  <div className="flex max-w-full gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    {PERIODS.map((p) => (
-                      <button
-                        key={p}
-                        onClick={() => setPeriod(p)}
-                        aria-pressed={period === p}
-                        className={`min-h-10 shrink-0 px-3 py-2 text-xs rounded-md md:min-h-0 font-medium transition-colors md:px-2.5 md:py-1 ${
-                          period === p
-                            ? "bg-surface-card text-brand font-semibold shadow-sm"
-                            : "text-muted hover:text-ink"
-                        }`}
-                      >
-                        {p === "All" ? t("All") : p}
-                      </button>
-                    ))}
-                  </div>
+              {/* SegmentedControl scrolls sideways on a phone (max-sm) instead of wrapping "All" onto a second line. */}
+              <SectionHeader icon={TrendingUp} action={<div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
+                  <SegmentedControl
+                    aria-label={t("Chart mode")}
+                    value={chartMode}
+                    onChange={setChartMode}
+                    options={[
+                      { value: "value", label: t("Value") },
+                      { value: "growth", label: t("Growth %") },
+                    ]}
+                  />
+                  <SegmentedControl
+                    aria-label={t("Performance period")}
+                    value={period}
+                    onChange={setPeriod}
+                    options={PERIODS.map((p) => ({ value: p, label: p === "All" ? t("All") : p }))}
+                  />
                 </div>}>
                 {t("Portfolio Performance")}
               </SectionHeader>

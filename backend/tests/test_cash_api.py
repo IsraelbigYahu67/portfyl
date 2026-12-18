@@ -987,6 +987,8 @@ def test_performance_endpoint_returns_net_worth_and_cumulative_twr(db_session, p
 
     assert [row["value"] for row in result] == pytest.approx([1000, 1200, 1310])
     assert [row["pnl_pct"] for row in result] == pytest.approx([0, 9.52, 19.56], abs=0.01)
+    assert result[0]["pnl_mwrr"] == 0.0
+    assert all("pnl_mwrr" in row for row in result)
 
 
 def test_performance_period_and_lifetime_returns_are_distinct(db_session, pid, default_portfolio):
@@ -1011,3 +1013,5 @@ def test_performance_period_and_lifetime_returns_are_distinct(db_session, pid, d
     assert result[-1]["total_pnl_pct"] == pytest.approx(32.0, abs=0.01)
     assert result[-1]["pnl"] == pytest.approx(120.0, abs=0.01)
     assert result[-1]["total_pnl"] == pytest.approx(320.0, abs=0.01)
+    # no external flow inside the 7D window -> MWRR equals the simple return
+    assert result[-1]["pnl_mwrr"] == pytest.approx(10.0, abs=0.01)

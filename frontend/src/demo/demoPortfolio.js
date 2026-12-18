@@ -166,19 +166,41 @@ function buildPerformanceAndBenchmark() {
   // exactly 105,000 -- not a special case for the last index alone.
   const offset = 105000 - raw[POINTS - 1].value;
 
+  // Same meaning as /api/portfolio/performance over the whole demo window:
+  // pnl = gain since the first point net of deposits, pnl_pct = time-weighted
+  // return (TWRR), pnl_mwrr = money-weighted return for the period (Modified
+  // Dietz, not annualised). A deposit lands on the point where `invested` rises.
   const performance = [];
   const sp500 = [];
   let previousValue = null;
+  let previousInvested = null;
+  let firstValue = null;
+  let firstInvested = null;
+  let twrFactor = 1;
+  const deposits = []; // { week, amount }
   for (let index = 0; index < POINTS; index++) {
     const date = addDays(AS_OF, -7 * (POINTS - 1 - index));
     const value = round2(raw[index].value + offset);
     const invested = raw[index].invested;
     const totalPnl = round2(value - invested);
     const totalPnlPct = round2((totalPnl / invested) * 100);
-    const pnl = previousValue == null ? 0 : round2(value - previousValue);
-    const pnlPct = previousValue == null || previousValue === 0 ? 0 : round2((pnl / previousValue) * 100);
-    performance.push({ date, value, invested, pnl, pnl_pct: pnlPct, total_pnl: totalPnl, total_pnl_pct: totalPnlPct });
+    if (firstValue == null) {
+      firstValue = value;
+      firstInvested = invested;
+    } else {
+      const deposit = invested - previousInvested;
+      if (deposit) deposits.push({ week: index, amount: deposit });
+      twrFactor *= (value - deposit) / previousValue;
+    }
+    const pnl = round2(value - firstValue - (invested - firstInvested));
+    const weighted = deposits.reduce((sum, d) => sum + d.amount * (1 - d.week / index), 0);
+    const pnlMwrr = index === 0 ? 0 : round2((pnl / (firstValue + weighted)) * 100);
+    const pnlPct = round2((twrFactor - 1) * 100);
+    performance.push({
+      date, value, invested, pnl, pnl_pct: pnlPct, pnl_mwrr: pnlMwrr, total_pnl: totalPnl, total_pnl_pct: totalPnlPct,
+    });
     previousValue = value;
+    previousInvested = invested;
 
     sp500.push({ date, pct: round2(index * 0.21 + Math.sin(index / 9) * 1.8) });
   }

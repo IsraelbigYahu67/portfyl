@@ -63,6 +63,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[superpowers/plans/2026-12-03-portfyl-vibe-gaps-roadmap]]
 - [[superpowers/plans/2026-12-06-portfyl-w8-frontend-polish]]
 - [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]
+- [[superpowers/plans/2026-12-18-performance-mwrr-tooltip]]
 - [[superpowers/specs/2026-10-23-clay-ui-audit]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]
