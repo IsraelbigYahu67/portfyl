@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/components/showcase/` (739 lines)
+**Source:** `frontend/src/components/showcase/` (748 lines)
 
 ## Files
 - `frontend/src/components/showcase/AllocationPanel.jsx`

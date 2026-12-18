@@ -232,6 +232,13 @@ export default function MetodikaVypoctu() {
         se řešení nenajde, Portfyl místo čísla ukáže pomlčku. U krátké historie může roční číslo vyjít velmi vysoké
         nebo velmi nízké, i když jde jen o malý pohyb, protože se přepočítává na celý rok.
       </p>
+      <p>
+        <strong>MWRR v grafu na Dashboardu.</strong> Když najedete myší na graf vývoje, ukáže se pro zvolené období
+        zisk nebo ztráta v měně, MWRR a TWR. MWRR je stejný peněžně vážený výnos jako IRR, jen se nepřevádí na rok:
+        je to výnos za celé období od jeho začátku do bodu pod myší. Hodnota portfolia na začátku období je první
+        tok, každý vklad a výběr v období další tok a hodnota v daném dni konečný tok. Proto MWRR i u týdne nebo
+        měsíce vychází srovnatelně s TWR vedle něj. Když v období nebyly vklady ani výběry, MWRR a TWR vyjdou stejně.
+      </p>
 
       <h2>Srovnání s indexem</h2>
       <p>Portfyl porovnává s indexem na dvou místech a každé počítá trochu jinak.</p>

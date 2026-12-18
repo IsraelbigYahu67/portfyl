@@ -40,22 +40,34 @@ describe("groupHoldings", () => {
   });
 });
 
-describe("moved page maths (unchanged results)", () => {
-  it("calculateMetrics matches what /demo/analytics showed", () => {
+describe("showcase maths on the demo portfolio", () => {
+  it("calculateMetrics is time-weighted: deposits are not gains", () => {
     const metrics = calculateMetrics(demoPortfolio.performance);
-    expect(metrics.totalReturn).toBeCloseTo(0.44630410072667837, 12);
-    expect(metrics.annualizedReturn).toBeCloseTo(0.20262384007913226, 12);
-    expect(metrics.volatility).toBeCloseTo(0.00799216003070636, 12);
-    expect(metrics.sharpe).toBeCloseTo(25.352825681748023, 9);
-    expect(metrics.maximumDrawdown).toBe(0);
+    expect(metrics.totalReturn).toBeCloseTo(0.2291100172627618, 12);
+    expect(metrics.annualizedReturn).toBeCloseTo(0.10865234283014158, 12);
+    expect(metrics.volatility).toBeCloseTo(0.016520321892212475, 12);
+    expect(metrics.sharpe).toBeCloseTo(6.5768901804122395, 9);
+    expect(metrics.maximumDrawdown).toBeCloseTo(-0.022517206044553095, 12);
     expect(metrics.bestMonth.key).toBe("2025-08");
-    expect(metrics.bestMonth.pct).toBeCloseTo(0.020556965648610426, 12);
-    expect(metrics.worstMonth.key).toBe("2026-09");
+    expect(metrics.bestMonth.pct).toBeCloseTo(0.02109534977032501, 12);
+    expect(metrics.worstMonth.key).toBe("2025-02");
     expect(metrics.growth).toHaveLength(demoPortfolio.performance.length);
-    expect(metrics.growth.at(-1).pnl_pct).toBeCloseTo(44.630410072667836, 9);
+    expect(metrics.growth.at(-1).pnl_pct).toBeCloseTo(22.911001726276183, 9)
+    // The demo points carry the same TWRR the app's API would return.
+    expect(metrics.growth.at(-1).pnl_pct).toBeCloseTo(demoPortfolio.performance.at(-1).pnl_pct, 1);;
   });
 
-  it("buildSummary matches what /demo showed", () => {
+  it("calculateMetrics does not count a deposit as a gain", () => {
+    const metrics = calculateMetrics([
+      { date: "2025-01-03", value: 1000, invested: 1000 },
+      { date: "2025-01-10", value: 1500, invested: 1500 },
+      { date: "2025-01-17", value: 1650, invested: 1500 },
+    ]);
+    expect(metrics.totalReturn).toBeCloseTo(0.1, 12);
+    expect(metrics.growth.map((point) => point.pnl_pct)).toEqual([0, 0, expect.closeTo(10, 9)]);
+  });
+
+  it("buildSummary matches the demo portfolio", () => {
     expect(buildSummary(demoPortfolio)).toEqual({
       net_worth: 105000,
       total_value: 100000,
@@ -64,8 +76,8 @@ describe("moved page maths (unchanged results)", () => {
       total_pnl: 10000,
       total_dividends: 2840,
       holdings_count: 10,
-      day_change: 198,
-      day_change_percent: 0.18892769221961414,
+      day_change: -59,
+      day_change_percent: -0.05615892022577789,
     });
   });
 

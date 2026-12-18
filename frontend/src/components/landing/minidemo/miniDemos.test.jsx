@@ -147,7 +147,7 @@ describe.each(["cs", "en", "de"])("mini demos in %s", (language) => {
     expectFrameLabel(copy);
     expect(screen.getByText(copy.performance.title)).toBeInTheDocument();
     expect(pressedLabels(group)).toEqual([copy.performance.modes.growth]);
-    expect(kpi(copy.performance.totalReturn)).toHaveTextContent("+44.63%");
+    expect(kpi(copy.performance.totalReturn)).toHaveTextContent("+22.91%");
     expect(kpi(copy.performance.benchmarkReturn)).toHaveTextContent(`+${demoPortfolio.benchmarks.sp500.at(-1).pct.toFixed(2)}%`);
     const months = new Set(demoPortfolio.performance.map((point) => point.date.slice(0, 7)));
     expect(within(screen.getByRole("table", { name: copy.performance.tableCaption })).getAllByRole("row")).toHaveLength(months.size + 1);

@@ -157,9 +157,14 @@ function buildPerformanceAndBenchmark() {
   const POINTS = 105;
   const raw = [];
   for (let index = 0; index < POINTS; index++) {
-    const cycle = Math.sin(index / 7) * 900 + Math.cos(index / 13) * 450;
-    const value = 72000 + index * 310 + cycle;
-    const invested = round2(70000 + Math.floor(index / 13) * 2500);
+    const cycle = Math.sin(index / 7) * 1800 + Math.cos(index / 13) * 900;
+    // One deposit every 13 weeks, the last one a week before asOf (not on it).
+    const invested = round2(70000 + Math.floor((index + 1) / 13) * 2500);
+    // A deposit raises the value by its own amount (it is money put in, not a
+    // gain); the market part is a slope plus a wave. The slope is chosen so the
+    // time-weighted return ends near +23 %, a little ahead of the synthetic
+    // S&P 500 line (+20 %), with a few small dips on the way.
+    const value = 72000 + index * 165 + cycle + (invested - 70000);
     raw.push({ value, invested });
   }
   // Offset every value by the same constant so the final point lands on

@@ -246,6 +246,15 @@ export default function EnHowPortfylCalculatesReturns() {
         sign, or if no solution is found, Portfyl shows a dash instead of a number. With a short history the annual
         figure can come out very high or very low even though the move is small, because it is scaled to a full year.
       </p>
+      <p>
+        <strong>MWRR in the chart on the Dashboard.</strong> When you hover over the performance chart, it shows the
+        gain or loss in money, the MWRR and the TWR for the selected period. MWRR is the same money-weighted return as
+        IRR, only not converted to a yearly rate: it is the return for the whole period from its start to the point under
+        the pointer. The portfolio value at the start of the period is the first flow, every deposit and withdrawal in
+        the period is another flow, and the value on that day is the final flow. That is why MWRR stays comparable with
+        the TWR next to it even for a week or a month. With no deposits or withdrawals in the period, MWRR and TWR
+        come out the same.
+      </p>
 
       <h2>Comparison with an index</h2>
       <p>Portfyl compares with an index in two places, and each works slightly differently.</p>

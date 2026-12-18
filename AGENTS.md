@@ -19,6 +19,31 @@ into a plan, a hub or the final message only.
 - When reporting work as done, name the `CHECK.md` items that still have to be
   run, instead of calling the feature verified.
 
+## Fixing a mechanic: check portfyl.com too
+
+When you change or fix a mechanic (a calculation, what a field means, an API
+response, a shared component's behavior or look), check whether the public
+site **portfyl.com** uses it too, and fix it there **in the same change**.
+The public pages reuse app components with their own data and texts, so a fix
+made only in the app leaves the website wrong. Grep `frontend/src` for the
+component, function and field names, not only the app pages. Places to check:
+
+- **Landing mini demos and their data:** `frontend/src/demo/demoPortfolio.js`,
+  `frontend/src/components/showcase/` (`showcaseMath.js`, the panels) and
+  `frontend/src/components/landing/minidemo/`. They render the same charts and
+  tables as the app (e.g. `PerformanceChart`) from synthetic data, which must
+  carry the same fields with the same meaning.
+- **Public content pages that explain how it works:** methodology, TWR vs XIRR,
+  help articles and calculators in `frontend/src/pages/content/bodies/`,
+  `frontend/src/lib/calculators/` and `frontend/src/seo/pages/` (bump the
+  page's `lastmod`, in every language version).
+- **Screenshots of the app:** `frontend/public/landing/*.webp` and
+  `frontend/public/og/`. If the UI they show changed, re-shoot them, or name
+  them in your final report as still showing the old UI.
+
+Example (2026-12-18): the performance tooltip got MWRR/TWRR, and the landing
+demo, which uses the same chart, had no MWRR and counted deposits as gains.
+
 ## Frontend changes: read `DESIGN.md` first
 
 Before making any frontend change (a new or edited page, component, chart,

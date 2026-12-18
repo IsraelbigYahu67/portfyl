@@ -14,12 +14,13 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `CLAUDE.md` (439 lines)
+**Source:** `CLAUDE.md` (464 lines)
 
 ## Headings
 - Portfyl
 - In-progress: multi-user SaaS conversion
 - Pre-launch verification: `CHECK.md`
+- Fixing a mechanic: check portfyl.com too
 - Frontend changes: read `DESIGN.md` first
 - Architecture map (Obsidian graph): read it, keep it current
 - Stack
@@ -42,7 +43,10 @@ Markdown outside the vault; its top headings are listed below.
 - [[auth.authEmail]]
 - [[backend.alembic (ini)]]
 - [[billing_sync]]
+- [[components.landing (folder)]]
+- [[components.showcase (folder)]]
 - [[database]]
+- [[demo (folder)]]
 - [[deploy.cloudrun (md)]]
 - [[deploy.docker-compose.postgres-test (yml)]]
 - [[deploy.run-migrations (ps1)]]
@@ -114,6 +118,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[superpowers/plans/2026-12-01-portfyl-combined-portfolio-view]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]
+- [[superpowers/plans/2026-12-18-performance-mwrr-tooltip]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-13-broker-sync-schedule-design]]
 - [[superpowers/specs/2026-07-18-portfyl-mobile-design]]

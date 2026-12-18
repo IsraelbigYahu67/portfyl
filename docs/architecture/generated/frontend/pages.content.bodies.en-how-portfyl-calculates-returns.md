@@ -14,4 +14,4 @@ generated: true
 Body of /en/how-portfyl-calculates-returns/ (see seo/pages/en-how-portfyl-calculates-returns.js). English version of metodika-vypoctu.jsx: the same product claims, every one re-checked against the cloud edition code on 2026-11-30 (draft: docs/seo/content-drafts/metodika-vypoctu.md). The worked exam…
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/content/bodies/en-how-portfyl-calculates-returns.jsx` (426 lines)
+**Source:** `frontend/src/pages/content/bodies/en-how-portfyl-calculates-returns.jsx` (435 lines)

@@ -14,7 +14,7 @@ generated: true
 Body of /metodika-vypoctu/ (see seo/pages/metodika-vypoctu.js). Every product claim was re-checked against the cloud edition code on 2026-11-30 (draft: docs/seo/content-drafts/metodika-vypoctu.md); the worked example was recomputed by hand and with the Portfyl functions. The layout owns the h1, the…
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/content/bodies/metodika-vypoctu.jsx` (405 lines)
+**Source:** `frontend/src/pages/content/bodies/metodika-vypoctu.jsx` (412 lines)
 
 ## Mentioned in docs
 - [[seo/content-drafts/comparison-review-checklist]]

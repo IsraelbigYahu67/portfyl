@@ -58,10 +58,19 @@ export function buildSummary(data) {
   };
 }
 
+// Time-weighted, like the app's own chart: a deposit (a rise in `invested`)
+// is money put in, not a gain, so each week's return is taken net of it.
+// `wealth` is the growth of 1 unit invested at the first point; every figure
+// below (total, drawdown, months, the growth line) reads from it.
 export function calculateMetrics(performance) {
   const values = performance.map((point) => point.value);
-  const weeklyReturns = values.slice(1).map((value, index) => finite(value / values[index] - 1));
-  const totalReturn = finite(values.at(-1) / values[0] - 1);
+  const weeklyReturns = values.slice(1).map((value, index) => {
+    const deposit = finite((performance[index + 1].invested ?? 0) - (performance[index].invested ?? 0));
+    return finite((value - deposit) / values[index] - 1);
+  });
+  const wealth = [1];
+  for (const weekly of weeklyReturns) wealth.push(wealth.at(-1) * (1 + weekly));
+  const totalReturn = finite(wealth.at(-1) - 1);
   const annualizedReturn = finite((1 + totalReturn) ** (PERIODS_PER_YEAR / weeklyReturns.length) - 1);
   const mean = weeklyReturns.reduce((sum, value) => sum + value, 0) / weeklyReturns.length;
   const variance = weeklyReturns.length > 1
@@ -70,20 +79,20 @@ export function calculateMetrics(performance) {
   const volatility = finite(Math.sqrt(variance) * Math.sqrt(PERIODS_PER_YEAR));
   const sharpe = volatility === 0 ? 0 : finite(annualizedReturn / volatility);
 
-  let peak = values[0];
+  let peak = wealth[0];
   let maximumDrawdown = 0;
-  for (const value of values) {
-    peak = Math.max(peak, value);
-    maximumDrawdown = Math.min(maximumDrawdown, finite(value / peak - 1));
+  for (const level of wealth) {
+    peak = Math.max(peak, level);
+    maximumDrawdown = Math.min(maximumDrawdown, finite(level / peak - 1));
   }
 
   const months = new Map();
-  for (const point of performance) {
+  performance.forEach((point, index) => {
     const key = point.date.slice(0, 7);
-    const period = months.get(key) || { key, first: point.value, last: point.value };
-    period.last = point.value;
+    const period = months.get(key) || { key, first: wealth[index], last: wealth[index] };
+    period.last = wealth[index];
     months.set(key, period);
-  }
+  });
   const monthReturns = [...months.values()].map((month) => ({
     ...month,
     pct: finite(month.last / month.first - 1),
@@ -93,9 +102,9 @@ export function calculateMetrics(performance) {
 
   return {
     totalReturn, annualizedReturn, volatility, sharpe, maximumDrawdown, bestMonth, worstMonth,
-    growth: performance.map((point) => ({
+    growth: performance.map((point, index) => ({
       ...point,
-      pnl_pct: finite(point.value / values[0] - 1) * 100,
+      pnl_pct: finite(wealth[index] - 1) * 100,
     })),
   };
 }

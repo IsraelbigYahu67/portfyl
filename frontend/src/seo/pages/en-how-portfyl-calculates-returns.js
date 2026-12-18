@@ -12,6 +12,6 @@ export default {
   description: "How portfolio return is calculated in Portfyl: TWR, XIRR, currency conversion, dividends and index comparison. Formulas, a worked example and known limits.",
   heading: "How Portfyl calculates portfolio returns: TWR, XIRR and currency conversion",
   targetQuery: "how portfolio return is calculated TWR XIRR",
-  lastmod: "2026-11-30",
+  lastmod: "2026-12-18",
   body: "en-how-portfyl-calculates-returns",
 };

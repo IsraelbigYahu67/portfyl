@@ -119,5 +119,12 @@ Přesný text poznámky v tooltipu a překlady (věcně, krátce).
   tooltip v prohlížeči na úvodní stránce (cloud build, oba režimy).
   Dashboard v přihlášené aplikaci se v prohlížeči neověřil (Docker/Postgres
   neběžel); pilulky pokrývá test `Dashboard.async.test.jsx`.
-- Otevřené (mimo tento plán): režim „Růst“ a KPI „Výnos portfolia +44,63 %“
-  v demu počítají vklady jako zisk; skutečné TWRR dema je +15,3 %.
+- Doplněno na pokyn vlastníka (2026-12-18): demo na portfyl.com počítalo
+  vklady jako zisk (KPI „Výnos portfolia +44,63 %“, režim Růst). Opraveno:
+  `showcaseMath.calculateMetrics` je časově vážené (vklad = růst `invested`),
+  demo data mají vklad i v hodnotě a výnos +22,91 % (MWRR +22,86 %) proti
+  syntetickému S&P 500 +20,31 %. Metodika (cs/en) má odstavec o MWRR v tooltipu.
+- Nové pravidlo v CLAUDE.md/AGENTS.md: „Fixing a mechanic: check portfyl.com too“.
+- Zbývá: hlavní obrázek úvodní stránky
+  `frontend/public/landing/performance-live-20260911.webp` ukazuje staré
+  tlačítka období (bez pilulek); nový snímek jde udělat až s běžící aplikací.

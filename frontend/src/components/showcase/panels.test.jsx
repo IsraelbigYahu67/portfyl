@@ -184,7 +184,7 @@ describe("PerformancePanel", () => {
   it("draws the title, both return tiles and a monthly text table", () => {
     render(<PerformancePanel {...props} mode="value" onModeChange={() => {}} />);
     expect(screen.getByText(labels.title)).toBeInTheDocument();
-    expect(screen.getByText(labels.totalReturn).closest(".card")).toHaveTextContent("+44.63%");
+    expect(screen.getByText(labels.totalReturn).closest(".card")).toHaveTextContent("+22.91%");
     expect(screen.getByText(labels.benchmarkReturn).closest(".card")).toHaveTextContent(
       `+${demoPortfolio.benchmarks.sp500.at(-1).pct.toFixed(2)}%`,
     );
@@ -213,7 +213,7 @@ describe("PerformancePanel", () => {
     expect(chart.props.mode).toBe("growth");
     expect(chart.props.data).toHaveLength(demoPortfolio.performance.length);
     expect(chart.props.data[0].pnl_pct).toBe(0);
-    expect(chart.props.data.at(-1).pnl_pct).toBeCloseTo(44.6304, 3);
+    expect(chart.props.data.at(-1).pnl_pct).toBeCloseTo(22.911, 3);
     expect(chart.props.benchmarkMeta).toBe(demoPortfolio.benchmarkMeta);
   });
 });

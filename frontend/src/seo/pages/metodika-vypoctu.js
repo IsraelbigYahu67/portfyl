@@ -11,6 +11,6 @@ export default {
   description: "Jak Portfyl počítá výkonnost portfolia: TWR, XIRR, přepočet měn, dividendy a srovnání s indexem. Vzorce, příklad s čísly a známá omezení výpočtů.",
   heading: "Jak Portfyl počítá výnos portfolia: metodika výpočtu",
   targetQuery: "jak se počítá výnos portfolia",
-  lastmod: "2026-11-30",
+  lastmod: "2026-12-18",
   body: "metodika-vypoctu",
 };
