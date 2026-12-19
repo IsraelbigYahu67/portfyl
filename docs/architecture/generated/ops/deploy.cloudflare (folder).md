@@ -14,7 +14,7 @@ generated: true
 Cloudflare Worker (beta proxy) and its wrangler config, deployed with wrangler.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/cloudflare/` (329 lines)
+**Source:** `deploy/cloudflare/` (391 lines)
 
 ## Files
 - `deploy/cloudflare/README.md`

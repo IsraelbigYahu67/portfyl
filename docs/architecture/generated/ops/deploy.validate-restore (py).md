@@ -16,6 +16,7 @@ generated: true
 
 ## Mentioned in docs
 - [[operations/neon-backup-restore]]
+- [[operations/offsite-backup]]
 - [[operations/operational-verification-2026-09-09]]
 - [[operations/security-incident-response]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]

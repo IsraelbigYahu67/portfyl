@@ -12,13 +12,13 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/monitoring-policies.json` (260 lines)
+**Source:** `deploy/monitoring-policies.json` (286 lines)
 
 ## Mentioned in docs
 - [[operations/free-tier-limits]]
 - [[operations/incident-postmortem-template]]
+- [[operations/offsite-backup]]
 - [[operations/scheduler-monitoring]]
 - [[superpowers/plans/2026-10-11-portfyl-gcp-trial-migration]]
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
-- [[superpowers/plans/2026-12-13-portfyl-autonomni-den]]
 - [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]

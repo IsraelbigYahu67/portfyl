@@ -14,7 +14,7 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/cloudrun.md` (1867 lines)
+**Source:** `deploy/cloudrun.md` (1894 lines)
 
 ## Headings
 - Cloud Run deploy — Neon PostgreSQL + Firebase identity, multi-instance
@@ -28,6 +28,7 @@ Markdown outside the vault; its top headings are listed below.
 - 7. Verify
 - 8. Cost guards (one-time, recommended)
 - 9. Cloud Scheduler jobs (background work)
+- Off-site database backup (daily pg_dump to Cloud Storage)
 - Routine redeploy (current production layout)
 - Stripe Managed Payments (paid plans)
 - Operator panel (read-only admin, cloud only)
@@ -56,6 +57,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[backfill_trigger]]
 - [[billing_config]]
 - [[billing_sync]]
+- [[cloud_gate]]
 - [[consistency_check]]
 - [[database]]
 - [[deploy.ar-cleanup-policy (json)]]
@@ -101,6 +103,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[operations/billing-verification-2026-09-05]]
 - [[operations/free-tier-limits]]
 - [[operations/neon-backup-restore]]
+- [[operations/offsite-backup]]
 - [[operations/operational-remediation-2026-09-09]]
 - [[operations/posthog-activation-analytics]]
 - [[operations/press-fact-sheet]]

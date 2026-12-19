@@ -14,7 +14,7 @@ generated: true
 Trusted request, workspace, and portfolio authorization dependencies.
 
 **Hub:** [[Tenancy and RLS]]
-**Source:** `backend/tenancy.py` (295 lines)
+**Source:** `backend/tenancy.py` (289 lines)
 
 ## Imports
 - [[auth]]
