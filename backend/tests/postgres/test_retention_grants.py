@@ -4,7 +4,7 @@ Every statement runs as the real `portfyl_runtime` role (NOBYPASSRLS, not the
 table owner) against forced row-level security, which SQLite cannot prove:
 
 * `DELETE` on `stripe_events` (global table) lets `retention.purge_stripe_events`
-  remove finished receipts older than 180 days;
+  remove receipts (any status) older than 90 days;
 * `UPDATE (metadata)` on `audit_logs` lets `retention.purge_audit_user_agents`
   strip the User-Agent from old audit rows, through the forced policy, for
   workspace rows and personal (no workspace) rows alike;
@@ -58,13 +58,18 @@ def test_runtime_role_can_purge_old_finished_stripe_events(
             stripe_event_id="evt_old_failed", event_type="invoice.paid",
             status="failed", received_at=OLD,
         ),
+        StripeEvent(
+            stripe_event_id="evt_young_failed", event_type="invoice.paid",
+            status="failed", received_at=NOW - timedelta(days=30),
+        ),
     ])
     runtime_session.flush()
 
     deleted = retention.purge_stripe_events(runtime_session, now=NOW)
 
-    assert deleted == 2
-    assert _stripe_ids(runtime_session) == {"evt_recent_done", "evt_old_failed"}
+    # Every status goes once it is past 90 days; a younger failed row stays.
+    assert deleted == 3
+    assert _stripe_ids(runtime_session) == {"evt_recent_done", "evt_young_failed"}
 
 
 def _add_audit(

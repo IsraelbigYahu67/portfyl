@@ -89,3 +89,11 @@ it('beforeBreadcrumb filters http and navigation breadcrumbs', async () => {
   expect(nav.data.to).toBe('/b?portfolio_id=[Filtered]&z=1');
   expect(scrubBreadcrumb({ message: 'click' })).toEqual({ message: 'click' });
 });
+
+it('filters portfolio_id in a free-text breadcrumb message and keeps its tail', async () => {
+  const { scrubBreadcrumb } = await import('./errorMonitoring?scrub-free-text');
+  const crumb = scrubBreadcrumb({
+    message: `GET /api/analytics/x?portfolio_id=${PID} HTTP/1.1 200`,
+  });
+  expect(crumb.message).toBe('GET /api/analytics/x?portfolio_id=[Filtered] HTTP/1.1 200');
+});

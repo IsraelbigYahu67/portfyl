@@ -29,7 +29,7 @@ _KEPT_REQUEST_HEADERS = frozenset({"host", "user-agent", "accept", "content-type
 # The active portfolio id is injected into nearly every API call as a query
 # parameter (frontend/src/api.js). It identifies a user's portfolio, so an error
 # report keeps the parameter but not its value.
-_PORTFOLIO_ID_PARAM = re.compile(r"(?i)((?:^|[?&])portfolio_id=)[^&#]*")
+_PORTFOLIO_ID_PARAM = re.compile(r"""(?i)((?:^|[?&])portfolio_id=)[^&#\s"']*""")
 _FILTERED = "[Filtered]"
 
 
@@ -90,7 +90,14 @@ def _scrub_event(event: dict, hint: dict) -> dict:
             exc["value"] = redact(exc["value"])
     for crumb in (event.get("breadcrumbs") or {}).get("values") or []:
         if isinstance(crumb.get("message"), str):
-            crumb["message"] = redact(crumb["message"])
+            # Uvicorn's access log ("GET /api/x?portfolio_id=... HTTP/1.1") lands
+            # here as a log breadcrumb message.
+            crumb["message"] = _filter_portfolio_id(redact(crumb["message"]))
+        data = crumb.get("data")
+        if isinstance(data, dict):
+            for key in ("url", "from", "to"):
+                if isinstance(data.get(key), str):
+                    data[key] = _filter_portfolio_id(data[key])
     return event
 
 

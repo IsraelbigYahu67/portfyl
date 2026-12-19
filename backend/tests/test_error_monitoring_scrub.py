@@ -51,3 +51,33 @@ def test_a_query_string_given_as_a_dict_is_filtered():
 def test_event_without_request_or_url_does_not_fail():
     assert _scrub_event({}, {}) == {}
     assert _scrub_event({"request": {}}, {}) == {"request": {}}
+
+
+def test_access_log_breadcrumb_message_is_filtered():
+    message = f'127.0.0.1:0 - "GET /api/analytics/x?portfolio_id={PID} HTTP/1.1" 200'
+    event = _scrub_event({"breadcrumbs": {"values": [{"message": message}]}}, {})
+    assert event["breadcrumbs"]["values"][0]["message"] == (
+        '127.0.0.1:0 - "GET /api/analytics/x?portfolio_id=[Filtered] HTTP/1.1" 200'
+    )
+
+
+def test_access_log_message_with_portfolio_id_mid_query_keeps_other_params():
+    message = f'1.2.3.4:5 - "GET /api/x?a=1&portfolio_id={PID}&b=2 HTTP/1.1" 200'
+    event = _scrub_event({"breadcrumbs": {"values": [{"message": message}]}}, {})
+    assert event["breadcrumbs"]["values"][0]["message"] == (
+        '1.2.3.4:5 - "GET /api/x?a=1&portfolio_id=[Filtered]&b=2 HTTP/1.1" 200'
+    )
+
+
+def test_http_breadcrumb_data_url_is_filtered():
+    crumb = {"type": "http", "data": {"url": f"/api/x?portfolio_id={PID}&y=2", "method": "GET"}}
+    event = _scrub_event({"breadcrumbs": {"values": [crumb]}}, {})
+    assert event["breadcrumbs"]["values"][0]["data"] == {
+        "url": "/api/x?portfolio_id=[Filtered]&y=2", "method": "GET",
+    }
+
+
+def test_breadcrumbs_without_the_parameter_are_unchanged():
+    crumb = {"message": "GET /api/x?a=1 200", "data": {"url": "/api/x?a=1"}}
+    event = _scrub_event({"breadcrumbs": {"values": [dict(crumb, data=dict(crumb["data"]))]}}, {})
+    assert event["breadcrumbs"]["values"][0] == crumb

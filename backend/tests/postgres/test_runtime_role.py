@@ -336,7 +336,7 @@ def test_runtime_role_has_exact_grants_on_rate_limit_buckets(runtime_session: Se
 
 
 def test_runtime_role_has_exact_grants_on_stripe_events(runtime_session: Session):
-    """Global webhook receipts: inserted, updated, and (migration 0034) purged after 180 days."""
+    """Global webhook receipts: inserted, updated, and (migration 0034) purged after 90 days."""
     grants = runtime_session.execute(
         text(
             """

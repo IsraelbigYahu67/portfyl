@@ -13,7 +13,7 @@ let _sdkPromise = null;
 // every API call (src/api.js). It identifies a user's portfolio, so an error
 // report keeps the parameter but not its value. Mirrors the backend's
 // error_monitoring.py.
-const PORTFOLIO_ID_PARAM = /((?:^|[?&])portfolio_id=)[^&#]*/gi;
+const PORTFOLIO_ID_PARAM = /((?:^|[?&])portfolio_id=)[^&#\s"']*/gi;
 
 export function filterPortfolioId(value) {
   if (typeof value !== 'string') return value;
