@@ -8,7 +8,7 @@
 > [zasady-ochrany-osobnich-udaju-cs.md](zasady-ochrany-osobnich-udaju-cs.md).
 
 Effective from: `[[TODO: publication date]]` \
-Text last updated: 8 December 2026 \
+Text last updated: 19 December 2026 \
 Version: 0.3 (draft)
 
 This policy explains what personal data the Portfyl service processes, why,
@@ -112,6 +112,7 @@ data processing agreement:
 | Neon, LLC (a Databricks, Inc. company) | database (PostgreSQL) and backups (continuous backup with point-in-time recovery, PITR; the history is currently set to 6 hours and never exceeds 7 days, see Section 6) `[[VERIFY: name of the Neon plan the database runs on; the length of the PITR history depends on the plan]]` | EU – Frankfurt (AWS `eu-central-1`; region verified in the Neon console on 2026-12-06); data is not stored in the US and can reach the US only through access by the supplier's support or its parent company |
 | Cloudflare, Inc. | DNS, encrypted connections (TLS), attack protection, and a bot check when a new account is created (Turnstile) `[[LAWYER: processor or independent controller; DPA]]` | global network |
 | PostHog Inc. (PostHog Cloud EU) | usage analytics – **only with your consent** | EU – Frankfurt |
+| Functional Software, Inc. (Sentry) | server error tracking: when the application fails, Sentry receives a technical description of the error (error type and message, stack trace, request URL and method, browser type, application version and time). We do not send it your IP address, cookies, the request body, your name or e-mail, and we strip access keys and passwords from error messages beforehand. The request URL may contain an internal portfolio identifier (pseudonymous data) | EU – Germany (Frankfurt), Sentry's EU data region |
 | **Brevo SAS** (Paris, France; registered office 9-17 rue Salneuve, 75017 Paris; registered in the Paris Trade and Companies Register under number 498 019 298) `[[VERIFY: contracting entity and registered office against the Brevo account and invoicing]]` | sending transactional e-mails from your account (e-mail verification, password reset, password-changed notice, account-deletion notice, and a security e-mail about a sign-in from a new device or country, which contains the device type, the country and the time of the sign-in). Brevo receives the recipient's e-mail address and the content of the message (including a link and the date and time of the event); links in the e-mails go through Brevo's tracking domain. If sending through the Brevo API fails, the verification or reset e-mail is sent by Firebase Authentication, which also goes through Brevo | EU – France (OVH) and Belgium (Google Cloud); Brevo's sub-processors in the US (Brevo, Inc.), India and Germany; the data processing agreement (DPA) is part of Brevo's terms and comes into being when they are accepted `[[VERIFY: list of sub-processors, store the version of the DPA and verify transfers outside the EEA]]` |
 
 **Independent controllers** – these process data under their own policies:
@@ -156,7 +157,7 @@ We may also disclose data to public authorities where the law requires it.
 
 ## 5. Transfers outside the EU
 
-Some suppliers (Google, Cloudflare, Neon, PostHog) are US companies or
+Some suppliers (Google, Cloudflare, Neon, PostHog, Sentry) are US companies or
 provide support from outside the EU. Neon stores our data in Frankfurt; it can
 reach the US only through access by the supplier's support or its parent
 company. **Google Firebase Authentication
@@ -165,7 +166,7 @@ in the United States**, so every registration and sign-in is a transfer to the
 US. Transfers to the US rely on the European Commission's adequacy decision
 (**EU-U.S. Data Privacy Framework**) where the supplier is certified (per the
 list: Google LLC including Firebase, Cloudflare, Inc., Databricks, Inc.
-including Neon, LLC, PostHog Inc., Stripe, LLC and Brevo, Inc.), and as a
+including Neon, LLC, PostHog Inc., Stripe, LLC, Brevo, Inc. and Functional Software, Inc. (Sentry)), and as a
 fallback or otherwise on the Commission's **Standard Contractual Clauses**. `[[LAWYER: verify each supplier's certification and
 DPA]]` We will provide a copy of the Standard Contractual Clauses on request
 at support@portfyl.com; the list of EU-U.S. Data Privacy Framework certified
@@ -188,6 +189,7 @@ the EEA for Brevo, the Payment Partner and Google]]`
 | Database backups | the backups used to recover the database (Neon, continuous backup with point-in-time recovery, PITR) keep deleted data for at most 7 days, after which it is irreversibly overwritten; the recovery history is currently set to 6 hours `[[VERIFY: Neon plan; on a plan with a longer history it must first be set manually to 7 days or less]]`. If we ever restore the database from a backup, accounts deleted after the restore point are erased again before it goes live. |
 | Erasure record | only random identifiers and the time of erasure and, until we have deleted your customer record at Stripe, also your Stripe customer identifier; 30 days, longer only until the record at Stripe is deleted; it lets us repeat the erasure after a restore from a backup and prove it |
 | Operational logs | 30 days; they contain no portfolio content or passwords |
+| Error reports (Sentry) | 90 days, then Sentry deletes them automatically `[[TODO: verify the retention of the Sentry plan]]` |
 | Session records (including the browser, system and country shown in your device list) | a session ends after 30 days, or after 14 days without use, or when you sign out; the record is then deleted after 30 days |
 | Record of acceptance of the terms | while your account exists; deleted with it. **Unfinished registration:** a record created before your e-mail is verified is removed after 30 days at the latest. A Firebase sign-in account that was neither verified nor completed is removed automatically after 30 days `[[VERIFY: once the automatic clean-up is switched on (dry run first), confirm it in production]]` |
 | Request rate-limit counters (a keyed digest, not the IP address itself) | until the relevant time window ends (minutes); expired records are removed hourly |
@@ -248,6 +250,8 @@ service.
   may remain for up to 1 year.
 - **Support communication** – 1 year after resolution.
 - **Operational logs** – 30 days.
+- **Error reports in Sentry** – at most 90 days; they contain no name, e-mail,
+  IP address or portfolio content.
 
 Cancelling a subscription **does not delete** your account – it only moves
 the account to the Free plan.

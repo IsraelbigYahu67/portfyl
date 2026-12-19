@@ -18,7 +18,33 @@ import sentry_sdk
 from logging_setup import redact
 
 
+# Request headers an error report may keep. Everything else goes, because
+# send_default_pii=False does not drop CF-Connecting-IP / True-Client-IP
+# (Cloudflare puts the visitor's real IP there) or X-CSRF-Token; the privacy
+# policy promises that Sentry gets no IP address. Compared case-insensitively.
+_KEPT_REQUEST_HEADERS = frozenset({"host", "user-agent", "accept", "content-type", "content-length"})
+
+
+def _scrub_request(event: dict) -> None:
+    request = event.get("request")
+    if isinstance(request, dict):
+        headers = request.get("headers")
+        if isinstance(headers, dict):
+            request["headers"] = {
+                name: value for name, value in headers.items()
+                if str(name).lower() in _KEPT_REQUEST_HEADERS
+            }
+        for key in ("cookies", "env", "data"):
+            request.pop(key, None)
+    user = event.get("user")
+    if isinstance(user, dict):
+        user.pop("ip_address", None)
+        if not user:
+            event.pop("user")
+
+
 def _scrub_event(event: dict, hint: dict) -> dict:
+    _scrub_request(event)
     message = event.get("message")
     if isinstance(message, str):
         event["message"] = redact(message)

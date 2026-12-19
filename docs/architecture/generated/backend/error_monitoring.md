@@ -14,7 +14,7 @@ generated: true
 Sentry error monitoring -- opt-in via SENTRY_DSN, a no-op without it.
 
 **Hub:** [[Secrets and security]] · [[Deploy and operations]]
-**Source:** `backend/error_monitoring.py` (54 lines)
+**Source:** `backend/error_monitoring.py` (80 lines)
 
 ## Imports
 - [[logging_setup]]

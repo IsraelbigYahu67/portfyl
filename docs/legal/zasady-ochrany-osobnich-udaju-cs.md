@@ -6,7 +6,7 @@
 > otevřené body v [poznamky-pro-pravnika.md](poznamky-pro-pravnika.md).
 
 Účinnost od: `[[DOPLNIT: datum zveřejnění]]` \
-Poslední aktualizace textu: 8. prosince 2026 \
+Poslední aktualizace textu: 19. prosince 2026 \
 Verze: 0.3 (návrh)
 
 Tyto zásady vysvětlují, jaké osobní údaje služba Portfyl zpracovává, proč,
@@ -110,6 +110,7 @@ základě smlouvy o zpracování osobních údajů:
 | Neon, LLC (společnost skupiny Databricks, Inc.) | databáze (PostgreSQL) a zálohy (průběžná záloha s možností obnovy k okamžiku v čase, PITR; historie je dnes nastavena na 6 hodin a nikdy nepřesáhne 7 dní, viz čl. 6) `[[OVĚŘIT: název tarifu Neon, na kterém databáze běží; délka historie PITR závisí na tarifu]]` | EU – Frankfurt (AWS `eu-central-1`; region ověřen v konzoli Neonu 2026-12-06); data nejsou uložena v USA, do USA se mohou dostat jen při přístupu podpory dodavatele nebo jeho mateřské společnosti |
 | Cloudflare, Inc. | DNS, šifrované spojení (TLS), ochrana proti útokům a kontrola proti robotům při vytvoření nového účtu (Turnstile) `[[PRÁVNÍK: zpracovatel, nebo samostatný správce; DPA]]` | globální síť |
 | PostHog Inc. (PostHog Cloud EU) | analytika používání – **jen pokud udělíte souhlas** | EU – Frankfurt |
+| Functional Software, Inc. (Sentry) | zachytávání chyb serveru: když aplikace selže, dostane technický popis chyby (typ a text chyby, výpis volání v kódu, adresa a metoda požadavku, typ prohlížeče, verze aplikace a čas). Neposíláme mu vaši IP adresu, cookies, tělo požadavku, jméno ani e-mail a z textu chyb předem odstraňujeme přístupové klíče a hesla. Adresa požadavku může obsahovat interní identifikátor portfolia (pseudonymní údaj) | EU – Německo (Frankfurt), datový region Sentry pro EU |
 | **Brevo SAS** (Paříž, Francie; sídlo 9-17 rue Salneuve, 75017 Paříž; zapsaná v obchodním rejstříku v Paříži pod číslem 498 019 298) `[[OVĚŘIT: smluvní strana a sídlo podle účtu a fakturace u Brevo]]` | odesílání transakčních e-mailů z účtu (ověření e-mailu, obnovení hesla, upozornění na změnu hesla, oznámení o smazání účtu a bezpečnostní e-mail o přihlášení z nového zařízení nebo země, který obsahuje typ zařízení, zemi a čas přihlášení). Brevo dostává e-mailovou adresu příjemce a obsah zprávy (včetně odkazu, data a času události); odkazy v e-mailech vedou přes sledovací doménu Brevo. Pokud odeslání přes Brevo API selže, pošle ověřovací nebo resetovací e-mail Firebase Authentication, který jde rovněž přes Brevo | EU – Francie (OVH) a Belgie (Google Cloud); podzpracovatelé Brevo v USA (Brevo, Inc.), Indii a Německu; smlouva o zpracování (DPA) je součástí podmínek Brevo a vzniká jejich přijetím `[[OVĚŘIT: seznam podzpracovatelů, uložit verzi DPA a ověřit předání mimo EHP]]` |
 
 **Samostatní správci** – tyto subjekty zpracovávají údaje podle vlastních
@@ -154,7 +155,7 @@ zásad:
 
 ## 5. Předávání mimo EU
 
-Někteří dodavatelé (Google, Cloudflare, Neon, PostHog) jsou
+Někteří dodavatelé (Google, Cloudflare, Neon, PostHog, Sentry) jsou
 společnosti z USA nebo mají podporu mimo EU. Neon ukládá naše data ve
 Frankfurtu; do USA se mohou dostat jen při přístupu podpory dodavatele nebo
 jeho mateřské společnosti. **Google Firebase Authentication
@@ -164,7 +165,7 @@ Předávání do USA se opírá o
 rozhodnutí Evropské komise o odpovídající ochraně (**EU-U.S. Data Privacy
 Framework**), pokud je dodavatel certifikován (podle seznamu Google LLC
 včetně Firebase, Cloudflare, Inc., Databricks, Inc. včetně Neon, LLC, PostHog
-Inc., Stripe, LLC a Brevo, Inc.), a záložně nebo jinak o **standardní smluvní
+Inc., Stripe, LLC, Brevo, Inc. a Functional Software, Inc. (Sentry)), a záložně nebo jinak o **standardní smluvní
 doložky** schválené Evropskou komisí. `[[PRÁVNÍK: ověřit certifikace a DPA
 každého dodavatele]]` Kopii standardních smluvních doložek vám na žádost
 poskytneme na support@portfyl.com; seznam certifikovaných společností
@@ -187,6 +188,7 @@ partnera a Googlu]]`
 | Zálohy databáze | zálohy sloužící k obnovení databáze (Neon, průběžná záloha s obnovou k okamžiku v čase, PITR) uchovávají smazaná data nejvýše 7 dní, poté jsou nenávratně přepsána; historie obnovy je dnes nastavena na 6 hodin `[[OVĚŘIT: tarif Neon; u tarifu s delší historií ji nutno před přechodem ručně nastavit na nejvýše 7 dní]]`. Kdybychom databázi obnovovali ze zálohy, účty smazané po okamžiku obnovy před spuštěním znovu vymažeme. |
 | Záznam o výmazu | jen náhodné identifikátory a čas výmazu a, dokud nesmažeme váš záznam zákazníka u Stripe, i identifikátor zákazníka u Stripe; 30 dní, déle jen do smazání záznamu u Stripe; slouží k tomu, abychom výmaz mohli zopakovat po obnově ze zálohy a doložit ho |
 | Provozní záznamy (logy) | 30 dní; neobsahují obsah portfolia ani hesla |
+| Chybové záznamy (Sentry) | 90 dní, pak je Sentry automaticky smaže `[[OVĚŘIT: doba uchování podle tarifu Sentry]]` |
 | Záznamy o přihlašovacích relacích (včetně prohlížeče, systému a země ze seznamu vašich zařízení) | relace končí po 30 dnech, po 14 dnech bez použití nebo odhlášením; záznam se pak smaže po 30 dnech |
 | Záznam o přijetí podmínek | po dobu existence účtu, smaže se s ním. **Nedokončená registrace:** záznam vytvořený před ověřením e-mailu odstraníme nejpozději po 30 dnech. Účet v přihlašovací službě Firebase, který nebyl ověřen ani dokončen, odstraníme automaticky po 30 dnech `[[OVĚŘIT: po zapnutí automatického úklidu (nejdřív zkušební běh) ověřit v provozu]]` |
 | Čítače omezení počtu požadavků (klíčovaný otisk, ne samotná IP adresa) | do uplynutí příslušného časového okna (řádově minuty); prošlé záznamy se mažou každou hodinu |
@@ -244,6 +246,8 @@ při vadném plnění digitální služby.
   může zůstat až 1 rok.
 - **Komunikace s podporou** – 1 rok od vyřízení.
 - **Provozní záznamy** – 30 dní.
+- **Chybové záznamy v Sentry** – nejvýše 90 dní; neobsahují jméno, e-mail, IP
+  adresu ani obsah portfolia.
 
 Zrušení předplatného účet **nemaže** – účet se jen přepne na tarif Free.
 

@@ -231,12 +231,12 @@ Tabulka je nyní v inventáři (`data-processing-inventory.md`) i v zásadách.
 
 | Položka | Obsah |
 |---|---|
-| Stav | **V produkci vypnuto.** `VITE_POSTHOG_KEY` a `VITE_POSTHOG_HOST` zůstávají prázdné, `AnalyticsProvider` padá na prázdný adaptér. Sentry (`SENTRY_DSN`, `VITE_SENTRY_DSN`) je také vypnutý |
+| Stav | **PostHog je v produkci vypnutý.** `VITE_POSTHOG_KEY` a `VITE_POSTHOG_HOST` zůstávají prázdné, `AnalyticsProvider` padá na prázdný adaptér. **Sentry na serveru je v produkci zapnutý** (`SENTRY_DSN` nastaven, zjištěno 2026-12-19; organizace v regionu EU `de.sentry.io`); Sentry ve frontendu (`VITE_SENTRY_DSN`) je vypnutý. Sentry: účel zabezpečení a řešení chyb, oprávněný zájem (čl. 6 odst. 1 písm. f), viz zásady čl. 3); filtr `_scrub_event` v `backend/error_monitoring.py` posílá z hlaviček jen Host, User-Agent, Accept, Content-Type a Content-Length a maže cookies, tělo požadavku, prostředí a IP |
 | Účel (po zapnutí) | Měření aktivace a trychtýře registrace |
 | Právní základ | Souhlas (čl. 6 odst. 1 písm. a) a § 89 odst. 3 zák. 127/2005 Sb.); před souhlasem se SDK ani nenačte |
 | Subjekty údajů | Návštěvníci a uživatelé, kteří souhlasí |
 | Kategorie údajů | 12 událostí z pevného seznamu a jejich povolené vlastnosti, interní ID uživatele přes `identify()` (pseudonymní). Knihovna navíc automaticky přidává `$current_url`, `$referrer`, `$browser_language`; **IP** podle nastavení projektu (**OVĚŘIT**, kód `ip:false` nenastavuje) |
-| Příjemci a zpracovatelé | PostHog Inc. (PostHog Cloud EU, Frankfurt), zpracovatel. DPA se musí vygenerovat a podepsat v `app.posthog.com/legal` **před** zapnutím. Sentry: Functional Software, nutno uzavřít DPA před zapnutím |
+| Příjemci a zpracovatelé | PostHog Inc. (PostHog Cloud EU, Frankfurt), zpracovatel. DPA se musí vygenerovat a podepsat v `app.posthog.com/legal` **před** zapnutím. Sentry: Functional Software, Inc., zpracovatel; DPA Sentry je součástí jeho podmínek (**OVĚŘIT** přijetí v nastavení organizace) |
 | Třetí země | PostHog Inc. je v DPF aktivní, SCC modul 2 v DPA. Sentry.io v DPF aktivní |
 | Lhůty výmazu | Události 1 rok (nastavení projektu). **Profil osoby zůstává, dokud se nesmaže**; věta zásad „až 1 rok“ pro profil neplatí. Backend PostHog nevolá a při smazání účtu nic nemaže |
 | Bezpečnostní opatření | Seznam povolených událostí vynucuje `sanitizeEvent()` v `eventContract.js`; session replay, ankety a exception-autocapture jsou vypnuté |

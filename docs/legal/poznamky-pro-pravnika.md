@@ -848,6 +848,10 @@ body označené BLOKUJE a texty nezkontroluje právník.
   neuvádějí a záznamy o činnostech zpracování (oddíl 2.11) tvrdí, že je vypnutý.
   Doplnit do zásad (čl. 4 a 5) a do záznamů, uzavřít DPA se Sentry; právní posouzení
   je v dotazu 8 v [directcase-dotazy.md](directcase-dotazy.md).
+  **Doplněno týž den:** zásady CS i EN (čl. 4, 5, 6) a záznamy o činnostech (2.11).
+  Filtr chyb nově posílá z hlaviček požadavku jen Host, User-Agent, Accept,
+  Content-Type a Content-Length; dřív mohl odejít `CF-Connecting-IP` (IP
+  uživatele) a `X-CSRF-Token`. Zbývá ověřit DPA a dobu uchování podle tarifu Sentry.
 - **PostHog:** dnes je analytika v produkci vypnutá. Před zapnutím musí být
   podepsána DPA, implementováno smazání osoby v PostHogu při smazání účtu
   (dnes může profil zůstat až 1 rok) a znovu provedeno DPIA screening.
