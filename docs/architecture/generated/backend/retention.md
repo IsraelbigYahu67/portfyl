@@ -14,7 +14,7 @@ generated: true
 Time limits for three kinds of rows that used to live forever.
 
 **Hub:** [[Backend]]
-**Source:** `backend/retention.py` (285 lines)
+**Source:** `backend/retention.py` (282 lines)
 
 ## Imports
 - [[account_deletion]]

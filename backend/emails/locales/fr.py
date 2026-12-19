@@ -116,7 +116,7 @@ LOCALE = Locale(
                 "vendeur est Jakub Zoubek, Brusinková 1983, 252 28 Černošice, République tchèque "
                 "(support@portfyl.com{phone}). Le reçu de paiement vous est envoyé séparément par notre "
                 "partenaire de paiement, Link (Stripe), qui encaisse le paiement.",
-                "Les conditions d'utilisation dans la version en vigueur lors de votre commande sont jointes à cet e-mail au format PDF.",
+                "Les conditions d'utilisation dans la version en vigueur lors de votre commande sont jointes à cet e-mail au format PDF, en anglais.",
             ),
             facts=(
                 ("Contrat", "Portfyl {plan}"),

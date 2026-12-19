@@ -114,7 +114,12 @@ def _withdraw(db, request_context, config, stripe, mailer=None, lang="cs"):
 
 
 def _actions(db):
-    return sorted(row.action for row in db.scalars(select(AuditLog)).all())
+    # The contract confirmation leaves its own audit row on activation
+    # (test_contract_confirmation.py); these tests are about what follows it.
+    return sorted(
+        row.action for row in db.scalars(select(AuditLog)).all()
+        if not row.action.startswith("billing.contract_confirmation.")
+    )
 
 
 # ---------------------------------------------------------------------------

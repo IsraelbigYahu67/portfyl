@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/database-and-migrations]
-source: "backend/models.py:127"
+source: "backend/models.py:128"
 generated: true
 ---
 
@@ -14,7 +14,7 @@ generated: true
 One user's optional e-mail switches (roadmap W10, item 182).
 
 **Hub:** [[Database and migrations]]
-**Source:** `backend/models.py:127`
+**Source:** `backend/models.py:128`
 **SQLAlchemy model:** `EmailPreference`
 
 ## Defined in

@@ -1,6 +1,6 @@
 # DPIA screening (čl. 35 GDPR)
 
-Stav k 2026-12-06 (oddíl 6 Data Act doplněn 2026-12-19). Interní účetní záznam správce (čl. 5 odst. 2 a čl. 24 GDPR).
+Stav k 2026-12-06 (oddíl 6 Data Act doplněn 2026-12-19; oddíly 1 až 4 sladěny s právními texty a kódem 2026-12-19). Interní účetní záznam správce (čl. 5 odst. 2 a čl. 24 GDPR).
 **Nejde o právní poradenství**; závěr by měl potvrdit český právník.
 
 Správce: `[[DOPLNIT: provozovatel]]`. Rozsah: cloudová edice Portfyl (analytika portfolia pro
@@ -25,12 +25,12 @@ Pravidlo seznamu: DPIA je povinná při **dvou a více červených** charakteris
 |---|---|---|---|
 | Údaje vysoce osobní povahy (kritická data, výslovně finanční údaje: majetek, dluhy) | červená | **splněno** | Portfolia, transakce, držby, zůstatky a hotovost uživatelů (`transactions`, `broker_positions`, `broker_balances`). Nejde o zvláštní kategorie podle čl. 9 |
 | Rozsah zpracování | červená od 10 001 | **nesplněno dnes** | Uzavřená beta s pozvánkami (`beta_invites`). Počet subjektů `[[DOPLNIT: aktuální počet uživatelů]]`; musí zůstat pod 5 000 pro zelenou |
-| Omezený vliv subjektu na zpracování | žlutá | **splněno** | Otisky proti zneužití zkušebního období přežívají smazání účtu 90 dní (e-mail, broker; rozhodnuto a v kódu od 2026-12-06) a 30 dní (IP), záznam o doporučení přežije smazání pozvaného. Subjekt je neovlivní, jen může vznést námitku |
-| Propojování s jinými zpracováními nebo údaji z jiných zdrojů | žlutá | **splněno** | Importy a API od brokerů; hlídání zkušebního období kombinuje e-mail, IP, účet u brokera a historii transakcí; doporučovací program tytéž otisky znovu používá |
+| Omezený vliv subjektu na zpracování | žlutá | **splněno** | Otisky proti zneužití zkušebního období přežívají smazání účtu 90 dní od vzniku (e-mail, broker; rozhodnuto a v kódu od 2026-12-06) a 30 dní (IP). Úzký důkazní záznam (přijetí podmínek, odstoupení, vrácení peněz) přežívá smazání účtu 3 roky u platících účtů, 1 rok u ostatních (`legal_evidence`, v kódu). Záznam o doporučení se drží 1 rok po odměně nebo odmítnutí a maže se s účtem doporučovatele. Subjekt to neovlivní, jen může vznést námitku; na žádost se otisk vymaže (zásady, čl. 7) |
+| Propojování s jinými zpracováními nebo údaji z jiných zdrojů | žlutá | **splněno** | Importy a API od brokerů; hlídání zkušebního období kombinuje e-mail, IP, účet u brokera a historii transakcí; doporučovací program používá kanonický e-mail živým porovnáním s účtem doporučovatele (bez uloženého otisku) a otisk brokera, IP se nepoužívá |
 | Napojení na specifikované zpracovatele | žlutá | **částečně, OVĚŘIT** | Významní zpracovatelé v USA (Firebase Auth jen USA, Google, Cloudflare, Stripe). Co přesně seznam ÚOOÚ pod touto položkou míní, je třeba ověřit v plném znění |
 | Nové technologické nebo organizační řešení | žlutá | **částečně, OVĚŘIT** | Použity jsou běžné technologie (PostgreSQL, HMAC, Firebase). Novost je spíš organizační (jediný provozovatel, automatické hlídání zkušebního období). Výklad je třeba ověřit |
 | Systematické sledování osob | – | nesplněno | Bez analytiky (PostHog vypnut), bez sledování polohy a chování. Audit log slouží bezpečnosti |
-| Hodnocení nebo profilování osob | – | nesplněno | Žádné skóre osoby. Rozhodnutí o zkušebním období a doporučení je binární shoda otisků |
+| Hodnocení nebo profilování osob | – | nesplněno | Žádné skóre osoby. Rozhodnutí o zkušebním období a doporučení je binární shoda otisků (k čl. 22 viz oddíl 2, kritérium 2) |
 | Zranitelné subjekty | – | nesplněno | Služba je jen pro osoby od 18 let, žádní zaměstnanci ani pacienti |
 | Zvláštní kategorie údajů a údaje o trestech | – | nesplněno | Nezpracováváme |
 
@@ -48,24 +48,25 @@ Správce může nepovinnost odůvodnit a zdokumentovat.
 | # | Kritérium | Splněno? | Doklad |
 |---|---|---|---|
 | 1 | Hodnocení nebo skórování, včetně profilování | nesplněno | Viz výše. Rozpoznání opakované registrace je shoda otisku, ne hodnocení vlastností |
-| 2 | Automatizované rozhodování s právním nebo obdobným účinkem | nesplněno | Nepřiznání zkušebního období nebo odmítnutí doporučení je automatické, ale služba zůstává dostupná na plánu Free; čl. 22 se nepoužije. Vůči nároku na odměnu z doporučení `[[PRÁVNÍK: ověřit]]` |
+| 2 | Automatizované rozhodování s právním nebo obdobným účinkem | **částečně, z opatrnosti se bere jako splněno** | Nepřiznání zkušebního období a neuznání doporučení je rozhodnutí bez zásahu člověka. Podle DirectCase (odpověď 5.3) je třetí podmínka čl. 22 odst. 1 (právní nebo obdobně významný účinek) sporná, a zásady proto čl. 22 uplatňují (čl. 3): popisují logiku a důsledky a dávají právo na lidský přezkum, vyjádření a napadení (support@portfyl.com, odpověď do 1 měsíce). Služba zůstává dostupná na plánu Free. Neuznané doporučení se nehlásí potichu: doporučovatel vidí jen počet „nesplnilo podmínky“. `[[PRÁVNÍK: potvrdit čl. 22 odst. 2 písm. a) a záruky podle odst. 3, viz zásady čl. 3]]` |
 | 3 | Systematické sledování | nesplněno dnes | Platí jen pokud se zapne PostHog (viz spouštěče) |
 | 4 | Citlivé nebo vysoce osobní údaje | **splněno** | Finanční údaje a údaje z brokerů (WP248 je výslovně jmenuje jako vysoce osobní) |
 | 5 | Zpracování ve velkém měřítku | nesplněno dnes | Uzavřená beta. Po veřejném spuštění pravděpodobně splněno (počet subjektů, geografie, doba) |
-| 6 | Párování nebo kombinace datasetů nad rozumná očekávání | **částečně** | Hlídání zkušebního období kombinuje e-mail, IP a broker; subjekt je o něm informován v podmínkách a zásadách, takže „nad rozumná očekávání“ je sporné |
+| 6 | Párování nebo kombinace datasetů nad rozumná očekávání | **částečně** | Hlídání zkušebního období kombinuje e-mail, IP a broker; subjekt je o něm informován v podmínkách a zásadách, takže „nad rozumná očekávání“ je sporné. Doporučovací program kombinuje jen e-mail (živé porovnání) a broker |
 | 7 | Údaje o zranitelných subjektech | nesplněno | Jen dospělí |
 | 8 | Inovativní použití nebo nové technologie | nesplněno | Běžná technologie |
-| 9 | Zpracování brání výkonu práva nebo využití služby či smlouvy | **částečně** | Nepřiznání zkušebního období, tichá odmítnutí doporučení. Služba samotná zůstává dostupná, platbou lze získat plný tarif |
+| 9 | Zpracování brání výkonu práva nebo využití služby či smlouvy | **částečně** | Nepřiznání zkušebního období, neuznání doporučení (bez odměny). Nic se neodmítá potichu: je neutrální oznámení nebo počet a lidský přezkum. Služba samotná zůstává dostupná, platbou lze získat plný tarif |
 
-Počet: **1 splněno, 2 částečně**. Při přísném čtení (4 a 6) jde o hranici dvou kritérií.
+Počet: **1 splněno, 3 částečně** (kritérium 2 se z opatrnosti bere jako splněné). Při přísném čtení (4 a 2, případně 6) je hranice dvou kritérií dosažena, a nepovinnost DPIA proto musí stát na zdůvodnění v oddíle 3.
 
 ## 3. Závěr
 
 **DPIA dnes pravděpodobně není povinná.** Důvody:
 
 1. Seznam ÚOOÚ není naplněn: 1 červená a jen 2 až 4 žluté, rozsah je zelený.
-2. WP248: jedno kritérium splněno, další dvě jen částečně a sporně; zpracování je malé,
-   uzavřené a transparentní.
+2. WP248: jedno kritérium splněno, další tři jen částečně a sporně (u kritéria 2 se čl. 22 z opatrnosti
+   uplatňuje, včetně lidského přezkumu); při přísném čtení je hranice dvou kritérií dosažena, proto
+   nepovinnost zdůvodňujeme tím, že zpracování je malé, uzavřené a transparentní.
 3. Rizika pro subjekty jsou omezena: bez karet a bez zvláštních kategorií, šifrované klíče,
    izolace tenantů (RLS), okamžité smazání účtu, pseudonymizované otisky s krátkou retencí.
 
@@ -76,9 +77,9 @@ subjektech je povinná a protože její příprava (mapování toků, rizik a op
 Rizika, která se v plné DPIA musí posoudit (a z nichž část je dnes otevřená):
 
 - předávání do USA (Firebase jen USA, Latombe C-703/25 P) a chybějící doklady o DPA;
-- uchování otisků po smazání účtu (rozhodnuto 2026-12-06: 90 dní; kód je třeba upravit);
-- osiřelé účty ve Firebase (automatické odstranění po 30 dnech je v denní úloze, nejdřív ve zkušebním režimu), Stripe zákazník a `beta_invites` (e-mail se smaže 90 dní po vypršení nebo zrušení, přijatá pozvánka ihned se smazáním účtu; obojí je v kódu);
-- plný User-Agent v audit logu bez lhůty;
+- uchování otisků po smazání účtu (rozhodnuto 2026-12-06 a v kódu: 90 dní od vzniku u e-mailu a brokera, 30 dní u IP; na žádost se otisk maže bez podmínek, jakmile jde dohledat, takže může vzniknout nárok na nové zkušební období) a uchování důkazních záznamů po smazání účtu (3 roky / 1 rok, tabulka `legal_evidence`, v kódu);
+- osiřelé účty ve Firebase (neověřený účet se odstraní po 14 dnech; úloha je v kódu a běží nejdřív ve zkušebním režimu; zapnutí v provozu je třeba ještě ověřit), Stripe zákazník a `beta_invites` (e-mail se smaže 30 dní po vypršení nebo zrušení, přijatá pozvánka ihned se smazáním účtu; obojí je v kódu);
+- User-Agent v audit logu (nové záznamy ukládají jen hrubý druh zařízení a starší se po 90 dnech zkracují, v kódu; zbývá ověřit v provozu);
 - chyba nebo útok na izolaci tenantů (finanční data jednoho uživatele u druhého);
 - únik šifrovaných klíčů brokerů (API klíče s právem čtení účtu).
 

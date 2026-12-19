@@ -40,6 +40,7 @@ generated: true
 ## Mentioned in docs
 - [[compliance/2026-12-07-posouzeni/2026-12-07-posouzeni-pravnich-dokumentu]]
 - [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
+- [[legal/directcase-dotazy]]
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
 - [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

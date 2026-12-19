@@ -50,7 +50,10 @@ generated: true
 ## Mentioned in docs
 - [[compliance/2026-12-07-posouzeni/2026-12-13-stav-A-B]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
+- [[legal/charakteristika-portfylu]]
+- [[legal/directcase-dotazy]]
 - [[legal/podminky-uzivani-cs]]
+- [[legal/poznamky-pro-pravnika]]
 - [[legal/terms-of-service-en]]
 - [[seo/content-drafts/zdroje-dat-a-soukromi]]
 - [[superpowers/plans/2026-10-14-portfyl-code-review-fixes]]

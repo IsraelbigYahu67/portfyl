@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/database-and-migrations]
-source: "backend/models.py:157"
+source: "backend/models.py:158"
 generated: true
 ---
 
@@ -14,7 +14,7 @@ generated: true
 Which lifecycle e-mail (`kind`) went to which user for which period (`period_key`, e.g. "once" or "2026-12"). UNIQUE (user, kind, period) makes sending idempotent: claim with INSERT ... ON CONFLICT DO NOTHING before sending, delete the claim if the send fails. User-level, append-only (the runtime r…
 
 **Hub:** [[Database and migrations]]
-**Source:** `backend/models.py:157`
+**Source:** `backend/models.py:158`
 **SQLAlchemy model:** `LifecycleEmailLog`
 
 ## Defined in

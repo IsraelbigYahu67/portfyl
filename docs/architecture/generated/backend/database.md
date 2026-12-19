@@ -13,10 +13,10 @@ generated: true
 
 **Hub:** [[Backend]] · [[Database and migrations]]
 **Source:** `backend/database.py` (229 lines)
-`EXPECTED_ALEMBIC_HEAD` = `0038_referral_revocation`
+`EXPECTED_ALEMBIC_HEAD` = `0039_legal_evidence`
 
 ## Expected Alembic head
-- [[0038_referral_revocation]]
+- [[0039_legal_evidence]]
 
 ## Mentioned in docs
 - [[operations/sqlite-to-neon-migration]]

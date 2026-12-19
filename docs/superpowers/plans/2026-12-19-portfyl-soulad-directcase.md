@@ -45,16 +45,17 @@ needs_user:
 
 ## Stav k 2026-12-19 (práce zastavena majitelem)
 
-Všechny commity jsou na větvi `docs/directcase-compliance-plan` (pracovní kopie
-`.claude/worktrees/directcase-compliance`). Nic není sloučené do `main`, odeslané ani nasazené.
-Celé sady testů po vlně (backend, PostgreSQL, `npm test`, `npm run test:cloud`, buildy) zatím
-neproběhly; agenti spouštěli jen testy svých úkolů.
+Na pokyn majitele je větev `docs/directcase-compliance-plan` včetně rozdělaných oprav sloučená do
+`main` (2026-12-19). **Nasazeno není nic.** Na sloučeném stavu prošly celé sady backend (SQLite),
+PostgreSQL, `npm test`, `npm run test:cloud` a oba buildy; 5 zastaralých testů bylo upraveno a
+jejich soubory puštěny znovu. Před nasazením z `main` je potřeba migrace 0039 a podívat se na
+nedokončené texty níže.
 
 **Hotovo (commitnuto, prošlo kontrolou):**
 - T0.1 Zápis výsledků DirectCase, CHECK.md 5.7–5.9.
 - T2.1 Tabulka `legal_evidence` (migrace 0039), včetně opravy po kontrole: důkaz i pro starší účty
-  při smazání, cloud s platbami nenastartuje bez `PORTFYL_TRIAL_FINGERPRINT_KEY`. PostgreSQL testy
-  neproběhly (testovací kontejner neběžel).
+  při smazání, cloud s platbami nenastartuje bez `PORTFYL_TRIAL_FINGERPRINT_KEY`. PostgreSQL sada
+  prošla až při slučování do `main`.
 - T2.4 Tlačítko pro odstoupení svítí 3 dny po konci lhůty, zobrazený konec lhůty beze změny.
 - T3.2 Texty zkušebního období „1× na osobu, bez karty“ (9 jazyků), hláška o odmítnutí s
   odkazem na support@, neutrální nápověda PEG. `lastmod` srovnávacích stránek záměrně beze změny.
@@ -67,16 +68,15 @@ neproběhly; agenti spouštěli jen testy svých úkolů.
   napsané a commitnuté. Kontrola vlny V1 našla 6 nesrovnalostí mezi dokumenty (DPIA zastaralá;
   různý popis porovnání u doporučení; chybí doba uchování záznamů o doporučení; čl. 4a.6 slibuje
   oznámení u jednotlivého doporučení; evidence žádostí o výmaz; výmaz otisku podmíněný vs.
-  nepodmíněný). Oprava byla zastavena v půlce: necommitnuté změny ve 4 souborech
-  (`docs/compliance/dpia-screening.md`, `referral-balancing-test.md`,
-  `trial-fingerprint-balancing-test.md`, `zaznamy-o-cinnostech-zpracovani.md`); podmínky a
-  zásady ještě opravené nejsou.
+  nepodmíněný). Oprava zastavena v půlce: 4 dokumenty (`docs/compliance/dpia-screening.md`,
+  `referral-balancing-test.md`, `trial-fingerprint-balancing-test.md`,
+  `zaznamy-o-cinnostech-zpracovani.md`) jsou upravené a commitnuté bez druhé kontroly; **podmínky a
+  zásady ještě opravené nejsou**.
 - T2.3 Potvrzovací e-mail s PDF podmínek, telefonem a větou o online odstoupení; e-mail při
   přechodu na Free (commitnuto). Kontrola našla 2 důležité nedostatky (předplatné bez záznamu z
-  checkoutu nedostane potvrzení ani stopu; chybějící PDF se nikde nehlásí). Oprava zastavena v
-  půlce: necommitnuté změny v `backend/billing_notices.py`, `backend/emails/locales/*.py` (7
-  jazyků), `backend/tests/test_contract_confirmation.py`, `test_contract_confirmation_pdf.py`.
-  Přiložená PDF jsou z návrhu podmínek, při zveřejnění se musí vygenerovat znovu.
+  checkoutu nedostane potvrzení ani stopu; chybějící PDF se nikde nehlásí). Opravy jsou commitnuté
+  (`backend/billing_notices.py`, e-mailové texty v 7 jazycích, testy), testy zelené, druhá kontrola
+  neproběhla. Přiložená PDF jsou z návrhu podmínek, při zveřejnění se musí vygenerovat znovu.
 
 **Nehotovo:**
 - T2.2 Ceník, souhlas s cenou, jen EU/EHP, jazyky: nezačato, čeká na rozhodnutí majitele

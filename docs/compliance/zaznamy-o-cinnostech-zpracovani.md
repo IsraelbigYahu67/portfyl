@@ -150,7 +150,8 @@ v inventáři zatím chybí.
 | Zdroje | Tabulky `trial_grants`, `trial_identities`, `trial_ip_marks`, `trial_broker_marks`. Moduly `trials.py`, `account_identity.py`, `routers/auth.py`, `jobs.py`. Hub [[Free trial]] |
 
 Námitka a výmaz se dnes řeší ručně: provozovatel znovu spočítá otisk z hodnoty, kterou mu
-subjekt pošle, a řádek smaže. Chybí evidence takových žádostí (viz 2.9).
+subjekt pošle, a řádek smaže; vyhoví se vždy, jakmile jde otisk dohledat (po výmazu může vzniknout
+nárok na nové zkušební období). Evidence takových žádostí je ruční (viz 2.9).
 
 ### 2.6 Doporučovací program
 
@@ -159,10 +160,10 @@ subjekt pošle, a řádek smaže. Chybí evidence takových žádostí (viz 2.9)
 | Účel | Doporučovatel získá měsíc Pro, když pozvaný workspace poprvé zaplatí; kontrola zneužití (doporučení sebe sama, duplicitní účty) |
 | Právní základ | Provoz programu: čl. 6 odst. 1 písm. b) (zásady: `[[PRÁVNÍK: ověřit právní základ vůči pozvanému]]`). Kontrola zneužití: čl. 6 odst. 1 písm. f) |
 | Subjekty údajů | Doporučovatelé a pozvaní uživatelé |
-| Kategorie údajů | Hash osobního kódu (`code_hash`), interní ID uživatelů a workspace, stav a důvod doporučení, časy, záznam odměny. Pro kontrolu zneužití se **znovu používají otisky ze zkušebního období** (e-mail, IP, broker) a ukládají se i do `referral_codes.email_fingerprint` a `ip_fingerprint`. Doporučovatel vidí jen počty, nikdy kdo se přidal |
+| Kategorie údajů | Hash osobního kódu (`code_hash`), interní ID uživatelů a workspace, stav a důvod doporučení, časy, záznam odměny. Pro kontrolu zneužití se používá **živé porovnání** kanonického e-mailu pozvaného s e-mailem účtu doporučovatele (nic se neukládá) a **otisk brokera** ze zkušebního období (`trial_broker_marks`); IP se u doporučení nepoužívá. Sloupce `referral_codes.email_fingerprint` a `ip_fingerprint` se přestanou číst i psát a zruší se (plán T4.3, T5.1). Doporučovatel vidí jen počty (včetně „nesplnilo podmínky: N“), nikdy kdo se přidal |
 | Příjemci a zpracovatelé | Neon a Cloud Run. Stripe kredit pro platícího doporučovatele **není implementován**, jen se eviduje |
 | Třetí země | Žádné přímé |
-| Lhůty výmazu | `referral_codes` kaskádou s uživatelem; `ip_fingerprint` se nuluje po 30 dnech; `email_fingerprint` nemá věkový purge. `referrals`: při smazání pozvaného zůstává řádek s `referred_*` = NULL (aby nešel vynulovat roční limit 12 odměn), při smazání doporučovatele zmizí. `[[ROZHODNOUT: konkrétní lhůta pro řádky referrals a email_fingerprint; návrh 365 dní, shodně s oknem odměn]]` |
+| Lhůty výmazu | **Rozhodnuto 2026-12-19:** záznamy o doporučení (`referrals`, `referral_rewards`, kód) se drží **1 rok po přiznání odměny nebo po odmítnutí** doporučení a maží se nejpozději se smazáním účtu doporučovatele; **nevyužité odměny smazáním účtu doporučovatele zanikají** (podmínky čl. 4a a zásady čl. 6 to uvádějí). `referrals`: při smazání pozvaného zůstává řádek s `referred_*` = NULL (aby nešel vynulovat roční limit 12 odměn). `email_fingerprint` a `ip_fingerprint` se ruší (nic se neukládá, věkový purge odpadá). Provedení: plán T4.3 a T5.1. `[[PRÁVNÍK: ověřit 1 rok a zánik nevyužité odměny]]` |
 | Bezpečnostní opatření | TOM-6, TOM-7. Globální tabulky bez RLS a bez DELETE oprávnění; **RLS postoj čeká na bezpečnostní revizi** |
 | Zdroje | Tabulky `referral_codes`, `referrals`, `referral_rewards`. Moduly `referrals.py`, `routers/referrals.py`, `trials.py`, `billing_sync.py`. Hub [[Referrals]] |
 
@@ -209,7 +210,7 @@ Tabulka je nyní v inventáři (`data-processing-inventory.md`) i v zásadách.
 | Kategorie údajů | E-mail odesílatele, obsah zprávy, případné přílohy. Zásady uživatelům říkají, aby neposílali přihlašovací údaje a syrová finanční data |
 | Příjemci a zpracovatelé | Cloudflare Email Routing (zpracovatel) přeposílá na adresu provozovatele. **OVĚŘIT**, kdo schránku provozuje (konzumní účet Gmail by znamenal jiný režim než firemní DPA) |
 | Třetí země | Cloudflare: DPF, SCC záloha. Poskytovatel schránky: **OVĚŘIT** |
-| Lhůty výmazu | 365 dní od vyřízení, pokud nevzniká právní nárok (shodně se zásadami a retenční politikou). Chybí evidence žádostí podle čl. 15 až 22, `[[ROZHODNOUT: vést evidenci žádostí (datum, typ, vyřízení) a jak dlouho ji držet; návrh 3 roky]]` |
+| Lhůty výmazu | Běžná komunikace 1 rok od vyřízení; reklamace, odstoupení, stížnosti a žádosti podle GDPR 3 roky od vyřízení (shodně se zásadami, čl. 6). **Evidence žádostí o výmaz a námitek je ruční** (rozhodnuto 2026-12-19): štítek `Podpora-3roky` ve schránce podpory a stručná tabulka (datum, druh, výsledek, datum výmazu) bez smazaného e-mailu a otisku, 3 roky; postup a čtvrtletní úklid v `CHECK.md` 5.10 |
 | Bezpečnostní opatření | TOM-9. Žádný nástroj pro podporu v aplikaci neexistuje |
 | Zdroje | Bez tabulek ani kódu. Nastavení v Cloudflare (`deploy/cloudflare/`, `deploy/cloudrun.md`) |
 

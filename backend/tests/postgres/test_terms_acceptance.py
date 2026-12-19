@@ -137,7 +137,7 @@ def test_purge_removes_only_stale_pending_records_under_postgres(postgres_sessio
     postgres_session.flush()
     postgres_session.add_all([
         _row(firebase_uid="uid-old", accepted_at=NOW - timedelta(days=31)),
-        _row(firebase_uid="uid-young", accepted_at=NOW - timedelta(days=29)),
+        _row(firebase_uid="uid-young", accepted_at=NOW - timedelta(days=13)),
         _row(user_id=user.id, firebase_uid="uid-kept", accepted_at=NOW - timedelta(days=500)),
     ])
     postgres_session.flush()

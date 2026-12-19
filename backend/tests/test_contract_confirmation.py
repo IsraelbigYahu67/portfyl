@@ -217,17 +217,18 @@ def test_no_recipient_is_logged_and_does_not_block_activation(
 
 
 def test_a_subscription_without_a_checkout_record_still_activates(
-    db_session, test_workspace, config, mailer,
+    db_session, request_context, test_workspace, config, mailer,
 ):
-    """Created outside Portfyl's checkout: no ordering user is known, so no audit
-    row can be written (audit_logs.actor_user_id is a real user), and no consent
-    is on record, so the message is held instead of going out with a dash."""
+    """Created outside Portfyl's checkout: no consent is on record, so the message
+    is held instead of going out with a dash; the failure is recorded against the
+    workspace owner so it is traceable and retried."""
     _customer(db_session, test_workspace, lang="en")
 
     _apply(db_session, test_workspace, config)
 
     assert mailer.transport.sent == []
-    assert _actions(db_session, CONFIRMATION_SENT_ACTION, CONFIRMATION_FAILED_ACTION) == []
+    assert db_session.scalar(select(Subscription)).status == "active"
+    assert _actions(db_session, CONFIRMATION_SENT_ACTION, CONFIRMATION_FAILED_ACTION) == [CONFIRMATION_FAILED_ACTION]
     assert db_session.scalar(select(Subscription)).status == "active"
 
 

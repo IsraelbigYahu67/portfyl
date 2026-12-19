@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/database-and-migrations]
-source: "backend/models.py:82"
+source: "backend/models.py:83"
 generated: true
 ---
 
@@ -14,7 +14,7 @@ generated: true
 Proof that a person accepted the Terms and was shown the Privacy Notice when the account was created (GDPR art. 5(2) accountability for the privacy information; evidence for the consumer contract).
 
 **Hub:** [[Database and migrations]]
-**Source:** `backend/models.py:82`
+**Source:** `backend/models.py:83`
 **SQLAlchemy model:** `TermsAcceptance`
 
 ## Defined in

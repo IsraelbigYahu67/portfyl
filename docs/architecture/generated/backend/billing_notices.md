@@ -14,7 +14,7 @@ generated: true
 Best-effort billing e-mails and the data they need (cloud only).
 
 **Hub:** [[Backend]]
-**Source:** `backend/billing_notices.py` (376 lines)
+**Source:** `backend/billing_notices.py` (563 lines)
 
 ## Imports
 - [[audit]]
@@ -23,11 +23,13 @@ Best-effort billing e-mails and the data they need (cloud only).
 - [[emails.notify]]
 - [[legal_acceptance]]
 - [[models]]
+- [[operator_identity]]
 - [[plans]]
 
 ## Tables used
 - [[audit_logs (table)]]
 - [[billing_customers (table)]]
+- [[memberships (table)]]
 - [[subscriptions (table)]]
 
 ## Mentioned in docs

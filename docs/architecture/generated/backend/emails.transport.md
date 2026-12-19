@@ -14,7 +14,7 @@ generated: true
 E-mail transports: Brevo over HTTP (with a health flag) and a console stand-in.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/transport.py` (281 lines)
+**Source:** `backend/emails/transport.py` (298 lines)
 
 ## Imports
 - [[edition]]

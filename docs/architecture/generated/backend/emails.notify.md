@@ -14,7 +14,7 @@ generated: true
 Best-effort account notices (wave 2): render one e-mail and hand it to Brevo.
 
 **Hub:** [[Emails]]
-**Source:** `backend/emails/notify.py` (143 lines)
+**Source:** `backend/emails/notify.py` (148 lines)
 
 ## Imports
 - [[edition]]

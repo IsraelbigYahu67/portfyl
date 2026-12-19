@@ -14,7 +14,7 @@ generated: true
 Firebase JS SDK browser adapter.
 
 **Hub:** [[Auth and sessions]]
-**Source:** `frontend/src/auth/firebase.js` (388 lines)
+**Source:** `frontend/src/auth/firebase.js` (392 lines)
 **Exports:** `registerWithEmailPassword`, `deleteFirebaseUser`, `signInWithEmailPassword`, `sendVerificationEmail`, `reloadFirebaseUser`, `sendPasswordReset`, `applyEmailActionCode`, `checkEmailActionCode`, `verifyResetCode`, `confirmNewPassword`, `getIdToken`, `reauthenticateWithPassword` …
 
 ## Mentioned in docs

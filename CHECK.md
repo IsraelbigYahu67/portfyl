@@ -1426,6 +1426,30 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   2026-12-13, Claude (produkce, read-only SQL): dotaz `SELECT count(*) FROM broker_connections WHERE last_error LIKE 'Instance %';` vrátil 2 řádky. ROZHODNUTÍ MAJITELE ČEKÁ: nechat to vyčistit uživatelům (zapnutí autosyncu nebo úspěšný sync hlášku smaže), nebo jednorázově vynulovat `last_error` u těch 2 řádků (zápis do produkce, jen po výslovném souhlasu majitele). Neodškrtávat do rozhodnutí.
   2026-12-19, rozhodnutí majitele „smaž“, Claude (zápis do produkce): `last_error` vynulován přesně u 2 řádků, kontrola po zápisu vrátila 0. Obě připojení mají dál vypnutou automatickou synchronizaci (vypnula se sama po 5 neúspěších) a kartu „Připojení vyžaduje pozornost“; obojí zmizí, až ji tester v Nastavení znovu zapne.
 
+### [ ] 12.4 Písemný souhlas Trading 212 s použitím API a loga (před otevřením registrací)
+- **Proč:** API Terms Trading 212 (verze 12.11.2026) čl. 6.3 zakazují bez předchozího písemného souhlasu
+  vyvíjet aplikaci, která jejich API používá pro další uživatele; čl. 4.2(a) a 6.2 omezují API na osobní
+  a nekomerční použití. Portfyl synchronizuje přes API klíč uživatele. Riziko: Trading 212 může
+  uživatelům bez upozornění zrušit přístup k API a uplatnit nároky. Import CSV se to netýká.
+  K logu jsme žádná pravidla ani press kit nenašli, proto ho bez souhlasu nepoužívat.
+- **Postup:** (1) otevři https://trading212.com/legal-documentation/API-Terms_EN.pdf a přečti čl. 4.2, 6.2, 6.3;
+  (2) pošli žádost o písemný souhlas na `info@trading212.com`, v kopii `press@trading212.com`
+  (co Portfyl dělá, že používá API klíč uživatele jen ke čtení historie, že chceš uvést název a logo
+  ve videu a na webu); (3) rozhodni, jestli do odpovědi necháš synchronizaci přes API v cloudu zapnutou.
+- **Má vyjít:** písemná odpověď Trading 212 (souhlas, nebo odmítnutí) uložená v `docs/legal/` a zapsané
+  rozhodnutí o synchronizaci přes API.
+- **Stav:** 2026-12-19, Jakub Zoubek: žádost o souhlas Trading 212 odeslána, čeká se na odpověď
+  (souhlas zatím není).
+
+### [ ] 12.5 Dotaz na IBKR: Flex Web Service a logo (před otevřením registrací)
+- **Proč:** IBKR vyžaduje u dodavatelů třetích stran schválení Compliance pro Web API; zda to platí i pro
+  čtení reportů přes Flex Web Service s tokenem uživatele, jsme nezjistili. Obsah jejich webu (i logo) smí
+  být bez písemného souhlasu použit jen pro osobní nekomerční účely.
+- **Postup:** (1) pošli dotaz na `webapionboarding@interactivebrokers.com` a `media@ibkr.com` (co Portfyl čte,
+  zda to vyžaduje schválení, žádost o použití názvu a loga); (2) odpověď ulož do `docs/legal/`.
+- **Má vyjít:** písemná odpověď, zda je potřeba schválení (a případně zahájená žádost) a zda smíme použít logo.
+- **Stav:** 2026-12-19, Jakub Zoubek: dotaz na IBKR odeslán, čeká se na odpověď (souhlas zatím není).
+
 ## 13. Frontend a PWA: ruční kontroly (W8, 2026-12-13)
 
 Kód W8 je hotový a ověřený testy a buildy (report `docs/reports/2026-12-13-w8-verification.md`

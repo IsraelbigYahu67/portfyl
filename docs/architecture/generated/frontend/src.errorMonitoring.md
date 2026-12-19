@@ -14,8 +14,8 @@ generated: true
 Opt-in via VITE_SENTRY_DSN, a no-op without it. The SDK itself is loaded with a dynamic import() -- like auth/firebase.js's loadFirebaseSdk() -- so it lands in its own chunk, excluded from the initial-bundle gzip gate (docs/superpowers/plans/ux-08-browser-closeout-2026-09-17.md's "Final bundle gate…
 
 **Hub:** [[Secrets and security]]
-**Source:** `frontend/src/errorMonitoring.js` (47 lines)
-**Exports:** `initErrorMonitoring`, `reportError`
+**Source:** `frontend/src/errorMonitoring.js` (98 lines)
+**Exports:** `filterPortfolioId`, `scrubEvent`, `scrubBreadcrumb`, `initErrorMonitoring`, `reportError`
 
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/02-zasady-oou]]

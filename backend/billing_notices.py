@@ -40,7 +40,7 @@ import logging
 import os
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -385,10 +385,16 @@ def send_contract_confirmation(
         already_failed = (not sent) and _confirmation_marker(
             db, workspace_id, CONFIRMATION_FAILED_ACTION, stripe_subscription_id
         ) is not None
-        if checkout is not None and not already_failed:
+        # The row is attributed to the ordering user; without a checkout record,
+        # to the workspace owner, so a missing record never leaves a paying
+        # customer without a trace (and without the daily retry).
+        actor = None
+        if not already_failed:
+            actor = checkout.actor_user_id if checkout is not None else _notice_actor(db, workspace_id, now=now)
+        if actor is not None:
             record_audit_event(
                 db,
-                actor_user_id=checkout.actor_user_id,
+                actor_user_id=actor,
                 workspace_id=workspace_id,
                 action=CONFIRMATION_SENT_ACTION if sent else CONFIRMATION_FAILED_ACTION,
                 target_type="subscription",
@@ -396,7 +402,16 @@ def send_contract_confirmation(
                 metadata={"plan": plan.value, "lang": lang, "outcome": outcome, "terms_version": LEGAL_TERMS_VERSION},
             )
         if not sent:
-            logger.warning("contract_confirmation_not_sent outcome=%s recorded=%s", outcome, checkout is not None)
+            # ERROR (Sentry reports it) for the outcomes only we can fix: a missing
+            # Terms PDF, a missing consent record, no row to attribute to. A down
+            # provider or a missing address is noise at warning level.
+            level = logging.ERROR if outcome in ("pdf_missing", "consent_missing") or (
+                not already_failed and actor is None
+            ) else logging.WARNING
+            logger.log(
+                level, "contract_confirmation_not_sent outcome=%s recorded=%s",
+                outcome, already_failed or actor is not None,
+            )
         return sent
     except Exception as exc:  # noqa: BLE001 - activation must never fail on a notice
         logger.warning("contract_confirmation_failed error=%s", type(exc).__name__)
@@ -445,6 +460,10 @@ def retry_failed_contract_confirmations(
 # --- fall back to Free after the grace period (finding 8) ---------------------
 
 DOWNGRADE_NOTICE_ACTION = "billing.downgrade_to_free.notified"
+# The daily reconcile sends the notice within a day of the grace period ending
+# (a failed send is retried the next day). An episode that ended longer ago is
+# history, for instance from before billing was switched on: no stale e-mail.
+DOWNGRADE_NOTICE_WINDOW = timedelta(days=7)
 
 
 def _notice_actor(db: Session, workspace_id: UUID, *, now: datetime) -> UUID | None:
@@ -483,7 +502,7 @@ def notify_downgraded_to_free(
         subscription = db.scalar(
             select(Subscription)
             .where(Subscription.workspace_id == workspace_id)
-            .order_by(Subscription.created_at.desc())
+            .order_by(Subscription.created_at.desc(), Subscription.id.desc())
             .limit(1)
         )
         grace_ends_at = as_utc(subscription.grace_ends_at) if subscription and subscription.grace_ends_at else None
@@ -491,6 +510,7 @@ def notify_downgraded_to_free(
             subscription is None
             or grace_ends_at is None
             or grace_ends_at > as_utc(now)
+            or as_utc(now) - grace_ends_at > DOWNGRADE_NOTICE_WINDOW
             or subscription.status in ("active", "trialing")
         ):
             db.commit()

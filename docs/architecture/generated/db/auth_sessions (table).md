@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/auth-and-sessions, hub/database-and-migrations]
-source: "backend/models.py:254"
+source: "backend/models.py:255"
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Auth and sessions]] · [[Database and migrations]]
-**Source:** `backend/models.py:254`
+**Source:** `backend/models.py:255`
 **SQLAlchemy model:** `AuthSession`
 
 ## Defined in

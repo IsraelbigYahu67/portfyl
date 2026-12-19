@@ -32,7 +32,7 @@ from emails import notify
 from emails.transport import BrevoTransport, ConsoleTransport, MailerSettings
 from entitlements import resolve_entitlements
 from legal_acceptance import LEGAL_TERMS_VERSION
-from models import AuditLog, BillingCustomer
+from models import AuditLog, BillingCustomer, Subscription
 from plans import PlanTier
 from tests.test_billing import ENV, NOW, _remote
 
@@ -110,6 +110,8 @@ def _apply(db, workspace, config, *, status="active", now=NOW, **extra):
         remote=_remote(status=status, workspace_public_id=workspace.public_id, **extra),
         config=config, now=now,
     )
+    if row.created_at is None or row.created_at.replace(tzinfo=timezone.utc) > now:
+        row.created_at = now  # not the wall clock: the tests must not depend on it
     db.commit()
     return row
 
@@ -254,17 +256,46 @@ def test_confirmation_never_shows_dash_for_consent_time(
     assert "recorded this request on 28 October 2026, 12:30 CET" in message.text
 
 
-def test_a_subscription_without_any_checkout_record_gets_no_confirmation_with_a_dash(
-    db_session, test_workspace, config, mailer, pdf_dir,
+def test_a_subscription_without_any_checkout_record_is_held_and_recorded_against_the_owner(
+    db_session, request_context, test_workspace, config, mailer, pdf_dir, caplog,
 ):
     """Created outside Portfyl's checkout: no consent is on record, so no message
-    is sent (an audit row would need a real ordering user, so none is written)."""
+    is sent with a dash; a ``.failed`` row (owner as actor) and an ERROR log make
+    it traceable, and the daily retry keeps looking."""
     _customer(db_session, test_workspace, lang="en")
 
-    _apply(db_session, test_workspace, config)
+    with caplog.at_level("WARNING", logger="portfyl.billing.notices"):
+        _apply(db_session, test_workspace, config)
 
     assert mailer.transport.sent == []
-    assert _actions(db_session, CONFIRMATION_SENT_ACTION, CONFIRMATION_FAILED_ACTION) == []
+    assert _actions(db_session, CONFIRMATION_SENT_ACTION, CONFIRMATION_FAILED_ACTION) == [CONFIRMATION_FAILED_ACTION]
+    assert any(r.levelname == "ERROR" and "outcome=consent_missing" in r.message for r in caplog.records)
+    assert retry_failed_contract_confirmations(db_session, test_workspace.id, app_url=APP_URL) is False
+    assert _actions(db_session, CONFIRMATION_FAILED_ACTION) == [CONFIRMATION_FAILED_ACTION]  # not duplicated
+
+
+def test_a_missing_pdf_is_logged_as_an_error(
+    db_session, request_context, test_workspace, config, mailer, pdf_dir, caplog,
+):
+    for path in pdf_dir.iterdir():
+        path.unlink()
+    _customer(db_session, test_workspace)
+    _checkout_event(db_session, request_context)
+
+    with caplog.at_level("WARNING", logger="portfyl.billing.notices"):
+        _apply(db_session, test_workspace, config)
+
+    assert any(r.levelname == "ERROR" and "outcome=pdf_missing" in r.message for r in caplog.records)
+
+
+def test_the_real_terms_pdfs_exist_for_the_current_version():
+    """A ``LEGAL_TERMS_VERSION`` bump without ``python scripts/export_legal_pdf.py``
+    would silently stop every new customer's confirmation e-mail."""
+    for lang in ("cs", "en"):
+        path = billing_notices.LEGAL_DOCS_DIR / billing_notices.terms_pdf_filename(LEGAL_TERMS_VERSION, lang)
+        assert path.is_file(), f"{path.name} is missing: run scripts/export_legal_pdf.py and commit the PDFs"
+        data = path.read_bytes()
+        assert data and data.startswith(b"%PDF")
 
 
 def test_contract_confirmation_params_refuse_a_missing_consent():
@@ -403,6 +434,11 @@ def test_the_daily_reconcile_sends_the_downgrade_notice_once(
     from tests.test_billing import FakeStripe
 
     _past_due_workspace(db_session, request_context, test_workspace, config)
+    # The pass runs on the real clock, and the notice is only sent for a grace
+    # period that ended recently (DOWNGRADE_NOTICE_WINDOW).
+    subscription = db_session.scalar(select(Subscription))
+    subscription.grace_ends_at = datetime.now(timezone.utc) - timedelta(hours=1)
+    db_session.commit()
     stripe = FakeStripe({"sub_1": _remote(status="past_due", workspace_public_id=test_workspace.public_id)})
     for key, value in ENV.items():
         monkeypatch.setenv(key, value)

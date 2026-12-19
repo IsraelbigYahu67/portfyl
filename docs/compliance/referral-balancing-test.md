@@ -42,27 +42,34 @@ zákazníka), ale hrozba je zatím jen předpokládaná, bez dat.
 
 ## 2. Co se zpracovává
 
-Program **nezavádí žádný nový druh otisku**. Používá jen dva, které už existují pro zkušební
-období, a **neukládá si jejich vlastní kopii**:
+Program **nezavádí žádný nový druh otisku a nic nového neukládá**. Používá dva signály:
 
 | Údaj | Z čeho | K čemu v programu | Kde je uložen | Uchování |
 |---|---|---|---|---|
-| otisk e-mailu | kanonický e-mail pozvaného a doporučovatele (HMAC-SHA256) | pozná, že pozvaný má stejný kanonický e-mail jako doporučovatel | tabulka `trial_identities` (společná se zkušebním obdobím); kopie `referral_codes.email_fingerprint` se **ruší** | 90 dní od vzniku záznamu (jako zkušební období) |
-| otisk brokera | číslo účtu u brokera, nebo klíče 5 nejstarších transakcí (HMAC) | pozná, že pozvaný připojil stejný účet nebo historii jako doporučovatel | tabulka `trial_broker_marks` (společná se zkušebním obdobím) | 90 dní od prvního zaznamenání (jako zkušební období) |
+| kanonický e-mail: **živé porovnání** | kanonický e-mail pozvaného (malá písmena, bez `+tagu`, Gmail bez teček) a kanonický e-mail, který má účet doporučovatele právě teď | pozná, že pozvaný má stejný kanonický e-mail jako doporučovatel | **nikde**: porovnání proběhne v okamžiku kontroly. Žádný otisk e-mailu se pro program neukládá; kopie `referral_codes.email_fingerprint` se **ruší** (plán T4.3, T5.1) | žádné (nic se neukládá) |
+| otisk brokera | číslo účtu u brokera, nebo klíče 5 nejstarších transakcí (HMAC) | pozná, že pozvaný připojil stejný účet nebo historii jako doporučovatel | tabulka `trial_broker_marks` (společná se zkušebním obdobím; program si nevede vlastní kopii) | 90 dní od prvního zaznamenání (jako zkušební období) |
 | **IP otisk: nepoužívá se** | – | – | – | – |
+
+Živé porovnání e-mailu používá jen e-mail doporučovatele, který už držíme kvůli jeho účtu, a
+e-mail pozvaného z registrace. Je to záměrně slabší než uložený otisk: doporučovatel, který si
+po registraci pozvaného změnil e-mail účtu, kontrolou na alias neprojde. Toto riziko je
+přijato jako cena za to, že se neukládá žádný otisk e-mailu (rozhodnutí koordinátora 2026-12-19).
 
 Dále program drží záznamy o samotném doporučení (`referrals`, `referral_rewards`, kód v
 `referral_codes`): identifikátory uživatelů, stav, datum, odměna. Nejsou v nich otisky e-mailu
 ani IP. Jsou to globální tabulky bez RLS, jen s ID uživatelů; RLS zacházení čeká na bezpečnostní
 revizi (viz hub Referrals).
 
-**Doba uchování záznamů o doporučení: 1 rok od posledního doporučení** daného doporučovatele
-(rozhodnutí plánu 2026-12-19). Slouží pro roční limit 12 odměn, pro vyřízení nároku na odměnu a
-pro ochranu právních nároků. DirectCase.ai (odpověď 6.4) konkrétní lhůty nedal; navrhl jen
-držet záznamy po dobu nutnou k vyřízení nároku a ochraně práv. `[[PRÁVNÍK: ověřit, že 1 rok od
-posledního doporučení odpovídá čl. 5 odst. 1 písm. e) GDPR a promlčecí lhůtě]]`
-Při smazání účtu pozvaného se vazba na doporučovatele odpojí nebo anonymizuje; při smazání účtu
-doporučovatele se nevyužité odměny zruší a podmínky to uvádějí předem (odpověď 6.4).
+**Doba uchování záznamů o doporučení: 1 rok po přiznání odměny nebo po odmítnutí daného
+doporučení; vše se maže nejpozději se smazáním účtu doporučovatele** (rozhodnutí koordinátora
+2026-12-19). Slouží pro roční limit 12 odměn, pro vyřízení nároku na odměnu a pro ochranu
+právních nároků. DirectCase.ai (odpověď 6.4) konkrétní lhůty nedal; navrhl jen držet záznamy po
+dobu nutnou k vyřízení nároku a ochraně práv. `[[PRÁVNÍK: ověřit, že 1 rok po odměně nebo
+odmítnutí odpovídá čl. 5 odst. 1 písm. e) GDPR a promlčecí lhůtě]]`
+Při smazání účtu pozvaného se vazba na pozvaného odpojí (řádek zůstane bez údajů o pozvaném, aby
+šel roční limit hlídat); při smazání účtu doporučovatele se záznamy smažou a **nevyužité odměny
+zaniknou**. Podmínky (čl. 4a) a zásady (čl. 6) to uvádějí předem (odpověď 6.4). `[[PRÁVNÍK:
+potvrdit, že zánik nevyužité odměny při smazání účtu doporučovatele je přípustný]]`
 Provedení: úlohy plánu T4.3 a T5.1.
 
 Otisky jsou **pseudonymizované osobní údaje, ne anonymní** (C-413/23 P, bod 76; viz oddíl 5b
@@ -74,10 +81,10 @@ testu zkušebního období).
 |---|---|---|
 | **Bez kontroly** | žádná | Odměna by šla získat samodoporučením, program by byl neudržitelný |
 | **Ruční posouzení každého doporučení** | vysoká | Pro jediného provozovatele neudržitelné a vyžaduje čtení více údajů. Lidský přezkum se zachovává u odmítnutých doporučení (oddíl 5a) |
-| **Jen porovnání syrových e-mailů** | střední | Po smazání účtu syrový e-mail nedržíme; kanonizace aliasů by stejně vyžadovala totéž zpracování |
+| **Živé porovnání kanonických e-mailů pozvaného a doporučovatele** | střední (neodhalí doporučovatele, který si e-mail účtu změnil) | **Zvoleno** pro e-mail: oba e-maily už máme kvůli účtům a nic se neukládá. Po smazání účtu se neporovnává nic, protože odměnu pak nikdo nenárokuje |
 | **Vlastní kopie otisků v `referral_codes`** | stejná jako sdílené otisky | Nepřináší nic navíc, jen další místo s údaji, které by si muselo hlídat vlastní lhůtu. **Zrušeno** (minimalizace, čl. 5 odst. 1 písm. c), e); DirectCase.ai v odpovědi 5.2 a) to označil za porušení zásad) |
 | **IP otisk pro program** | nízká (sdílené sítě, CGNAT, univerzity, coworkingy) | Zasáhl by poctivé uživatele na sdílených sítích a odepření odměny má větší dopad než odepření zkušebního období. DirectCase.ai (odpověď 6.4) doporučil signály razantně omezit, zejména IP /64. **Nepoužívá se** |
-| **Otisky e-mailu a brokera ze zkušebního období** | dobrá | **Zvoleno**: nic nového se nesbírá, kontroluje se jen shoda e-mailu a brokera |
+| **Uložený otisk e-mailu ze zkušebního období** | dobrá | Nezvoleno: pro program by znamenal další uložený údaj. Otisk brokera ze zkušebního období se naopak používá (nic nového se neukládá) |
 
 Otisk brokera je nejcitlivější, protože vzniká z finančních dat. Platí pro něj stejná omezení
 jako ve zkušebním období (oddíl 3.1 testu zkušebního období): tvoří se jen u workspace s
@@ -95,7 +102,7 @@ Posuzuje se podle vazby účelů, okolností sběru, povahy údajů, možných d
 - **Vazba účelů:** blízká. Oba účely brání tomu, aby tatáž osoba získala výhodu vícekrát.
 - **Okolnosti:** uživatel je o obou použitích informován v podmínkách a zásadách (musí být
   zmíněno v obou dokumentech, viz test zkušebního období, oddíl 4).
-- **Povaha údajů:** pseudonymizované otisky e-mailu a brokera, bez IP.
+- **Povaha údajů:** živě porovnávaný e-mail (nic se neukládá) a pseudonymizovaný otisk brokera, bez IP.
 - **Důsledky:** slabé místo. Odmítnutí zkušebního období nic nestojí, odepření odměny ano
   (odpověď 6.4). Proto se přidává oddíl 5a (neutrální oznámení, lidský přezkum) a odměna vzniká
   až po 14denní lhůtě pozvaného.
@@ -115,18 +122,20 @@ sledována po odchodu, právo na výmaz (čl. 17) a riziko chybného odepření 
 domácnost, sdílený broker, rodinný účet).
 
 - **Přiměřená očekávání:** osoba, která se do programu zapojí, očekává kontrolu, že odměnu
-  nedostane za sebe sama. Doporučovatel vidí jen počty (kolik lidí se přidalo, kolik zaplatilo), nikdy ne to, kdo se
-  přidal ani kdo dostal peníze zpět.
+  nedostane za sebe sama. Doporučovatel vidí jen počty (kolik lidí se přidalo, kolik zaplatilo, kolik doporučení
+  nesplnilo podmínky), nikdy ne to, kdo se přidal ani kdo dostal peníze zpět.
 - **Dopad je omezený, ne nulový:** odepření odměny (měsíc tarifu Pro) je majetkový dopad.
-  Proto kontrola používá jen dva signály, nic se nerozhoduje podle IP a odepření se nesmí
-  dít potichu.
+  Proto kontrola používá jen dva signály (živé porovnání e-mailu a otisk brokera), nic se
+  nerozhoduje podle IP a odepření se nesmí dít potichu (doporučovatel vidí počet „nesplnilo
+  podmínky“ a může požádat o lidský přezkum).
 - **Odměna až po 14denní lhůtě pozvaného** (odpověď 6.1): nárok vzniká teprve po uplynutí
   lhůty pro odstoupení pozvaného, nebo po jejím využití bez odstoupení. Zpětné odebírání
   vzniklého nároku se tak vyhne a zbytečně se nekomplikuje.
 - **Roční limit 12 odměn** omezuje celkovou škodu i stimul ke zneužití.
 
-**Závěr (předběžný):** při dodržení záruk (jen otisk e-mailu a brokera, žádný IP otisk, žádná
-vlastní kopie, odměna až po 14 dnech, neutrální oznámení a lidský přezkum) je kontrola pro
+**Závěr (předběžný):** při dodržení záruk (jen živé porovnání e-mailu a otisk brokera, žádný IP
+otisk, žádný uložený otisk e-mailu, odměna až po 14 dnech, počet „nesplnilo podmínky“ a lidský
+přezkum) je kontrola pro
 uvedený účel zdůvodnitelná podle čl. 6 odst. 1 písm. f) GDPR. Nejslabším místem je chybějící
 doklad o skutečném zneužívání (oddíl 1.2) a absence rozhodovací praxe k čl. 22 u odměn
 (DirectCase.ai k bodům 6.2, 6.3 a 6.5 rozhodnutí nenašel).
@@ -142,8 +151,10 @@ odst. 2 písm. f), čl. 14 odst. 2 písm. g)).
 
 Proto platí (provedení: úlohy plánu, závisí na T4.x a T5.x):
 
-1. Doporučovatel dostane **neutrální oznámení „doporučení nesplnilo podmínky programu“**, bez
-   prozrazení, které signály zasáhly (prahy a pravidla by usnadnily obcházení).
+1. Doporučovatel vidí ve Službě **počet doporučení, která nesplnila podmínky programu**
+   („nesplnilo podmínky: N“), bez uvedení důvodu a bez identity pozvaného (prahy a pravidla by
+   usnadnily obcházení). Oznámení u jednotlivého doporučení se nezobrazuje: doporučovatel vidí
+   jen počty (rozhodnutí koordinátora 2026-12-19; plán T4.3, `referral_counts.not_eligible`).
 2. Může **požádat o přezkum člověkem** (support@portfyl.com); člověk rozhodnutí posoudí a může
    ho změnit.
 3. Logika kontroly je popsána v zásadách (informační povinnost), ne ve větě „automatizované
@@ -155,16 +166,17 @@ Proto platí (provedení: úlohy plánu, závisí na T4.x a T5.x):
 
 ## 6. Záruky
 
-- Pouze klíčovaný hash, oddělený verzí a účelem; žádný syrový e-mail ani IP se v programu
-  neukládá ani nelogují. Audit záznam nese jen kód důvodu.
+- Pro program se neukládá žádný otisk e-mailu ani IP; e-mail se porovnává živě a nelogují se.
+  Otisk brokera je klíčovaný hash, oddělený verzí a účelem. Audit záznam nese jen kód důvodu.
 - Uživatel je informován v podmínkách (čl. 4a) a zásadách; které pravidlo zafungovalo, se
   neprozrazuje.
 - Automatický purge sdílených otisků denní úlohou (`trials.IDENTITY_RETENTION`,
   `BROKER_MARK_RETENTION`).
 - Přístup jen pro runtime roli aplikace; globální tabulky jsou mimo tenantové RLS (viz
   `docs/security/tenant-isolation-matrix.md`).
-- Námitka a výmaz otisku: postup z oddílu 5a testu zkušebního období (u otisku brokera je třeba
-  číslo účtu; odpověď do 1 měsíce; evidence žádostí bez uložení smazané hodnoty).
+- Námitka a výmaz otisku: postup z oddílu 5a testu zkušebního období. Vyhoví se vždy, jakmile
+  jde otisk dohledat (u otisku brokera je třeba číslo účtu); odpověď do 1 měsíce; evidence žádostí
+  je ruční (štítek ve schránce podpory, 3 roky, `CHECK.md` 5.10), bez smazané hodnoty.
 
 ## 7. Revize a vlastník
 
