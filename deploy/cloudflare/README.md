@@ -9,7 +9,9 @@ home and demo) from the same Cloud Run service. Only requests for
 `app.portfyl.com` get `X-Portfyl-Edge-Token`; apex requests are proxied
 without it, so the backend rejects any apex `/api` call with
 `403 untrusted_edge`. The path-scoped Access application on `portfyl.com`
-still gates the tracker paths there. Roll back the apex by removing the
+still gates the tracker paths there. The same host rule applies to `X-Portfyl-Country` (the visitor's country from
+`request.cf.country`, two letters only): it is set for `app.portfyl.com` and
+any client-sent copy is deleted on every hostname. Roll back the apex by removing the
 `portfyl.com/*` route and redeploying.
 
 `PORTFYL_EDGE_TOKEN` is a Wrangler secret. Never add its value to this

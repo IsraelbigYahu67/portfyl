@@ -6,6 +6,15 @@ export const CLOUD_RUN_ORIGIN = "https://portfyl-812512242326.europe-west1.run.a
 // they did behind the old Cloud Run domain mapping.
 export const TRACKER_HOST = "app.portfyl.com";
 
+// Cloudflare's own country code for the visitor, from the original request
+// (`request.cf` is not reliably carried over to `new Request(url, request)`).
+// Two letters only: "T1" (Tor) and "XX" (unknown) are not countries, and
+// anything odd is dropped so the backend never has to trust a free-form value.
+function edgeCountry(request) {
+  const country = request.cf?.country;
+  return typeof country === "string" && /^[A-Z]{2}$/.test(country) && country !== "XX" ? country : null;
+}
+
 // Paths that are never an HTML page load: they keep their real status code so
 // the SPA, health checks and Stripe still see the truth.
 const NON_PAGE_PREFIXES = ["/api", "/health", "/assets"];
@@ -46,8 +55,11 @@ export function createProxy({ outageHtml, fetchImpl = (...args) => fetch(...args
 
     const upstream = new Request(target.toString(), request);
     upstream.headers.delete("X-Portfyl-Edge-Token");
+    upstream.headers.delete("X-Portfyl-Country");
     if (incoming.hostname === TRACKER_HOST) {
       upstream.headers.set("X-Portfyl-Edge-Token", env.PORTFYL_EDGE_TOKEN);
+      const country = edgeCountry(request);
+      if (country) upstream.headers.set("X-Portfyl-Country", country);
     }
     upstream.headers.set("X-Forwarded-Host", incoming.host);
 

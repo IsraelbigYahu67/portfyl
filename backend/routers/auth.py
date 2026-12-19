@@ -630,8 +630,11 @@ def exchange_session(
         db,
         user.id,
         user_agent=request.headers.get("User-Agent"),
-        # Country code only, never the IP address.
-        country=session_devices.normalize_country(request.headers.get("CF-IPCountry")),
+        # Country code only, never the IP address. In the cloud edition
+        # cloud_gate.CloudApiGateMiddleware has already verified the edge
+        # token on every /api request, so the Worker's X-Portfyl-Country
+        # header can be trusted here.
+        country=session_devices.request_country(request.headers),
     )
     response_payload = _account_payload(db, user, issued.csrf_token)
     # Lets the SPA tell a first Google sign-in (a signup) apart from a return

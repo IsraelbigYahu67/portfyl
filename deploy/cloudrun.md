@@ -1607,24 +1607,33 @@ check; `test` means dummy keys).
 
 ## Cloudflare IP Geolocation (country in the device list and sign-in alert)
 
-Portfyl stores the two-letter country of each session (never the IP address)
-from Cloudflare's `CF-IPCountry` request header. The header is only sent when
-**IP Geolocation** is on for the portfyl.com zone (Cloudflare dashboard:
-Network -> IP Geolocation; a free setting). Without it the country is null: the
-Settings -> Security list shows no country and the new sign-in alert compares
-on browser and operating system only. No env var or deploy change is needed.
+Portfyl stores the two-letter country of each session (never the IP address).
+The country comes from the `portfyl-beta-proxy` Worker: for `app.portfyl.com`
+only, `deploy/cloudflare/proxy.js` sets `X-Portfyl-Country` from Cloudflare's
+`request.cf.country` (two letters A-Z; `XX` unknown and `T1` Tor are not
+forwarded, so the country stays null). The Worker deletes any client-sent copy
+of that header on every hostname, like `X-Portfyl-Edge-Token`. The backend
+(`session_devices.request_country`) prefers `X-Portfyl-Country` and falls back
+to `CF-IPCountry`. It trusts the header because `cloud_gate.py` rejects every
+`/api` request without a valid edge token with `403 untrusted_edge` before any
+route runs; portfyl.com (no token) never reaches the auth route.
 
-**Known gap (2026-12-17, to finish before launch, `CHECK.md` 11.2):** the zone
-setting alone did not work. The dashboard now offers it as the Managed
-Transform "Add visitor location headers" (Rules -> Settings -> Managed
-Transforms), and it is on, yet `GET /api/auth/sessions` still returns
-`country: null` for sessions created after it was switched on, while
-`/cdn-cgi/trace` on app.portfyl.com shows `loc=CZ`. So Cloudflare knows the
-country but `CF-IPCountry` does not reach the backend through the
-`portfyl-beta-proxy` Worker. The planned fix is for the Worker to set its own
-header from `request.cf.country` (deleting any client-sent copy first) and for
-the backend to read that; it needs a Worker deploy, which also ships the
-unreviewed outage page below.
+Why the Worker sets its own header (2026-12-17, `CHECK.md` 11.2): with the
+Managed Transform "Add visitor location headers" on, `GET /api/auth/sessions`
+still returned `country: null`, while `/cdn-cgi/trace` on app.portfyl.com
+showed `loc=CZ`. Cloudflare knew the country but `CF-IPCountry` did not reach
+the backend through the Worker. If `request.cf.country` is missing (for
+example in local tests) the country is null: the Settings -> Security list
+shows no country and the new sign-in alert compares on browser and operating
+system only.
+
+**Deploy order does not matter.** A new backend with the old Worker simply sees
+no `X-Portfyl-Country` and falls back to `CF-IPCountry` (null, as before). The
+new Worker with an old backend sends a header the old code ignores; nothing
+rejects unknown headers. The country appears once both are live, for sessions
+created after that. The backend deploys as usual; the owner deploys the Worker
+with `npm run deploy` in `deploy/cloudflare/` (run `npm run check` first). Note
+that this Worker deploy also ships the outage page below.
 
 ## Outage page (our own page when the backend is down)
 

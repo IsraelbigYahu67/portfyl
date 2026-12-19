@@ -7,6 +7,7 @@ Shared by the sessions API (routers/auth.py) and sign-in alerts
 from __future__ import annotations
 
 import re
+from typing import Mapping
 
 # Order matters: Edge/Opera/Samsung UAs also contain "Chrome", and Chrome's
 # contains "Safari". iOS UAs contain "Mac OS X", Android's contain "Linux".
@@ -92,8 +93,26 @@ def audit_user_agent(user_agent: str | None) -> str:
 
 
 def normalize_country(value: str | None) -> str | None:
-    """Two-letter uppercase country code from CF-IPCountry, else None."""
+    """Two-letter uppercase country code (Cloudflare style), else None."""
     code = (value or "").strip().upper()
     if not _COUNTRY.match(code) or code in _NOT_A_COUNTRY:
         return None
     return code
+
+
+# Set by the Cloudflare Worker `portfyl-beta-proxy` (deploy/cloudflare/proxy.js)
+# from `request.cf.country`; CF-IPCountry did not reach Cloud Run through it.
+COUNTRY_HEADER = "X-Portfyl-Country"
+
+
+def request_country(headers: Mapping[str, str]) -> str | None:
+    """Country code of a request: the Worker's header, else CF-IPCountry.
+
+    Only call this for a request that already passed the trusted-edge check
+    (cloud_gate.py verifies X-Portfyl-Edge-Token for every /api request in the
+    cloud edition), because both headers are otherwise client-controlled. An
+    invalid Worker value falls back to CF-IPCountry. Never reads the IP.
+    """
+    return normalize_country(headers.get(COUNTRY_HEADER)) or normalize_country(
+        headers.get("CF-IPCountry")
+    )

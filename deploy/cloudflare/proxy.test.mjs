@@ -144,3 +144,51 @@ test("the edge token is sent only for the tracker host, and a spoofed one is dro
   await proxyWith(capture)(page("https://portfyl.com/x", { headers: spoofed }), env);
   assert.equal(seen.headers.get("X-Portfyl-Edge-Token"), null);
 });
+
+// The Cloudflare edge knows the visitor's country (request.cf.country) but the
+// CF-IPCountry header did not reach Cloud Run through this Worker, so the
+// Worker forwards it itself in X-Portfyl-Country. `cf` exists only inside
+// workerd, so the tests attach it by hand.
+function withCf(request, cf) {
+  Object.defineProperty(request, "cf", { value: cf });
+  return request;
+}
+
+async function upstreamFor(request) {
+  let seen;
+  await proxyWith(async (upstream) => {
+    seen = upstream;
+    return new Response("ok");
+  })(request, env);
+  return seen;
+}
+
+test("the tracker host gets the country from request.cf", async () => {
+  const seen = await upstreamFor(withCf(page("https://app.portfyl.com/api/auth/session"), { country: "CZ" }));
+  assert.equal(seen.headers.get("X-Portfyl-Country"), "CZ");
+});
+
+test("a client-supplied country is overwritten on the tracker host", async () => {
+  const request = page("https://app.portfyl.com/x", { headers: { Accept: "text/html", "X-Portfyl-Country": "RU" } });
+  const seen = await upstreamFor(withCf(request, { country: "CZ" }));
+  assert.equal(seen.headers.get("X-Portfyl-Country"), "CZ");
+});
+
+test("a client-supplied country is dropped when the edge has none", async () => {
+  const request = page("https://app.portfyl.com/x", { headers: { Accept: "text/html", "X-Portfyl-Country": "RU" } });
+  assert.equal((await upstreamFor(request)).headers.get("X-Portfyl-Country"), null);
+  assert.equal((await upstreamFor(withCf(request, {}))).headers.get("X-Portfyl-Country"), null);
+});
+
+test("no country is sent for portfyl.com, even if the client sends one", async () => {
+  const request = page("https://portfyl.com/x", { headers: { Accept: "text/html", "X-Portfyl-Country": "RU" } });
+  const seen = await upstreamFor(withCf(request, { country: "CZ" }));
+  assert.equal(seen.headers.get("X-Portfyl-Country"), null);
+});
+
+for (const country of ["T1", "XX", "xx", "cz", "CZE", "C", "", "1A", undefined, null, 42, "CZ "]) {
+  test(`the country ${JSON.stringify(country)} is not forwarded`, async () => {
+    const seen = await upstreamFor(withCf(page("https://app.portfyl.com/x"), { country }));
+    assert.equal(seen.headers.get("X-Portfyl-Country"), null);
+  });
+}
