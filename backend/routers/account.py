@@ -21,6 +21,7 @@ from account_deletion import (
     get_workspace_deletion,
     send_account_deleted_notice,
 )
+import referral_credit
 from audit import record_audit_event
 from auth import clear_session_cookie
 import rate_limit
@@ -247,6 +248,10 @@ def delete_workspace(
         send_account_deleted_notice(
             to=result.farewell[0], lang=result.farewell[1], mailer=mailer
         )
+    if result.refund.refunded:
+        # A refunded deletion may have cancelled a referral reward: finish the
+        # referrer's side (best effort, never raises).
+        referral_credit.settle_after_commit(db, client_factory=stripe_client_factory)
     _delete_stripe_customer_after_commit(db, result.erasure_record_id, stripe_client_factory)
     refund = result.refund
     return {

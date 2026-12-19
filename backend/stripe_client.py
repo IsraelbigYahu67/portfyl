@@ -59,6 +59,25 @@ def _flatten(params: Mapping[str, Any], prefix: str = "") -> list[tuple[str, str
     return pairs
 
 
+def _normalise_discounts(raw: Any) -> list[dict]:
+    """``[{"id": discount id, "coupon": coupon id or None}]`` from a Stripe
+    ``discounts`` list (expanded objects; bare ids carry no coupon)."""
+    found: list[dict] = []
+    for entry in raw or []:
+        if not isinstance(entry, Mapping):
+            if entry:
+                found.append({"id": str(entry), "coupon": None})
+            continue
+        coupon = entry.get("coupon")
+        if coupon is None:
+            source = entry.get("source") or {}
+            coupon = source.get("coupon") if isinstance(source, Mapping) else None
+        coupon = coupon.get("id") if isinstance(coupon, Mapping) else coupon
+        if entry.get("id"):
+            found.append({"id": entry["id"], "coupon": coupon})
+    return found
+
+
 def _scalar(value: Any) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
@@ -79,7 +98,17 @@ class StripeClientProtocol(Protocol):
     def release_schedule(self, schedule_id: str) -> dict: ...
     def cancel_subscription(self, subscription_id: str) -> dict: ...
     def delete_customer(self, customer_id: str) -> dict: ...
-    def update_subscription(self, subscription_id: str, params: Mapping[str, Any]) -> dict: ...
+    def update_subscription(
+        self, subscription_id: str, params: Mapping[str, Any], *, idempotency_key: str | None = None
+    ) -> dict: ...
+    # The referral credit (backend/referrals.py): normalised discount objects
+    # ``{"id", "coupon"}`` and invoice summaries ``{"id", "created", "discount_ids"}``.
+    def list_subscription_discounts(self, subscription_id: str) -> list[dict]: ...
+    def set_subscription_discounts(
+        self, subscription_id: str, *, keep_discount_ids: list[str], add_coupon_id: str | None,
+        idempotency_key: str,
+    ) -> list[dict]: ...
+    def list_subscription_invoices(self, subscription_id: str, *, limit: int = 12) -> list[dict]: ...
     def list_paid_payments(self, subscription_id: str) -> list[dict]: ...
     def list_refunds(
         self, *, payment_intent: str | None = None, charge: str | None = None
@@ -213,10 +242,74 @@ class StripeClient:
         exist answers 404 `resource_missing`."""
         return self._request("DELETE", f"/customers/{customer_id}")
 
-    def update_subscription(self, subscription_id: str, params: Mapping[str, Any]) -> dict:
+    def update_subscription(
+        self, subscription_id: str, params: Mapping[str, Any], *, idempotency_key: str | None = None
+    ) -> dict:
         """Change a subscription in place (Portfyl uses it to set or clear
         ``cancel_at_period_end`` together with ``cancellation_details``)."""
-        return self._request("POST", f"/subscriptions/{subscription_id}", params=params)
+        return self._request(
+            "POST", f"/subscriptions/{subscription_id}", params=params, idempotency_key=idempotency_key
+        )
+
+    def list_subscription_discounts(self, subscription_id: str) -> list[dict]:
+        """The discounts on a subscription as ``{"id": "di_...", "coupon":
+        "<coupon id>"}`` (the discount objects are expanded; both the older
+        ``coupon`` object and the newer ``source.coupon`` shape are read)."""
+        body = self._request(
+            "GET", f"/subscriptions/{subscription_id}", params={"expand": ["discounts"]}
+        )
+        return _normalise_discounts(body.get("discounts"))
+
+    def set_subscription_discounts(
+        self,
+        subscription_id: str,
+        *,
+        keep_discount_ids: list[str],
+        add_coupon_id: str | None,
+        idempotency_key: str,
+    ) -> list[dict]:
+        """Replace the subscription's discounts with exactly the existing ones
+        in ``keep_discount_ids`` plus, optionally, one new coupon. Discounts not
+        listed are removed, so callers pass every discount they want to keep.
+        An empty result is sent as ``discounts=""``, Stripe's "clear them all"."""
+        entries: list[dict] = [{"discount": discount_id} for discount_id in keep_discount_ids]
+        if add_coupon_id:
+            entries.append({"coupon": add_coupon_id})
+        body = self._request(
+            "POST",
+            f"/subscriptions/{subscription_id}",
+            params={"discounts": entries if entries else "", "expand": ["discounts"]},
+            idempotency_key=idempotency_key,
+        )
+        return _normalise_discounts(body.get("discounts"))
+
+    def list_subscription_invoices(self, subscription_id: str, *, limit: int = 12) -> list[dict]:
+        """Newest invoices of a subscription: ``{"id", "created", "discount_ids"}``
+        where ``discount_ids`` are the discounts that took money off the
+        invoice (the evidence that a once-coupon was consumed)."""
+        body = self._request(
+            "GET", "/invoices", params={"subscription": subscription_id, "limit": limit}
+        )
+        found: list[dict] = []
+        for invoice in body.get("data") or []:
+            ids: list[str] = []
+            for entry in invoice.get("total_discount_amounts") or []:
+                if int(entry.get("amount") or 0) > 0:
+                    ref = entry.get("discount")
+                    ref = ref.get("id") if isinstance(ref, dict) else ref
+                    if ref:
+                        ids.append(ref)
+            if not ids and not invoice.get("total_discount_amounts"):
+                for entry in invoice.get("discounts") or []:
+                    ref = entry.get("id") if isinstance(entry, dict) else entry
+                    if ref:
+                        ids.append(ref)
+            found.append({
+                "id": invoice.get("id"),
+                "created": int(invoice.get("created") or 0),
+                "discount_ids": ids,
+            })
+        return found
 
     def list_paid_payments(self, subscription_id: str) -> list[dict]:
         """Every successful payment of a subscription's paid invoices, as

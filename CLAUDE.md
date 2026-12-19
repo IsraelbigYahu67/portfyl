@@ -49,10 +49,16 @@ before starting any auth, tenancy, database, or billing work.
   referrals a year, and sees only counts, never who joined. It uses global
   tables `referral_codes` / `referrals` / `referral_rewards` (user IDs only, no
   portfolio data; RLS treatment pending security review) and reuses the trial
-  fingerprints as abuse guards, rejecting a match silently. A Stripe credit
-  for a referrer who already pays is **not built** (Managed Payments support
-  unconfirmed; `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` has no
-  implementation, such a reward is only recorded). Tax Report and
+  fingerprints as abuse guards, rejecting a match silently. A referrer who
+  already pays gets their next monthly invoice free: a 100 % once-coupon put on
+  their Stripe subscription (`backend/referral_credit.py`), applied only with
+  `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED=1` and `PORTFYL_REFERRAL_COUPON_ID`
+  (otherwise the reward stays `earned`); Managed Payments behaviour is
+  unverified until the sandbox check in `deploy/cloudrun.md`. A reward is
+  revoked when the invitee gets the money back (withdrawal, deletion inside the
+  14 days, a full refund in Stripe; `backend/referrals.py`
+  `revoke_for_referred_workspace`); an already consumed discount is kept.
+  Tax Report and
   Screener are **permanently excluded from cloud** — not deferred, a deliberate
   product decision (see plan §2, §7, §12).
 - **Workstreams B (PostgreSQL/Alembic foundation), C (Firebase identity,

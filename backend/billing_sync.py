@@ -285,7 +285,7 @@ async def billing_reconcile_pass(db: Session) -> list[dict]:
 
     config = BillingConfig.from_env(os.environ)
     if not config.enabled:
-        _run_referral_maintenance(db)
+        _run_referral_maintenance(db, None)
         return []
     client = make_stripe_client(config)
     results: list[dict] = []
@@ -332,25 +332,37 @@ async def billing_reconcile_pass(db: Session) -> list[dict]:
         retry_failed_contract_confirmations(db, workspace_id, app_url=config.app_url)
         results.append({"workspace": str(workspace_id), "status": "reconciled"})
     # Last, because it changes the session's workspace scope.
-    _run_referral_maintenance(db)
+    _run_referral_maintenance(db, client)
     return results
 
 
-def reward_referrals_after_commit(db: Session) -> None:
+def reward_referrals_after_commit(db: Session, client_factory=None) -> None:
     """Best effort, after a billing write has been committed: reward qualified
-    referrals. Never raises (a referral problem must not fail a webhook; the
-    daily reconcile retries) and moves the session's RLS scope, so call it
-    only when nothing else needs the caller's workspace."""
+    referrals and, when one was rewarded, put the next free invoice on a paying
+    referrer (`client_factory` builds the Stripe client; only called when the
+    Stripe credit is switched on). Never raises (a referral problem must not
+    fail a webhook; the daily reconcile retries) and moves the session's RLS
+    scope, so call it only when nothing else needs the caller's workspace."""
     try:
-        referrals.process_pending_rewards(db)
+        summary = referrals.process_pending_rewards(db)
+        if summary.get("rewarded") and client_factory is not None and referrals.stripe_credit_active():
+            import referral_credit
+
+            client = client_factory()
+            try:
+                referral_credit.apply_stripe_credits(db, client)
+            finally:
+                close = getattr(client, "close", None)
+                if callable(close):
+                    close()
     except Exception as exc:
         db.rollback()
         log.warning("referral_reward_pass_failed error=%s", type(exc).__name__)
 
 
-def _run_referral_maintenance(db: Session) -> None:
+def _run_referral_maintenance(db: Session, client) -> None:
     try:
-        summary = referrals.run_maintenance(db)
+        summary = referrals.run_maintenance(db, client=client)
     except Exception as exc:
         db.rollback()
         log.warning("referral_maintenance_failed error=%s", type(exc).__name__)

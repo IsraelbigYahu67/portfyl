@@ -457,9 +457,14 @@ class TrialBrokerMark(Base):
     first_seen_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
 
 
-REFERRAL_STATUSES = ("pending", "qualified", "rewarded", "rejected")
+REFERRAL_STATUSES = ("pending", "qualified", "rewarded", "rejected", "revoked")
 REFERRAL_REWARD_KINDS = ("pro_grant", "stripe_credit")
-REFERRAL_REWARD_STATUSES = ("earned", "granted", "applied")
+# stripe_credit: earned -> applied -> consumed (or revoked / revoked_late);
+# pro_grant: granted (or revoked / revoked_late). `revoked_late` = the invitee's
+# money went back after the benefit was already used up, so it is kept.
+REFERRAL_REWARD_STATUSES = (
+    "earned", "granted", "applied", "consumed", "revoked", "revoked_late",
+)
 
 
 class ReferralCode(Base):
@@ -536,6 +541,10 @@ class Referral(Base):
     qualified_at = Column(DateTime(timezone=True), nullable=True)
     rewarded_at = Column(DateTime(timezone=True), nullable=True)
     rejected_at = Column(DateTime(timezone=True), nullable=True)
+    # Set when the invitee got their money back (`status` = 'revoked', `reason`
+    # says how). `rewarded_at` stays, so a revoked reward still uses up its slot
+    # of the yearly cap.
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
 
 
 class ReferralReward(Base):
@@ -576,6 +585,17 @@ class ReferralReward(Base):
     applied_at = Column(DateTime(timezone=True), nullable=True)
     grant_expires_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    # The Stripe credit: the referrer's subscription it was put on, the Stripe
+    # discount id that carries it, and how often the application was tried
+    # (part of the Stripe idempotency key).
+    stripe_subscription_id = Column(String, nullable=True)
+    stripe_discount_id = Column(String, nullable=True)
+    apply_attempts = Column(Integer, nullable=False, default=0, server_default="0")
+    consumed_at = Column(DateTime(timezone=True), nullable=True)
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
+    # The referrer-side bookkeeping of a revocation (the Stripe discount taken
+    # off, the audit event) is done; NULL while it is still owed.
+    revocation_settled_at = Column(DateTime(timezone=True), nullable=True)
 
 
 class UsageReservation(Base):

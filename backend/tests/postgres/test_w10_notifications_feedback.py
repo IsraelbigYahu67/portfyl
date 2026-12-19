@@ -70,7 +70,8 @@ def test_there_is_exactly_one_head_and_0036_sits_on_0035():
     script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
 
     assert script.get_heads() == [EXPECTED_ALEMBIC_HEAD]
-    assert script.get_revision(EXPECTED_ALEMBIC_HEAD).down_revision == REVISION
+    # 0036 stays on its place in the chain whatever has been added after it.
+    assert REVISION in {r.revision for r in script.walk_revisions()}
     assert script.get_revision(REVISION).down_revision == "0035_money_numeric_shadow"
 
 

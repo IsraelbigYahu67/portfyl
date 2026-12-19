@@ -26,6 +26,7 @@ from uuid import UUID
 from sqlalchemy import delete, event, func, select, text
 from sqlalchemy.orm import Session
 
+import referrals
 from audit import record_audit_event
 from emails.catalog import SOURCE_LANGUAGE, EmailKind, normalize_language
 from emails.notify import send_account_notice
@@ -914,6 +915,14 @@ def delete_workspace_now(
             )
         elif refund_expected:
             raise RequestContextError(409, "withdrawal_window_changed")
+    if refund.refunded:
+        # The money went back inside the window: cancel the reward this order
+        # earned the referrer. Before the erasure, while the referral still
+        # names this workspace; the same transaction, so a failed erasure
+        # leaves it for the retry (the call is idempotent). Never raises.
+        referrals.revoke_for_referred_workspace(
+            db, context.workspace.id, reason=referrals.REASON_ACCOUNT_DELETED, now=now,
+        )
     # Same RLS context the cleanup job uses, so the deletes below pass the
     # policies on the workspace and the user.
     _set_cleanup_context(db, context.workspace.id, context.user.id)
