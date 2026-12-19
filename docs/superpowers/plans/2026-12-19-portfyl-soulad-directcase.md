@@ -2,15 +2,16 @@
 plan_format: 1
 title: "Portfyl: úpravy podle právních odpovědí DirectCase (10 dotazů)"
 project: portfyl
-status: draft
+status: in-progress
 created: 2026-12-19
+approved: 2026-12-19
 updated: 2026-12-19
 branch: docs/directcase-compliance-plan
 phases:
   - name: "V0 Zápis výsledků (poznámky pro právníka, CHECK.md)"
     status: done
   - name: "V1 Texty: podmínky, zásady, testy vyváženosti"
-    status: todo
+    status: in-progress
   - name: "V2 Platby I: důkazní tabulka, ceník, potvrzovací e-mail"
     status: todo
   - name: "V3 Platby II, zkušební období, cookies, Sentry"
