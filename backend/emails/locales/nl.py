@@ -115,8 +115,9 @@ LOCALE = Locale(
                 "ingeschakeld.",
                 "Bewaar hem goed: hij bevat wat we volgens de wet schriftelijk moeten bevestigen. "
                 "De verkoper is Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Tsjechië "
-                "(support@portfyl.com). Het betalingsbewijs krijg je apart van onze betaalpartner "
+                "(support@portfyl.com{phone}). Het betalingsbewijs krijg je apart van onze betaalpartner "
                 "Link (Stripe), die de betaling int.",
+                "De gebruiksvoorwaarden in de versie die gold bij je bestelling zitten als pdf in de bijlage van deze e-mail.",
             ),
             facts=(
                 ("Overeenkomst", "Portfyl {plan}"),
@@ -150,6 +151,7 @@ LOCALE = Locale(
                         "herroept, betalen wij het volledige bedrag dat je hebt betaald terug, zonder iets in "
                         "te houden, zonder onnodige vertraging op je oorspronkelijke betaalmethode, uiterlijk "
                         "binnen 14 dagen na ontvangst van je herroeping.",
+                        "Je kunt je herroepingsrecht ook online uitoefenen via {withdrawal_url}.",
                     ),
                 ),
                 EmailSection(
@@ -188,6 +190,19 @@ LOCALE = Locale(
             note="Op deze overeenkomst zijn de gebruiksvoorwaarden van toepassing in de versie die gold "
             "bij je bestelling (versie {terms_version}). Vragen? Schrijf naar support@portfyl.com.",
             link="Gebruiksvoorwaarden lezen",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_DOWNGRADED: EmailContent(
+            subject="Je Portfyl-abonnement is overgegaan naar Free",
+            preheader="De betaling is mislukt. Je gegevens blijven bewaard.",
+            heading="Betaling mislukt: je account is overgegaan naar Free",
+            paragraphs=(
+                "De betaling voor je Portfyl-abonnement **{plan}** is niet gelukt, ook niet na de nieuwe pogingen van de betalingsaanbieder. De respijtperiode eindigde op **{date}**, dus de werkruimte van **{email}** draait nu op het abonnement Free.",
+                "Je gegevens blijven bewaard: portefeuilles, transacties en imports worden niet verwijderd. Alleen de functies van het betaalde abonnement zijn uitgeschakeld.",
+                "Wil je je abonnement terug? Kies het opnieuw op de pagina Abonnementen en betaal met een werkende betaalmethode.",
+            ),
+            button="Abonnement herstellen",
+            note="Vragen? Schrijf naar support@portfyl.com.",
             footer_reason="account",
         ),
         EmailKind.ACCOUNT_RESTRICTED: EmailContent(
@@ -273,6 +288,7 @@ LOCALE = Locale(
     unknown_device="Onbekend apparaat",
     unknown_country="Onbekend",
     refund_full_amount="Het volledige bedrag dat je hebt betaald",
+    phone_label="tel.",
     decimal_separator=",",
     months=(
         "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december",

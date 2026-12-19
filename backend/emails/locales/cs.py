@@ -111,8 +111,9 @@ LOCALE = Locale(
                 "pro **{email}**. Posíláme ho dřív, než se vám zapnou placené funkce.",
                 "Uschovejte si ho: obsahuje to, co nám zákon ukládá potvrdit písemně. Prodávajícím je "
                 "Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Česká republika "
-                "(support@portfyl.com). Doklad o platbě vám zvlášť pošle náš platební partner Link "
+                "(support@portfyl.com{phone}). Doklad o platbě vám zvlášť pošle náš platební partner Link "
                 "(Stripe), který platbu přijímá.",
+                "Obchodní podmínky ve znění platném při vaší objednávce jsou v příloze tohoto e-mailu (PDF).",
             ),
             facts=(
                 ("Smlouva", "Portfyl {plan}"),
@@ -144,6 +145,7 @@ LOCALE = Locale(
                         "Požádali jste, aby předplatné začalo ihned. Odstoupíte-li do 14 dnů, vrátíme vám celou "
                         "zaplacenou částku, nic si nezadržíme, a to bez zbytečného odkladu, nejpozději do 14 "
                         "dnů od obdržení odstoupení, na původní platební metodu.",
+                        "Můžete rovněž uplatnit své právo odstoupit od smlouvy online na {withdrawal_url}.",
                     ),
                 ),
                 EmailSection(
@@ -179,6 +181,19 @@ LOCALE = Locale(
             note="Pro tuto smlouvu platí obchodní podmínky ve znění platném při vaší objednávce "
             "(verze {terms_version}). Dotazy? Napište na support@portfyl.com.",
             link="Přečíst obchodní podmínky",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_DOWNGRADED: EmailContent(
+            subject="Váš tarif v Portfylu přešel na Free",
+            preheader="Platba se nepodařila. Vaše data zůstávají.",
+            heading="Platba se nepodařila, účet přešel na Free",
+            paragraphs=(
+                "Platba za váš tarif **{plan}** v Portfylu neproběhla ani po opakovaných pokusech poskytovatele plateb. Odklad skončil **{date}**, proto pracovní prostor **{email}** nyní běží na tarifu Free.",
+                "Vaše data zůstávají: portfolia, transakce ani importy se nemažou. Vypnuté jsou jen funkce placeného tarifu.",
+                "Tarif obnovíte na stránce Tarify: vyberte ho znovu a zaplaťte funkční platební metodou.",
+            ),
+            button="Obnovit tarif",
+            note="Dotazy? Napište na support@portfyl.com.",
             footer_reason="account",
         ),
         EmailKind.ACCOUNT_RESTRICTED: EmailContent(
@@ -260,6 +275,7 @@ LOCALE = Locale(
     unknown_device="Neznámé zařízení",
     unknown_country="Neznámá",
     refund_full_amount="Celá zaplacená částka",
+    phone_label="tel.",
     decimal_separator=",",
     months=(
         "ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince",

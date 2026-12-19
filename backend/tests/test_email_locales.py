@@ -30,7 +30,8 @@ PARAMS = {"email": "jana@example.com", "date": "16 Dec 2026", "datetime": "16 No
           "device": "Chrome on Windows", "country": "DE", "plan": "Investor", "amount": "5.99 EUR",
           "order_date": "2 Nov 2026", "price": "5.99 EUR",
           "terms_version": "2026-11-24", "consent_datetime": "2 Nov 2026, 10:15 CET",
-          "consent_version": "2026-12-07", "reason": "Repeated automated scraping"}
+          "consent_version": "2026-12-07", "reason": "Repeated automated scraping",
+          "phone": ", tel. +420 123 456 789", "withdrawal_url": "https://app.portfyl.com/pricing"}
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 @pytest.mark.parametrize("kind", list(EmailKind))

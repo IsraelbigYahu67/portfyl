@@ -6,12 +6,13 @@ exception message or a log line. ``EmailSendError`` carries a reason code only.
 
 from __future__ import annotations
 
+import base64
 import logging
 import sys
 import threading
 import time
 from dataclasses import dataclass
-from typing import Callable, Mapping, Protocol, TextIO
+from typing import Callable, Mapping, Protocol, Sequence, TextIO
 from urllib.parse import urlsplit
 
 import httpx
@@ -32,6 +33,9 @@ _DEFAULT_SENDER_EMAIL = "noreply@mail.portfyl.com"
 _DEFAULT_SENDER_NAME = "Portfyl"
 _DEFAULT_REPLY_TO = "support@portfyl.com"
 _LOCAL_APP_URL = "http://localhost:5173"
+
+# One attachment: (file name, bytes, MIME type).
+Attachment = tuple[str, bytes, str]
 
 
 class EmailSendError(RuntimeError):
@@ -115,11 +119,13 @@ class EmailTransport(Protocol):
     def send(
         self, *, to: str, email: RenderedEmailLike, tag: str,
         headers: Mapping[str, str] | None = None,
+        attachments: Sequence[Attachment] = (),
     ) -> str | None:
         """Send one e-mail. Returns the provider's message id, if it gave one.
-        ``headers`` are extra message headers (``List-Unsubscribe``); callers
-        pass the argument only when they have headers, so transports written
-        before it existed keep working."""
+        ``headers`` are extra message headers (``List-Unsubscribe``) and
+        ``attachments`` are ``(name, bytes, mime type)`` files; callers pass
+        either argument only when they have one, so transports written before
+        they existed keep working."""
 
     def probe(self) -> None:
         """Check the provider without sending; a failure moves the health
@@ -163,6 +169,7 @@ class BrevoTransport:
     def send(
         self, *, to: str, email: RenderedEmailLike, tag: str,
         headers: Mapping[str, str] | None = None,
+        attachments: Sequence[Attachment] = (),
     ) -> str | None:
         settings = self._settings
         payload = {
@@ -176,6 +183,13 @@ class BrevoTransport:
         }
         if headers:
             payload["headers"] = dict(headers)
+        if attachments:
+            # Brevo takes the file as base64 under "content"; the MIME type comes
+            # from the file name's extension.
+            payload["attachment"] = [
+                {"name": name, "content": base64.b64encode(data).decode("ascii")}
+                for name, data, _mime in attachments
+            ]
         request_headers = {"api-key": settings.api_key or "", "accept": "application/json"}
         try:
             response = self._client.post(
@@ -270,8 +284,11 @@ class ConsoleTransport:
     def send(
         self, *, to: str, email: RenderedEmailLike, tag: str,
         headers: Mapping[str, str] | None = None,
+        attachments: Sequence[Attachment] = (),
     ) -> str | None:
         extra = "".join(f"{name}: {value}\n" for name, value in (headers or {}).items())
+        if attachments:
+            extra += "Attachments: " + ", ".join(name for name, _data, _mime in attachments) + "\n"
         print(f"--- e-mail [{tag}] to {to} ---\n{extra}Subject: {email.subject}\n\n{email.text}\n---",
               file=self._out, flush=True)
         return None

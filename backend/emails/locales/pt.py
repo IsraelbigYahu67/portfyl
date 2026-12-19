@@ -113,8 +113,9 @@ LOCALE = Locale(
                 "de **{email}**. Enviamo-lo antes de as suas funcionalidades pagas serem ativadas.",
                 "Conserve-o: contém o que a lei nos obriga a confirmar por escrito. O vendedor é "
                 "Jakub Zoubek, Brusinková 1983, 252 28 Černošice, República Checa "
-                "(support@portfyl.com). O recibo do pagamento é enviado em separado pelo nosso "
+                "(support@portfyl.com{phone}). O recibo do pagamento é enviado em separado pelo nosso "
                 "parceiro de pagamentos, a Link (Stripe), que cobra o pagamento.",
+                "As condições de utilização na versão em vigor à data da sua encomenda seguem anexas a este e-mail em PDF.",
             ),
             facts=(
                 ("Contrato", "Portfyl {plan}"),
@@ -148,6 +149,7 @@ LOCALE = Locale(
                         "reembolsamos o valor total que pagou, sem reter nada, no seu método de pagamento "
                         "original sem demora injustificada e, o mais tardar, no prazo de 14 dias a contar da "
                         "receção da sua resolução.",
+                        "Pode também exercer o seu direito de resolução do contrato online em {withdrawal_url}.",
                     ),
                 ),
                 EmailSection(
@@ -183,6 +185,19 @@ LOCALE = Locale(
             note="A este contrato aplicam-se as condições de utilização na versão em vigor à data do "
             "seu pedido (versão {terms_version}). Dúvidas? Escreva para support@portfyl.com.",
             link="Ler as condições de utilização",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_DOWNGRADED: EmailContent(
+            subject="O seu plano da Portfyl passou para Free",
+            preheader="O pagamento falhou. Os seus dados mantêm-se.",
+            heading="O pagamento falhou e a conta passou para Free",
+            paragraphs=(
+                "O pagamento do seu plano **{plan}** da Portfyl não foi concluído, mesmo após as novas tentativas do prestador de pagamentos. O prazo de tolerância terminou em **{date}**, pelo que o espaço de trabalho de **{email}** está agora no plano Free.",
+                "Os seus dados mantêm-se: carteiras, transações e importações não são eliminadas. Apenas as funcionalidades do plano pago ficam desativadas.",
+                "Para recuperar o plano, escolha-o novamente na página Planos e pague com um método de pagamento que funcione.",
+            ),
+            button="Recuperar o plano",
+            note="Dúvidas? Escreva para support@portfyl.com.",
             footer_reason="account",
         ),
         EmailKind.ACCOUNT_RESTRICTED: EmailContent(
@@ -269,6 +284,7 @@ LOCALE = Locale(
     unknown_device="Dispositivo desconhecido",
     unknown_country="Desconhecido",
     refund_full_amount="O valor total que pagou",
+    phone_label="tel.",
     decimal_separator=",",
     months=(
         "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",

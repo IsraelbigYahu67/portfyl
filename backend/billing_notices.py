@@ -1,6 +1,6 @@
 """Best-effort billing e-mails and the data they need (cloud only).
 
-Three notices live here:
+Four notices live here:
 
 * ``payment_failed`` (dunning): sent once per failed-payment episode when a
   subscription becomes ``past_due``. It runs after a Stripe webhook, the
@@ -20,7 +20,14 @@ Three notices live here:
   schema has no column for it; the confirmation is attempted once per Stripe
   subscription. A failing transport never blocks activation (a paying customer
   must not wait for our mail provider); it leaves a ``.failed`` audit row and
-  the daily reconcile retries (``retry_failed_contract_confirmations``).
+  the daily reconcile retries (``retry_failed_contract_confirmations``). The
+  message carries the Terms of Service of ``LEGAL_TERMS_VERSION`` as a PDF
+  (``terms_pdf``) and the operator's telephone number; without the PDF, or
+  without a recorded immediate-start request (never a dash instead of its
+  time), it is held back like a failed send.
+* ``subscription_downgraded`` tells the customer, once per failed-payment
+  episode, that the 14-day grace period is over and the workspace is on Free
+  (``notify_downgraded_to_free``, called by the daily reconcile).
 
 Sending never raises and never rolls anything back (``send_account_notice``
 swallows its own failures); a failed send leaves ``past_due_notified_at`` empty
@@ -30,8 +37,11 @@ so the next webhook or the daily reconcile tries again.
 from __future__ import annotations
 
 import logging
+import os
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -39,7 +49,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from audit import record_audit_event
-from billing_config import MONTHLY_PRICE_CENTS, as_utc
+from billing_config import MONTHLY_PRICE_CENTS, BillingConfig, as_utc
 from emails.catalog import (
     EmailKind,
     format_date_prague,
@@ -50,7 +60,8 @@ from emails.catalog import (
 )
 from emails.notify import send_account_notice
 from legal_acceptance import LEGAL_TERMS_VERSION
-from models import AuditLog, BillingCustomer, Subscription
+from models import AuditLog, BillingCustomer, Membership, Subscription
+from operator_identity import operator_phone
 from plans import PlanTier
 
 logger = logging.getLogger("portfyl.billing.notices")
@@ -224,6 +235,35 @@ def _legal_language(lang: str) -> str:
     return "cs" if lang == "cs" else "en"
 
 
+# The Terms as PDFs, one per version and language, made by
+# ``scripts/export_legal_pdf.py`` and committed. A module constant so tests can
+# point it at a temporary folder.
+LEGAL_DOCS_DIR = Path(__file__).resolve().parent / "legal_docs"
+_VERSION_RE = re.compile(r"[0-9A-Za-z._-]+")
+
+
+def terms_pdf_filename(version: str, lang: str) -> str:
+    if not _VERSION_RE.fullmatch(version):
+        raise ValueError("invalid terms version")
+    if _legal_language(lang) == "cs":
+        return f"portfyl-podminky-{version}-cs.pdf"
+    return f"portfyl-terms-{version}-en.pdf"
+
+
+def terms_pdf(version: str, lang: str) -> bytes:
+    """The Terms of Service ``version`` as a PDF: Czech for ``cs``, English for
+    every other language. Raises ``OSError`` when the file does not exist."""
+    return (LEGAL_DOCS_DIR / terms_pdf_filename(version, lang)).read_bytes()
+
+
+def operator_phone_fragment(lang: str, phone: str | None) -> str:
+    """``, tel. +420 ...`` for the seller line of the e-mail, or an empty string
+    when no number is configured (``PORTFYL_OPERATOR_PHONE``)."""
+    if not phone:
+        return ""
+    return f", {locale_for(lang).phone_label} {phone}"
+
+
 def contract_confirmation_params(
     *,
     email: str,
@@ -233,12 +273,19 @@ def contract_confirmation_params(
     lang: str,
     confirmed_at: datetime,
     checkout: CheckoutRecord | None,
+    phone: str | None = None,
+    withdrawal_url: str = "",
 ) -> dict[str, Any]:
     """The values of the ``subscription_confirmed`` e-mail. Dates and times are
-    in Czech local time (Europe/Prague), like the withdrawal confirmation. When
-    no consent is on record the request lines show a dash."""
+    in Czech local time (Europe/Prague), like the withdrawal confirmation.
+
+    The e-mail states when the customer asked for the immediate start, so a
+    recorded request is required: without one this raises ``ValueError``
+    instead of printing a dash where the time belongs (the caller holds the
+    message back)."""
     plan_value = plan.value if isinstance(plan, PlanTier) else str(plan)
-    consent_on_record = checkout is not None and checkout.consent_given
+    if checkout is None or not checkout.consent_given:
+        raise ValueError("no immediate-start consent on record")
     return {
         "email": email,
         "plan": plan_display_name(plan_value),
@@ -246,8 +293,10 @@ def contract_confirmation_params(
         "datetime": format_datetime_prague(confirmed_at, lang),
         "order_date": format_date_prague(confirmed_at, lang),
         "terms_version": LEGAL_TERMS_VERSION,
-        "consent_datetime": format_datetime_prague(checkout.at, lang) if consent_on_record else "-",
-        "consent_version": (checkout.consent_version or "-") if consent_on_record else "-",
+        "consent_datetime": format_datetime_prague(checkout.at, lang),
+        "consent_version": checkout.consent_version or "-",
+        "phone": operator_phone_fragment(lang, phone),
+        "withdrawal_url": withdrawal_url,
     }
 
 
@@ -284,6 +333,8 @@ def send_contract_confirmation(
     when the ordering user is known from the checkout audit event; without it
     (a subscription not created through Portfyl's checkout) only a log line is
     written, because ``audit_logs.actor_user_id`` must name a real user.
+    Nothing is sent, and a ``.failed`` row is staged, when the Terms PDF of the
+    current version is missing or no immediate-start consent is on record.
     ``ordered_at`` is the order time shown in the message (``now`` when the
     subscription is being activated; the row's creation time on a retry). A
     failed attempt is recorded once; a later success adds the ``.sent`` row.
@@ -298,23 +349,39 @@ def send_contract_confirmation(
         to = customer.notice_email if customer else None
         lang = normalize_language(customer.notice_lang if customer else None)
         checkout = latest_checkout_record(db, workspace_id, not_after=ordered_at)
+        consent_on_record = checkout is not None and checkout.consent_given
         sent = False
         outcome = "no_recipient"
         if to:
-            amount, currency = _list_price(remote, plan)
-            sent = send_account_notice(
-                EmailKind.SUBSCRIPTION_CONFIRMED,
-                to=to,
-                lang=lang,
-                params=contract_confirmation_params(
-                    email=to, plan=plan, price_cents=amount, currency=currency,
-                    lang=lang, confirmed_at=ordered_at, checkout=checkout,
-                ),
-                action_url=f"{app_url}/pricing",
-                link_url=f"{app_url}/terms?lang={_legal_language(lang)}",
-                mailer=mailer,
-            )
-            outcome = "sent" if sent else "send_failed"
+            if not consent_on_record:
+                # Held back: the e-mail must name the time of the immediate-start
+                # request, never a dash. A later retry finds the record, if one
+                # appears.
+                outcome = "consent_missing"
+            else:
+                try:
+                    pdf = terms_pdf(LEGAL_TERMS_VERSION, lang)
+                except (OSError, ValueError):
+                    pdf = None
+                    outcome = "pdf_missing"
+                if pdf is not None:
+                    amount, currency = _list_price(remote, plan)
+                    sent = send_account_notice(
+                        EmailKind.SUBSCRIPTION_CONFIRMED,
+                        to=to,
+                        lang=lang,
+                        params=contract_confirmation_params(
+                            email=to, plan=plan, price_cents=amount, currency=currency,
+                            lang=lang, confirmed_at=ordered_at, checkout=checkout,
+                            phone=operator_phone(os.environ),
+                            withdrawal_url=f"{app_url}/pricing",
+                        ),
+                        action_url=f"{app_url}/pricing",
+                        link_url=f"{app_url}/terms?lang={_legal_language(lang)}",
+                        mailer=mailer,
+                        attachments=[(terms_pdf_filename(LEGAL_TERMS_VERSION, lang), pdf, "application/pdf")],
+                    )
+                    outcome = "sent" if sent else "send_failed"
         already_failed = (not sent) and _confirmation_marker(
             db, workspace_id, CONFIRMATION_FAILED_ACTION, stripe_subscription_id
         ) is not None
@@ -372,4 +439,104 @@ def retry_failed_contract_confirmations(
     except Exception as exc:  # noqa: BLE001
         db.rollback()
         logger.warning("contract_confirmation_retry_failed error=%s", type(exc).__name__)
+        return False
+
+
+# --- fall back to Free after the grace period (finding 8) ---------------------
+
+DOWNGRADE_NOTICE_ACTION = "billing.downgrade_to_free.notified"
+
+
+def _notice_actor(db: Session, workspace_id: UUID, *, now: datetime) -> UUID | None:
+    """The user an audit row of a system-made notice is attributed to: the user
+    who ordered, else the workspace owner."""
+    checkout = latest_checkout_record(db, workspace_id, not_after=now)
+    if checkout is not None:
+        return checkout.actor_user_id
+    return db.scalar(select(Membership.user_id).where(
+        Membership.workspace_id == workspace_id,
+        Membership.role == "owner",
+        Membership.status == "active",
+    ).order_by(Membership.created_at).limit(1))
+
+
+def notify_downgraded_to_free(
+    db: Session,
+    workspace_id: UUID,
+    *,
+    mailer: Any = None,
+    now: datetime,
+    app_url: str | None = None,
+) -> bool:
+    """Tell the customer, once per failed-payment episode, that the 14-day grace
+    period is over and the workspace is on the Free plan. Data stays.
+
+    The episode is the workspace's newest subscription whose ``grace_ends_at``
+    (set when it turned ``past_due``, cleared when it is paid again) has passed
+    while it is not entitled. The marker that it went out is an audit row
+    (``billing.downgrade_to_free.notified``, target = subscription and grace
+    end), staged and committed only after the provider accepted the message, so
+    a failed send is tried again by the next daily reconcile. Never raises.
+    ``app_url`` defaults to ``PORTFYL_APP_URL``. True when a message was sent.
+    """
+    try:
+        subscription = db.scalar(
+            select(Subscription)
+            .where(Subscription.workspace_id == workspace_id)
+            .order_by(Subscription.created_at.desc())
+            .limit(1)
+        )
+        grace_ends_at = as_utc(subscription.grace_ends_at) if subscription and subscription.grace_ends_at else None
+        if (
+            subscription is None
+            or grace_ends_at is None
+            or grace_ends_at > as_utc(now)
+            or subscription.status in ("active", "trialing")
+        ):
+            db.commit()
+            return False
+        target = f"{subscription.stripe_subscription_id}@{grace_ends_at.date().isoformat()}"
+        if _confirmation_marker(db, workspace_id, DOWNGRADE_NOTICE_ACTION, target) is not None:
+            db.commit()
+            return False
+        customer = db.scalar(select(BillingCustomer).where(BillingCustomer.workspace_id == workspace_id))
+        to = customer.notice_email if customer else None
+        if not to:
+            logger.warning("downgrade_notice_skipped reason=no_recipient")
+            db.commit()
+            return False
+        actor = _notice_actor(db, workspace_id, now=now)
+        if actor is None:
+            logger.warning("downgrade_notice_skipped reason=no_actor")
+            db.commit()
+            return False
+        lang = normalize_language(customer.notice_lang)
+        plan = plan_display_name(subscription.plan)
+        plan_value = subscription.plan
+        base_url = app_url or BillingConfig.from_env(os.environ).app_url
+        # Hand the pooled connection back before the outbound call.
+        db.commit()
+        sent = send_account_notice(
+            EmailKind.SUBSCRIPTION_DOWNGRADED,
+            to=to,
+            lang=lang,
+            params={"email": to, "plan": plan, "date": grace_ends_at},
+            action_url=f"{base_url}/pricing",
+            mailer=mailer,
+        )
+        if sent:
+            record_audit_event(
+                db,
+                actor_user_id=actor,
+                workspace_id=workspace_id,
+                action=DOWNGRADE_NOTICE_ACTION,
+                target_type="subscription",
+                target_id=target,
+                metadata={"plan": plan_value, "lang": lang},
+            )
+            db.commit()
+        return sent
+    except Exception as exc:  # noqa: BLE001 - a notice must never fail the reconcile
+        db.rollback()
+        logger.warning("downgrade_notice_failed error=%s", type(exc).__name__)
         return False

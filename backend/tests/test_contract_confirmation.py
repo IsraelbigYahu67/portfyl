@@ -50,7 +50,7 @@ class Transport:
     def available(self):
         return True
 
-    def send(self, *, to, email, tag):
+    def send(self, *, to, email, tag, headers=None, attachments=()):
         if not self.ok:
             raise RuntimeError("brevo down")
         seen = plan = None
@@ -65,6 +65,14 @@ class Transport:
             subscription_status=seen, plan_at_send=plan,
         ))
         return "msg_1"
+
+
+@pytest.fixture(autouse=True)
+def terms_pdfs(tmp_path, monkeypatch):
+    """The confirmation attaches the Terms PDF; these tests do not need the real files."""
+    (tmp_path / f"portfyl-podminky-{LEGAL_TERMS_VERSION}-cs.pdf").write_bytes(b"%PDF-1.4 cs")
+    (tmp_path / f"portfyl-terms-{LEGAL_TERMS_VERSION}-en.pdf").write_bytes(b"%PDF-1.4 en")
+    monkeypatch.setattr(billing_notices, "LEGAL_DOCS_DIR", tmp_path)
 
 
 @pytest.fixture
@@ -212,13 +220,13 @@ def test_a_subscription_without_a_checkout_record_still_activates(
     db_session, test_workspace, config, mailer,
 ):
     """Created outside Portfyl's checkout: no ordering user is known, so no audit
-    row can be written (audit_logs.actor_user_id is a real user); mail still goes."""
+    row can be written (audit_logs.actor_user_id is a real user), and no consent
+    is on record, so the message is held instead of going out with a dash."""
     _customer(db_session, test_workspace, lang="en")
 
     _apply(db_session, test_workspace, config)
 
-    (message,) = mailer.transport.sent
-    assert "(wording version -)" in message.text  # nothing on record: a dash
+    assert mailer.transport.sent == []
     assert _actions(db_session, CONFIRMATION_SENT_ACTION, CONFIRMATION_FAILED_ACTION) == []
     assert db_session.scalar(select(Subscription)).status == "active"
 
@@ -356,13 +364,12 @@ def test_every_language_has_the_withdrawal_form_and_the_button_label_of_the_app(
     assert "{" not in mail.html and "**" not in mail.text
 
 
-def test_without_a_consent_on_record_the_request_lines_show_dashes():
-    params = billing_notices.contract_confirmation_params(
-        email="jana@example.com", plan="pro", price_cents=999, currency="eur",
-        lang="en", confirmed_at=datetime(2026, 12, 7, 9, 15, tzinfo=timezone.utc), checkout=None,
-    )
-    assert params["consent_datetime"] == "-" and params["consent_version"] == "-"
-    assert params["plan"] == "Pro" and params["price"] == "9.99 EUR"
+def test_without_a_consent_on_record_there_are_no_params_to_render():
+    with pytest.raises(ValueError):
+        billing_notices.contract_confirmation_params(
+            email="jana@example.com", plan="pro", price_cents=999, currency="eur",
+            lang="en", confirmed_at=datetime(2026, 12, 7, 9, 15, tzinfo=timezone.utc), checkout=None,
+        )
 
 
 def test_the_price_comes_from_the_stripe_price_when_it_carries_one():

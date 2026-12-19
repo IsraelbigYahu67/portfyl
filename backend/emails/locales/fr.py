@@ -114,8 +114,9 @@ LOCALE = Locale(
                 "pour **{email}**. Nous l'envoyons avant l'activation de vos fonctionnalités payantes.",
                 "Conservez-le : il contient ce que la loi nous impose de confirmer par écrit. Le "
                 "vendeur est Jakub Zoubek, Brusinková 1983, 252 28 Černošice, République tchèque "
-                "(support@portfyl.com). Le reçu de paiement vous est envoyé séparément par notre "
+                "(support@portfyl.com{phone}). Le reçu de paiement vous est envoyé séparément par notre "
                 "partenaire de paiement, Link (Stripe), qui encaisse le paiement.",
+                "Les conditions d'utilisation dans la version en vigueur lors de votre commande sont jointes à cet e-mail au format PDF.",
             ),
             facts=(
                 ("Contrat", "Portfyl {plan}"),
@@ -151,6 +152,7 @@ LOCALE = Locale(
                         "les 14 jours, nous vous remboursons l'intégralité du montant payé, sans rien retenir, "
                         "sur votre moyen de paiement d'origine sans retard excessif, au plus tard dans les 14 "
                         "jours suivant la réception de votre rétractation.",
+                        "Vous pouvez également exercer votre droit de rétractation en ligne à l'adresse {withdrawal_url}.",
                     ),
                 ),
                 EmailSection(
@@ -190,6 +192,19 @@ LOCALE = Locale(
             "(version {terms_version}) s'appliquent à ce contrat. Des questions ? Écrivez à "
             "support@portfyl.com.",
             link="Lire les conditions d'utilisation",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_DOWNGRADED: EmailContent(
+            subject="Votre offre Portfyl est passée à Free",
+            preheader="Le paiement a échoué. Vos données sont conservées.",
+            heading="Paiement échoué : votre compte est passé à Free",
+            paragraphs=(
+                "Le paiement de votre offre **{plan}** Portfyl n'a pas abouti, même après les nouvelles tentatives du prestataire de paiement. Le délai de grâce s'est terminé le **{date}** ; l'espace de travail de **{email}** est donc maintenant sur l'offre Free.",
+                "Vos données sont conservées : portefeuilles, transactions et imports ne sont pas supprimés. Seules les fonctionnalités de l'offre payante sont désactivées.",
+                "Pour retrouver votre offre, choisissez-la de nouveau sur la page Formules et payez avec un moyen de paiement valide.",
+            ),
+            button="Rétablir mon offre",
+            note="Des questions ? Écrivez à support@portfyl.com.",
             footer_reason="account",
         ),
         EmailKind.ACCOUNT_RESTRICTED: EmailContent(
@@ -278,6 +293,7 @@ LOCALE = Locale(
     unknown_device="Appareil inconnu",
     unknown_country="Inconnu",
     refund_full_amount="La totalité du montant payé",
+    phone_label="tél.",
     decimal_separator=",",
     months=(
         "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre",

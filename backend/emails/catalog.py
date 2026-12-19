@@ -26,6 +26,7 @@ PLACEHOLDERS: frozenset[str] = frozenset(
     {
         "email", "date", "plan", "price", "broker", "datetime", "device", "country", "amount",
         "order_date", "terms_version", "consent_datetime", "consent_version", "reason",
+        "phone", "withdrawal_url",
     }
 )
 
@@ -40,6 +41,7 @@ class EmailKind(str, Enum):
     WITHDRAWAL_CONFIRMED = "withdrawal_confirmed"
     PAYMENT_FAILED = "payment_failed"
     SUBSCRIPTION_CONFIRMED = "subscription_confirmed"
+    SUBSCRIPTION_DOWNGRADED = "subscription_downgraded"  # unpaid, fell back to Free
     ACCOUNT_RESTRICTED = "account_restricted"
     # Optional lifecycle e-mails (roadmap 192); sent only to users who opted in.
     WELCOME_TIPS = "welcome_tips"
@@ -101,6 +103,9 @@ class Locale:
     refund_full_amount: str = "The full amount you paid"
     # Decimal separator of money amounts (see ``format_money``).
     decimal_separator: str = "."
+    # Word before the operator's telephone number in the contract confirmation
+    # (see ``billing_notices.operator_phone_fragment``).
+    phone_label: str = "phone"
 
 
 ENGLISH = Locale(
@@ -231,8 +236,9 @@ ENGLISH = Locale(
                 "contract for **{email}**. We send it before your paid features are switched on.",
                 "Please keep it: it holds what the law asks us to confirm in writing. The seller is "
                 "Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Czech Republic "
-                "(support@portfyl.com). The payment receipt comes separately from our payment "
+                "(support@portfyl.com{phone}). The payment receipt comes separately from our payment "
                 "partner, Link (Stripe), which collects the payment.",
+                "The Terms of Service in the version valid at your order are attached to this e-mail as a PDF.",
             ),
             facts=(
                 ("Contract", "Portfyl {plan}"),
@@ -266,6 +272,7 @@ ENGLISH = Locale(
                         "the 14 days, we refund the full amount you paid, retaining nothing, to "
                         "your original payment method without undue delay, at the latest within "
                         "14 days of receiving your withdrawal.",
+                        "You can also exercise your right of withdrawal online at {withdrawal_url}.",
                     ),
                 ),
                 EmailSection(
@@ -303,6 +310,20 @@ ENGLISH = Locale(
             note="The Terms of Service in the version valid at your order (version "
             "{terms_version}) apply to this contract. Questions? Write to support@portfyl.com.",
             link="Read the Terms of Service",
+            footer_reason="account",
+        ),
+        # The 14-day grace period after a failed payment is over: back on Free.
+        EmailKind.SUBSCRIPTION_DOWNGRADED: EmailContent(
+            subject="Your Portfyl plan moved to Free",
+            preheader="The payment failed. Your data stays.",
+            heading="Payment failed, your account moved to Free",
+            paragraphs=(
+                "The payment for your Portfyl **{plan}** plan did not go through, even after the payment provider's retries. The 14-day grace period ended on **{date}**, so the workspace of **{email}** is now on the Free plan.",
+                "Your data stays: portfolios, transactions and imports are not deleted. Only the features of the paid plan are switched off.",
+                "To get your plan back, choose it again on the Plans page and pay with a working payment method.",
+            ),
+            button="Restore my plan",
+            note="Questions? Write to support@portfyl.com.",
             footer_reason="account",
         ),
         # Statement of reasons for a restriction (Digital Services Act art. 17;

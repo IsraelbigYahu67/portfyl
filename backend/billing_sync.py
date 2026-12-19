@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 import referrals
 from billing_config import BillingConfig
 from billing_notices import (
+    notify_downgraded_to_free,
     notify_past_due_if_needed,
     retry_failed_contract_confirmations,
     send_contract_confirmation,
@@ -330,6 +331,12 @@ async def billing_reconcile_pass(db: Session) -> list[dict]:
         _set_job_workspace_context(db, workspace_id)
         # Retries a contract confirmation that failed at activation (best effort).
         retry_failed_contract_confirmations(db, workspace_id, app_url=config.app_url)
+        _set_job_workspace_context(db, workspace_id)
+        # The grace period is time-based (no Stripe event marks its end), so this
+        # is where a subscription that fell back to Free is told so, once.
+        notify_downgraded_to_free(
+            db, workspace_id, now=datetime.now(timezone.utc), app_url=config.app_url,
+        )
         results.append({"workspace": str(workspace_id), "status": "reconciled"})
     # Last, because it changes the session's workspace scope.
     _run_referral_maintenance(db, client)

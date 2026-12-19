@@ -114,8 +114,9 @@ LOCALE = Locale(
                 "vengano attivate.",
                 "Conservala: contiene ciò che la legge ci impone di confermare per iscritto. Il "
                 "venditore è Jakub Zoubek, Brusinková 1983, 252 28 Černošice, Repubblica Ceca "
-                "(support@portfyl.com). La ricevuta di pagamento arriva separatamente dal nostro "
+                "(support@portfyl.com{phone}). La ricevuta di pagamento arriva separatamente dal nostro "
                 "partner di pagamento, Link (Stripe), che incassa il pagamento.",
+                "Le condizioni d'uso nella versione in vigore al momento del tuo ordine sono allegate a questa e-mail in PDF.",
             ),
             facts=(
                 ("Contratto", "Portfyl {plan}"),
@@ -149,6 +150,7 @@ LOCALE = Locale(
                         "rimborsiamo l'intero importo pagato, senza trattenere nulla, sul tuo metodo di "
                         "pagamento originale senza indebito ritardo, al più tardi entro 14 giorni dal "
                         "ricevimento del tuo recesso.",
+                        "Puoi esercitare il tuo diritto di recesso anche online all'indirizzo {withdrawal_url}.",
                     ),
                 ),
                 EmailSection(
@@ -187,6 +189,19 @@ LOCALE = Locale(
             "al momento del tuo ordine (versione {terms_version}). Domande? Scrivi a "
             "support@portfyl.com.",
             link="Leggi le Condizioni di servizio",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_DOWNGRADED: EmailContent(
+            subject="Il tuo piano Portfyl è passato a Free",
+            preheader="Il pagamento non è andato a buon fine. I tuoi dati restano.",
+            heading="Pagamento non riuscito: l'account è passato a Free",
+            paragraphs=(
+                "Il pagamento del tuo piano **{plan}** di Portfyl non è andato a buon fine, nemmeno dopo i nuovi tentativi del fornitore di pagamenti. Il periodo di tolleranza è terminato il **{date}**, quindi lo spazio di lavoro di **{email}** è ora sul piano Free.",
+                "I tuoi dati restano: portafogli, transazioni e importazioni non vengono eliminati. Sono disattivate solo le funzioni del piano a pagamento.",
+                "Per riavere il tuo piano, sceglilo di nuovo nella pagina Piani e paga con un metodo di pagamento funzionante.",
+            ),
+            button="Ripristina il piano",
+            note="Domande? Scrivi a support@portfyl.com.",
             footer_reason="account",
         ),
         EmailKind.ACCOUNT_RESTRICTED: EmailContent(
@@ -273,6 +288,7 @@ LOCALE = Locale(
     unknown_device="Dispositivo sconosciuto",
     unknown_country="Sconosciuto",
     refund_full_amount="L'intero importo pagato",
+    phone_label="tel.",
     decimal_separator=",",
     months=(
         "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",

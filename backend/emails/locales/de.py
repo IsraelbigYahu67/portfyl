@@ -114,8 +114,9 @@ LOCALE = Locale(
                 "für **{email}**. Wir senden sie, bevor Ihre kostenpflichtigen Funktionen freigeschaltet werden.",
                 "Bitte bewahren Sie sie auf: Sie enthält, was wir Ihnen nach dem Gesetz schriftlich "
                 "bestätigen müssen. Verkäufer ist Jakub Zoubek, Brusinková 1983, 252 28 Černošice, "
-                "Tschechische Republik (support@portfyl.com). Den Zahlungsbeleg erhalten Sie gesondert "
+                "Tschechische Republik (support@portfyl.com{phone}). Den Zahlungsbeleg erhalten Sie gesondert "
                 "von unserem Zahlungspartner Link (Stripe), der die Zahlung einzieht.",
+                "Die Nutzungsbedingungen in der bei Ihrer Bestellung gültigen Fassung sind dieser E-Mail als PDF beigefügt.",
             ),
             facts=(
                 ("Vertrag", "Portfyl {plan}"),
@@ -149,6 +150,7 @@ LOCALE = Locale(
                         "widerrufen, erstatten wir Ihnen den vollen gezahlten Betrag, ohne etwas einzubehalten, "
                         "unverzüglich, spätestens binnen 14 Tagen nach Eingang Ihres Widerrufs, auf das "
                         "ursprüngliche Zahlungsmittel.",
+                        "Sie können Ihr Widerrufsrecht auch online unter {withdrawal_url} ausüben.",
                     ),
                 ),
                 EmailSection(
@@ -187,6 +189,19 @@ LOCALE = Locale(
             note="Für diesen Vertrag gelten die Nutzungsbedingungen in der bei Ihrer Bestellung gültigen "
             "Fassung (Version {terms_version}). Fragen? Schreiben Sie an support@portfyl.com.",
             link="Nutzungsbedingungen lesen",
+            footer_reason="account",
+        ),
+        EmailKind.SUBSCRIPTION_DOWNGRADED: EmailContent(
+            subject="Ihr Portfyl-Tarif wurde auf Free umgestellt",
+            preheader="Die Zahlung ist fehlgeschlagen. Ihre Daten bleiben erhalten.",
+            heading="Zahlung fehlgeschlagen, Konto auf Free umgestellt",
+            paragraphs=(
+                "Die Zahlung für Ihren Portfyl-Tarif **{plan}** ist auch nach den erneuten Versuchen des Zahlungsanbieters nicht durchgegangen. Die Nachfrist endete am **{date}**; deshalb läuft der Arbeitsbereich für **{email}** jetzt im Tarif Free.",
+                "Ihre Daten bleiben erhalten: Portfolios, Transaktionen und Importe werden nicht gelöscht. Abgeschaltet sind nur die Funktionen des kostenpflichtigen Tarifs.",
+                "Um Ihren Tarif zurückzuholen, wählen Sie ihn auf der Seite Tarife erneut aus und zahlen Sie mit einem funktionierenden Zahlungsmittel.",
+            ),
+            button="Tarif wiederherstellen",
+            note="Fragen? Schreiben Sie an support@portfyl.com.",
             footer_reason="account",
         ),
         EmailKind.ACCOUNT_RESTRICTED: EmailContent(
@@ -273,6 +288,7 @@ LOCALE = Locale(
     unknown_device="Unbekanntes Gerät",
     unknown_country="Unbekannt",
     refund_full_amount="Der gesamte gezahlte Betrag",
+    phone_label="Tel.",
     decimal_separator=",",
     months=(
         "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember",
