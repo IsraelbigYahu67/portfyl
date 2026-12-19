@@ -1,4 +1,4 @@
-"""Remove unverified, unfinished Firebase sign-in accounts after 30 days.
+"""Remove unverified, unfinished Firebase sign-in accounts after 14 days.
 
 The privacy notice promises that an e-mail sign-up that never confirmed its
 address does not stay in Firebase. Portfyl only creates its own `users` row once
@@ -40,7 +40,7 @@ from models import User
 
 logger = logging.getLogger(__name__)
 
-UNVERIFIED_ACCOUNT_RETENTION = timedelta(days=30)
+UNVERIFIED_ACCOUNT_RETENTION = timedelta(days=14)
 DEFAULT_MAX_DELETES = 500
 _BATCH = 500
 

@@ -1,7 +1,7 @@
 """The daily cleanup pass runs the four time-limit clean-ups.
 
 Stripe receipts (180 days), audit-log User-Agents (90 days), finished beta
-invites (90 days) and stale unverified Firebase accounts (30 days). Each runs on its own: one failing never
+invites (90 days) and stale unverified Firebase accounts (14 days). Each runs on its own: one failing never
 stops the others, and none of them fails the pass.
 """
 

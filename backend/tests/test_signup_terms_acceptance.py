@@ -438,10 +438,10 @@ def _pending(db, uid, age_days):
 
 
 def test_purge_removes_only_old_pending_rows(db_session, request_context):
-    assert legal_acceptance.PENDING_ACCEPTANCE_MAX_AGE_DAYS == 30
-    _pending(db_session, "uid-old", 31)
-    _pending(db_session, "uid-young", 29)
-    _pending(db_session, "uid-edge", 30)  # exactly 30 days: not yet older than 30
+    assert legal_acceptance.PENDING_ACCEPTANCE_MAX_AGE_DAYS == 14
+    _pending(db_session, "uid-old", 15)
+    _pending(db_session, "uid-young", 13)
+    _pending(db_session, "uid-edge", 14)  # exactly 14 days: not yet older than 14
     linked = _accept(db_session, request_context.user, accepted_at=NOW - timedelta(days=400))
     db_session.commit()
 

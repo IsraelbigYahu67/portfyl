@@ -68,14 +68,26 @@ def test_a_verified_account_is_never_deleted(db_session):
 
 def test_a_young_account_is_kept_and_the_age_boundary_is_exclusive(db_session):
     admin = FakeAdmin([
-        stale("young", created_at=days_ago(29)),
-        stale("exactly", created_at=days_ago(30)),
-        stale("older", created_at=days_ago(31)),
+        stale("young", created_at=days_ago(13)),
+        stale("exactly", created_at=days_ago(14)),
+        stale("older", created_at=days_ago(15)),
     ])
 
     run(db_session, admin)
 
     assert admin.deleted == ["older"]
+
+
+def test_default_retention_is_14_days(db_session):
+    assert cleanup.UNVERIFIED_ACCOUNT_RETENTION == timedelta(days=14)
+    admin = FakeAdmin([
+        stale("day-13", created_at=days_ago(13)),
+        stale("day-15", created_at=days_ago(15)),
+    ])
+
+    run(db_session, admin)
+
+    assert admin.deleted == ["day-15"]
 
 
 def test_an_account_with_unknown_creation_time_is_kept(db_session):
@@ -88,8 +100,8 @@ def test_an_account_with_unknown_creation_time_is_kept(db_session):
 def test_a_recent_sign_in_keeps_the_account(db_session):
     admin = FakeAdmin([
         stale("recent", last_active_at=days_ago(5)),
-        stale("exactly", last_active_at=days_ago(30)),
-        stale("old-sign-in", last_active_at=days_ago(40)),
+        stale("exactly", last_active_at=days_ago(14)),
+        stale("old-sign-in", last_active_at=days_ago(20)),
     ])
 
     run(db_session, admin)

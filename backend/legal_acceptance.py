@@ -37,8 +37,8 @@ LEGAL_TERMS_VERSION = "2026-11-24"
 LEGAL_PRIVACY_VERSION = "2026-11-24"
 
 # A pending acceptance (e-mail sign-up, no Portfyl user yet) that is never
-# linked is removed after this many days; the Privacy Policy says "30 days".
-PENDING_ACCEPTANCE_MAX_AGE_DAYS = 30
+# linked is removed after this many days; the Privacy Policy says "14 days".
+PENDING_ACCEPTANCE_MAX_AGE_DAYS = 14
 
 SOURCE_EMAIL = "email_signup"
 SOURCE_GOOGLE = "google_signup"

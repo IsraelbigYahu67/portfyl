@@ -9,7 +9,7 @@ Abuse guards, in the order `trial_block_reason` applies them:
 * the e-mail domain is on the disposable-domain list (`disposable_domain`);
 * the canonical e-mail had a trial within the last 90 days (`email_reused`;
   the fingerprint is purged after `IDENTITY_RETENTION`);
-* 3 trials were already granted from the same client IP in 30 days
+* 5 trials were already granted from the same client IP in 30 days
   (`ip_limit`).
 
 `record_broker_marks` is the decisive broker check: the broker account is
@@ -61,7 +61,7 @@ MIN_KEY_LENGTH = 32
 IDENTITY_RETENTION = timedelta(days=90)
 BROKER_MARK_RETENTION = timedelta(days=90)
 IP_WINDOW = timedelta(days=30)
-IP_TRIAL_LIMIT = 3  # the 4th trial from one IP within IP_WINDOW is withheld
+IP_TRIAL_LIMIT = 5  # the 6th trial from one IP within IP_WINDOW is withheld
 
 EMAIL_REUSED = "email_reused"
 DISPOSABLE_DOMAIN = "disposable_domain"

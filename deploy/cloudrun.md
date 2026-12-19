@@ -605,7 +605,7 @@ never infer completion from Scheduler's run acknowledgement alone.
 The same daily job also removes *unfinished registrations*: a pending Terms
 acceptance (`terms_acceptances` row with `user_id` NULL, written at e-mail
 sign-up before the address is verified) that was never linked to a Portfyl
-user is deleted once it is older than 30 days
+user is deleted once it is older than 14 days
 (`legal_acceptance.PENDING_ACCEPTANCE_MAX_AGE_DAYS`; the Privacy Policy states
 this period, so change both together). It needs no Scheduler entry of its own,
 no migration and no env flag, logs `terms_acceptance_pending_purge deleted=N`,
@@ -630,7 +630,7 @@ a failure shows in the log by error class only.
    someone who still has an account, is never deleted, because the cloud login
    checks it on every sign-in.
 4. **Unverified Firebase accounts.** Firebase accounts whose e-mail was never
-   confirmed, that are older than 30 days, have not signed in during those 30
+   confirmed, that are older than 14 days, have not signed in during those 14
    days and have no Portfyl user are deleted (cloud edition only). This step
    obeys `PORTFYL_FIREBASE_UNVERIFIED_CLEANUP`:
    - `dry_run` (the default when unset): counts only, deletes nothing;
@@ -1475,7 +1475,7 @@ Rules the code applies (the withheld cases still create a normal Free
 account, so a false positive costs a real user only the trial): one trial per
 mailbox within 90 days (the canonical e-mail drops `+tags` and, for Gmail, dots and
 `googlemail.com`); no trial for a domain on `backend/data/disposable_domains.txt`
-(CC0 list from `disposable-email-domains`, refreshed by hand); no trial when 3
+(CC0 list from `disposable-email-domains`, refreshed by hand); no trial when 5
 trials were already granted from the same client IP (`CF-Connecting-IP`, IPv6
 by /64) within 30 days. Every withheld trial writes a `trial.withheld` audit
 event with only the reason (`email_reused`, `disposable_domain`, `ip_limit`);

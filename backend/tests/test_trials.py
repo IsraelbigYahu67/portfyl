@@ -119,24 +119,25 @@ def test_disposable_match_is_exact_domain_not_substring_or_subdomain():
     assert not trials.is_disposable_domain("no-at-sign")
 
 
-def test_fourth_trial_from_same_ip_in_30_days_is_withheld(db_session, test_user):
+def test_sixth_trial_from_same_ip_in_30_days_is_withheld(db_session, test_user):
+    assert trials.IP_TRIAL_LIMIT == 5
     ip = "203.0.113.7"
-    for i in range(3):
+    for i in range(5):
         grant = _grant(db_session, _workspace(db_session), f"user{i}@example.com", client_ip=ip)
         assert grant is not None
-    fourth = _workspace(db_session)
-    assert _grant(db_session, fourth, "user3@example.com", client_ip=ip,
+    sixth = _workspace(db_session)
+    assert _grant(db_session, sixth, "user5@example.com", client_ip=ip,
                   actor_user_id=test_user.id) is None
     event = db_session.scalar(select(AuditLog).where(AuditLog.action == "trial.withheld"))
     assert event.event_metadata == {"reason": "ip_limit"}
     # A different address is unaffected.
-    assert _grant(db_session, _workspace(db_session), "user4@example.com",
+    assert _grant(db_session, _workspace(db_session), "user6@example.com",
                   client_ip="203.0.113.8") is not None
 
 
 def test_ip_limit_window_is_30_days(db_session):
     ip = "203.0.113.7"
-    for i in range(3):
+    for i in range(5):
         _grant(db_session, _workspace(db_session), f"user{i}@example.com", client_ip=ip)
     later = T + timedelta(days=31)
     assert _grant(db_session, _workspace(db_session), "late@example.com",
@@ -144,7 +145,7 @@ def test_ip_limit_window_is_30_days(db_session):
 
 
 def test_ipv6_addresses_in_one_64_share_a_counter(db_session):
-    for i in range(3):
+    for i in range(5):
         assert _grant(db_session, _workspace(db_session), f"v{i}@example.com",
                       client_ip=f"2001:db8:1:2::{i + 1}") is not None
     assert _grant(db_session, _workspace(db_session), "v9@example.com",
