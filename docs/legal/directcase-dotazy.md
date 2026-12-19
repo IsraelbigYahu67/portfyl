@@ -16,6 +16,18 @@ data uživatelů ani tajné klíče. Nic dalšího do nich nepřidávej.
 a 8 blokují veřejnou registraci a analytiku. Dotaz 6 blokuje doporučovací
 program. Dotazy 9 a 10 jsou potřeba před spuštěním, ale nic přímo neblokují.
 
+**Oprava podkladu (2026-12-19).** Dotaz 10 (kontext a otázka 10.2) tvrdí, že aplikace
+u akcie ukazuje „férovou cenu“ z průměrného P/E za 5 let. To neplatí. Server
+(`backend/routers/market.py`, `_build_valuation`) odhady vnitřní hodnoty počítá
+(násobky P/E a EV/EBITDA a DCF; P/E bere aktuální násobek akcie a mediánový násobek
+sektoru, ne 5letý průměr), ale frontend je nevykresluje (`grep` v
+`frontend/src/components/StockDetail.jsx` a `frontend/src/components/stock/` nenašel
+žádné použití `fair_value` ani `valuation.methods`). Uživatel vidí jen násobky (např.
+forward P/E, PEG), historii násobků a hodnocení analytiků třetích stran. Odpověď 10.2
+je proto posouzením hypotetické funkce; závěr plánu (nepřidávat zobrazení „férové ceny“
+a neposílat ji z cloudového serveru) z ní stále vyplývá. Text dotazu níže zůstává tak,
+jak byl odeslán, aby seděl na uloženou odpověď.
+
 **Mimo DirectCase.** Otázku 33 (DPH při prodeji přes Stripe/Link) dej daňovému
 poradci; je to účetní a daňová věc, ne rešerše judikatury.
 
@@ -454,6 +466,10 @@ Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027. Odpovíde
 ---
 
 ## Dotaz 10: Finanční regulace, Akt o digitálních službách, odpovědnost a spuštění v UK a USA
+
+> Poznámka 2026-12-19: tvrzení o zobrazené „férové ceně“ z 5letého průměru P/E níže
+> je nepřesné, aplikace ji nevykresluje (viz „Oprava podkladu“ nahoře). Text je
+> ponechán tak, jak byl odeslán.
 
 ```text
 ROLE A CÍL

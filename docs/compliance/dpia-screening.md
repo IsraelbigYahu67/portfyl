@@ -1,6 +1,6 @@
 # DPIA screening (čl. 35 GDPR)
 
-Stav k 2026-12-06. Interní účetní záznam správce (čl. 5 odst. 2 a čl. 24 GDPR).
+Stav k 2026-12-06 (oddíl 6 Data Act doplněn 2026-12-19). Interní účetní záznam správce (čl. 5 odst. 2 a čl. 24 GDPR).
 **Nejde o právní poradenství**; závěr by měl potvrdit český právník.
 
 Správce: `[[DOPLNIT: provozovatel]]`. Rozsah: cloudová edice Portfyl (analytika portfolia pro
@@ -115,6 +115,39 @@ Rozhodnutí vlastníka 2026-12-06. Před zapnutím analytiky musí být splněny
 | Aktuální počet subjektů | `[[DOPLNIT: počet uživatelů]]` |
 | Konzultace pověřence | nepoužije se, DPO není jmenován |
 | Konzultace subjektů a ÚOOÚ | u plné DPIA zvážit; předchozí konzultace s ÚOOÚ (čl. 36) jen při zbytkovém vysokém riziku |
+
+## 6. Data Act (nařízení (EU) 2023/2854)
+
+Doplněno 2026-12-19 podle odpovědi DirectCase.ai č. 4 (bod 4.5; nástroj čerpá z českých a
+unijních zdrojů, **není to stanovisko advokáta**). Netýká se DPIA, ale stejné interní
+dokumentace souladu, proto je zde.
+
+**Závěr: kapitola VI (přechod mezi poskytovateli) se na Portfyl pravděpodobně nevztahuje.**
+Míří na „služby zpracování dat“. Podle čl. 2 bodu 8 jde o digitální službu, která zákazníkovi
+na vyžádání umožňuje síťový přístup ke sdílenému úložišti konfigurovatelných, rozšiřitelných a
+přizpůsobitelných výpočetních zdrojů, které lze rychle uvolnit s minimální interakcí. Portfyl je
+aplikace s předem danými funkcemi (evidence a analýza portfolia) a zákazníkovi neposkytuje
+výpočetní zdroje, které by si konfiguroval. Kapitola VI typicky míří na IaaS a PaaS a na
+konfigurovatelný cloud; hraniční jsou SaaS řešení s velkou konfigurovatelností. DirectCase.ai
+sám uvádí, že příslušné body odůvodnění ani případné výjimky v čl. 31 nečetl, takže jde o jeho
+odhad, ne o jistotu. `[[PRÁVNÍK: potvrdit, že Portfyl není službou zpracování dat podle čl. 2
+bodu 8 Data Act]]`
+
+**Co by platilo, kdyby se kapitola VI vztahovala** (data k 12. 1. 2027):
+
+- čl. 29 odst. 1: od 12. 1. 2027 nesmějí poskytovatelé účtovat žádné poplatky za změnu
+  poskytovatele; Portfyl export neúčtuje (čl. 8.6 podmínek);
+- čl. 25 odst. 2: smlouva by musela obsahovat doložky o přechodu na jiného poskytovatele nebo o
+  přenesení exportovatelných dat a digitálních aktiv na místní infrastrukturu (přechodné období
+  nejvýše 30 dnů, pomoc při změně, kontinuita a bezpečnost, maximální výpovědní lhůta); okamžitý
+  nevratný výmaz podle čl. 8.3 podmínek by s tím musel počítat, a 30denní doba pro export podle
+  čl. 8.6 platí jen tehdy, když smlouvu ukončuje uživatel;
+- čl. 27: spolupráce v dobré víře při změně poskytovatele.
+
+**Postup:** rozhodnutí, že se Data Act (kapitola VI) na Portfyl nevztahuje, se jen **krátce
+zdokumentuje** (tento oddíl). Export ve strojově čitelném formátu už Portfyl nabízí, což je dobrá
+praxe i podle § 2389 a násl. občanského zákoníku. Rozhodnutí se znovu posoudí, pokud by Portfyl
+začal nabízet konfigurovatelné výpočetní zdroje nebo by právník závěr vyvrátil.
 
 ## Related
 
