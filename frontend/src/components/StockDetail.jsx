@@ -935,11 +935,11 @@ export function StockOverview({
           {(analyst.total > 0 || analyst.target_mean != null) && (
             <p className="text-xs text-muted px-1" data-testid="analyst-source">
               {analyst.as_of
-                ? t("Source: {source}, third-party analyst opinions, not a Portfyl recommendation. Data fetched {date}.", {
+                ? t("Source: {source}, third-party analyst opinions, neither investment advice nor a Portfyl recommendation. Data fetched {date}.", {
                     source: analyst.source || "Yahoo Finance",
                     date: formatLongDate(analyst.as_of),
                   })
-                : t("Source: {source}, third-party analyst opinions, not a Portfyl recommendation.", {
+                : t("Source: {source}, third-party analyst opinions, neither investment advice nor a Portfyl recommendation.", {
                     source: analyst.source || "Yahoo Finance",
                   })}
             </p>

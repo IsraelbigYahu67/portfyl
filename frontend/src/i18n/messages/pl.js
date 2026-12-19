@@ -1178,8 +1178,8 @@ export default {
   "Price Targets": "Ceny docelowe",
   "{pct} avg upside": "średni potencjał {pct}",
   "No price targets available.": "Brak cen docelowych.",
-  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation.": "Źródło: {source}, opinie zewnętrznych analityków, nie rekomendacja Portfyl.",
-  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation. Data fetched {date}.": "Źródło: {source}, opinie zewnętrznych analityków, nie rekomendacja Portfyl. Dane pobrane {date}.",
+  "Source: {source}, third-party analyst opinions, neither investment advice nor a Portfyl recommendation.": "Źródło: {source}, opinie zewnętrznych analityków, nie są poradą inwestycyjną ani rekomendacją Portfyl.",
+  "Source: {source}, third-party analyst opinions, neither investment advice nor a Portfyl recommendation. Data fetched {date}.": "Źródło: {source}, opinie zewnętrznych analityków, nie są poradą inwestycyjną ani rekomendacją Portfyl. Dane pobrane {date}.",
   "Financials and ratios below are sourced from Shibui Finance (analyst rating/estimates are always from yfinance — Shibui doesn't cover those).": "Wyniki i wskaźniki poniżej pochodzą z Shibui Finance (oceny i prognozy analityków zawsze z yfinance — Shibui ich nie obejmuje).",
   "Shibui doesn't cover this ticker, or is unavailable right now (e.g. rate-limited) — financials and ratios below fell back to yfinance.": "Shibui nie obejmuje tego tickera lub jest teraz niedostępny (np. limit zapytań) — wyniki i wskaźniki poniżej pochodzą zastępczo z yfinance.",
   "yfinance fallback": "zapas yfinance",
@@ -1778,7 +1778,11 @@ export default {
   "Calculated from movements": "wyliczone z operacji",
   // combined portfolio view: pages that work with one portfolio
   "alerts belong to one portfolio": "alerty należą do jednego portfela",
-  // Help & contact page
+  // What's new and Help & contact pages
+  "New": "Nowe",
+  "Improved": "Ulepszone",
+  "What's new": "Co nowego",
+  "Recent changes to Portfyl, newest first.": "Ostatnie zmiany w Portfyl, od najnowszych.",
   "Help & contact": "Pomoc i kontakt",
   "Portfyl support": "Wsparcie Portfyl",
   "What I was doing:": "Co robiłem(am):",

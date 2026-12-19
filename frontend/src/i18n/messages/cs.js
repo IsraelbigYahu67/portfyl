@@ -1178,8 +1178,8 @@ export default {
   "Price Targets": "Cílové ceny",
   "{pct} avg upside": "prům. potenciál {pct}",
   "No price targets available.": "Cílové ceny nejsou k dispozici.",
-  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation.": "Zdroj: {source}, názory analytiků třetích stran, nejde o doporučení Portfylu.",
-  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation. Data fetched {date}.": "Zdroj: {source}, názory analytiků třetích stran, nejde o doporučení Portfylu. Data načtena {date}.",
+  "Source: {source}, third-party analyst opinions, neither investment advice nor a Portfyl recommendation.": "Zdroj: {source}, názory analytiků třetích stran, nejde o investiční doporučení ani o doporučení Portfylu.",
+  "Source: {source}, third-party analyst opinions, neither investment advice nor a Portfyl recommendation. Data fetched {date}.": "Zdroj: {source}, názory analytiků třetích stran, nejde o investiční doporučení ani o doporučení Portfylu. Data načtena {date}.",
   "Financials and ratios below are sourced from Shibui Finance (analyst rating/estimates are always from yfinance — Shibui doesn't cover those).": "Výsledky a ukazatele níže pocházejí ze Shibui Finance (hodnocení a odhady analytiků jsou vždy z yfinance — Shibui je nepokrývá).",
   "Shibui doesn't cover this ticker, or is unavailable right now (e.g. rate-limited) — financials and ratios below fell back to yfinance.": "Shibui tento ticker nepokrývá nebo teď není dostupné (např. kvůli limitu) — výsledky a ukazatele níže jsou náhradně z yfinance.",
   "yfinance fallback": "záloha yfinance",
@@ -1778,7 +1778,11 @@ export default {
   "Calculated from movements": "dopočítané z pohybů",
   // combined portfolio view: pages that work with one portfolio
   "alerts belong to one portfolio": "upozornění patří vždy jednomu portfoliu",
-  // Help & contact page
+  // What's new and Help & contact pages
+  "New": "Nové",
+  "Improved": "Vylepšeno",
+  "What's new": "Co je nového",
+  "Recent changes to Portfyl, newest first.": "Poslední změny v Portfylu, od nejnovějších.",
   "Help & contact": "Nápověda a kontakt",
   "Portfyl support": "Podpora Portfyl",
   "What I was doing:": "Co jsem dělal(a):",

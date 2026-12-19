@@ -1178,8 +1178,8 @@ export default {
   "Price Targets": "Objectifs de cours",
   "{pct} avg upside": "potentiel moyen {pct}",
   "No price targets available.": "Aucun objectif de cours disponible.",
-  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation.": "Source : {source}, avis d'analystes tiers, pas une recommandation de Portfyl.",
-  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation. Data fetched {date}.": "Source : {source}, avis d'analystes tiers, pas une recommandation de Portfyl. Données récupérées le {date}.",
+  "Source: {source}, third-party analyst opinions, neither investment advice nor a Portfyl recommendation.": "Source : {source}, avis d'analystes tiers, ne constituent ni un conseil en investissement ni une recommandation de Portfyl.",
+  "Source: {source}, third-party analyst opinions, neither investment advice nor a Portfyl recommendation. Data fetched {date}.": "Source : {source}, avis d'analystes tiers, ne constituent ni un conseil en investissement ni une recommandation de Portfyl. Données récupérées le {date}.",
   "Financials and ratios below are sourced from Shibui Finance (analyst rating/estimates are always from yfinance — Shibui doesn't cover those).": "Les résultats et ratios ci-dessous proviennent de Shibui Finance (l'avis et les estimations des analystes viennent toujours de yfinance — Shibui ne les couvre pas).",
   "Shibui doesn't cover this ticker, or is unavailable right now (e.g. rate-limited) — financials and ratios below fell back to yfinance.": "Shibui ne couvre pas ce ticker ou est indisponible (p. ex. limite de requêtes) — les résultats et ratios ci-dessous viennent de yfinance en secours.",
   "yfinance fallback": "secours yfinance",
@@ -1778,7 +1778,11 @@ export default {
   "Calculated from movements": "calculé à partir des mouvements",
   // combined portfolio view: pages that work with one portfolio
   "alerts belong to one portfolio": "les alertes appartiennent à un seul portefeuille",
-  // Help & contact page
+  // What's new and Help & contact pages
+  "New": "Nouveau",
+  "Improved": "Amélioré",
+  "What's new": "Nouveautés",
+  "Recent changes to Portfyl, newest first.": "Les derniers changements de Portfyl, du plus récent au plus ancien.",
   "Help & contact": "Aide et contact",
   "Portfyl support": "Assistance Portfyl",
   "What I was doing:": "Ce que je faisais :",

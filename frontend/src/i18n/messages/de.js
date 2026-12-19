@@ -1178,8 +1178,8 @@ export default {
   "Price Targets": "Kursziele",
   "{pct} avg upside": "Ø Potenzial {pct}",
   "No price targets available.": "Keine Kursziele verfügbar.",
-  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation.": "Quelle: {source}, Einschätzungen externer Analysten, keine Empfehlung von Portfyl.",
-  "Source: {source}, third-party analyst opinions, not a Portfyl recommendation. Data fetched {date}.": "Quelle: {source}, Einschätzungen externer Analysten, keine Empfehlung von Portfyl. Daten abgerufen am {date}.",
+  "Source: {source}, third-party analyst opinions, neither investment advice nor a Portfyl recommendation.": "Quelle: {source}, Einschätzungen externer Analysten, weder Anlageberatung noch Empfehlung von Portfyl.",
+  "Source: {source}, third-party analyst opinions, neither investment advice nor a Portfyl recommendation. Data fetched {date}.": "Quelle: {source}, Einschätzungen externer Analysten, weder Anlageberatung noch Empfehlung von Portfyl. Daten abgerufen am {date}.",
   "Financials and ratios below are sourced from Shibui Finance (analyst rating/estimates are always from yfinance — Shibui doesn't cover those).": "Die Zahlen und Kennzahlen unten stammen von Shibui Finance (Analystenbewertung und -schätzungen immer von yfinance — Shibui deckt sie nicht ab).",
   "Shibui doesn't cover this ticker, or is unavailable right now (e.g. rate-limited) — financials and ratios below fell back to yfinance.": "Shibui deckt diesen Ticker nicht ab oder ist gerade nicht verfügbar (z. B. Ratenlimit) — die Zahlen unten stammen ersatzweise von yfinance.",
   "yfinance fallback": "yfinance-Ersatz",
@@ -1778,7 +1778,11 @@ export default {
   "Calculated from movements": "aus den Bewegungen berechnet",
   // combined portfolio view: pages that work with one portfolio
   "alerts belong to one portfolio": "Benachrichtigungen gehören immer zu einem einzelnen Portfolio",
-  // Help & contact page
+  // What's new and Help & contact pages
+  "New": "Neu",
+  "Improved": "Verbessert",
+  "What's new": "Neuigkeiten",
+  "Recent changes to Portfyl, newest first.": "Die letzten Änderungen an Portfyl, die neuesten zuerst.",
   "Help & contact": "Hilfe & Kontakt",
   "Portfyl support": "Portfyl-Support",
   "What I was doing:": "Was ich gemacht habe:",

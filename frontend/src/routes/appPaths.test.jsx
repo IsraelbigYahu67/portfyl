@@ -29,8 +29,9 @@ describe("app path list", () => {
     expect(appPathsFor("local")).not.toContain("/en");
   });
 
-  it("lists Help & contact in both editions", () => {
+  it("lists What's new and Help & contact in both editions", () => {
     for (const edition of ["local", "cloud"]) {
+      expect(appPathsFor(edition)).toContain("/whats-new");
       expect(appPathsFor(edition)).toContain("/help");
     }
   });

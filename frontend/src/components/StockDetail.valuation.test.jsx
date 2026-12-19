@@ -63,13 +63,15 @@ describe("analyst rating", () => {
     );
     const note = screen.getByTestId("analyst-source");
     expect(note).toHaveTextContent("Yahoo Finance");
-    expect(note).toHaveTextContent("third-party analyst opinions, not a Portfyl recommendation");
+    expect(note).toHaveTextContent("third-party analyst opinions, neither investment advice nor a Portfyl recommendation");
     expect(note).toHaveTextContent(/2026/);
   });
 
   it("still names the source when the data carries no date", () => {
     renderOverview({ ticker: "AAPL", currency: "USD", analyst }, ["ratiosAnalyst"]);
-    expect(screen.getByTestId("analyst-source")).toHaveTextContent("Yahoo Finance");
+    const note = screen.getByTestId("analyst-source");
+    expect(note).toHaveTextContent("Yahoo Finance");
+    expect(note).toHaveTextContent("neither investment advice nor a Portfyl recommendation");
   });
 
   it("shows no note when there is no analyst coverage at all", () => {
