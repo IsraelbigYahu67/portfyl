@@ -79,7 +79,7 @@ class Base(DeclarativeBase):
     pass
 
 
-EXPECTED_ALEMBIC_HEAD = "0038_referral_revocation"
+EXPECTED_ALEMBIC_HEAD = "0039_legal_evidence"
 
 
 def assert_alembic_head(

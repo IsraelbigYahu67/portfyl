@@ -22,6 +22,7 @@ from sqlalchemy import (
     Uuid,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
 
 from database import Base
@@ -774,6 +775,42 @@ class ErasureRecord(Base):
     erased_at = Column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), index=True,
     )
+
+
+class LegalEvidence(Base):
+    """Global proof of a terms acceptance, a withdrawal or a refund, kept after
+    the account is erased (burden of proof for the consumer contract; the
+    privacy policy states the periods).
+
+    Outside RLS and without foreign keys, like `erasure_records`: the user and
+    workspace it describes are gone by the time it matters. It holds no e-mail,
+    name or portfolio data: `subject_ref` is an HMAC of the user id
+    (`trials.keyed_hash("legal_evidence", ...)`) and `payload` carries only
+    versions, amounts, currency and Stripe ids. While the account exists a
+    `terms_accepted` row has `expires_at` NULL (the clock has not started); the
+    erasure sets it. `withdrawal` and `refund` rows expire three years after
+    they were written."""
+
+    __tablename__ = "legal_evidence"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('terms_accepted', 'withdrawal', 'refund')",
+            name="ck_legal_evidence_kind",
+        ),
+        Index("ix_legal_evidence_subject_kind", "subject_ref", "kind"),
+        Index("ix_legal_evidence_expires_at", "expires_at"),
+    )
+
+    id = _uuid_primary_key()
+    kind = Column(String, nullable=False)
+    subject_ref = Column(String, nullable=False)
+    stripe_ref = Column(String, nullable=True)
+    payload = Column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=dict
+    )
+    paid = Column(Boolean, nullable=False, default=False, server_default="false")
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    expires_at = Column(DateTime(timezone=True), nullable=True)
 
 
 # Transitional import compatibility until Task 7 replaces key-only settings

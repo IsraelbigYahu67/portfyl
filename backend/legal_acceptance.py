@@ -22,6 +22,7 @@ Two ways a record is written:
 
 from __future__ import annotations
 
+import os
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
@@ -29,6 +30,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+import legal_evidence
 from models import TermsAcceptance
 
 
@@ -120,6 +122,7 @@ def attach_to_new_user(
     if pending is not None:
         pending.user_id = user_id
         db.flush()
+        _record_evidence(db, pending, user_id=user_id, now=now)
         return pending
     if not accepted_now:
         return None
@@ -131,7 +134,33 @@ def attach_to_new_user(
     )
     db.add(row)
     db.flush()
+    _record_evidence(db, row, user_id=user_id, now=now)
     return row
+
+
+def _record_evidence(
+    db: Session, row: TermsAcceptance, *, user_id: UUID, now: datetime | None
+) -> None:
+    """Copy the acceptance into the global `legal_evidence` table, which
+    survives the erasure of the account (same transaction as the row itself).
+    No e-mail, name or Firebase uid goes in. Never raises (best effort): a
+    missing fingerprint key must not stop a sign-up."""
+    legal_evidence.record_evidence_best_effort(
+        db,
+        kind=legal_evidence.KIND_TERMS_ACCEPTED,
+        user_id=user_id,
+        paid=False,
+        payload={
+            "terms_version": row.terms_version,
+            "privacy_notice_version": row.privacy_notice_version,
+            "age_confirmed": bool(row.age_confirmed),
+            "source": row.source,
+            "accepted_at": row.accepted_at.isoformat(),
+        },
+        stripe_ref=None,
+        now=now or datetime.now(timezone.utc),
+        env=os.environ,
+    )
 
 
 def purge_stale_pending(db: Session, now: datetime | None = None) -> int:

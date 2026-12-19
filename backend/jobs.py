@@ -1395,10 +1395,10 @@ def _run_retention_expiry_steps(
     logged by exception class only (never a message that could carry a row
     value, uid or e-mail) and counted as 0.
 
-    * finished `stripe_events` rows older than 180 days are deleted;
+    * `stripe_events` rows (any status) older than 90 days are deleted;
     * the User-Agent is removed from `audit_logs` rows older than 90 days;
     * finished `beta_invites` rows (revoked, expired, or accepted by a person
-      with no account) are deleted 90 days after they ended;
+      with no account) are deleted 30 days after they ended;
     * stale unverified Firebase accounts are removed (cloud only; honours
       ``PORTFYL_FIREBASE_UNVERIFIED_CLEANUP``, default a counting-only dry run).
     """
@@ -1499,6 +1499,9 @@ async def account_deletion_cleanup_pass(
     from legal_acceptance import purge_stale_pending
 
     pending_acceptances = purge_stale_pending(db, now or datetime.now(timezone.utc))
+    from legal_evidence import purge_expired_evidence
+
+    evidence_purged = purge_expired_evidence(db, now or datetime.now(timezone.utc))
     from erasure_records import purge_expired_erasure_records
     from stripe_erasure import retry_pending_stripe_customer_deletions
 
@@ -1524,6 +1527,7 @@ async def account_deletion_cleanup_pass(
         erasure_purged,
     )
     log.info("terms_acceptance_pending_purge deleted=%d", pending_acceptances)
+    log.info("legal_evidence_purge deleted=%d", evidence_purged)
     log.info(
         "trial_records_purge identities=%d ip_marks=%d broker_marks=%d",
         trial_purge["identities"],

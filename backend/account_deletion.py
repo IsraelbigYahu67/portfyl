@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
@@ -26,6 +27,7 @@ from uuid import UUID
 from sqlalchemy import delete, event, func, select, text
 from sqlalchemy.orm import Session
 
+import legal_evidence
 import referrals
 from audit import record_audit_event
 from emails.catalog import SOURCE_LANGUAGE, EmailKind, normalize_language
@@ -572,6 +574,8 @@ def _record_withdrawal_completed(
     context: RequestContext,
     teardown: SubscriptionTeardown,
     outcome: RefundOutcome,
+    *,
+    now: datetime | None = None,
 ) -> None:
     """Write ``billing.withdrawal.completed`` the way ``POST /billing/withdraw``
     does (same action, same ``subscription_id`` key), so that a later withdrawal
@@ -581,8 +585,13 @@ def _record_withdrawal_completed(
     what keeps the withdraw button from refunding twice. Committed here because
     the erasure that follows may fail. Best effort: Stripe itself refuses a
     second refund of a refunded payment, so a failure to write it only costs
-    that extra layer and must not block the deletion."""
+    that extra layer and must not block the deletion.
+
+    The same transaction also writes the proof of the withdrawal and the refund
+    into the global ``legal_evidence`` table, which (unlike the audit trail)
+    survives the erasure that follows."""
     try:
+        _record_withdrawal_evidence(db, context, teardown, outcome, now=now)
         record_audit_event(
             db,
             actor_user_id=context.user.id,
@@ -603,6 +612,40 @@ def _record_withdrawal_completed(
     except Exception:  # noqa: BLE001
         db.rollback()
         logger.error("could not record the completed withdrawal")
+
+
+def _record_withdrawal_evidence(
+    db: Session,
+    context: RequestContext,
+    teardown: SubscriptionTeardown,
+    outcome: RefundOutcome,
+    *,
+    now: datetime | None,
+) -> None:
+    """Proof of a withdrawal by deleting the account, and of the refund when
+    money went back. Amounts, currency and Stripe ids only: no e-mail or name.
+    Best effort in a savepoint (see ``legal_evidence``)."""
+    at = _as_utc(now or datetime.now(timezone.utc))
+    details = {
+        "subscription_id": teardown.stripe_subscription_id,
+        "plan": teardown.plan,
+        "at": at.isoformat(),
+        "via": "workspace_deletion",
+    }
+    legal_evidence.record_evidence_best_effort(
+        db, kind=legal_evidence.KIND_WITHDRAWAL, user_id=context.user.id, paid=True,
+        payload=details, stripe_ref=teardown.stripe_subscription_id, now=at,
+    )
+    if outcome.refunded:
+        legal_evidence.record_evidence_best_effort(
+            db, kind=legal_evidence.KIND_REFUND, user_id=context.user.id, paid=True,
+            payload={
+                **details,
+                "amount_cents": outcome.amount_cents,
+                "currency": outcome.currency,
+            },
+            stripe_ref=teardown.stripe_subscription_id, now=at,
+        )
 
 
 def _teardown_subscription_before_erasure(
@@ -663,7 +706,7 @@ def _teardown_subscription_before_erasure(
         if teardown.refund:
             # Only now: after a failed cancel the retry must still cancel, and
             # "already withdrawn" would send it past the teardown.
-            _record_withdrawal_completed(db, context, teardown, outcome)
+            _record_withdrawal_completed(db, context, teardown, outcome, now=now)
         return outcome
     finally:
         close = getattr(client, "close", None)
@@ -720,6 +763,15 @@ def _erase_workspace(
     )
     workspace_id = workspace.id
     user_id = user.id
+    # Read before the workspace (and its subscription rows) goes: did this
+    # workspace ever hold a paid subscription? It sets how long the proof of
+    # the terms acceptance is kept (3 years if so, else 1 year).
+    workspace_was_paid = (
+        db.scalar(
+            select(Subscription.id).where(Subscription.workspace_id == workspace_id).limit(1)
+        )
+        is not None
+    )
 
     farewell: tuple[str, str] | None = None
     # Free-text feedback is personal data. It also cascades with the workspace
@@ -738,6 +790,9 @@ def _erase_workspace(
         now=now,
     )
     if other_memberships == 0:
+        # The proof of acceptance outlives the user: the clock starts now.
+        # Best effort and inside a savepoint, so it can never stop the erasure.
+        _start_evidence_retention(db, user_id=user_id, paid=workspace_was_paid, now=now)
         if user.email:
             farewell = (user.email, lang)
         user.disabled_at = now
@@ -766,11 +821,30 @@ def _erase_workspace(
         # rollback never leaves a deleted identity behind a surviving account.
         if firebase_uid:
             identity_admin.delete_user(firebase_uid)
+    if other_memberships and workspace_was_paid:
+        # The account goes on; remember that this person has paid.
+        try:
+            with db.begin_nested():
+                legal_evidence.mark_user_paid(db, user_id=user_id, env=os.environ)
+        except Exception as exc:  # noqa: BLE001 - must never stop the erasure
+            logger.error("could not mark legal evidence paid error=%s", type(exc).__name__)
     return DeletionResult(
         account_deleted=other_memberships == 0,
         farewell=farewell,
         erasure_record_id=record.id,
     )
+
+
+def _start_evidence_retention(
+    db: Session, *, user_id: UUID, paid: bool, now: datetime
+) -> None:
+    try:
+        with db.begin_nested():
+            legal_evidence.start_retention_for_user(
+                db, user_id=user_id, paid=paid, now=now, env=os.environ,
+            )
+    except Exception as exc:  # noqa: BLE001 - must never stop the erasure
+        logger.error("could not start legal evidence retention error=%s", type(exc).__name__)
 
 
 @dataclass(frozen=True)

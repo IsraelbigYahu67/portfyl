@@ -294,7 +294,7 @@ def _dump(row) -> str:
 
 def test_the_head_is_0038_and_matches_the_expected_constant():
     script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
-    assert script.get_heads() == [EXPECTED_ALEMBIC_HEAD] == ["0038_referral_revocation"]
+    assert script.get_heads() == [EXPECTED_ALEMBIC_HEAD] == ["0039_legal_evidence"]
     assert script.get_revision("0038_referral_revocation").down_revision == "0037_transactions_finite_numbers"
 
 
