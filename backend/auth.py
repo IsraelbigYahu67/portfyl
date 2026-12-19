@@ -198,29 +198,14 @@ def revoke_other_sessions(db: Session, user_id: UUID, keep_session_id: UUID) -> 
     return int(result.rowcount or 0)
 
 
-def csrf_matches_derived(raw_session_token: str, header_token: str | None) -> bool:
+def csrf_matches(raw_session_token: str, header_token: str | None) -> bool:
+    """The header must equal the token derived from the session cookie."""
     if not raw_session_token or not header_token:
         return False
     return hmac.compare_digest(
         derive_csrf_token(raw_session_token).encode("ascii"),
         header_token.encode("utf-8"),
     )
-
-
-def csrf_matches(
-    session: AuthSession,
-    raw_session_token: str,
-    header_token: str | None,
-) -> bool:
-    if csrf_matches_derived(raw_session_token, header_token):
-        return True
-    if not header_token:
-        return False
-    # Legacy branch: sessions issued before the derived token carry a random
-    # token whose digest is in auth_sessions.csrf_digest. Sessions live at most
-    # SESSION_MAX_AGE (30 days), so remove this branch 30 days after the
-    # deploy that introduced derive_csrf_token (plan 2026-10-14, decision R1).
-    return hmac.compare_digest(session.csrf_digest, _digest(header_token))
 
 
 def session_token_from_request(request: Request) -> str:

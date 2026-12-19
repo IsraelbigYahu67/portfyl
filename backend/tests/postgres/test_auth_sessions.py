@@ -472,7 +472,7 @@ def test_token_from_login_survives_later_me_calls(client: TestClient):
     assert logout.status_code == 204
 
 
-def test_legacy_random_csrf_token_still_accepted(
+def test_legacy_random_csrf_token_is_rejected(
     client: TestClient,
     postgres_engine,
 ):
@@ -489,7 +489,8 @@ def test_legacy_random_csrf_token_still_accepted(
         headers={"X-CSRF-Token": legacy_token},
     )
 
-    assert logout.status_code == 204
+    assert logout.status_code == 403
+    assert logout.json()["code"] == "csrf_failed"
 
 
 def test_other_sessions_csrf_token_is_rejected(client: TestClient):

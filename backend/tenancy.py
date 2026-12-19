@@ -15,7 +15,6 @@ from sqlalchemy.orm import Session
 
 from auth import (
     csrf_matches,
-    csrf_matches_derived,
     resolve_session,
     session_token_from_request,
 )
@@ -141,7 +140,6 @@ def require_csrf(
     context: RequestContext = Depends(get_request_context),
 ) -> RequestContext:
     if not csrf_matches(
-        context.session,
         session_token_from_request(request),
         request.headers.get("X-CSRF-Token"),
     ):
@@ -157,9 +155,8 @@ def csrf_guard(request: Request, db: Session = Depends(get_db)) -> None:
 
     Safe methods and requests without a session cookie pass through (the route
     answers the latter with 401). Otherwise the X-CSRF-Token header must equal
-    the token derived from the cookie; only on a mismatch is the session looked
-    up, to honour a pre-deploy random token (legacy branch in csrf_matches). A
-    cookie that names no live session also passes: the route's own
+    the token derived from the cookie. Only on a mismatch is the session looked
+    up: a cookie that names no live session passes, because the route's own
     authentication turns it into 401, not a misleading 403.
     """
     if request.method in _SAFE_METHODS:
@@ -168,12 +165,9 @@ def csrf_guard(request: Request, db: Session = Depends(get_db)) -> None:
     if not raw_session_token:
         return
     header_token = request.headers.get("X-CSRF-Token")
-    if csrf_matches_derived(raw_session_token, header_token):
+    if csrf_matches(raw_session_token, header_token):
         return
-    session = resolve_session(db, raw_session_token)
-    if session is None:
-        return
-    if csrf_matches(session, raw_session_token, header_token):
+    if resolve_session(db, raw_session_token) is None:
         return
     raise RequestContextError(403, "csrf_failed")
 

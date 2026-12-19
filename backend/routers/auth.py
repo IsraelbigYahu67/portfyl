@@ -528,9 +528,8 @@ def _require_session(db: Session, request: Request) -> tuple[AuthSession, User]:
     return session, user
 
 
-def _require_csrf(request: Request, session: AuthSession) -> None:
+def _require_csrf(request: Request) -> None:
     if not csrf_matches(
-        session,
         session_token_from_request(request),
         request.headers.get("X-CSRF-Token"),
     ):
@@ -721,7 +720,7 @@ def get_me(request: Request, db: Session = Depends(get_db)):
 @router.post("/logout", status_code=204)
 def logout(request: Request, db: Session = Depends(get_db)):
     session, user = _require_session(db, request)
-    _require_csrf(request, session)
+    _require_csrf(request)
     revoke_session(db, session_token_from_request(request))
     set_rls_context(db, user_id=user.id, workspace_id=None)
     record_audit_event(
@@ -744,7 +743,7 @@ def logout_all(
     verifier: FirebaseIdentityVerifier = Depends(get_identity_verifier),
 ):
     session, user = _require_session(db, request)
-    _require_csrf(request, session)
+    _require_csrf(request)
     if not user.firebase_uid:
         raise AuthAPIError(401, "authentication_required")
     revoked_count = revoke_all_sessions(db, user.id)
@@ -820,7 +819,7 @@ def list_sessions(request: Request, db: Session = Depends(get_db)):
 )
 def revoke_one_session(session_id: str, request: Request, db: Session = Depends(get_db)):
     current, user = _require_session(db, request)
-    _require_csrf(request, current)
+    _require_csrf(request)
     try:
         target_id = UUID(session_id)
     except ValueError:
@@ -850,7 +849,7 @@ def revoke_one_session(session_id: str, request: Request, db: Session = Depends(
 )
 def revoke_other_user_sessions(request: Request, db: Session = Depends(get_db)):
     current, user = _require_session(db, request)
-    _require_csrf(request, current)
+    _require_csrf(request)
     revoked = revoke_other_sessions(db, user.id, current.id)
     set_rls_context(db, user_id=user.id, workspace_id=None)
     record_audit_event(
