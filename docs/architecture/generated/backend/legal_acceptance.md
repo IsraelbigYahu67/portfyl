@@ -34,3 +34,4 @@ Server-side record that a person accepted the Terms at sign-up.
 - [[legal/poznamky-pro-pravnika]]
 - [[research/2026-12-03-portfyl-audit-vibe-gaps]]
 - [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

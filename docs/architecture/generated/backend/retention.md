@@ -28,3 +28,4 @@ Time limits for three kinds of rows that used to live forever.
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

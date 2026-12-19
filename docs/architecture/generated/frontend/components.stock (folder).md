@@ -41,3 +41,4 @@ generated: true
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-11-12-portfyl-market-data-cache-fable-prompt]]
 - [[superpowers/plans/2026-11-18-portfyl-landing-mini-dema-5-smazat-demo]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

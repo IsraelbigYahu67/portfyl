@@ -19,6 +19,118 @@ Technická kontrola zásad proti kódu a GDPR/ZEK (2026-11-06), včetně rozpor�
 které je nutné opravit před zveřejněním:
 [../compliance/2026-11-06-privacy-notice-review.md](../compliance/2026-11-06-privacy-notice-review.md).
 
+## Výsledky DirectCase.ai (2026-12-19)
+
+DirectCase.ai odpověděl na všech 10 dotazů z [directcase-dotazy.md](directcase-dotazy.md).
+Nástroj čerpá jen z českých a unijních předpisů a judikatury (SDEU, NS), **není to
+stanovisko advokáta** a u řady bodů sám píše „k ověření“. Odpovědi (soubory
+`odpoved-1.txt` až `odpoved-10.txt`) má provozovatel uložené mimo repozitář, ve složce
+Portfyl-DirectCase. Claude je 2026-12-19 porovnal s kódem a návrhy textů; čl. 11a
+směrnice 2011/83 (tlačítko pro odstoupení) ověřil v konsolidovaném znění v
+[eu-law/](eu-law/). Provedení: plán
+[2026-12-19-portfyl-soulad-directcase.md](../superpowers/plans/2026-12-19-portfyl-soulad-directcase.md).
+
+**Celkově:** konstrukce „prodává Portfyl, Link je platební partner a merchant of record“
+obstojí. SaaS je digitální služba, ne digitální obsah (C-234/25 Sky Österreich).
+Tlačítko „Objednat s povinností platby“ a dvoukrokové odstoupení odpovídají § 1826a
+odst. 2 OZ a čl. 11a směrnice. Následuje 38 závěrů, které vyžadují změnu.
+
+**Platby a odstoupení (blokuje zapnutí plateb)**
+
+1. Před objednávkou (§ 1820, 1811 OZ, čl. 6 odst. 1 směrnice): na ceníku uvést
+   totožnost, adresu, e-mail a **telefon**, větu, že cena není přizpůsobena
+   automatizovaně, a požadavky na prohlížeč (funkčnost, kompatibilita).
+2. Potvrzení smlouvy na trvalém nosiči (§ 1824a odst. 1 OZ): podmínky jako
+   **PDF příloha**, ne jen odkaz (riziko prodloužení lhůty o rok, § 1829 odst. 4 OZ,
+   NS 33 Cdo 1217/2020); telefon; vzorová věta „Můžete rovněž uplatnit své právo
+   odstoupit od smlouvy online na […]“.
+3. Důkazní břemeno nese provozovatel (§ 1837 OZ, C-249/21 Fuhrmann-2): záznam o přijetí
+   podmínek, potvrzení 18+, odstoupení a vrácení peněz musí přežít smazání účtu.
+   Uchovat 3 roky u platících (promlčení), 1 rok u neplatících; čl. 17 odst. 3 písm. e)
+   GDPR.
+4. Odstoupení přes podporu Link musí Portfyl zachytit (webhook `charge.refunded`) a
+   potvrdit zákazníkovi; Stripe se zeptat, jak rychle ho předá.
+5. Upgrade tarifu = nová smlouva s vlastní 14denní lhůtou od objednání upgradu; vrací
+   se jen platba za vyšší tarif (§ 1834 OZ poměrně, C-641/19). Kód to dnes nedělá.
+6. Souhlas s okamžitým zahájením (§ 1824a, 1837 písm. l) OZ): ukládat i cenu a tarif,
+   e-mail nikdy s „-“ místo času; doplnit „ještě před uplynutím lhůty pro odstoupení“.
+7. Čl. 6.1 a 6.3 podmínek zjednodušit podle navrženého znění.
+8. Neúspěšná platba: e-mail při přechodu na Free, v čl. 5.5 vysvětlit 14denní odklad.
+9. Tlačítko pro odstoupení nechat zobrazené o 2–3 dny déle (lhůta podle země zákazníka).
+10. § 1830a OZ (tlačítko) platí od 1. 1. 2027; platby zapnout až potom a ceník
+    porovnat s novým zněním § 1820.
+11. Bez omezení zemí se služba nabízí i do Spojeného království a USA (britský zástupce
+    podle UK GDPR, místní spotřebitelské právo). Doporučení: placené tarify jen EU/EHP
+    (čl. 6 odst. 2 Řím I).
+
+**Jazyky**
+
+12. Podmínky jen česky a anglicky při aplikaci v 9 jazycích: **významné riziko**
+    (srozumitelnost, čl. 5 směrnice 93/13; jazykové požadavky států podle čl. 6 odst. 7
+    směrnice 2011/83).
+    Varianta (a) placení a registrace jen cs/en, nebo (b) překlad do 9 jazyků.
+
+**Investiční údaje (MAR, nařízení 2016/958)**
+
+13. Karta hodnocení analytiků, cílové ceny a zvýraznění potenciálu se nejspíš považují
+    za šíření investičních doporučení (čl. 3 odst. 1 bod 35, čl. 20 MAR). Věta „nejde o
+    investiční doporučení“ to nevylučuje; je třeba zdroj, datum, střety zájmů
+    (čl. 8, 9 nařízení 2016/958) a licence k datům. Doporučeno skrýt v cloudu.
+14. „Férová cena“ se v aplikaci nezobrazuje (v dotazu omylem uvedeno opak, opraví se);
+    server ji v cloudu nemá posílat; nápověda PEG „may be undervalued“ zmírnit.
+
+**Zkušební období a otisky**
+
+15. „10 dní Pro zdarma“ bez podmínky je klamavé opomenutí (§ 5a zák. 634/1992):
+    uvádět „1× na osobu, bez karty“ i na srovnávacích stránkách a v čl. 4.3.
+16. Odmítnutí zkušebního období je automatizované rozhodnutí (čl. 22 GDPR, C-634/21
+    SCHUFA): v hlášce cesta k lidskému přezkumu, v zásadách popis místo „nepoužíváme“.
+17. Limit 3 registrací z IP za 30 dní je přísný (sdílené sítě): zvýšit na 5.
+18. Nedokončená registrace: 30 dní je dlouho, stačí 14; úklid skutečně zapnout.
+19. Zásady čl. 6 a 7: lhůty otisků běží od vzniku; u otisku brokera je k výmazu
+    potřeba číslo účtu; žádosti evidovat.
+20. Test vyváženosti: doplnit náklad jednoho zkušebního období, smazat zastaralou poznámku.
+
+**Doporučovací program**
+
+21. Odměna až po uplynutí 14denní lhůty pozvaného (ne s pozdějším odebráním).
+22. Doporučovatel musí přiznat odměnu (§ 5 a 5a zák. 634/1992): povinnost v čl. 4a.6, upozornění u tlačítka, možnost nahlásit.
+23. Tiché odmítnutí ne: neutrálně oznámit „nesplnilo podmínky“ a umožnit lidský přezkum.
+24. Vlastní test vyváženosti; bez IP otisku; zrušit `referral_codes.email_fingerprint`.
+25. Čl. 4a.8: měnit program jen podle čl. 16 (30 dní předem), vzniklé nároky splnit.
+26. Odměnu nepodávat jako slevu „−100 %“, ale jako bonus.
+
+**Cookies a dodavatelé**
+
+27. Skript Google až po kliknutí (§ 89 odst. 3 ZEK, C-40/17 Fashion ID): ne při najetí
+    myší a ne v dialogu smazání účtu u uživatelů s heslem.
+28. Souhlas s analytikou ukládat s verzí a časem (čl. 7 odst. 1 GDPR, C-673/17 Planet49).
+    Lišta jinak vyhovuje.
+29. Nepravdy v zásadách: neexistující klíč `portfyl_getting_started`, PostHog „až 1 rok“
+    (nic nemaže), Stripe události „nemažeme“ (kód maže po 180 dnech, stačí 90); záznamy
+    o činnostech chybně o načtení skriptu Google.
+30. Cloudflare: jedna jasná role (zpracovatel), Turnstile popsat zvlášť.
+31. Předání do USA: u každého dodavatele konkrétní titul místo „pokud je certifikován“;
+    doplnit Sold through Link, LLC; T-553/23 Latombe potvrdil DPF, odvolání C-703/25 P
+    běží, proto SCC jako záloha.
+32. Sentry: odstranit `portfolio_id` z adres (pseudonymní údaj, C-413/23 P).
+33. Polymarket: až bude rozhraní, výslovný souhlas s předáním adresy peněženky.
+
+**Doby uchování a podmínky**
+
+34. Beta pozvánky 30 dní, po spuštění veřejné registrace smazat všechny.
+35. Daňové doklady 10 let (§ 35 zák. o DPH); podpora 1 rok, reklamace, odstoupení a
+    žádosti GDPR 3 roky; logy do EU.
+36. Strop odpovědnosti vůči firmám: doporučeno 250 EUR, pod 100 EUR riziko neplatnosti
+    (§ 2898 OZ); vůči spotřebitelům bez stropu (správně).
+37. DSA čl. 11 a 12: v čl. 17.1 výslovně jednotné kontaktní místo a jazyky.
+38. Licence: odkaz na zrušený § 46 AZ nahradit, doplnit ochranu databáze; čl. 5.4 a
+    13.2 zúžit důvody; Data Act zdokumentovat, že se nepoužije; při zveřejnění zvýšit verze.
+
+**Pro advokáta zůstává:** ověřit body 2 (PDF vs. odkaz), 5 (upgrade jako nová smlouva),
+11 (UK/USA), 12 (jazyky), 13 (MAR), 22 (přiznání odměny), 36 (výše stropu) a podepsat
+texty (CHECK.md 5.3).
+
 ## Rozhodnutí provozovatele (2026-12-08): plná náhrada do 14 dnů
 
 Rozhodl provozovatel (vlastník) 2026-12-08 a **nahrazuje** rozhodnutí o variantě A

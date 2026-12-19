@@ -77,3 +77,4 @@ Cloud-only billing API: Stripe Managed Payments checkout, Customer Portal and th
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
 - [[superpowers/plans/2026-12-10-portfyl-w6-billing-backend]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

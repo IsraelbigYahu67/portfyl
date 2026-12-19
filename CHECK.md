@@ -542,6 +542,43 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   zbývá jen rozhodnutí vlastníka, zda widget přesto neskrýt.
 - **Stav:** 2026-12-19, rozhodnutí majitele: (a) stránka „Co je nového“ se vrací do aplikace; (b) hodnocení analytiků zůstává, doplněno „nejde o investiční doporučení“; (c) nová lhůta při změně tarifu zůstává OTEVŘENÁ otázka pro právníka; (e) kdo přestane platit, přejde na Free a data zůstávají, čl. 8.6 je upravený. Zbývá (c), (d) telefon a ruční smazání dat, když smlouvu ukončí provozovatel (nejdřív po 30 dnech).
 
+### [ ] 5.7 Advokát ověří závěry DirectCase (2026-12-19)
+- **Proč:** DirectCase.ai je rešeršní nástroj, ne advokát; u řady bodů sám píše „k ověření“.
+  Plán `docs/superpowers/plans/2026-12-19-portfyl-soulad-directcase.md` z jeho závěrů vychází.
+- **Postup:** spolu s 5.3 předej advokátovi oddíl „Výsledky DirectCase.ai (2026-12-19)“ v
+  `docs/legal/poznamky-pro-pravnika.md` a požádej o stanovisko hlavně k bodům 2 (PDF podmínek
+  v potvrzení), 5 (upgrade jako nová smlouva), 11 (Spojené království a USA), 12 (jazyky),
+  13 (hodnocení analytiků podle MAR), 22 (přiznání odměny doporučovatelem) a 36 (strop
+  odpovědnosti vůči firmám).
+- **Má vyjít:** u každého ze 7 bodů písemně „souhlasí“, nebo konkrétní změna; změny zapsané
+  do plánu.
+- **Stav:**
+
+### [ ] 5.8 Dotazy na podporu Stripe k Link (DirectCase body 4 a 31)
+- **Proč:** odstoupení může zákazník uplatnit i přes podporu Link; Portfyl ho musí zachytit a
+  potvrdit (§ 1830 OZ). Zásady musí u předání do USA uvést skutečný právní titul (čl. 13
+  odst. 1 písm. f) GDPR).
+- **Postup:** (1) Stripe Dashboard, vpravo nahoře **?**, **Contact support**; (2) polož čtyři
+  otázky: jak a jak rychle se Portfyl dozví o odstoupení, které zákazník uplatní u podpory
+  Link (stačí událost `charge.refunded`?); jaká je adresa sídla Link (Sold through Link, LLC)
+  pro naše podmínky; zda podle podmínek Managed Payments Link vůči zákazníkovi není
+  prodávajícím; na jakém základě předává Link osobní údaje do USA (DPF, nebo standardní
+  smluvní doložky); (3) odpověď ulož jako PDF do `docs/compliance/` (název s datem).
+- **Má vyjít:** uložená písemná odpověď se všemi čtyřmi body; co chybí, zapiš sem.
+- **Stav:**
+
+### [ ] 5.9 Smlouvy o zpracování a výpisy z Data Privacy Framework
+- **Proč:** zásady mají u každého dodavatele v USA uvádět konkrétní titul předání (čl. 44–46
+  GDPR). Rozsudek T-553/23 Latombe rámec DPF potvrdil, ale běží odvolání C-703/25 P, proto
+  je potřeba mít i standardní smluvní doložky jako zálohu.
+- **Postup:** pro Stripe, Sentry, Cloudflare, PostHog, Brevo a Google (Firebase, Cloud Run):
+  (1) na https://www.dataprivacyframework.gov vyhledej firmu, otevři její záznam a ulož ho
+  jako PDF; (2) v administraci služby stáhni podepsanou smlouvu o zpracování (DPA) s
+  doložkami; (3) obojí ulož do `docs/compliance/dpa/` (název `<dodavatel>-<datum>.pdf`).
+- **Má vyjít:** u každého ze šesti dodavatelů výpis DPF se stavem „Active“ (nebo poznámka,
+  že ho nemá) a DPA; seznam s datem zapsaný sem.
+- **Stav:**
+
 ---
 
 ## 6. Technika

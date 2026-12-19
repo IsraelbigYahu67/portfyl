@@ -32,3 +32,4 @@ generated: true
 - [[superpowers/plans/2026-11-16-portfyl-own-emails-wave2]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/plans/2026-12-10-portfyl-handoff-co-zbyva-ty]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

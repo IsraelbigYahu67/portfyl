@@ -38,3 +38,4 @@ The referral program (cloud edition, behind `PORTFYL_REFERRALS_ENABLED`).
 - [[compliance/2026-12-06-legal-review/overeni/05-mazani-ropa-dpia]]
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

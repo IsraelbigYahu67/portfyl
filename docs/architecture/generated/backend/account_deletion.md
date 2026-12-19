@@ -72,4 +72,5 @@ Verified, immediate workspace (and, with its last workspace, account) deletion.
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]
 - [[superpowers/specs/2026-09-07-portfyl-data-export-account-deletion-design]]

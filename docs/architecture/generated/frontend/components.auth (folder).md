@@ -30,3 +30,4 @@ generated: true
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/04-produkt-souhlasy]]
 - [[superpowers/plans/2026-10-12-portfyl-google-sign-in]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

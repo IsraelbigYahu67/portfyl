@@ -20,3 +20,4 @@ Reads the trial out of the /api/billing/status payload. The backend decides ever
 ## Mentioned in docs
 - [[compliance/2026-12-06-legal-review/05-marketing]]
 - [[superpowers/plans/2026-11-15-portfyl-landing-redesign-free-trial]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

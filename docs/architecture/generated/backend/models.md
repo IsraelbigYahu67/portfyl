@@ -40,6 +40,7 @@ generated: true
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-schema]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-04-portfyl-cash-model-design]]
 - [[superpowers/specs/2026-09-07-portfyl-onboarding-import-safety-design]]

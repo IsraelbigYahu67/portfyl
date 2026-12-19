@@ -52,4 +52,5 @@ generated: true
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
 - [[superpowers/plans/2026-12-18-performance-mwrr-tooltip]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]

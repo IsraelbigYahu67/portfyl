@@ -80,6 +80,7 @@ Background job passes, driven by the periodic pollers in main.py.
 - [[superpowers/plans/2026-12-06-portfyl-erasure-backups]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-lifecycle-emails]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]
 - [[superpowers/specs/2026-07-13-broker-sync-schedule-design]]
 - [[superpowers/specs/2026-07-24-dividend-growth-and-overview-design]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]

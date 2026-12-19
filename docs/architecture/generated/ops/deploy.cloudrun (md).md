@@ -142,6 +142,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[superpowers/plans/2026-12-10-portfyl-w9-seo-edge]]
 - [[superpowers/plans/2026-12-13-portfyl-autonomni-den]]
 - [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]
 - [[superpowers/specs/2026-09-05-portfyl-rate-limiting-design]]
 - [[superpowers/specs/2026-11-08-portfyl-market-data-cache-review]]

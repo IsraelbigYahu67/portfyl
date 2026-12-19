@@ -26,3 +26,4 @@ Remove unverified, unfinished Firebase sign-in accounts after 30 days.
 
 ## Mentioned in docs
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

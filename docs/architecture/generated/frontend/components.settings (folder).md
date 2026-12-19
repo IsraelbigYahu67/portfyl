@@ -65,3 +65,4 @@ generated: true
 - [[superpowers/plans/2026-10-23-clay-ui-fixes]]
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-email-preferences]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

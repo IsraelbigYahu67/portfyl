@@ -30,4 +30,5 @@ Edition and capability classification for the shared Portfyl codebase.
 - [[superpowers/plans/2026-09-11-portfyl-revenue-launch-closing-plan]]
 - [[superpowers/plans/2026-11-28-portfyl-growth-channels]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-admin-panel]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]
 - [[superpowers/specs/2026-09-03-portfyl-job-triggering-design]]

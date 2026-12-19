@@ -121,6 +121,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[superpowers/plans/2026-12-03-portfyl-security-quick-wins]]
 - [[superpowers/plans/2026-12-14-portfyl-co-udelat-majitel]]
 - [[superpowers/plans/2026-12-18-performance-mwrr-tooltip]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]
 - [[superpowers/specs/2026-07-03-portfyl-merge-design]]
 - [[superpowers/specs/2026-07-13-broker-sync-schedule-design]]
 - [[superpowers/specs/2026-07-18-portfyl-mobile-design]]

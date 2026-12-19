@@ -36,3 +36,4 @@ Best-effort billing e-mails and the data they need (cloud only).
 - [[compliance/zaznamy-o-cinnostech-zpracovani]]
 - [[superpowers/plans/2026-12-06-portfyl-legal-fixes]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]

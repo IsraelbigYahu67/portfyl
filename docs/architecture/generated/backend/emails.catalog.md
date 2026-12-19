@@ -30,4 +30,5 @@ E-mail copy model: kinds, content shape, languages, English source copy.
 - [[superpowers/plans/2026-12-01-portfyl-session-security]]
 - [[superpowers/plans/2026-12-07-portfyl-legal-update-2]]
 - [[superpowers/plans/2026-12-10-portfyl-w10-lifecycle-emails]]
+- [[superpowers/plans/2026-12-19-portfyl-soulad-directcase]]
 - [[superpowers/specs/2026-11-15-portfyl-own-emails-design]]
