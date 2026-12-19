@@ -19,6 +19,18 @@ program. Dotazy 9 a 10 jsou potřeba před spuštěním, ale nic přímo nebloku
 **Mimo DirectCase.** Otázku 33 (DPH při prodeji přes Stripe/Link) dej daňovému
 poradci; je to účetní a daňová věc, ne rešerše judikatury.
 
+**Přílohy.** Ke každému dotazu přilož soubory podle tabulky. PDF jsou připravená
+ve složce `Dokumenty\Portfyl-DirectCase` (vytváří je Claude z těchto souborů v repu;
+po změně textů je nech vygenerovat znovu). Obchodní podmínky obsahují jméno a
+adresu provozovatele; to je v pořádku, jsou zveřejněné na portfyl.com/terms.
+
+| Soubor | Zdroj v repu | K dotazům |
+|---|---|---|
+| 1 Charakteristika Portfylu | [charakteristika-portfylu.md](charakteristika-portfylu.md) | všem |
+| 2 Obchodní podmínky | [podminky-uzivani-cs.md](podminky-uzivani-cs.md) | 1, 2, 3, 4, 5, 6, 10 |
+| 3 Zásady ochrany osobních údajů | [zasady-ochrany-osobnich-udaju-cs.md](zasady-ochrany-osobnich-udaju-cs.md) | 5, 6, 7, 8, 9 |
+| 4 Test vyváženosti (otisky) | [../compliance/trial-fingerprint-balancing-test.md](../compliance/trial-fingerprint-balancing-test.md) | 5 |
+
 **Kam s odpověďmi.** Ulož každou odpověď (text nebo PDF) a pošli ji Claudovi.
 Zapíše výsledky do `poznamky-pro-pravnika.md`, upraví texty a odškrtne body v
 `CHECK.md`.
@@ -43,6 +55,8 @@ Zapíše výsledky do `poznamky-pro-pravnika.md`, upraví texty a odškrtne body
 ```text
 ROLE A CÍL
 Jsi zkušený advokát pro české a unijní spotřebitelské právo a e-commerce. Cílem je zjistit, zda naše smluvní konstrukce „prodávajícím je provozovatel, platby přijímá merchant of record Link“ obstojí vůči spotřebitelům v ČR a EU, a co přesně musíme splnit my a co platební partner. Výsledek použijeme k úpravě obchodních podmínek před zapnutím plateb.
+
+PŘÍLOHY: 1 Charakteristika Portfylu; 2 Obchodní podmínky. Přílohy jsou návrhy verze 0.3; značky [[DOPLNIT]], [[PRÁVNÍK]], [[OVĚŘIT]] a [[ROZHODNOUT]] v nich označují otevřené body. Výňatky níže jsou z těchto příloh; při rozporu platí příloha.
 
 KONTEXT (stav k prosinci 2026)
 - Portfyl je webová aplikace (SaaS) pro evidenci a analýzu vlastního investičního portfolia akcií a ETF: import obchodů od brokerů (soubor nebo napojení přes API, jen čtení), výpočty výkonnosti, rozložení, dividend a srovnání s indexem. Nepřijímá pokyny k obchodům, nedrží peníze ani cenné papíry, neposkytuje investiční ani daňové poradenství.
@@ -88,6 +102,8 @@ Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027. Odpovíde
 ```text
 ROLE A CÍL
 Jsi zkušený advokát pro české a unijní spotřebitelské právo. Cílem je ověřit, že naše pravidla pro odstoupení od měsíčního předplatného SaaS jsou platná, srozumitelná a v souladu se zákonem, a získat konkrétní úpravy textu před zapnutím plateb.
+
+PŘÍLOHY: 1 Charakteristika Portfylu; 2 Obchodní podmínky. Přílohy jsou návrhy verze 0.3; značky [[DOPLNIT]], [[PRÁVNÍK]], [[OVĚŘIT]] a [[ROZHODNOUT]] v nich označují otevřené body. Výňatky níže jsou z těchto příloh; při rozporu platí příloha.
 
 KONTEXT (stav k prosinci 2026)
 - Portfyl je webová aplikace (SaaS) pro evidenci a analýzu vlastního investičního portfolia akcií a ETF. Neposkytuje investiční ani daňové poradenství.
@@ -135,6 +151,8 @@ Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027. Odpovíde
 ROLE A CÍL
 Jsi zkušený advokát pro české a unijní spotřebitelské právo. Cílem je zjistit, co přesně musí splňovat elektronická funkce (tlačítko) pro odstoupení od smlouvy podle čl. 11a směrnice 2011/83/EU (vložen směrnicí (EU) 2023/2673) a podle § 1830a občanského zákoníku (zákon č. 159/2026 Sb.), od kdy to platí pro nás, a jak správně řešit změnu tarifu a smazání účtu. Výsledek použijeme jako zadání pro úpravu aplikace před zapnutím plateb.
 
+PŘÍLOHY: 1 Charakteristika Portfylu; 2 Obchodní podmínky. Přílohy jsou návrhy verze 0.3; značky [[DOPLNIT]], [[PRÁVNÍK]], [[OVĚŘIT]] a [[ROZHODNOUT]] v nich označují otevřené body. Výňatky níže jsou z těchto příloh; při rozporu platí příloha.
+
 KONTEXT (stav k prosinci 2026)
 - Portfyl je webová aplikace (SaaS) pro evidenci a analýzu vlastního investičního portfolia. Provozovatel: jediná fyzická osoba podnikající v ČR, plátce DPH. Zákazníci převážně spotřebitelé v EU.
 - Placené tarify Investor 5,99 EUR a Pro 9,99 EUR měsíčně včetně DPH, předplatné na dobu neurčitou s automatickým měsíčním obnovením. Platby přes Stripe Managed Payments (merchant of record Link); prodávajícím je podle podmínek provozovatel. Platby zatím nejsou zapnuté.
@@ -181,6 +199,8 @@ Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027. Odpovíde
 ROLE A CÍL
 Jsi zkušený advokát pro české a unijní spotřebitelské právo a pro regulaci digitálních služeb. Cílem je ověřit, že podmínky předplatného (automatické obnovení, změna ceny, neúspěšná platba, změny služby, ukončení a přenos dat) jsou platné a že stránka Ceník před objednávkou ukazuje vše povinné. Výsledek použijeme k úpravě podmínek a ceníku před zapnutím plateb.
 
+PŘÍLOHY: 1 Charakteristika Portfylu; 2 Obchodní podmínky. Přílohy jsou návrhy verze 0.3; značky [[DOPLNIT]], [[PRÁVNÍK]], [[OVĚŘIT]] a [[ROZHODNOUT]] v nich označují otevřené body. Výňatky níže jsou z těchto příloh; při rozporu platí příloha.
+
 KONTEXT (stav k prosinci 2026)
 - Portfyl je webová aplikace (SaaS) pro evidenci a analýzu vlastního investičního portfolia. Provozovatel: jediná fyzická osoba podnikající v ČR, plátce DPH. Zákazníci převážně spotřebitelé v EU, malé množství podnikatelů.
 - Tarify: Free zdarma; Investor 5,99 EUR a Pro 9,99 EUR měsíčně včetně DPH. 10 dní Pro zdarma bez karty pro nový účet, pak automaticky Free.
@@ -220,6 +240,8 @@ Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027. Odpovíde
 ```text
 ROLE A CÍL
 Jsi zkušený advokát pro ochranu osobních údajů (GDPR) a spotřebitelské právo. Cílem je ověřit, že ochrana proti opakovanému čerpání zkušebního období zdarma je zákonná (právní základ, doba uchování, transparentnost, automatizované rozhodování) a že reklamní tvrzení o zkušebním období nejsou klamavá. Výsledek použijeme k úpravě zásad ochrany osobních údajů, podmínek a webu před veřejnou registrací.
+
+PŘÍLOHY: 1 Charakteristika Portfylu; 3 Zásady ochrany osobních údajů; 2 Obchodní podmínky; 4 Test vyváženosti (otisky). Přílohy jsou návrhy verze 0.3; značky [[DOPLNIT]], [[PRÁVNÍK]], [[OVĚŘIT]] a [[ROZHODNOUT]] v nich označují otevřené body. Výňatky níže jsou z těchto příloh; při rozporu platí příloha.
 
 KONTEXT (stav k prosinci 2026)
 - Portfyl je webová aplikace (SaaS) pro evidenci a analýzu vlastního investičního portfolia. Provozovatel (správce): jediná fyzická osoba podnikající v ČR. Uživatelé převážně spotřebitelé v EU, 18+.
@@ -264,6 +286,8 @@ Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027. Odpovíde
 ```text
 ROLE A CÍL
 Jsi zkušený advokát pro spotřebitelské právo, nekalé obchodní praktiky a GDPR. Cílem je ověřit, že doporučovací program (uživatel pozve jiného, po jeho první platbě dostane odměnu) je zákonný, srozumitelný a správně popsaný v podmínkách a zásadách. Program je naprogramovaný, ale vypnutý; zapneme ho až podle výsledku.
+
+PŘÍLOHY: 1 Charakteristika Portfylu; 2 Obchodní podmínky; 3 Zásady ochrany osobních údajů. Přílohy jsou návrhy verze 0.3; značky [[DOPLNIT]], [[PRÁVNÍK]], [[OVĚŘIT]] a [[ROZHODNOUT]] v nich označují otevřené body. Výňatky níže jsou z těchto příloh; při rozporu platí příloha.
 
 KONTEXT (stav k prosinci 2026)
 - Portfyl je webová aplikace (SaaS) pro evidenci a analýzu vlastního investičního portfolia. Provozovatel: jediná fyzická osoba podnikající v ČR, plátce DPH. Uživatelé převážně spotřebitelé v EU, 18+.
@@ -311,6 +335,8 @@ Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027. Odpovíde
 ROLE A CÍL
 Jsi zkušený advokát pro ochranu osobních údajů a ePrivacy. Cílem je zjistit, které skripty a úložiště v prohlížeči smíme použít bez souhlasu (§ 89 odst. 3 zákona č. 127/2005 Sb., čl. 5 odst. 3 směrnice 2002/58/ES) a zda je náš souhlas s analytikou správně navržený. Výsledek použijeme k úpravě zásad a aplikace před veřejnou registrací a před zapnutím analytiky.
 
+PŘÍLOHY: 1 Charakteristika Portfylu; 3 Zásady ochrany osobních údajů. Přílohy jsou návrhy verze 0.3; značky [[DOPLNIT]], [[PRÁVNÍK]], [[OVĚŘIT]] a [[ROZHODNOUT]] v nich označují otevřené body. Výňatky níže jsou z těchto příloh; při rozporu platí příloha.
+
 KONTEXT (stav k prosinci 2026)
 - Portfyl je webová aplikace (SaaS) pro evidenci a analýzu vlastního investičního portfolia. Provozovatel (správce): jediná fyzická osoba podnikající v ČR. Uživatelé převážně spotřebitelé v EU.
 - Reklamní ani sledovací cookies třetích stran nepoužíváme.
@@ -344,6 +370,8 @@ Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027 (včetně 
 ```text
 ROLE A CÍL
 Jsi zkušený advokát pro ochranu osobních údajů (GDPR). Cílem je ověřit, že naše dodavatele správně řadíme jako zpracovatele nebo samostatné správce, že předávání údajů do USA a dalších třetích zemí má platný základ a co musíme mít podepsáno a uvedeno v zásadách. Výsledek použijeme k doplnění zásad a záznamů o činnostech zpracování před veřejnou registrací.
+
+PŘÍLOHY: 1 Charakteristika Portfylu; 3 Zásady ochrany osobních údajů. Přílohy jsou návrhy verze 0.3; značky [[DOPLNIT]], [[PRÁVNÍK]], [[OVĚŘIT]] a [[ROZHODNOUT]] v nich označují otevřené body. Výňatky níže jsou z těchto příloh; při rozporu platí příloha.
 
 KONTEXT (stav k prosinci 2026)
 - Portfyl je webová aplikace (SaaS) pro evidenci a analýzu vlastního investičního portfolia. Správce: jediná fyzická osoba podnikající v ČR, bez zaměstnanců. Uživatelé převážně spotřebitelé v EU; počet uživatelů zatím v desítkách, cílově tisíce.
@@ -389,6 +417,8 @@ Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027. Odpovíde
 ROLE A CÍL
 Jsi zkušený advokát pro ochranu osobních údajů (GDPR) a spotřebitelské právo. Cílem je ověřit, že doby uchování v našich zásadách jsou přiměřené a že údaje, které ponecháváme po smazání účtu, mají platný základ. Výsledek použijeme k doplnění chybějících lhůt a úpravě zásad.
 
+PŘÍLOHY: 1 Charakteristika Portfylu; 3 Zásady ochrany osobních údajů. Přílohy jsou návrhy verze 0.3; značky [[DOPLNIT]], [[PRÁVNÍK]], [[OVĚŘIT]] a [[ROZHODNOUT]] v nich označují otevřené body. Výňatky níže jsou z těchto příloh; při rozporu platí příloha.
+
 KONTEXT (stav k prosinci 2026)
 - Portfyl je webová aplikace (SaaS) pro evidenci a analýzu vlastního investičního portfolia. Správce: jediná fyzická osoba podnikající v ČR, plátce DPH. Uživatelé převážně spotřebitelé v EU. Platby přijímá merchant of record Link (Stripe Managed Payments), který doklady a platební údaje uchovává jako samostatný správce.
 - Smazání účtu je okamžité a nevratné. Okamžitě mažeme portfolia, transakce, poznámky, připojení k brokerům, záznam o přijetí podmínek, naše záznamy o předplatném, relace, bezpečnostní záznamy a přihlašovací identitu.
@@ -428,6 +458,8 @@ Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027. Odpovíde
 ```text
 ROLE A CÍL
 Jsi zkušený advokát pro regulaci finančního trhu, digitálních služeb a smluvní právo. Cílem je zjistit, zda Portfyl nespadá pod regulaci investičních služeb a investičních doporučení, jaké povinnosti máme podle Aktu o digitálních službách, zda jsou platná ujednání o odpovědnosti, licenci, rozhodném právu a jazycích, a co vyžaduje spuštění pro Spojené království a USA. Výsledek použijeme k úpravě podmínek a k rozhodnutí, ve kterých zemích spustit placenou verzi nejdřív.
+
+PŘÍLOHY: 1 Charakteristika Portfylu; 2 Obchodní podmínky. Přílohy jsou návrhy verze 0.3; značky [[DOPLNIT]], [[PRÁVNÍK]], [[OVĚŘIT]] a [[ROZHODNOUT]] v nich označují otevřené body. Výňatky níže jsou z těchto příloh; při rozporu platí příloha.
 
 KONTEXT (stav k prosinci 2026)
 - Portfyl je webová aplikace (SaaS) pro evidenci a analýzu vlastního investičního portfolia akcií a ETF. Uživatel do ní nahraje obchody od svého brokera; aplikace počítá výkonnost (časově vážený a peněžně vážený výnos), rozložení, dividendy a srovnání s indexem. U jednotlivých akcií ukazuje: „férovou cenu“ spočítanou z průměrného P/E za 5 let (naše metodika, stejná pro všechny uživatele), hodnocení analytiků třetích stran (např. Strong Buy, Buy, Sell) a jejich cílové ceny s uvedením zdroje a data. Aplikace nepřijímá ani nepředává pokyny k obchodům, nedrží peníze ani cenné papíry a nikomu nic nedoporučuje.
