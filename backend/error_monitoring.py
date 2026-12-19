@@ -12,6 +12,7 @@ future integration those rules were exposed for).
 from __future__ import annotations
 
 import os
+import re
 
 import sentry_sdk
 
@@ -25,9 +26,42 @@ from logging_setup import redact
 _KEPT_REQUEST_HEADERS = frozenset({"host", "user-agent", "accept", "content-type", "content-length"})
 
 
+# The active portfolio id is injected into nearly every API call as a query
+# parameter (frontend/src/api.js). It identifies a user's portfolio, so an error
+# report keeps the parameter but not its value.
+_PORTFOLIO_ID_PARAM = re.compile(r"(?i)((?:^|[?&])portfolio_id=)[^&#]*")
+_FILTERED = "[Filtered]"
+
+
+def _filter_portfolio_id(value):
+    """Replace the value of any `portfolio_id` query parameter with [Filtered].
+
+    Accepts a query string, a full URL, a list of (name, value) pairs or a dict,
+    which are the shapes Sentry's request integrations produce. Anything else is
+    returned unchanged.
+    """
+    if isinstance(value, str):
+        return _PORTFOLIO_ID_PARAM.sub(rf"\g<1>{_FILTERED}", value)
+    if isinstance(value, dict):
+        return {
+            key: _FILTERED if str(key).lower() == "portfolio_id" else item
+            for key, item in value.items()
+        }
+    if isinstance(value, (list, tuple)):
+        return [
+            [pair[0], _FILTERED] if isinstance(pair, (list, tuple)) and len(pair) == 2
+            and str(pair[0]).lower() == "portfolio_id" else pair
+            for pair in value
+        ]
+    return value
+
+
 def _scrub_request(event: dict) -> None:
     request = event.get("request")
     if isinstance(request, dict):
+        for key in ("query_string", "url"):
+            if key in request:
+                request[key] = _filter_portfolio_id(request[key])
         headers = request.get("headers")
         if isinstance(headers, dict):
             request["headers"] = {

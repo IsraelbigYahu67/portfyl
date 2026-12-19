@@ -1,7 +1,7 @@
 """The daily cleanup pass runs the four time-limit clean-ups.
 
-Stripe receipts (180 days), audit-log User-Agents (90 days), finished beta
-invites (90 days) and stale unverified Firebase accounts (14 days). Each runs on its own: one failing never
+Stripe receipts (90 days), audit-log User-Agents (90 days), finished beta
+invites (30 days) and stale unverified Firebase accounts (14 days). Each runs on its own: one failing never
 stops the others, and none of them fails the pass.
 """
 
@@ -217,7 +217,7 @@ def test_real_stripe_event_purge_runs_through_the_pass(db_session, monkeypatch):
         Mock(return_value=dict(_QUIET_SUMMARY)),
     )
     monkeypatch.setenv("PORTFYL_EDITION", "local")
-    old = NOW - timedelta(days=200)
+    old = NOW - timedelta(days=120)
     db_session.add_all([
         StripeEvent(
             stripe_event_id="evt_old", event_type="invoice.paid",
@@ -258,7 +258,7 @@ def test_real_beta_invite_purge_runs_through_the_pass(db_session, monkeypatch):
     db_session.add_all([
         BetaInvite(
             email="old@example.com", status="revoked",
-            revoked_at=NOW - timedelta(days=120),
+            revoked_at=NOW - timedelta(days=60),
         ),
         BetaInvite(email="open@example.com", status="invited", expires_at=None),
     ])

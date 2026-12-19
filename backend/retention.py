@@ -1,15 +1,16 @@
 """Time limits for three kinds of rows that used to live forever.
 
 * `stripe_events`: the webhook receipt log. It only has to outlive Stripe's own
-  redelivery window (3 days live, 30 days by CLI resend), so finished rows go
-  after 180 days. `received`, `failed` and `quarantined` rows are work that is
-  still open or evidence of a problem and are never touched.
+  redelivery window (3 days live, 30 days by CLI resend), so every row goes
+  after 90 days, whatever its status. A `received`, `failed` or `quarantined`
+  row that old can no longer be redelivered or retried, so deleting it cannot
+  break webhook processing; younger ones are still kept.
 * `audit_logs` User-Agent: new rows already store only a coarse
   "Chrome 131 / Windows" (`session_devices.audit_user_agent`); this pass removes
   that field from rows older than 90 days, which also takes care of the full
   header that rows written before the change still carry.
 * `beta_invites`: a finished invitation (revoked, expired unused, or accepted by
-  a person whose account no longer exists) is deleted 90 days after it ended.
+  a person whose account no longer exists) is deleted 30 days after it ended.
   An open invitation, and the invitation of a person who still has an account,
   is never touched: the cloud login checks it on every sign-in.
 
@@ -37,13 +38,10 @@ from models import AuditLog, BetaInvite, StripeEvent, User
 
 logger = logging.getLogger(__name__)
 
-STRIPE_EVENT_RETENTION = timedelta(days=180)
+STRIPE_EVENT_RETENTION = timedelta(days=90)
 AUDIT_USER_AGENT_RETENTION = timedelta(days=90)
-BETA_INVITE_RETENTION = timedelta(days=90)
+BETA_INVITE_RETENTION = timedelta(days=30)
 DEFAULT_MAX_ROWS = 10_000
-
-# Only finished events are ever purged.
-FINAL_STRIPE_EVENT_STATUSES = ("processed", "ignored")
 
 # Audit metadata keys that carry a User-Agent, and the actions that write them.
 # A new audit action that stores a UA must be added here.
@@ -65,22 +63,21 @@ def purge_stripe_events(
     older_than: timedelta = STRIPE_EVENT_RETENTION,
     max_rows: int = DEFAULT_MAX_ROWS,
 ) -> int:
-    """Delete finished `stripe_events` rows older than `older_than`.
+    """Delete `stripe_events` rows older than `older_than`, in any status.
 
-    Age is `processed_at`, or `received_at` for a finished row that has no
-    `processed_at`. A row is deleted only when its status is `processed` or
-    `ignored`. At most `max_rows` rows go per call (oldest first). Returns the
-    number staged for deletion; the caller commits.
+    Age is `processed_at`, or `received_at` for a row that has no
+    `processed_at`. Stripe redelivers an event for 3 days (30 by CLI resend), so
+    a `received`, `failed` or `quarantined` row past the 90-day cutoff can no
+    longer be retried and is deleted like a finished one. At most `max_rows`
+    rows go per call (oldest first). Returns the number staged for deletion;
+    the caller commits.
     """
     _check_bounds(max_rows)
     cutoff = now - older_than
     age = func.coalesce(StripeEvent.processed_at, StripeEvent.received_at)
     ids = list(db.scalars(
         select(StripeEvent.id)
-        .where(
-            StripeEvent.status.in_(FINAL_STRIPE_EVENT_STATUSES),
-            age < cutoff,
-        )
+        .where(age < cutoff)
         .order_by(age, StripeEvent.id)
         .limit(max_rows)
     ).all())
@@ -236,7 +233,7 @@ def purge_beta_invites(
     The accepted case has the extra condition because the cloud login
     (`beta_access.require_active_invite`) looks the invitation up on every
     sign-in: deleting the row of a person who still has an account would lock
-    them out 90 days after their first login. Deleting a revoked or expired row
+    them out 30 days after their first login. Deleting a revoked or expired row
     changes nothing for the login, which denies a missing invitation too. An
     account deletion removes the invitation with the last workspace anyway
     (`account_deletion`), so this only sweeps rows that path did not reach.

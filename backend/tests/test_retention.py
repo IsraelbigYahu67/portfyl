@@ -33,27 +33,37 @@ def _remaining(db):
 # --- purge_stripe_events -----------------------------------------------------
 
 
-def test_only_final_statuses_older_than_the_cutoff_are_deleted(db_session):
-    for status in ("processed", "ignored"):
-        _event(db_session, f"old-{status}", status, received_days=300, processed_days=200)
-    for status in ("received", "failed", "quarantined"):
+def test_every_status_older_than_the_cutoff_is_deleted(db_session):
+    # Stripe stops redelivering after 30 days, so an open or failed row older
+    # than 90 days can never be retried and goes too.
+    for status in ("processed", "ignored", "received", "failed", "quarantined"):
         _event(db_session, f"old-{status}", status, received_days=300, processed_days=200)
 
-    assert purge_stripe_events(db_session, now=NOW) == 2
-    assert _remaining(db_session) == {"old-received", "old-failed", "old-quarantined"}
+    assert purge_stripe_events(db_session, now=NOW) == 5
+    assert _remaining(db_session) == set()
+
+
+def test_open_statuses_younger_than_the_cutoff_are_kept(db_session):
+    """A row that Stripe may still redeliver and the webhook may still retry stays."""
+    for status in ("received", "failed", "quarantined"):
+        _event(db_session, f"young-{status}", status, received_days=60, processed_days=None)
+    _event(db_session, "old-failed", "failed", received_days=100, processed_days=None)
+
+    assert purge_stripe_events(db_session, now=NOW) == 1
+    assert _remaining(db_session) == {"young-received", "young-failed", "young-quarantined"}
 
 
 def test_cutoff_boundary_is_exclusive(db_session):
-    _event(db_session, "exactly", "processed", received_days=400, processed_days=180)
-    _event(db_session, "just-over", "processed", received_days=400, processed_days=181)
-    _event(db_session, "just-under", "processed", received_days=400, processed_days=179)
+    _event(db_session, "exactly", "processed", received_days=400, processed_days=90)
+    _event(db_session, "just-over", "processed", received_days=400, processed_days=91)
+    _event(db_session, "just-under", "processed", received_days=400, processed_days=89)
 
     assert purge_stripe_events(db_session, now=NOW) == 1
     assert _remaining(db_session) == {"exactly", "just-under"}
 
 
 def test_age_falls_back_to_received_at_without_processed_at(db_session):
-    _event(db_session, "old-ignored", "ignored", received_days=200, processed_days=None)
+    _event(db_session, "old-ignored", "ignored", received_days=100, processed_days=None)
     _event(db_session, "new-ignored", "ignored", received_days=10, processed_days=None)
 
     assert purge_stripe_events(db_session, now=NOW) == 1
@@ -77,7 +87,7 @@ def test_custom_older_than(db_session):
 
 
 def test_max_rows_deletes_the_oldest_first_and_resumes(db_session):
-    for index, age in enumerate((400, 300, 250, 200)):
+    for index, age in enumerate((400, 300, 150, 100)):
         _event(db_session, f"e{index}", "processed", received_days=age, processed_days=age)
 
     assert purge_stripe_events(db_session, now=NOW, max_rows=2) == 2
@@ -238,17 +248,17 @@ def _user(db, email):
     db.flush()
 
 
-def test_revoked_invite_is_deleted_after_90_days_only(db_session):
-    _invite(db_session, "old@x.test", "revoked", revoked=91)
-    _invite(db_session, "edge@x.test", "revoked", revoked=90)
-    _invite(db_session, "new@x.test", "revoked", revoked=89)
+def test_revoked_invite_is_deleted_after_30_days_only(db_session):
+    _invite(db_session, "old@x.test", "revoked", revoked=31)
+    _invite(db_session, "edge@x.test", "revoked", revoked=30)
+    _invite(db_session, "new@x.test", "revoked", revoked=29)
 
     assert purge_beta_invites(db_session, now=NOW) == 1
     assert _emails(db_session) == {"edge@x.test", "new@x.test"}
 
 
-def test_expired_unused_invite_is_deleted_90_days_after_expiry(db_session):
-    _invite(db_session, "old@x.test", "invited", expires=91)
+def test_expired_unused_invite_is_deleted_30_days_after_expiry(db_session):
+    _invite(db_session, "old@x.test", "invited", expires=31)
     _invite(db_session, "recent@x.test", "invited", expires=10)
 
     assert purge_beta_invites(db_session, now=NOW) == 1
@@ -266,9 +276,9 @@ def test_an_active_invite_is_never_deleted(db_session):
     assert _emails(db_session) == {"forever@x.test", "future@x.test"}
 
 
-def test_accepted_invite_without_an_account_is_deleted_after_90_days(db_session):
-    _invite(db_session, "gone@x.test", "accepted", accepted=120)
-    _invite(db_session, "fresh@x.test", "accepted", accepted=30)
+def test_accepted_invite_without_an_account_is_deleted_after_30_days(db_session):
+    _invite(db_session, "gone@x.test", "accepted", accepted=40)
+    _invite(db_session, "fresh@x.test", "accepted", accepted=10)
 
     assert purge_beta_invites(db_session, now=NOW) == 1
     assert _emails(db_session) == {"fresh@x.test"}
@@ -297,8 +307,8 @@ def test_revoked_at_wins_over_a_stale_accepted_status(db_session):
 
 
 def test_missing_timestamp_falls_back_to_updated_at(db_session):
-    _invite(db_session, "r@x.test", "revoked", updated=100)
-    _invite(db_session, "a@x.test", "accepted", updated=100)
+    _invite(db_session, "r@x.test", "revoked", updated=40)
+    _invite(db_session, "a@x.test", "accepted", updated=40)
     _invite(db_session, "fresh@x.test", "revoked", updated=5)
 
     assert purge_beta_invites(db_session, now=NOW) == 2
@@ -316,9 +326,9 @@ def test_beta_invite_purge_honours_max_rows_oldest_first(db_session):
 
 
 def test_beta_invite_purge_custom_window_and_bad_max_rows(db_session):
-    _invite(db_session, "r@x.test", "revoked", revoked=40)
+    _invite(db_session, "r@x.test", "revoked", revoked=20)
 
     assert purge_beta_invites(db_session, now=NOW) == 0
-    assert purge_beta_invites(db_session, now=NOW, older_than=DAYS(30)) == 1
+    assert purge_beta_invites(db_session, now=NOW, older_than=DAYS(10)) == 1
     with pytest.raises(ValueError):
         purge_beta_invites(db_session, now=NOW, max_rows=0)
