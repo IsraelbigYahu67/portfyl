@@ -1,30 +1,26 @@
 ---
 plan_format: 1
 title: "Portfyl: co zbývá po nasazení 2026-12-10 (kroky pro majitele)"
-status: in-progress
+status: superseded
 created: 2026-12-10
 approved: 2026-12-10
-updated: 2026-12-13
+updated: 2026-12-19
+superseded_by: 2026-12-14-portfyl-co-udelat-majitel.md
 phases:
   - name: "F1 Kontrola nasazení a zapnutí admin panelu"
-    status: todo
+    status: done
   - name: "F2 Cloudflare: HTTPS a www přesměrování"
-    status: todo
+    status: done
   - name: "F3 Ruční projití CHECK.md oddílů 9 a 10"
-    status: todo
+    status: done
   - name: "F4 Platby: Stripe test režim a brána před zapnutím"
-    status: todo
+    status: skipped
   - name: "F5 Lidé: právník, rodilí mluvčí, cloudová konzole"
-    status: todo
-needs_user:
-  - "F1: přihlásit se na app.portfyl.com, zkontrolovat nové položky v menu, zjistit své users.id a nastavit PORTFYL_ADMIN_USER_IDS v Cloud Run."
-  - "F2: potvrdit Claudovi, že smí zapnout Always Use HTTPS a přesměrování www na apex v Cloudflare (nebo to udělat ručně podle CHECK.md 9.3 a 9.4)."
-  - "F3: projít CHECK.md 10.1, 10.6, 10.7, 10.8, 10.12, 10.2 a 9.5, 9.6 a do řádku Stav zapsat datum a výsledek; schválit slib doby odpovědi (2 pracovní dny), znění changelogu a 7 položek roadmapy."
-  - "F4: Stripe test režim, CHECK.md 8.1 až 8.7; podepsat DPA s Brevo; vyřešit licenci tržních dat (122) a revizi podmínek (87/88)."
-  - "F5: právník (právní základ lifecycle e-mailů, zásady o zpětné vazbě a provozním přístupu admina), rodilí mluvčí (překlady e-mailů a tlačítka objednávky), cloudová konzole z W3 (Neon deletion protection, záloha mimo Neon, PITR, Sentry DSN, druhý kanál alertů)."
-  - "Mimo fáze: 178/179 (analytika po právní revizi) a 181 (DMARC z p=none na quarantine, vypnout přepis odkazů v Brevo) čekají na majitele."
+    status: skipped
 ---
 # Portfyl: co zbývá po nasazení 2026-12-10
+
+> **Stav 2026-12-19:** nahrazeno novějším návodem [[2026-12-14-portfyl-co-udelat-majitel]]. F1 a F2 jsou hotové, z F3 zbylo jen to, co je neodškrtnuté v `CHECK.md` (oddíl 10), F4 a F5 pokračují v novém návodu (části A a B).
 
 **Stav:** `main` (`5807a4a`) je pushnutý a v produkci běží jako Cloud Run revize
 `portfyl-00040-qmr`. Migrace `0036_w10_notifications_feedback` proběhla, `/livez`

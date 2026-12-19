@@ -1,10 +1,10 @@
 ---
 plan_format: 1
 title: "Portfyl W10: admin panel jen pro čtení (195) a čas do první hodnoty (160)"
-status: in-progress
+status: done
 created: 2026-12-10
 approved: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-19
 branch: worktree-agent-afc06b74cb3296d61
 phases:
   - name: "1 Přístup, audit a registrace v edici (testy první)"
@@ -15,13 +15,10 @@ phases:
     status: done
   - name: "4 Ověření, tenancy matice, CHECK.md položky pro hlavní relaci"
     status: done
-needs_user:
-  - "Spustit tests/postgres/test_admin_panel_rls.py na testovacím PostgreSQL (v této vlně nebyl kontejner k dispozici) a projít CHECK.md položky admin panelu."
-  - "Nastavit PORTFYL_ADMIN_USER_IDS v Cloud Run (čárkami oddělená UUID z tabulky users, prázdné nebo nenastavené = nikdo). Bez toho panel nikomu neodpoví."
-  - "Projít, co admin vidí (maskovaný e-mail, datum registrace, tarif, poslední aktivita, souhrnná čísla) a rozhodnout, zda to zapsat do zásad ochrany osobních údajů (provozní přístup administrátora k pseudonymizovaným údajům)."
-  - "Rozhodnout o následných krocích mimo tuto vlnu (viz Odložené): migrace s rolí nebo SECURITY DEFINER pohledem pro rychlé součty napříč nájemci."
 ---
 # Portfyl W10: admin panel jen pro čtení (195) a čas do první hodnoty (160)
+
+> **Stav 2026-12-19:** hotovo a nasazené. RLS testy prošly (`CHECK.md` 10.2), `PORTFYL_ADMIN_USER_IDS` je nastavené (10.3). Zbylé ruční kontroly a text zásad hlídá `CHECK.md` 10.4 a 10.5. Rychlejší součty napříč nájemci zůstávají jako nápad v oddílu Odložené.
 
 Zdroj: [[2026-12-03-portfyl-vibe-gaps-roadmap]] sekce W10, položky 195 a 160.
 Souvisí: [[Tenancy and RLS]], [[Auth and sessions]], [[Jobs]].

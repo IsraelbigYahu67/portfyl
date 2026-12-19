@@ -1,10 +1,10 @@
 ---
 plan_format: 1
 title: "Výmaz účtu vs. zálohy a Stripe (GDPR čl. 17)"
-status: in-progress
+status: done
 created: 2026-12-06
 approved: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-19
 branch: fix/erasure-backups
 phases:
   - name: "Vlna 1 – Task 1: záznam o výmazu (tabulka, migrace, zápis při mazání)"
@@ -16,13 +16,12 @@ phases:
   - name: "Vlna 2 – Task 4: texty pro uživatele, inventář, plán položky 39"
     status: done
   - name: "Vlna 3 – integrace, ověření, nasazení"
-    status: in-progress
-needs_user:
-  - "Právník potvrdí upravené věty v docs/legal (zálohy + Stripe, Task 4) a 30denní uchování záznamu o výmazu, než se texty zveřejní."
-  - "Schválit produkční nasazení: migrace 0033 na Neonu (deploy/run-migrations.ps1) a pak deploy služby (Vlna 3)."
+    status: done
 ---
 
 # Výmaz účtu vs. zálohy a Stripe – implementační plán
+
+> **Stav 2026-12-19:** hotovo a nasazené (migrace 0033 je na Neonu, produkční hlava je 0037). Právní schválení vět o zálohách a 30denní retence záznamu o výmazu hlídá `CHECK.md` 5.3. Neodškrtnuté kroky níže jsou původní pracovní seznam.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

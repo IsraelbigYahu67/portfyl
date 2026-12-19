@@ -1,10 +1,11 @@
-﻿---
+---
 plan_format: 1
 title: "Portfyl Activation Analytics Implementation Plan"
-status: in-progress
+status: blocked
 created: 2026-09-19
 approved: 2026-09-19
-updated: 2026-12-04
+updated: 2026-12-19
+blocked_reason: "PostHog se v produkci nezapíná, dokud právník neschválí texty; produkční build neposílá žádné požadavky na PostHog (ověřeno 2026-12-17)."
 spec: ../specs/2026-09-19-portfyl-public-demo-activation-readability-design.md
 phases:
   - name: "Tasks 1-3: event contract, consent, provider and UI"
@@ -16,10 +17,9 @@ phases:
   - name: "Task 8: docs, privacy gate, funnels, release verification"
     status: done
   - name: "Plan completion gate"
-    status: in-progress
+    status: blocked
 needs_user:
-  - "Potvrdit v PostHog live debuggeru, že přicházejí jen schválené události bez extra vlastností (poslední neodškrtnutá položka completion gate)."
-  - "Jsou už nastavené produkční proměnné PostHogu (plán je drží nenastavené do uzavření právní brány) a byla právní brána uzavřena?"
+  - "Po právním schválení textů (CHECK.md 5.3) nastavit v produkci proměnné PostHogu a v živém debuggeru ověřit, že chodí jen schválené události (návod: 2026-12-14-portfyl-co-udelat-majitel, B10)."
 ---
 # Portfyl Activation Analytics Implementation Plan
 

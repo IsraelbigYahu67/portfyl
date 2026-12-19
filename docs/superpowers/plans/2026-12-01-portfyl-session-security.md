@@ -4,7 +4,7 @@ title: "Portfyl session security: devices, sign-in alerts, idle timeout"
 status: in-progress
 created: 2026-12-01
 approved: 2026-12-01
-updated: 2026-12-17
+updated: 2026-12-19
 branch: integrate/session-security
 phases:
   - name: "Wave 1: schema a idle timeout (Task 1)"
@@ -14,10 +14,12 @@ phases:
   - name: "Wave 3: integrace a dokumentace (Task 5)"
     status: in-progress
 needs_user:
-  - "Země u relací: přepínač Cloudflare (Add visitor location headers) je zapnutý, ale CF-IPCountry se přes Worker k backendu nedostane (země je u všech relací prázdná). Dodělat před launchem, viz CHECK.md 11.2 (Worker doplní zemi sám, nasazení Workeru je na majiteli)."
-  - "Task 5: provést ruční kontrolu přes dva profily prohlížeče (dvě sessions, odhlášení jedné) a nasadit: nejdřív migrační Job (0031), pak služba. Bylo nasazeno?"
+  - "Nasadit Cloudflare Worker, aby se u zařízení ukazovala země (CHECK.md 11.2); kód je připravený."
+  - "Zkusit na PC a telefonu odhlásit jedno zařízení z druhého (návod: 2026-12-14-portfyl-co-udelat-majitel, M5)."
 ---
 # Portfyl session security: devices, sign-in alerts, idle timeout
+
+> **Stav 2026-12-19:** nasazené od 2026-12-04 (revize `portfyl-00035-drt`, migrace 0031).
 
 Status: **in progress; D1-D3 approved by the owner 2026-12-17** (as running in production since 2026-12-04).
 

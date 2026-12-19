@@ -1,10 +1,10 @@
 ---
 plan_format: 1
 title: "Portfyl: autonomní pracovní den 2026-12-13 (Stripe test režim, produkční kontroly, dokončení rozdělaných plánů)"
-status: in-progress
+status: done
 created: 2026-12-13
 approved: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-19
 phases:
   - name: "F0 Příprava prostředí (Docker, testovací PostgreSQL, gcloud prod konfigurace)"
     status: done
@@ -17,20 +17,13 @@ phases:
   - name: "F4 Kódové úkoly přes Sonnet agenty (W8 T10, combined view T9, právní aktualizace 2 kód)"
     status: done
   - name: "F5 Integrace, plné testy, push"
-    status: in-progress
+    status: done
   - name: "F6 Zápis výsledků (CHECK.md, plány, paměť) a závěrečná zpráva"
-    status: in-progress
-needs_user:
-  - "Stripe: v Dashboardu (sandbox i před spuštěním ostrý klíč) doplnit oprávnění restricted klíče: Customers W, Checkout Sessions W, Customer portal W, Subscriptions W, Subscription schedules W, Invoices R, Invoice payments R, Refunds W (CHECK.md 1.2); pak zopakovat 3.1, 3.2, 3.5 až 3.8 a 8.4, které blokuje 403 u refundů."
-  - "Cloud Monitoring: vytvořit 2 chybějící alert politiky z deploy/monitoring-policies.json (billing sync quarantined, Stripe webhook rejected), CHECK.md 7.5."
-  - "Sentry: založit projekt a nastavit SENTRY_DSN na Cloud Run (CHECK.md 6.4); v produkci teď chyby backendu nikdo nevidí."
-  - "Rozhodnutí 12.3: 2 řádky broker_connections.last_error 'Instance %' v produkci nechat vyčistit uživatelům, nebo jednorázově vynulovat (zápis do produkce jen s tvým souhlasem, CHECK.md 12.3)."
-  - "Rozhodnout 5 rozporů mezi podmínkami a aplikací (čl. 13.2 poznámky k verzi, čl. 2.3 zdroj a datum hodnocení analytiků, čl. 6.6 nová lhůta při změně tarifu, telefon a hlasová schránka, čl. 8.6 mazání dat po 30 dnech), CHECK.md 5.6."
-  - "Stripe sandbox webhook endpoint https://app.portfyl.com/api/billing/webhook dostává 503, dokud jsou platby vypnuté, a Stripe ho časem vypne: do spuštění ho vypnout, nebo před zapnutím plateb zkontrolovat, že je Enabled (CHECK.md 6.5)."
-  - "E-maily s nastaveným Brevo: lokálně neověřené potvrzení smlouvy (2.3, 2.4), dunning a 3-D Secure (8.1), zablokování účtu (4.1) a odstoupení; ve schránce testovací adresy potvrdit, že přišly a jak vypadají."
-  - "F5: nasazení do produkce (build a deploy bez migrace) jen pokud ho automatická kontrola příkazů nepustí; pak ho majitel spustí jedním příkazem, který Claude připraví (po nasazení projít CHECK.md 6.6, 12.1 a 12.2)."
+    status: done
 ---
 # Portfyl: autonomní pracovní den 2026-12-13
+
+> **Stav 2026-12-19:** hotovo, vše je v `main` a v produkci (dnes revize `portfyl-00050-tgr`). Co zbylo majiteli, je v `2026-12-14-portfyl-co-udelat-majitel.md` a v `CHECK.md` (1.2, 2.3, 2.4, 5.6, 6.5, 7.5, 8.1, 12.3).
 
 Majitel je pryč a dal volnou ruku (prohlížeč v Claude Desktop, gcloud, Cloudflare).
 Cíl: udělat co nejvíc z toho, co blokuje spuštění, bez nevratných kroků.

@@ -4,7 +4,7 @@ title: "Portfyl growth channels: traffic and SEO beyond the SEO plan"
 status: in-progress
 created: 2026-11-28
 approved: 2026-11-29
-updated: 2026-12-16
+updated: 2026-12-19
 phases:
   - name: "Wave 0: akce majitele bez kódu (G6, G7, G8)"
     status: todo
@@ -15,14 +15,13 @@ phases:
   - name: "Wave 3: referral program (W3-a) a sdílené odkazy (W3-b)"
     status: in-progress
 needs_user:
-  - "Wave 0 (bez kódu): rozjet komunity (G6), building in public a BetaList (G7) a fact sheet s adresáři (G8; fact sheet v docs/ops existuje, 510f8e8). Co z toho je hotové?"
-  - "D1: co dostane referrer, který už platí (Stripe credit)? Je nutný test v Stripe sandboxu, zda Managed Payments zákaznický kredit umožňují; do té doby se odměna jen eviduje."
-  - "W3-a: kód je hotový za vypínačem (backend, karta v Nastavení, testy); nezbývá žádný kód, který by šel dokončit bez tebe. Čeká se na: bezpečnostní revizi tří globálních tabulek, advokáta (čl. 4a, zásady OOÚ, poznámky bod 11), rozhodnutí, co s odměnou po vrácení první platby pozvaného (plná náhrada 2026-12-08 ji dnes nechává doporučovateli), a dobu uchování `referrals` a `email_fingerprint`. Ruční ověření: CHECK.md oddíl 14."
-  - "D2: kde bude tlačítko roční karty (Dashboard nebo Analytics) a potvrdit výchozí procenta a váhy bez částek."
-  - "W3-b (read-only sdílené odkazy) čeká na tři podmínky: práva k tržním datům pro veřejné zobrazení, security review a řádky izolační matice; navíc po sloučení W3-a. Zapnout PORTFYL_REFERRALS_ENABLED až po zapnutí plateb."
-  - "D3-D6: potvrdit doporučení (syntetické ceny ve videích, stavba veřejně pod vlastním jménem, cesty nápovědy /napoveda/ /en/help/ /de/hilfe/, kalkulačky nejdřív česky)."
+  - "Wave 0 bez kódu: komunity, BetaList, adresáře a stavba veřejně (návod: 2026-12-14-portfyl-co-udelat-majitel, M9)."
+  - "Doporučovací program: rozhodnout odměnu pro toho, kdo už platí, a co s odměnou po vrácení platby; potřebuje i právníka a bezpečnostní kontrolu (CHECK.md oddíl 14). Zapíná se až po platbách."
+  - "Potvrdit zásady D3 až D6: syntetické ceny ve videích, stavba veřejně pod vlastním jménem (M9)."
 ---
 # Portfyl growth channels: traffic and SEO beyond the SEO plan
+
+> **Stav 2026-12-19:** roční karta (D2) je zrušená 2026-12-11 a nevrací se. Doporučovací program (W3-a) je hotový za vypínačem. Veřejné sdílené odkazy (W3-b) čekají na práva k tržním datům.
 
 Date: 2026-11-28. Status: **plan, nothing built.** The owner picked these
 items on 2026-11-28 from a research pass on traffic and SEO. Everything here

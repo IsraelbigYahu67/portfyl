@@ -2,10 +2,10 @@
 plan_format: 1
 title: "W7 Účet a přihlášení v UI (kódová část)"
 project: portfyl
-status: in-progress
+status: done
 created: 2026-12-06
 approved: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-19
 branch: wave/w7-account-ui
 spec: 2026-12-03-portfyl-vibe-gaps-roadmap.md
 phases:
@@ -23,12 +23,11 @@ phases:
     status: done
   - name: "F7 Undo smazání transakce bez migrace (150)"
     status: done
-needs_user:
-  - "Ověřit v reálném prostředí (Firebase test účet): změna hesla a e-mailu končí funkčním přihlášením; odkaz verifyAndChangeEmail musí vést na /auth/action (nastavení akční URL už existuje)."
-  - "Spustit backend/tests/postgres (integrátor): tato větev ho nespouští."
 ---
 
 # W7 Účet a přihlášení v UI: kódová část
+
+> **Stav 2026-12-19:** hotovo a nasazené, PostgreSQL sada prošla (`CHECK.md` 6.1). Zkouška změny hesla a e-mailu na skutečném účtu je v `2026-12-14-portfyl-co-udelat-majitel.md`, bod B9.
 
 Zdroj: roadmapa `2026-12-03-portfyl-vibe-gaps-roadmap.md`, sekce W7; texty
 nálezů v `docs/research/2026-12-03-portfyl-audit-vibe-gaps.md`.

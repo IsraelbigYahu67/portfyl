@@ -1,10 +1,10 @@
 ---
 plan_format: 1
 title: "Portfyl W10: lifecycle e-maily (roadmapa 192): uvítání, nabídka importu, konec zkušební doby"
-status: in-progress
+status: done
 created: 2026-12-10
 approved: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-19
 branch: worktree-agent-adaf64cec71339c6b
 phases:
   - name: "Texty e-mailů: tři druhy v katalogu, 9 jazyků, patička s identifikací odesílatele"
@@ -15,14 +15,10 @@ phases:
     status: done
   - name: "Testy (způsobilost, idempotence, claim, strop, vypnuto, token, veřejná cesta) a dokumentace"
     status: done
-needs_user:
-  - "Rozhodnout s právníkem právní základ lifecycle e-mailů (ePrivacy / zákon č. 480/2004 Sb. § 7, GDPR): kód počítá jen s výslovným souhlasem (opt-in), tedy `email_preferences.lifecycle_emails = true`; bez řádku se nic neposílá. Případný jiný základ (oprávněný zájem u uvítacího e-mailu) by znamenal změnu kódu i textů zásad."
-  - "Nechat schválit znění tří e-mailů ve všech 9 jazycích rodilými mluvčími (cs, en, de, fr, es, it, pt, pl, nl). Texty psal Claude, nejsou revidované."
-  - "Vytvořit Cloud Scheduler job `portfyl-lifecycle-emails` podle deploy/operations.json (POST /internal/jobs/lifecycle_emails, OIDC účet portfyl-scheduler), stejně jako ostatní joby; Claude Cloud Scheduler nezakládá."
-  - "Jazyk příjemce se zatím na serveru neukládá: bez nastavení `email_language` v pracovním prostoru jde e-mail anglicky. Rozhodnout s agentem položky 182 (nastavení e-mailů), kam se jazyk uloží (např. při přihlášení z frontendu)."
-  - "Až po výše uvedeném nastavit PORTFYL_LIFECYCLE_EMAILS_ENABLED=1 (výchozí je vypnuto), nejdřív na stagingu s vlastní adresou (viz CHECK.md)."
 ---
 # Portfyl W10: lifecycle e-maily (roadmapa 192)
+
+> **Stav 2026-12-19:** kód je hotový a nasazený vypnutý (`PORTFYL_LIFECYCLE_EMAILS_ENABLED`), Scheduler job běží. Právní základ, revizi překladů, zkušební běh a zapnutí hlídá `CHECK.md` 10.9 až 10.11. Před zapnutím zbývá v kódu ukládat jazyk příjemce (`email_language`), jinak odejde anglicky.
 
 Schéma (`email_preferences`, `lifecycle_email_log`) dodala vlna
 [[2026-12-10-portfyl-w10-schema]]. Tato vlna staví odesílání a odhlášení.

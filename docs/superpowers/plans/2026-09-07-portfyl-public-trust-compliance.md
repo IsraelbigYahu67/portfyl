@@ -4,7 +4,7 @@ title: "Portfyl Public Trust and Compliance Implementation Plan"
 status: in-progress
 created: 2026-09-07
 approved: 2026-09-07
-updated: 2026-12-04
+updated: 2026-12-19
 spec: ../specs/2026-09-07-portfyl-public-trust-compliance-design.md
 phases:
   - name: "Task 1-2: master plan reconcile + technical compliance record"
@@ -16,8 +16,8 @@ phases:
   - name: "Task 5: verification and review cadence"
     status: in-progress
 needs_user:
-  - "Task 4: byla doplněna identita správce, kontakty, právní základy a retence a máte právní schválení textů? Terms a Privacy byly přepsány 2026-11-24 (f94f8d1), ale položky v plánu nejsou odškrtnuté."
-  - "Task 5: proběhl tabletop incident drill pro security/privacy a mají se odškrtnout zbývající položky?"
+  - "Právní schválení zveřejněných textů a zbylé údaje v nich (CHECK.md 5.1 až 5.4)."
+  - "Cvičný bezpečnostní incident s tebou jako rozhodující osobou (asi 30 minut s Claudem). Technická část proběhla 2026-09-09, ale bez člověka."
 ---
 # Portfyl Public Trust and Compliance Implementation Plan
 

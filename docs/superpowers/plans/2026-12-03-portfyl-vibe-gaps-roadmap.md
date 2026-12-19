@@ -4,7 +4,7 @@ title: "Portfyl: plán oprav mezer z auditu (roadmapa)"
 status: in-progress
 created: 2026-12-03
 approved: 2026-12-04
-updated: 2026-12-13
+updated: 2026-12-19
 phases:
   - name: "W1 Bezpečnostní rychlé opravy (K)"
     status: done
@@ -15,7 +15,7 @@ phases:
   - name: "W4 Správnost dat a výkon (K)"
     status: in-progress
   - name: "W5 Právo a compliance (P + Z)"
-    status: todo
+    status: in-progress
   - name: "W6 Připravenost plateb (K)"
     status: in-progress
   - name: "W7 Účet a přihlášení v UI (K)"
@@ -23,19 +23,17 @@ phases:
   - name: "W8 Frontend: vzhled, přístupnost, rychlost (K)"
     status: in-progress
   - name: "W9 SEO a okraj sítě (C + K)"
-    status: in-progress
+    status: done
   - name: "W10 Růst a interní nástroje (K + Z)"
     status: in-progress
 needs_user:
-  - "W3 hotovo v kódu (55, 63/64, 66, 71, 75, 76; deploy/cloudrun.md doplněno): zbývá C-část (38-40, 45, 48, 51, 54, 68/69, 74), jmenovat zástup pro pohotovost a schválit doby reakce z docs/operations/incident-postmortem-template.md, projít čísla UNVERIFIED v docs/operations/free-tier-limits.md. Ověřit, že existuje Cloud Scheduler job portfyl-billing-reconcile (jinak /health hlásí billing_reconcile jako chybějící)."
-  - "W7 a W8 sloučeno v kódu, zbývá: ručně ověřit na testovacím Firebase účtu změnu hesla a e-mailu (odkaz verifyAndChangeEmail), Firebase nastavení 16/19, MFA 17/156 vyžaduje Identity Platform; W8: 139 O nás (potřebuje ověřenou identitu provozovatele) a 117 EAA audit; zásady a souhlas doplnit o měření výkonu (web-vitals); ručně 375 px v přihlášené aplikaci."
-  - "W3 (cloud konzole): zkontrolovat deletion protection na Neon projektu, nastavit zálohy mimo Neon a PITR okno (položky 38-40); rozhodnout, zda zdroj PITR nahradí záloha."
-  - "W4 (nasazení): projít CHECK.md oddíl 7 (migrace 0035, backfill a kontrola shody, zapnutí denní kontroly součtů a její alert, hodinové doplňování kurzů, limity na workspace); vlny 2 a 3 přechodu na Numeric (další migrace) až po čisté kontrole shody a po výslovném souhlasu před destruktivním krokem."
-  - "W5: oslovit právníka a rozhodnout Z-body (např. „jen EU“, co s USA)."
-  - "W6 (Stripe test režim, CHECK.md 8.1–8.7 a 3.x): dunning a SCA (127, 128), pozastavení a refund (133), důvod zrušení (190), refund při odstoupení proti Stripe (111, 130), banner a ceník okem na 375 px a desktopu; překlad tlačítka objednávky v de/es/fr/it/nl/pl/pt zkontroluje rodilý mluvčí. Výsledky zapsat do tabulky v deploy/cloudrun.md."
-  - "W9 (Cloudflare, CHECK.md 9.3–9.9): Always Use HTTPS, přesměrování www na apex, po nasazení ověřit 404 a immutable cache, veřejné /pricing bez Access až se ceník zveřejní (177)."
-  - "W10 (CHECK.md oddíl 10): spustit migraci 0036 na Neonu před nasazením (10.1), nastavit PORTFYL_ADMIN_USER_IDS (10.3), schválit slib doby odpovědi, znění changelogu a roadmapy, rozhodnout opt-in u lifecycle e-mailů s právníkem a nechat překlady projít rodilými mluvčími, založit Cloud Scheduler job a zkušební běh na stagingu (10.9–10.11), doplnit zásady o zpětné vazbě a provozním přístupu administrátora. 178/179 (analytika po právní revizi) a 181 (DMARC z p=none na quarantine, vypnout přepis odkazů v Brevo) zatím čekají na tebe."
-  - "Z-rozhodnutí z opravených faktů auditu: má být přepínač tarifů /api/test-plans dostupný všem uživatelům bety, dokud jsou platby vypnuté?"
+  - "W3 provoz: záloha mimo Neon (CHECK.md 7.11, příkaz je připravený), zástup pro pohotovost a doby reakce (M8), druhý kanál alertů (54), status page (74) a rozhodnutí, zda chceš staging (45)."
+  - "W4 data: první nálezy kontroly součtů (CHECK.md 7.5) a kontroly 7.7 až 7.9. Další přechod na přesná čísla jen s tvým výslovným souhlasem."
+  - "W5 právo: právník a rozhodnutí „jen EU“ nebo i USA."
+  - "W6 platby: oprávnění testovacího klíče Stripe (CHECK.md 1.2), potom může Claude dodělat vrácení peněz (3.x, 8.4); kontrola překladů tlačítka."
+  - "W7 a W8: změna hesla a e-mailu na skutečném účtu (B9), aplikace na telefonu (CHECK.md 13.1 až 13.3), stránka O nás, posouzení přístupnosti (117)."
+  - "W10: zbývající body CHECK.md oddílu 10, analytika po schválení právníkem (178, 179) a přísnější DMARC (181)."
+  - "Rozhodnout, zda mají všichni beta uživatelé vidět přepínač zkušebních tarifů, dokud jsou platby vypnuté."
 ---
 # Portfyl: plán oprav mezer z auditu (roadmapa)
 

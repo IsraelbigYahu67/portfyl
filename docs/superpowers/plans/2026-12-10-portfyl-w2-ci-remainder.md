@@ -1,19 +1,19 @@
 ---
 plan_format: 1
 title: "Portfyl: W2 zbytek, kontrola mapy architektury a měření duplicit v CI"
-status: in-progress
+status: done
 created: 2026-12-10
 approved: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-19
 phases:
   - name: "Položka 79: job architecture-graph (--verify) v ci.yml"
     status: done
   - name: "Položka 77: report duplicit (jscpd) v ci.yml, jen report"
     status: done
-needs_user:
-  - "Po prvním běhu CI na GitHubu ověřit oba nové joby (CHECK.md položky: job je zelený, při zastaralých generovaných poznámkách červený; artefakt jscpd-report se dá stáhnout)."
 ---
 # Portfyl: W2 zbytek, CI kontrola architektury a měření duplicit
+
+> **Stav 2026-12-19:** hotovo, oba joby ověřené na GitHubu 2026-12-11 (`CHECK.md` 9.1 a 9.2).
 
 Navazuje na [[2026-12-03-portfyl-vibe-gaps-roadmap]], sekce W2, položky 79 a 77.
 Mění se jen `.github/workflows/ci.yml` (a tento plán). Žádný kód aplikace,

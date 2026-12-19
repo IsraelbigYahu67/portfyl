@@ -1,23 +1,21 @@
 ---
 plan_format: 1
 title: "Portfyl W9: SEO a okraj sítě (skutečná 404, immutable assets, JSON-LD, Cloudflare)"
-status: in-progress
+status: done
 created: 2026-12-10
 approved: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-19
 phases:
   - name: "Kód: skutečná HTTP 404 a immutable /assets (položka 173, část v kódu)"
     status: done
   - name: "Ověření: JSON-LD Offer se nevydává (položka 175)"
     status: done
   - name: "Cloudflare: HTTP na HTTPS, www přesměrování, veřejné /pricing (položky 173, 177)"
-    status: todo
-needs_user:
-  - "Cloudflare (položka 173): zapnout Always Use HTTPS a přesměrovat www.portfyl.com na https://portfyl.com (kroky níže v sekci Cloudflare). Claude do Cloudflare nesahá."
-  - "Cloudflare (položka 177): až budou platby zapnuté nebo se má /pricing zveřejnit, odebrat destinaci portfyl.com/pricing z Access aplikace Portfyl testing (postup v deploy/cloudrun.md, sekce Public /pricing on portfyl.com)."
-  - "Po nasazení spustit kontroly z CHECK.md (curl: stavový kód 404 a hlavička immutable; přesměrování HTTP a www). Položky do CHECK.md zapisuje hlavní relace."
+    status: done
 ---
 # Portfyl W9: SEO a okraj sítě
+
+> **Stav 2026-12-19:** hotovo. HTTPS, přesměrování `www`, skutečná 404 a cache ověřené (`CHECK.md` 9.3 až 9.6, znovu 2026-12-19). Veřejné `/pricing` bez Cloudflare Access patří k zapnutí plateb a hlídá ho `CHECK.md` 9.7.
 
 Zdroj: roadmapa [[2026-12-03-portfyl-vibe-gaps-roadmap]], sekce W9; SEO plán
 [[2026-11-09-portfyl-seo]]. Hub: [[Portfyl]].

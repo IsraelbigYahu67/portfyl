@@ -2,24 +2,27 @@
 plan_format: 1
 title: "Portfyl: co musí udělat majitel (krok za krokem, mobil a PC)"
 project: portfyl
-status: draft
+status: in-progress
 created: 2026-12-14
-updated: 2026-12-17
+approved: 2026-12-17
+updated: 2026-12-19
 phases:
   - name: "M Rozhodnutí na mobilu (M1-M10)"
-    status: todo
+    status: in-progress
   - name: "M Testy na telefonu (M11-M16)"
     status: todo
   - name: "A PC: Google Cloud, Neon, Sentry, provoz (A1-A8)"
-    status: todo
+    status: in-progress
   - name: "B PC: Stripe, GitHub, Brevo, účty, právo, soubory (B1-B12)"
-    status: todo
+    status: in-progress
 needs_user:
-  - "Do 2026-12-26: povýšit účet Google Cloud na placený (A1)."
-  - "Rozhodnutí odpovědí v chatu (M1-M10): O5, srovnávací stránky S12, plány market-data-cache, monetizace a revenue-launch, session security, Stripe pause_collection, hlášky Instance, pohotovost, růstové kanály, větev fix/review-batch."
-  - "Testy na telefonu (M11-M16): e-maily v Outlooku, Seznamu a Gmailu, aplikace na 375 px a PWA, vzhled trust stránek, e-mail account_deleted 2026-12-17, IP Geolocation, notifikace dashboardu."
-  - "PC, provoz (A2-A7): 2 alert policies, Neon zálohy a PITR, Sentry s SENTRY_DSN, čísla UNVERIFIED, kontrola hlaviček."
-  - "PC, účty a služby (B1-B12): Stripe klíč a účtenka, Search Console, exporty z brokerů, branch protection, Brevo, beta pozvánky, Firebase test, PostHog, identita provozovatele a právník, screenshoty landingu."
+  - "SPĚCHÁ, do 2026-12-26: povýšit účet Google Cloud na placený (A1)."
+  - "Rozhodnutí v chatu: podpis pod obsah (M1), srovnávací stránky (M2), staré hlášky Trading 212 (M7), zástup a doby reakce (M8), růstové kanály (M9), větev fix/review-batch v Plan Manageru (M10)."
+  - "Testy na telefonu: e-maily (M11), aplikace a PWA (M12), stránky o datech (M13), e-mail o smazání účtu (M14), notifikace projektu dashboard (M16)."
+  - "Stripe: oprávnění testovacího klíče (CHECK.md 1.2) a snímek účtenky (B2)."
+  - "Soubory: skutečný export z Trading 212 (B4) a z dalších brokerů (B5), rozhodnutí o screenshotech (B12)."
+  - "Účty: Seznam sitemapa (B3), Brevo (B7), seznam beta pozvánek (B8), zkouška změny hesla a e-mailu (B9)."
+  - "Právník a telefonní číslo (B11); teprve potom PostHog (B10)."
 ---
 # Portfyl: co musí udělat majitel (krok za krokem)
 
@@ -29,7 +32,7 @@ udělat sám (účty, konzole, rozhodnutí, ověření na reálném zařízení)
 položky má tvar **Proč / Postup / Má vyjít / Stav**, jako `CHECK.md`. Do **Stav** zapiš
 datum, kdo to ověřil a skutečný výsledek; hotové položky nemaž.
 
-**Kategorie:** vyžaduje tebe. Plán je zatím `draft`; až ho schválíš, přepíše se na `approved`.
+**Kategorie:** vyžaduje tebe. Majitel podle plánu pracuje od 2026-12-17, proto je `in-progress`.
 
 ## Jak s plánem pracovat
 
@@ -127,7 +130,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
 - **MOJE DOPORUČENÍ: A.** Důvod: plán je napsaný pro stav z 12. 11. a před rozhodnutím o dodavateli dat (Twelve Data a komerční práva k datům čekají, viz master plán) by se musel přepsat stejně. Až se rozhodneš o dodavateli, napíše se nový plán na čerstvém kódu a se spec jako vstupem. Obnovení dává smysl jen když v nejbližších týdnech kupuješ placená data nebo ti yfinance dělá skutečné potíže.
 - **Co se stane po volbě:** A: Claude nastaví oběma plánům `status: abandoned`, odstraní jejich položky z „čeká na tebe“ a spustí `plans check`. B: Claude otevře 12. 11. plán jako `approved`, 9. 11. označí `superseded`.
 - **Věta pro Claude:** „Ukonči plány market-data-cache (oba).“ (nebo: „Obnov plán market-data-cache z 12. 11., ten z 9. 11. označ jako superseded.“)
-- **Stav:**
+- **Stav:** 2026-12-17, majitel: oba plány odložené, dokud nebudou předplacená tržní data (commit `db7171d0`). Zůstávají jako `draft`, nic po tobě nechtějí.
 
 ### M4. Master plán saas-monetization a revenue-launch-closing-plan: aktuální, nebo historie
 
@@ -140,7 +143,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
 - **MOJE DOPORUČENÍ: A, ale s jednorázovým úklidem.** Důvod: oba plány drží skutečně otevřené brány spuštění, které by v B zmizely z přehledu: identita provozovatele a veřejné „O nás“ (2.1; podmínky už provozovatele uvádějí, takže je to z velké části hotové a stačí to jen zaškrtnout), komerční licence k tržním datům (2.2), zapnutí plateb a otevření přístupu (2.5), soukromá beta a bezpečnostní revize (fáze 4). Claude to jen nepřehledné odškrtne podle dnešního stavu (Stripe Managed Payments, právní texty z 6. a 7. 12., CHECK.md). `CLAUDE.md` navíc master plán pořád odkazuje jako povinné čtení před prací na auth, tenantech a platbách.
 - **Co se stane po volbě:** A: Claude oba plány projde, zaškrtne hotové, doplní `updated`, přepíše „čeká na tebe“ na konkrétní zbývající věci a spustí `plans check`. B: oba se uzavřou; jejich otevřené položky Claude přenese do CHECK.md, aby se neztratily.
 - **Věta pro Claude:** „Master plán saas-monetization i revenue-launch-closing-plan nech jako aktuální, projdi je a odškrtni, co je hotové.“ (nebo: „Oba ber jako historii, otevřené věci přenes do CHECK.md.“)
-- **Stav:**
+- **Stav:** 2026-12-17, majitel: varianta A, oba plány zůstávají aktuální a jsou projité (commit `ad0913d6`).
 
 ### M5. Session security D1 až D3: potvrdit schválení
 
@@ -152,7 +155,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
 - **Co se stane po volbě:** Claude v plánu přepíše „DRAFT“ na schváleno (D1 až D3), odstraní první bod z „čeká na tebe“, spustí `plans check`. Zbývající body plánu: Cloudflare IP Geolocation (viz M15) a ruční kontrola na dvou zařízeních.
 - **Volitelný test na dvou zařízeních (mobil a PC, 5 minut):** (1) přihlas se do `https://app.portfyl.com` na PC a na telefonu; (2) na telefonu otevři Nastavení a najdi kartu **Přihlášená zařízení**: máš vidět dva řádky, jeden se štítkem „Toto zařízení“, u každého prohlížeč, systém a zemi (CZ); (3) na PC klikni u řádku telefonu na „Odhlásit“; (4) na telefonu obnov stránku. **Má vyjít:** telefon je po obnovení odhlášený; ve schránce máš mezitím e-mail „Nové přihlášení k účtu Portfyl“, pokud je to nová kombinace země a zařízení.
 - **Věta pro Claude:** „Session security D1 až D3 schvaluji tak, jak běží.“
-- **Stav:**
+- **Stav:** 2026-12-17, majitel: D1 až D3 schválené beze změn (commit `fb37b0c3`). Zbývá volitelný test odhlášení na dvou zařízeních.
 
 ### M6. Stripe: pozastavení plateb (`pause_collection`), CHECK.md 8.2
 
@@ -312,7 +315,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
 - **Má vyjít:** jeden e-mail „Váš účet Portfyl byl smazán“, bez tlačítka, správná adresa a jazyk; přihlášení už nejde.
 - **Pokud nepřijde:** do 19. 12. se nic nedělá; pak napiš Claudovi „account_deleted nepřišel“, ten přečte logy úklidu (jen čtení). Zkracovat lhůtu v produkci neradím (zásah do dat); alternativou je test na zakázkovém účtu s kratší lhůtou, ale jen s tvým výslovným souhlasem.
 - **Poznámka:** od 2026-11-18 se nově žádané smazání účtu provádí **okamžitě** (nečeká se 30 dní); tento testovací účet je poslední, který se řeší starým pravidlem.
-- **Stav:**
+- **Stav:** 2026-12-19, Claude (logy, jen čtení): server účet smazal 2026-12-18 v 03:17 UTC (`purged=1`) a e-mail odeslal (`kind=account_deleted lang=cs outcome=sent`, Brevo 201). Zbývá jen podívat se do schránky, jak vypadá.
 
 ### M15. Cloudflare IP Geolocation (země u zařízení a u e-mailu „Nové přihlášení“)
 
@@ -327,7 +330,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
 - **Zda to jde na mobilu:** dashboard Cloudflare se v prohlížeči telefonu otevře, ale nastavení je nepohodlné; použij „Verze pro počítač“ nebo to dělej na PC. Na tom nezáleží, protože zapnutí je jednorázové a je to jeden přepínač. Tohle neumím odtud ověřit, protože k tvému Cloudflare účtu nemám přístup (zde jen čtu repo).
 - **Má vyjít:** u přihlášeného zařízení je vidět země (CZ).
 - **Věta pro Claude, když to vyjde:** „M15: IP Geolocation funguje, země se ukazuje.“ Claude odstraní bod z „čeká na tebe“ u session security.
-- **Stav:**
+- **Stav:** 2026-12-17, majitel a Claude: přepínač v Cloudflare je zapnutý, ale země se přes Worker k aplikaci nedostala. Pokračuje v `CHECK.md` 11.2.
 
 ### M16. Dashboard (projekt „dashboard“): pětibodová kontrola notifikací M7 na reálném telefonu
 
@@ -680,7 +683,7 @@ Obecná pravidla pro všechny položky: žádný klíč, heslo ani token nikdy n
 - **Postup:** nepíšu znovu, návod je hotový a krok za krokem v souboru **`docs/operations/2026-12-14-seo-registrace-vyhledavacu.md`** (soubor existuje). Pořadí: S1.1 Google (doménová vlastnost, TXT záznam v Cloudflare, sitemap `https://portfyl.com/sitemap.xml`), S1.2 Bing (import z Google Search Console), S1.3 Seznam (ověřovací značka už je na webu, jen dokončit a odeslat sitemapu), S1.4 IndexNow (zatím nezapínat). Podrobné „Proč / Má vyjít“ jsou v `CHECK.md` 9.9, 9.10 a 9.11. Registruj jen `portfyl.com`, **nikdy** `app.portfyl.com`.
 - **Má vyjít:** viz CHECK.md 9.9 až 9.11 (Google: sitemap ve stavu Úspěch, kolem 38 až 40 adres; Bing: web ověřený, sitemap přijatá; Seznam: ověřený, sitemap odeslaná).
 - **Co napsat Claudovi (jedna věta):** `Search Console, Bing a Seznam jsou hotové, výsledky jsem zapsal do docs/operations/2026-12-XX-seo-registrace-hotovo.md; odškrtni CHECK.md 9.9 až 9.11 a v plánu SEO uzavři úkol S1.`
-- **Stav:**
+- **Stav:** 2026-12-17, majitel a Claude: Google a Bing hotové (`CHECK.md` 9.9, 9.10). Seznam je ověřený, zbývá zkontrolovat odeslanou sitemapu (9.11).
 
 ---
 
@@ -751,7 +754,7 @@ Obecná pravidla pro všechny položky: žádný klíč, heslo ani token nikdy n
   7. Zkontroluj: Settings → Branches ukazuje pravidlo `main` se třemi kontrolami. Nebo: `gh api repos/IsraelbigYahu67/portfyl/branches/main/protection --jq ".required_status_checks.contexts"` (pouze čtení).
 - **Má vyjít:** příkaz z kroku 7 vypíše `["pip-audit","npm-audit","gitleaks"]` (nebo víc, pokud jsi přidal kontroly z CI) místo chyby 404.
 - **Co napsat Claudovi:** `Branch protection je zapnutá (pip-audit, npm-audit, gitleaks). Odstraň položku z needs_user v plánu security-quick-wins.`
-- **Stav:**
+- **Stav:** 2026-12-19, Claude (`gh api`, jen čtení): HOTOVO. Na `main` jsou povinné `pip-audit`, `npm-audit` a `gitleaks`. Pravidlo neplatí pro správce (`enforce_admins` je vypnuté), takže přímý push majitele ho může obejít.
 
 ---
 

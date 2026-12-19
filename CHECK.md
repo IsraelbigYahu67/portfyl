@@ -765,7 +765,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   4. Na Dashboardu zkontroluj, že nechybí žádná cena a hodnota portfolia odpovídá brokerovi.
 - **Má vyjít:** oba dotazy do 10 s (dřív 19 až 28 s), žádný titul bez ceny. Když vyjde víc než 10 s
   nebo ceny chybí, položku neodškrtávej a pošli časy Claudovi.
-- **Stav:**
+- **Stav:** 2026-12-19, Claude (logy Cloud Run, jen čtení): ZATÍM NEZMĚŘENO. Nasazená revize `portfyl-00050-tgr` s opravou od nasazení neobsloužila žádné načtení Dashboardu. Pro srovnání předchozí revize `portfyl-00049-jcm` 2026-12-18: výkon 21,7 s, souhrn 21,0 s. Stačí, když se majitel přihlásí a otevře Dashboard; časy pak z logu přečte Claude.
 
 ## 8. Platby: dunning, pozastavení, důvod zrušení, ceník (W6, 2026-12-10)
 
@@ -991,6 +991,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Postup:** 1) Google Cloud, Logging, bucket `_Default`: retence 30 dní. 2) Neon, PITR: retence nejvýše 7 dní (stránka říká „zálohy nejpozději do 7 dní“). 3) Ověř, že `/privacy`, `/terms`, `/security` jsou veřejné a nemají hlavičku „NÁVRH – NEZVEŘEJŇOVAT“ (stránka na ně odkazuje jako na závazné znění). 4) Přečti českou (`/zdroje-dat-a-soukromi/`) i anglickou (`/en/data-sources-and-privacy/`) verzi. 5) Po nasazení je projdi v prohlížeči (tabulky, odkaz v patičce) a zkontroluj, že výpadek zdroje dat ukáže poslední cenu, ne nulu.
 - **Má vyjít:** všechna čísla na stránce odpovídají skutečnosti; jinak stránku oprav nebo ji nenasazuj.
 - **Stav:** 2026-12-14, Claude: nasazeno jako revize portfyl-00046-2xw (main cf2f501), obě stránky vrací 200 a jsou v sitemap (40 adres). Ověřeno: retence bucketu `_Default` je 30 dní (gcloud). ZBÝVÁ: Neon PITR ≤ 7 dní, `/privacy` `/terms` `/security` bez označení návrhu, přečtení obou verzí, kontrola vzhledu v prohlížeči a chování při výpadku dat.
+  2026-12-19, Claude (prohlížeč bez přihlášení, jen čtení): Neon okno 6 hodin vyhovuje (≤ 7 dní); obě stránky se načtou, nemají vodorovný posuv a patička na ně odkazuje. NEPROŠLO: `/privacy` a `/terms` nahoře stále ukazují „Pracovní verze. Text ještě kontroluje advokát.“ a „Účinnost od: DOPLNÍ SE“, zatímco stránka o datech je nazývá závazným zněním. Vyřeší se schválením textů (5.3). Zbývá přečtení obou verzí majitelem a chování při výpadku dat.
 
 ### [ ] 9.13 SEO: návod na export z Trading 212 s reálným souborem (S8)
 - **Proč:** kroky v draftu `docs/seo/content-drafts/jak-stahnout-vypis-z-trading-212.md` jsou z oficiální nápovědy, ne z účtu; 13 tvrzení kód potvrdit nemůže. Draft proto není zaregistrovaný.
@@ -1002,7 +1003,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Proč:** stránky jmenují konkurenty a tvrdí o nich fakta; chybné tvrzení stojí důvěru i právní riziko (srovnávací reklama). Proto nejsou v `main`.
 - **Postup:** větev `worktree-agent-a37255e6e5c70b00e` (commit 7c89e0b). Projdi `docs/seo/content-drafts/comparison-review-checklist.md` (tabulka tvrzení s odkazy a daty), odškrtni ověřené a rozhodni o větě „novější, zkontrolujte náhled“ u importérů. Potvrď, že Portfyl nemá nativní aplikaci v obchodech. Pak řekni Claudovi, ať větev sloučí.
 - **Má vyjít:** všechna tvrzení odškrtnutá; údaje mají datum „k 14. 12. 2026“ a po sloučení je třeba je před nasazením aktualizovat.
-- **Stav:**
+- **Stav:** 2026-12-19, Claude: stránky už v `main` jsou (merge `f0b1ed2d`), ale commit `5813b854` je záměrně vynechává z buildu, takže na webu nejsou. Sloučení větve odpadá; po schválení tvrzení stačí stránky znovu zaregistrovat v `frontend/src/seo/pages/index.js`.
 
 ### [ ] 9.15 SEO: plán získávání odkazů (S14) a jméno autora (O5)
 - **Proč:** odkazy a zmínky jsou jediná část plánu mimo kód; texty jsou připravené, ale nic se bez tvého jména a souhlasu neodesílá.

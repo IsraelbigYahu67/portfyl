@@ -1,10 +1,10 @@
 ---
 plan_format: 1
 title: "Security Quick Wins (wave 1) Implementation Plan"
-status: in-progress
+status: done
 created: 2026-12-03
 approved: 2026-12-04
-updated: 2026-12-06
+updated: 2026-12-19
 spec: 2026-12-03-portfyl-vibe-gaps-roadmap.md
 phases:
   - name: "Task 1: cloud hides API docs and dev CORS"
@@ -25,12 +25,10 @@ phases:
     status: done
   - name: "Task 9: integrate, document, verify"
     status: done
-needs_user:
-  - "V cloudu aplikovat dvě nové alert policies (Stripe webhook, billing quarantine; ops(billing) 765ca9b)."
-  - "Nastavit v branch protection jako povinné kontroly pip-audit, npm-audit a gitleaks."
-  - "Po nasazení ověřit hlavičky (curl -I https://portfyl.com/: HSTS, X-Frame-Options, Permissions-Policy) a že v cloudu nejsou /docs a /openapi.json."
 ---
 # Security Quick Wins (wave 1) Implementation Plan
+
+> **Stav 2026-12-19:** hotovo a nasazené. Povinné kontroly `pip-audit`, `npm-audit` a `gitleaks` jsou na `main` zapnuté (ověřeno `gh api` 2026-12-19), hlavičky a uzavřené `/docs` ověřené 2026-12-17 a 2026-12-19. Alert „billing sync quarantined“ existuje; alert „Stripe webhook rejected“ se zakládá až se zapnutím plateb (`CHECK.md` 6.5 a 7.5).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

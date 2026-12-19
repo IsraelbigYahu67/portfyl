@@ -4,7 +4,7 @@ title: "Právní aktualizace 2: odstoupení (poměrná část nahrazena plnou n�
 status: in-progress
 approved: 2026-12-07
 created: 2026-12-07
-updated: 2026-12-16
+updated: 2026-12-19
 spec: ../../compliance/2026-12-07-posouzeni/2026-12-07-navrhy-zneni-podminek.md
 branch: claude/project-thread-68lcta
 phases:
@@ -19,15 +19,13 @@ phases:
   - name: "Fáze D – opravy v posouzení, návrzích a poznámkách (D1–D6)"
     status: done
   - name: "Fáze E – ověření ve Stripe test režimu, testy a rozhodnutí vlastníka"
-    status: todo
+    status: in-progress
 needs_user:
-  - "Advokát: je plné vrácení ceny do 14 dnů i po využití služby (rozhodnutí vlastníka 2026-12-08) slučitelné se zněním souhlasu s okamžitým zahájením (poznámky, otázka 38)?"
-  - "Advokát: stačí v potvrzení smlouvy (A4) hlavní obsah podmínek + odkaz, nebo přiložit PDF/plný text (trvalý nosič)?"
-  - "Dodat telefonní číslo do kontaktů (A1); vlastník 2026-12-07: přidáme později, do té doby zůstává [[DOPLNIT]] a platby se nezapínají. Podle čl. 6 odst. 1 písm. c) směrnice 2011/83 je povinné; samotná hlasová schránka nemusí stačit."
-  - "Rozhodnout o hodnocení analytiků: kód od 2026-12-16 ukazuje zdroj a datum načtení (varianta „ponechat“, CHECK 4.8); zbývá potvrdit, že to stačí, nebo widget v cloud edici skrýt."
-  - "Dodat snímky Stripe Checkout z test režimu: obsah účtenky (A4) a přesný text tlačítka pro zaplacení v checkoutu Link (B16)."
-  - "Ověřit u Link, jak jejich podpora posuzuje žádosti o vrácení po 14 dnech (Service Terms §3.3, 60 dní)."
-  - "Rozhodnout (nebo nechat na advokátovi), zda přechod na vyšší tarif zakládá novou 14denní lhůtu pro odstoupení (B13). Návrh: ano."
+  - "Právník: plná vrácená cena a souhlas s okamžitým zahájením (poznámky, otázka 38), forma potvrzení smlouvy (A4), nová lhůta při přechodu na vyšší tarif (B13)."
+  - "Dodat telefonní číslo do kontaktů (A1, CHECK.md 5.1). Bez něj se platby nezapínají."
+  - "Potvrdit, že u hodnocení analytiků stačí zdroj a datum (CHECK.md 4.8)."
+  - "Snímek účtenky ze Stripe (CHECK.md 2.5). Text tlačítka už je hotový (2.2)."
+  - "Zjistit u Link, jak řeší žádosti o vrácení po 14 dnech."
 ---
 
 # Právní aktualizace 2

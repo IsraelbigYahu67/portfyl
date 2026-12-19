@@ -4,7 +4,7 @@ title: "Broker integrace, fáze 1: implementační plán"
 status: in-progress
 created: 2026-10-16
 approved: 2026-10-16
-updated: 2026-12-06
+updated: 2026-12-19
 spec: ../../research/2026-10-16-broker-integrations.md
 phases:
   - name: "Task 0: vzorky exportů a otevřené otázky (founder)"
@@ -26,9 +26,7 @@ phases:
   - name: "Task 12: integrace, PostgreSQL gate, dokumentace"
     status: in-progress
 needs_user:
-  - "Task 0: byly staženy a anonymizovány reálné exporty (IBKR, Degiro, XTB, eToro) a zapsány odpovědi do backend/tests/fixtures/brokers/README.md? Položky v plánu jsou neodškrtnuté, ale Degiro/XTB opravy podle reálných layoutů přišly 2026-10-29 (10bb108)."
-  - "Task 12 Step 5: ruční end-to-end test v prohlížeči s reálnými exporty (IBKR XML, Degiro oba soubory, XTB, eToro): pozice s cenami, čisté dividendy, druhý import stejného souboru přidá 0 řádků, undo vrátí stav. Závisí na Task 0 (reálné exporty); Schwab a Fidelity se netestují. Ostatní kroky Tasku 12 jsou hotové (brána prošla 2026-12-06)."
-  - "Schwab a Fidelity byly 2026-11-15 vědomě odstraněny (a0c33ea); potvrdit, že Tasks 6 a 7 se již nemají provádět."
+  - "Stáhnout skutečné exporty z účtů, které máš (IBKR Flex XML, Degiro, XTB, eToro), a předat je Claudovi k anonymizaci a testu (návod: 2026-12-14-portfyl-co-udelat-majitel, B5). Bez nich nejde dokončit Task 0 ani poslední krok Tasku 12."
 ---
 # Broker integrace, fáze 1: implementační plán
 

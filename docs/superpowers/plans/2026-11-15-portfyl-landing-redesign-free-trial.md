@@ -4,7 +4,7 @@ title: "Landing Redesign + 10-Day Free Trial Implementation Plan"
 status: in-progress
 created: 2026-11-15
 approved: 2026-11-15
-updated: 2026-12-04
+updated: 2026-12-19
 phases:
   - name: "Task 1/1b/1c: trial backend, broker check, Turnstile"
     status: done
@@ -19,12 +19,12 @@ phases:
   - name: "Task 6: integration and verification"
     status: in-progress
 needs_user:
-  - "Task 5: dodat nové screenshoty produktu (seznam v plánu, sekce „Screenshot list“), z nichž se vygenerují WebP a og obrázky. Do té doby landing používá starší *-live-20260911.png."
-  - "Task 6 Step 4: projít landing v prohlížeči (1440x900 a 390x844, tři jazyky) a změřit Lighthouse Performance (a11y opravy jsou sloučené, b6a386f)."
-  - "Task 6 Step 6: nasadit trial do produkce (migrace → PORTFYL_TRIAL_FINGERPRINT_KEY a PORTFYL_TURNSTILE_SECRET → build s VITE_TURNSTILE_SITE_KEY → deploy)? Trial je v produkci podle poznámky z 2026-11-22 vypnutý (PORTFYL_TRIAL_DAYS=0)."
-  - "Nechat právníka zkontrolovat texty o trialu a hashování e-mailu před otevřením veřejné registrace (docs/legal/poznamky-pro-pravnika.md, bod 10)."
+  - "Screenshoty na landing: rozhodnout, jak je nafotit bez živých cen, nebo zůstat u živých mini ukázek (návod: 2026-12-14-portfyl-co-udelat-majitel, B12)."
+  - "Právník: texty o zkušební době a hashování e-mailu před otevřením registrace (docs/legal/poznamky-pro-pravnika.md, bod 10; CHECK.md 5.3). Teprve potom zapnout trial (PORTFYL_TRIAL_DAYS je v produkci 0)."
 ---
 # Landing Redesign + 10-Day Free Trial Implementation Plan
+
+> **Stav 2026-12-19:** kód je nasazený. Task 6 krok 4 splněn 2026-12-19: živý web na 1440x900 a 390x844 v češtině, angličtině a němčině nemá vodorovný posuv, rozbité obrázky ani odkazy na chybějící sekce; Lighthouse Performance 98 až 100, Accessibility 100 (2026-12-14, `docs/operations/2026-12-14-seo-performance.md`).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

@@ -4,27 +4,24 @@ title: "Opravy z hloubkové code review (2026-10-14)"
 status: in-progress
 created: 2026-10-14
 approved: 2026-10-14
-updated: 2026-12-16
+updated: 2026-12-19
 phases:
   - name: "Vlna 1: A1-A8"
     status: done
   - name: "Vlna 2: B1, B2"
     status: done
   - name: "Nasazení 1 (bez migrace)"
-    status: todo
+    status: done
   - name: "Vlna 3: C1 DB CHECK na konečná čísla"
     status: done
   - name: "Nasazení 2 (s migrací)"
-    status: todo
+    status: done
   - name: "Navazující úklid (legacy CSRF větev, přepnutí dev na Python 3.14)"
-    status: todo
-needs_user:
-  - "Nasazení 2: spustit migrační Job (deploy/run-migrations.ps1) a nasadit; ověřit constraints v Neonu (CHECK.md, položka migrace 0037)."
-  - "Bylo provedeno Nasazení 1 (opravy vln 1 a 2) do produkce a ověřeno podle kontrolního seznamu v plánu? V gitu jsou merge z 2026-10-14, ale ne zmínka o deployi."
-  - "Úklid R1 (odstranit legacy CSRF větev 30 dní po nasazení): provedeno?"
-  - "Úklid R2 (dev na Python 3.14 a 3.12 z CI pryč) čeká na dva týdny zelené matrix: poslední červený backend job byl 2026-12-11 16:11 UTC (Python 3.12, fast suite, 3e69a13), od 2026-12-11 16:23 UTC je zelená matrix 3.12 i 3.14, 14 dní se naplní 2026-12-25; po tomto datu start.bat a CLAUDE.md přepnout na 3.14."
+    status: in-progress
 ---
 # Opravy z hloubkové code review (2026-10-14)
+
+> **Stav 2026-12-19:** nasazení 1 běží v produkci od 2026-10-18 (obraz `1246f70`), nasazení 2 s migrací 0037 od 2026-12-17 (`CHECK.md` 7.10). R1 (stará CSRF větev) je odstraněná 2026-12-19. Zbývá jen R2, přechod vývoje na Python 3.14: nejdřív 2026-12-25, pokud CI zůstane zelené. Udělá Claude.
 
 Hloubková review celého repa (stav `main` @ `061a681`) našla 15 problémů.
 Tento plán je rozděluje do úkolů pro souběžné session podle pravidel v
@@ -597,7 +594,7 @@ Vždy jen na výslovný pokyn vlastníka.
 
 **Navazující úklid**
 
-- R1: 30 dní po nasazení 1 (maximální stáří session) odstranit legacy větev
+- R1 (HOTOVO 2026-12-19): 30 dní po nasazení 1 (maximální stáří session) odstranit legacy větev
   v `csrf_matches`. Sloupec `auth_sessions.csrf_digest` zůstává (nové
   session do něj dál ukládají digest odvozeného tokenu). Jeho případné
   odstranění je destruktivní krok pro samostatnou pozdější vlnu.
