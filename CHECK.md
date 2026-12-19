@@ -1371,6 +1371,23 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   **Test 2026-12-17 (majitel, Claude):** v Brevu nastavena branded subdomain `em.mail.portfyl.com` pro `mail.portfyl.com` (Automatic, Individual DNS records; CNAME míří na `em-mail-portfyl-com.brand.brevosend.com`, v Cloudflare DNS only; MX `route1` až `route3` a ověřovací záznamy beze změny). Ověřovací e-mail testovacího účtu přišel s DKIM `d=mail.portfyl.com`, SPF, DKIM a DMARC `pass`. **Odkaz tlačítka i List-Unsubscribe pořád míří na `sendibt2.com`**, branding se u transakčního e-mailu přes API (zatím) neprojevil; HTTPS adresy `em.mail.portfyl.com` neodpovídalo (timeout). Textová část e-mailu nese přímý odkaz `app.portfyl.com/auth/action#…`, přepisuje se jen HTML. Kliknutí na tlačítko v Chrome na PC: „Váš e-mail je ověřený" (část za `#` přežila, stejný výsledek jako 2026-11-17); pokračování do aplikace přihlásilo hlavní účet, protože v běžném okně už běžela jeho relace (registrace byla v anonymním okně), chyba to není.
   ZBÝVÁ: opakovat test za hodinu až den (jestli se branding projeví), kliknutí v Gmailu na telefonu, v Outlooku a Seznamu; podle výsledku odpovědět podpoře (bod 1, koncept v plánu B7) nebo přepisování přijmout; přejít na placený tarif (krok 3).
 
+### [ ] 11.5 Přihlášení po přechodu na Firebase 13 (2026-12-13)
+- **Proč:** frontend přešel z knihovny `firebase` 12 na 13 (hlavní verze, merge Dependabotu
+  2026-12-13). Automatické testy Firebase jen napodobují, takže skutečné přihlášení, registraci,
+  ověřovací e-mail a Google okno ověří až živá aplikace. Když nefunguje přihlášení, nikdo se
+  do aplikace nedostane.
+- **Postup:**
+  1. Po nasazení otevři portfyl.com v anonymním okně a přihlas se e-mailem a heslem.
+  2. Odhlas se a přihlas se tlačítkem Google (otevře se malé okno Googlu, ne přesměrování).
+  3. Zaregistruj nový testovací účet (s beta pozvánkou), klikni na odkaz v ověřovacím e-mailu.
+  4. Na stránce přihlášení použij „Zapomenuté heslo“ a heslo změň přes odkaz z e-mailu.
+  5. V konzoli prohlížeče (F12 → Console) zkontroluj, že během kroků 1–4 nejsou červené chyby
+     `auth/...` ani `FirebaseError`.
+- **Má vyjít:** všechny čtyři kroky skončí v aplikaci bez chyby, Google okno se samo zavře,
+  ověřovací i resetovací e-mail přijde a odkazy fungují. Kdyby něco selhalo, vrať v
+  `frontend/package.json` `firebase` na `^12.18.0`, spusť `npm install` a nasaď znovu.
+- **Stav:**
+
 ## 12. Trading 212: automatická synchronizace a indikátor importu (2026-12-12)
 
 ### [ ] 12.1 Automatická synchronizace Trading 212 už nekončí chybou „Instance … has been deleted“
