@@ -255,5 +255,31 @@
       },
       "autoClose": "1800s"
     }
+  },
+  {
+    "displayName": "Portfyl off-site backup failed",
+    "combiner": "OR",
+    "enabled": true,
+    "notificationChannels": [
+      "__NOTIFICATION_CHANNEL__"
+    ],
+    "documentation": {
+      "mimeType": "text/markdown",
+      "content": "The daily off-site database backup (Cloud Run Job portfyl-offsite-backup, docs/operations/offsite-backup.md) logged an error: the script printed offsite_backup_failed with the reason (no connection, role without BYPASSRLS, pg_dump older than the server, dump without erasure_records, bucket not writable, expired dumps not deleted), or the container failed to start or exited non-zero. A failed run leaves no new dump, so the newest backup keeps ageing: open Cloud Run, Jobs, portfyl-offsite-backup, Logs, fix the cause and re-run with `gcloud run jobs execute portfyl-offsite-backup --region=$REGION --wait`. Not covered by this policy: a run that never starts (scheduler trigger paused or deleted, job deleted); a failed trigger call is caught by the Portfyl scheduler execution error policy, a silently paused or deleted trigger is not, so check the newest file in the bucket weekly. Never paste connection strings into an incident."
+    },
+    "conditions": [
+      {
+        "displayName": "Off-site backup job error log",
+        "conditionMatchedLog": {
+          "filter": "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"portfyl-offsite-backup\" AND severity>=ERROR"
+        }
+      }
+    ],
+    "alertStrategy": {
+      "notificationRateLimit": {
+        "period": "900s"
+      },
+      "autoClose": "1800s"
+    }
   }
 ]

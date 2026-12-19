@@ -1,0 +1,2 @@
+# Shell scripts run in Linux containers (Cloud Run Job image): always LF, never CRLF.
+*.sh text eol=lf
