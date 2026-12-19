@@ -691,6 +691,24 @@ history-status card starts counting loaded orders.
 
 ---
 
+## Off-site database backup (daily pg_dump to Cloud Storage)
+
+Prepared, not active until you run it once. A Cloud Run Job `portfyl-offsite-backup`
+(official `postgres:18-alpine` image) dumps Neon every day at 04:05 UTC into a private
+EU bucket; dumps are deleted after about 6 days (self-pruning plus a 6-day lifecycle
+rule, soft delete off) to keep the "erased data leaves backups within 7 days" promise.
+It runs as its own service account `portfyl-backup` (read one secret, write one bucket)
+and uses the migration owner secret `portfyl-migration-database-url`.
+
+```powershell
+.\deploy\setup-offsite-backup.ps1 -ProjectId $PROJECT_ID -WhatIf   # look first, changes nothing
+.\deploy\setup-offsite-backup.ps1 -ProjectId $PROJECT_ID           # idempotent; runs the job once before scheduling
+```
+
+Everything else (what a run does, retention, alert policy "Portfyl off-site backup
+failed", restore drill, the limit for erasures after the newest dump) is in
+`docs/operations/offsite-backup.md`. Pre-launch check: CHECK.md 7.11.
+
 ## Routine redeploy (current production layout)
 
 Since 2026-10-11 production is the `portfyl` service in project

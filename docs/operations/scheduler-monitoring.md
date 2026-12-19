@@ -70,8 +70,9 @@ Because of this, the check proves the web process is up but no longer proves
 the database or scheduler heartbeats are healthy: open `/health` for that, and
 rely on the 5xx and Cloud Scheduler error policies below for failures.
 
-`deploy/monitoring-policies.json` holds six policies. The first three are the
-core ones:
+`deploy/monitoring-policies.json` holds more policies than the six described
+here (consistency check and off-site backup have their own, see their docs). The
+first three are the core ones:
 
 1. Uptime check failing from at least two checkers for five minutes, or a
    series producing no observations for 15 minutes. Since the check now polls

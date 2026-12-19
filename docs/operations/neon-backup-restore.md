@@ -26,6 +26,14 @@ Every erasure leaves a row in `erasure_records` (UUIDs and a Stripe customer id
 only, no e-mail), and `deploy/reapply-erasures.py` uses it to delete those
 accounts again in the recovery branch (stage 6a).
 
+## Second backup outside Neon
+
+Neon PITR is not the only copy planned: a daily `pg_dump` to a private bucket
+(prepared, switched on by the owner) covers a data mistake older than the PITR
+window and the loss of the whole Neon project. Setup, retention reasoning, restore
+into a disposable database and the limit for erasures made after the newest dump:
+[Off-site database backup](offsite-backup.md).
+
 ## 0. Keep a current control file
 
 Before you ever need this runbook, you need a baseline to validate against.
