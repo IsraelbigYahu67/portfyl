@@ -64,6 +64,16 @@ WITHDRAWAL_DAYS = 14
 
 PRAGUE = ZoneInfo("Europe/Prague")
 
+# Extra time the server keeps accepting a withdrawal AFTER the latest zone
+# deadline (``withdrawal_ends_at``). Public holidays in the customer's state
+# can move the last day of the period later than the Czech calendar does, and
+# Portfyl does not know the customer's state (DirectCase answer 3). It is used
+# ONLY by ``withdrawal_open``: the end shown to the customer
+# (``withdrawal_ends_at``, ``withdrawal_last_day``) does not change. A
+# withdrawal accepted inside the buffer is honoured exactly like one inside the
+# legal window (same full refund): being generous is intended.
+WITHDRAWAL_BUTTON_BUFFER = timedelta(days=3)
+
 # The local clocks the deadline is checked against (the order does not matter).
 WITHDRAWAL_ZONES = tuple(
     ZoneInfo(name)
@@ -172,9 +182,10 @@ def withdrawal_ends_at(ordered_at: datetime | None) -> datetime | None:
 
 
 def withdrawal_open(ordered_at: datetime | None, now: datetime) -> bool:
-    """True while ``now`` (always the SERVER clock) is before the window end."""
+    """True while ``now`` (always the SERVER clock) is before the window end
+    plus ``WITHDRAWAL_BUTTON_BUFFER``."""
     ends_at = withdrawal_ends_at(ordered_at)
-    return ends_at is not None and as_utc(now) < ends_at
+    return ends_at is not None and as_utc(now) < ends_at + WITHDRAWAL_BUTTON_BUFFER
 
 
 def billing_enabled(env: Mapping[str, str]) -> bool:

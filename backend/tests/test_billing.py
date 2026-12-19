@@ -774,7 +774,7 @@ def test_renewing_subscription_blocks_workspace_deletion(db_session, request_con
 
 
 def test_withdrawal_rule_is_14_calendar_days_on_the_server_clock():
-    from billing_config import WITHDRAWAL_DAYS, withdrawal_ends_at, withdrawal_open
+    from billing_config import WITHDRAWAL_BUTTON_BUFFER, WITHDRAWAL_DAYS, withdrawal_ends_at, withdrawal_open
 
     assert WITHDRAWAL_DAYS == 14
     assert withdrawal_ends_at(None) is None
@@ -786,7 +786,9 @@ def test_withdrawal_rule_is_14_calendar_days_on_the_server_clock():
     ends_at = datetime(2026, 11, 12, 4, tzinfo=timezone.utc)
     assert withdrawal_ends_at(NOW) == ends_at
     assert withdrawal_open(NOW, ends_at - timedelta(seconds=1)) is True
-    assert withdrawal_open(NOW, ends_at) is False
+    # The server keeps accepting it for the 3-day button buffer.
+    assert withdrawal_open(NOW, ends_at) is True
+    assert withdrawal_open(NOW, ends_at + WITHDRAWAL_BUTTON_BUFFER) is False
     # naive datetimes (SQLite) are read as UTC
     assert withdrawal_open(NOW.replace(tzinfo=None), NOW + timedelta(days=1)) is True
     assert withdrawal_ends_at(NOW.replace(tzinfo=None)) == ends_at
@@ -821,23 +823,26 @@ def test_status_reports_ordered_at_and_the_open_window(db_session, request_conte
     assert subscription["withdrawal_open"] is True
 
 
-def test_status_window_closes_at_the_end_of_the_last_withdrawal_day(db_session, request_context, config):
-    from billing_config import withdrawal_ends_at
+def test_status_window_closes_after_the_last_withdrawal_day_plus_the_button_buffer(db_session, request_context, config):
+    from billing_config import WITHDRAWAL_BUTTON_BUFFER, withdrawal_ends_at
 
     ordered = NOW - timedelta(days=14)
     _subscription(db_session, request_context.workspace, created_at=ordered)
     request = _fake_request(config)
     ends_at = withdrawal_ends_at(ordered)
 
+    closes_at = ends_at + WITHDRAWAL_BUTTON_BUFFER
     at_end = billing_router._status_payload(
-        db_session, request, request_context, now=ends_at,
+        db_session, request, request_context, now=closes_at,
     )["subscription"]
     just_before = billing_router._status_payload(
-        db_session, request, request_context, now=ends_at - timedelta(seconds=1),
+        db_session, request, request_context, now=closes_at - timedelta(seconds=1),
     )["subscription"]
 
     assert at_end["withdrawal_open"] is False
     assert just_before["withdrawal_open"] is True
+    # The end shown to the customer does not include the buffer.
+    assert at_end["withdrawal_ends_at"] == ends_at.isoformat()
 
 
 def test_client_lists_paid_payments_through_invoice_payments():

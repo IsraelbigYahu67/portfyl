@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 import routers.billing as billing_router
 from audit import record_audit_event
-from billing_config import withdrawal_last_day
+from billing_config import withdrawal_ends_at, withdrawal_last_day, withdrawal_open
 from billing_withdrawal import find_withdrawable_order
 from models import AuditLog, Subscription
 from tests.test_billing import _fake_request, _subscription
@@ -230,3 +230,26 @@ def test_the_newest_unwithdrawn_order_in_the_period_is_the_one_offered(db_sessio
     db_session.commit()
     lookup = find_withdrawable_order(db_session, workspace.id, now)
     assert lookup.subscription.stripe_subscription_id == "sub_old" and lookup.live is False
+
+
+# ---------------------------------------------------------------------------
+# The 3-day buffer after the latest zone deadline (DirectCase answer 3)
+# ---------------------------------------------------------------------------
+
+
+def test_button_stays_open_three_days_after_latest_zone_deadline():
+    ordered = datetime(2026, 3, 4, 12, tzinfo=timezone.utc)
+    ends_at = withdrawal_ends_at(ordered)
+    assert withdrawal_open(ordered, ends_at + timedelta(days=3) - timedelta(seconds=1)) is True
+    assert withdrawal_open(ordered, ends_at + timedelta(days=3, seconds=1)) is False
+
+
+def test_displayed_deadline_unchanged():
+    # Values computed from the code before the buffer was added: the buffer
+    # only widens what the server accepts, never what the customer is shown.
+    ordered = datetime(2026, 3, 4, 12, tzinfo=timezone.utc)
+    assert withdrawal_ends_at(ordered) == datetime(2026, 3, 19, 4, tzinfo=timezone.utc)
+    assert withdrawal_last_day(ordered).isoformat() == "2026-03-18"
+    ordered = datetime(2026, 12, 10, 9, 30, tzinfo=timezone.utc)
+    assert withdrawal_ends_at(ordered) == datetime(2026, 12, 29, 4, tzinfo=timezone.utc)
+    assert withdrawal_last_day(ordered).isoformat() == "2026-12-28"

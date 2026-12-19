@@ -25,6 +25,7 @@ from billing_config import (
     _start_of_day_utc,
     czech_public_holidays,
     is_czech_working_day,
+    WITHDRAWAL_BUTTON_BUFFER,
     withdrawal_ends_at,
     withdrawal_last_day,
     withdrawal_open,
@@ -136,7 +137,9 @@ def test_a_czech_customer_at_23_59_prague_on_the_last_day_is_still_in_time():
     ordered = utc(2026, 3, 4, 12)
     assert withdrawal_open(ordered, utc(2026, 3, 18, 22, 59)) is True  # 23:59 CET on March 18
     assert withdrawal_open(ordered, utc(2026, 3, 19, 0, 30)) is True  # a few hours later: generous
-    assert withdrawal_open(ordered, utc(2026, 3, 19, 4)) is False
+    # Still open at the legal end (04:00 UTC) and for the 3-day button buffer.
+    assert withdrawal_open(ordered, utc(2026, 3, 19, 4)) is True
+    assert withdrawal_open(ordered, utc(2026, 3, 22, 4)) is False
 
 
 @pytest.mark.parametrize(
@@ -246,11 +249,13 @@ def test_window_never_rejects_a_timely_withdrawal_in_any_eu_zone():
     assert checked > 10000
 
 
-def test_withdrawal_open_boundary_is_the_end_of_the_window():
+def test_withdrawal_open_boundary_is_the_end_of_the_window_plus_the_button_buffer():
     ordered = utc(2026, 3, 4, 12)
     ends_at = withdrawal_ends_at(ordered)
     assert withdrawal_open(ordered, ends_at - timedelta(seconds=1)) is True
-    assert withdrawal_open(ordered, ends_at) is False
+    assert withdrawal_open(ordered, ends_at) is True  # inside the 3-day buffer
+    assert withdrawal_open(ordered, ends_at + WITHDRAWAL_BUTTON_BUFFER - timedelta(seconds=1)) is True
+    assert withdrawal_open(ordered, ends_at + WITHDRAWAL_BUTTON_BUFFER) is False
     # An order is still withdrawable late on D+14 (calendar day), which the
     # old "exactly 14 x 24 h" rule would have refused.
     assert withdrawal_open(ordered, utc(2026, 3, 18, 22, 59)) is True

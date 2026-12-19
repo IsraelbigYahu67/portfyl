@@ -32,7 +32,7 @@ from emails.catalog import SOURCE_LANGUAGE, EmailKind, normalize_language
 from emails.notify import send_account_notice
 from firebase_identity import VerifiedIdentity
 from beta_access import normalize_email
-from billing_config import as_utc, withdrawal_ends_at, withdrawal_open
+from billing_config import WITHDRAWAL_BUTTON_BUFFER, as_utc, withdrawal_ends_at, withdrawal_open
 from billing_notices import withdrawal_notice_params
 from billing_withdrawal import (
     WITHDRAWAL_COMPLETED_ACTION,
@@ -246,8 +246,9 @@ def _validate_deletion_request(
             # Tolerance ONLY for a request that expects the refund: the
             # customer opened the dialog (which promised it) while the window
             # was open and took a few minutes to confirm.
-            ends_at = withdrawal_ends_at(subscription.created_at)
-            refund = ends_at is not None and now < ends_at + REFUND_EXPECTED_TOLERANCE
+            # ``withdrawal_open`` already includes the 3-day button buffer, so
+            # the tolerance is measured from the buffered end.
+            refund = withdrawal_open(subscription.created_at, now - REFUND_EXPECTED_TOLERANCE)
             if not refund:
                 raise RequestContextError(409, "withdrawal_window_changed")
         ordered_at = _as_utc(subscription.created_at)
@@ -502,14 +503,15 @@ def _read_trace(db: Session, workspace_id: UUID, *, now: datetime) -> RefundTrac
         return None
     # A trace only explains a retry of the SAME deletion: it is worthless once
     # the withdrawal period it belongs to is over, i.e. from
-    # `withdrawal_ends_at(order time)` on. A refund happens only inside the
-    # window, so `at` is never earlier than the order and
-    # `withdrawal_ends_at(at)` is never earlier than the real end: the trace may
-    # live a little longer than strictly needed, never shorter (a flat 14 days
-    # from `at` was too short when the end is moved past a weekend or Czech
-    # holiday).
+    # `withdrawal_ends_at(order time)` plus the 3-day button buffer on (a refund
+    # is still possible, so a retry may still need the trace, until then). A
+    # refund happens only inside the window, so `at` is never earlier than the
+    # order and `withdrawal_ends_at(at)` is never earlier than the real end: the
+    # trace may live a little longer than strictly needed, never shorter (a flat
+    # 14 days from `at` was too short when the end is moved past a weekend or
+    # Czech holiday).
     ends_at = withdrawal_ends_at(at)
-    if ends_at is not None and now >= ends_at:
+    if ends_at is not None and now >= ends_at + WITHDRAWAL_BUTTON_BUFFER:
         return None
     return trace
 
