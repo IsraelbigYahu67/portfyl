@@ -740,17 +740,21 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   vrátit. Majitel 2026-12-17 rozhodl: pro uzavřenou betu to stačí, kopii mimo Neon postavit **před veřejným spuštěním**
   (plán `2026-12-06-portfyl-erasure-backups.md`, roadmapa položky 38 až 40). Slib v zásadách ochrany osobních údajů
   (čl. 6) a v dialogu mazání účtu je „ze záloh nejpozději do 7 dní“, takže kopie mimo Neon smí žít nejvýše 7 dní.
-- **Postup:** (1) požádej Claudea o postavení: denní `pg_dump` z Neonu do privátního Google Cloud Storage bucketu
-  s lifecycle pravidlem „smazat po 7 dnech“, spuštěný Cloud Schedulerem pod vlastním servisním účtem s minimálními
-  právy, včetně tabulky `erasure_records` (znovu-výmaz po obnově, `deploy/reapply-erasures.py`);
-  (2) v konzoli Google Cloud, Cloud Storage, vybrat bucket, záložka **Lifecycle**: pravidlo Delete po 7 dnech;
-  (3) po prvním běhu zkontroluj, že v bucketu je dnešní soubor a že nejstarší má méně než 7 dní;
-  (4) zkušební obnova do jednorázové databáze podle `docs/operations/neon-backup-restore.md`, potom ověř, že
-  se smazaný účet po `reapply-erasures` znovu odstraní; (5) do `/health` nebo logu přidej heartbeat zálohy, aby
-  výpadek byl vidět.
+- **Postup:** (podrobně `docs/operations/offsite-backup.md`)
+  1. V PowerShellu v kořeni repa nejdřív nanečisto (nic nezmění, jen vypíše 10 kroků):
+     `$env:CLOUDSDK_ACTIVE_CONFIG_NAME='newgcp'; .\deploy\setup-offsite-backup.ps1 -ProjectId portfyl-prod-f6shqb -WhatIf`
+  2. Naostro tentýž příkaz bez `-WhatIf`. Skript založí servisní účet, privátní bucket v EU, úlohu a denní spouštění
+     (04:05 UTC). Nejdřív jednou zálohuje ručně; když něco nesedí, zastaví se a nic nenaplánuje.
+  3. Google Cloud Console, Cloud Storage, bucket `portfyl-prod-f6shqb-portfyl-offsite-backup`: Lifecycle má jediné pravidlo
+     Delete po 6 dnech, **soft delete je vypnuté**, veřejný přístup zakázaný, uvnitř je dnešní soubor `portfyl-….dump`.
+  4. Přidat alert „Portfyl off-site backup failed“ z `deploy/monitoring-policies.json` (stejně jako v 7.5) a jednou ho
+     vyzkoušet úmyslně rozbitým během.
+  5. Zkušební obnova staženého souboru do jednorázové databáze a `reapply-erasures` podle návodu výše.
+  6. Po 7 dnech zkontrolovat, že nejstarší soubor má méně než 7 dní. Potom říct Claudovi, ať v
+     `docs/compliance/data-processing-inventory.md` zálohu přepne na aktivní.
 - **Má vyjít:** v bucketu je každý den nový soubor, soubory starší než 7 dní zmizí samy, zkušební obnova se povede
   a smazaný účet se po obnově znovu neobjeví.
-- **Stav:**
+- **Stav:** 2026-12-19, Claude: skript a návod HOTOVÉ, v cloudu NENÍ NIC založeno. V Dockeru na PostgreSQL 18 prošlo 24 testů (záloha, obnova do druhé databáze, špatná role, chybějící tabulka, promazání starých souborů). Běh v Cloud Run, připojení bucketu a obnova skutečného dumpu z Neonu ověřené nejsou.
 
 ### [ ] 7.12 První načtení Dashboardu po nečinnosti (oprava 2026-12-18)
 - **Proč:** první načtení trvalo v produkci asi 20 s, protože se historie cen stahovala z Yahoo skoro
