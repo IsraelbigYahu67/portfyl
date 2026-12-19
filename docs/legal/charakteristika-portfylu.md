@@ -32,10 +32,13 @@ daří a z čeho se skládá.
 - **Výpočty:** hodnota portfolia v čase, výnos dvěma metodami (časově vážený a
   peněžně vážený), rozložení podle pozic, sektorů, zemí a měn, dividendy po
   měsících, srovnání s indexem, přepočet měn.
-- **Detail akcie:** cena, základní finanční údaje, **„férová cena“** spočítaná
-  jednotnou metodikou z průměrného P/E za 5 let (stejná pro všechny uživatele,
-  nezohledňuje jejich situaci), **hodnocení analytiků třetích stran** (např.
-  Strong Buy, Buy, Sell) a jejich cílové ceny s uvedením zdroje a data.
+- **Detail akcie:** cena, základní finanční údaje, **hodnocení analytiků třetích
+  stran** (např. Strong Buy, Buy, Sell) a jejich cílové ceny s uvedením zdroje a
+  data. **„Férovou cenu“ aplikace nezobrazuje** (oprava 2026-12-19): server ji sice
+  počítá jednotnou metodikou ze současného P/E a mediánu sektoru (stejně pro
+  všechny uživatele, bez ohledu na jejich situaci; `backend/routers/market.py`,
+  `_build_valuation`), ale frontend ji nezobrazuje a v cloudu ji server přestane
+  posílat (úloha T4.2).
 - **Další funkce:** sledované seznamy akcií, upozornění na cenu a dividendy (v
   aplikaci, volitelně do Discordu), vlastní poznámky, více portfolií a jejich
   souhrnný pohled, zobrazení pozic na Polymarketu podle veřejné adresy peněženky,

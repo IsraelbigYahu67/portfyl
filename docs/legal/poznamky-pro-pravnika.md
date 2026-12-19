@@ -76,8 +76,11 @@ odst. 2 OZ a čl. 11a směrnice. Následuje 38 závěrů, které vyžadují změ
     za šíření investičních doporučení (čl. 3 odst. 1 bod 35, čl. 20 MAR). Věta „nejde o
     investiční doporučení“ to nevylučuje; je třeba zdroj, datum, střety zájmů
     (čl. 8, 9 nařízení 2016/958) a licence k datům. Doporučeno skrýt v cloudu.
-14. „Férová cena“ se v aplikaci nezobrazuje (v dotazu omylem uvedeno opak, opraví se);
-    server ji v cloudu nemá posílat; nápověda PEG „may be undervalued“ zmírnit.
+14. „Férová cena“ se v aplikaci nezobrazuje (v dotazu omylem uvedeno opak, opraví se).
+    Oprava 2026-12-19: tvrzení, že aplikace zobrazuje „férovou cenu“ z 5letého průměru
+    P/E, je nepravdivé. Server ji počítá (ze současného P/E a mediánu sektoru, viz
+    `backend/routers/market.py`, `_build_valuation`), frontend ji nezobrazuje a v cloudu ji
+    server přestane posílat (úloha T4.2); nápověda PEG „may be undervalued“ se zmírní.
 
 **Zkušební období a otisky**
 

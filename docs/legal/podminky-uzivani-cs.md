@@ -111,13 +111,16 @@ konečná, včetně DPH. Žádné další poplatky vám neúčtujeme.
 
 4.2 Placené tarify se platí **měsíčně**.
 
-4.3 Nový účet dostane **zdarma** zkušební období s tarifem **Pro**; jedno
-zkušební období je na jednu osobu (čl. 4.5). Délka zkušebního období se zobrazí
-při registraci (nyní 10 dní). Platební karta není potřeba a nic se automaticky
-neúčtuje. Po skončení zkušebního období se účet
-**přepne na tarif Free**, pokud si předplatné výslovně neobjednáte. Zkušební
-období se samo nemění v placené předplatné a vaše data se jeho skončením
-nemažou.
+4.3 Nový uživatel, který zkušební období dosud nevyužil, získá při registraci
+**10 dní tarifu Pro zdarma na vyzkoušení (1× na osobu, bez platební karty)**
+za podmínek čl. 4.5. Délka zkušebního období se zobrazí při registraci. Platební
+karta není potřeba, nic se automaticky neúčtuje a po zkušebním období nic
+neplatíte. Po jeho skončení se účet **přepne na tarif Free**, pokud si
+předplatné výslovně neobjednáte. Zkušební období se samo nemění v placené
+předplatné a vaše data se jeho skončením nemažou. O tom, zda nárok na zkušební
+období vznikl, rozhoduje **automatické porovnání otisků** podle čl. 4.5. Můžete
+požádat o **přezkum člověkem** na support@portfyl.com; jeho výsledek vám
+sdělíme.
 `[[ROZHODNOUT: pokud bude zkušební období vyžadovat platební kartu a
 automaticky přecházet v placené předplatné, je nutné tento článek přepsat a
 Uživatele před prvním stržením upozornit.]]`
@@ -132,7 +135,7 @@ předčasně ukončíme, jen v těchto případech:
   (e-mail se porovnává bez rozlišení velkých a malých písmen, bez části
   `+tag` a u Gmailu bez teček); e-mailová adresa patří do seznamu
   jednorázových e-mailových domén; nebo se ze stejné síťové (IP) adresy v
-  posledních 30 dnech už zaregistrovaly tři účty se zkušebním obdobím;
+  posledních 30 dnech už zaregistrovalo pět účtů se zkušebním obdobím;
 - (b) **po importu nebo synchronizaci dat od brokera:** stejný účet u brokera
   nebo stejnou historii transakcí už využil jiný účet Portfyl; zkušební
   období pak skončí dříve.
@@ -141,14 +144,19 @@ Zkušební období se neobnoví ani smazáním účtu a novou registrací. Samot
 tím není dotčen: zůstává na tarifu Free, data zůstanou zachována a placený
 tarif si můžete objednat kdykoli. Ve Službě se zobrazí, že zkušební období
 nebylo přiznáno nebo skončilo dříve; u případu (b) uvedeme i důvod, u případu
-(a) neuvádíme, který z důvodů se uplatnil. Porovnáváme klíčované
+(a) oznámíme neutrálně, že podmínky čl. 4.5 nebyly splněny, a neuvádíme, který
+z důvodů se uplatnil (prahy kontrol neprozrazujeme, aby nešly obejít). O
+**přezkum člověkem** můžete požádat vždy; po ověření vaší totožnosti vám na
+žádost sdělíme, které údaje o vás zpracováváme a z jakého důvodu nárok
+nevznikl. Porovnáváme klíčované
 (pseudonymizované) otisky, ne samotné údaje; podrobnosti, doba uložení a
 postup pro námitku nebo výmaz jsou v
 [Zásadách ochrany osobních údajů](zasady-ochrany-osobnich-udaju-cs.md), čl. 2,
 6 a 7. Pokud se domníváte, že jde o omyl (např. sdílená síť), napište na
-support@portfyl.com. `[[PRÁVNÍK: je odepření nebo ukončení zkušebního
-období na základě těchto signálů v souladu se spotřebitelským právem a s tvrzením
-na úvodní stránce „každý nový účet dostane 10 dní“?]]`
+support@portfyl.com. `[[DOPLNIT: DirectCase (odpověď 5) doporučuje mít na
+úvodní stránce, v ceníku a při registraci stejné znění jako čl. 4.3 („10 dní
+tarifu Pro zdarma na vyzkoušení, 1× na osobu, bez platební karty“) a ne
+„každý nový účet dostane 10 dní“; texty ve Službě sladit.]]`
 
 4.6 Po skončení zkušebního období, nebo v tarifu Free, zůstanou vaše data
 zachována. Položky nad limity tarifu Free budou jen ke čtení (jako v čl. 4.4),
@@ -178,14 +186,16 @@ nový uživatel; kód mu žádnou další výhodu nepřináší.
 
 4a.3 **Vznik nároku.** Nárok na odměnu vzniká doporučovateli teprve tehdy,
 když pracovní prostor pozvaného **poprvé zaplatí fakturu** za placený tarif
-(čl. 5). Registrace, zkušební období ani objednávka, která nebyla zaplacena,
-nárok nezakládají.
-Vrátíme-li pozvanému zaplacenou cenu (odstoupí-li od smlouvy podle čl. 6 nebo
-smaže-li ve stejné lhůtě účet), nárok doporučovatele **zaniká** ke dni vrácení:
-nevyužitou odměnu zrušíme a běžící odměna skončí. Cenu za období, které už
-doporučovatel díky odměně zdarma využil, zpětně nepožadujeme.
-`[[PRÁVNÍK: rozhodnutí vlastníka z 2026-12-19; je zánik již vzniklé odměny takto
-přípustný a dostatečně srozumitelný? Poznámky, bod 11.]]`
+(čl. 5) a **uplyne lhůta pro odstoupení pozvaného** podle čl. 6.1 (14 dnů), aniž
+by pozvaný od smlouvy odstoupil nebo mu byla vrácena zaplacená cena (např. po
+smazání účtu ve stejné lhůtě). Odměnu přiznáme nejdříve den po uplynutí této
+lhůty. Registrace, zkušební období ani objednávka, která nebyla zaplacena,
+nárok nezakládají. Odstoupí-li pozvaný nebo vrátíme-li mu cenu ve lhůtě,
+nárok nevznikne; vzniklá odměna se tedy po svém přiznání nikdy zpětně
+neodebírá.
+`[[PRÁVNÍK: DirectCase (odpověď 6, bod 6.1) doporučuje odložit vznik nároku
+po lhůtě pro odstoupení; potvrdit, že vrácení ceny po uplynutí lhůty (např. při
+vadě podle čl. 7) vzniklou odměnu neovlivní. Poznámky, bod 11.]]`
 
 4a.4 **Odměna.** Nemáte-li v době vzniku nároku placené předplatné, je odměnou
 **1 měsíc tarifu Pro** (30 dnů), poskytnutý jako přístupové právo ke Službě.
@@ -194,7 +204,8 @@ vašeho tarifu zdarma**; další období se platí jako obvykle, dokud předplat
 nezrušíte. Skončí-li předplatné dřív, než se odměna uplatní, dostanete místo ní
 1 měsíc tarifu Pro. Více odměn se uplatňuje postupně, vždy jedna na jedno
 období. Odměnu nelze vyplatit v penězích, převést na jiného uživatele ani
-vyměnit.
+vyměnit. Odměna je **bonus** (měsíc Pro zdarma) za splněné podmínky programu,
+ne sleva z ceny tarifu.
 `[[OVĚŘIT před zapnutím: že Stripe Managed Payments slevu na další fakturu
 umožňuje (CHECK 14.3); jinak tento odstavec upravit.]]`
 
@@ -204,24 +215,36 @@ zprávy W3-a1.]]`
 
 4a.6 **Zákaz zneužití.** Nesmíte doporučovat sami sebe, zakládat duplicitní
 nebo účelové účty ani program využívat způsobem, který je v rozporu s čl. 10
-(včetně nevyžádaných sdělení). Při šíření odkazu nesmíte o Službě uvádět
-nepravdivé ani klamavé údaje. Doporučení, u něhož zjistíme nebo se důvodně
-domníváme, že jde o zneužití, nebo které se s doporučovatelem shoduje v
-signálech, které používáme u zkušebního období (čl. 4.5), odmítneme a odměna
-nevznikne. Odmítnutí probíhá **bez upozornění**: nesdělujeme, že bylo
-doporučení odmítnuto, ani z jakého důvodu. Účet pozvaného tím není dotčen
-a zůstává funkční.
-`[[PRÁVNÍK: je tiché odmítnutí doporučení bez oznámení doporučovateli v souladu
-se spotřebitelským právem a s principem transparentnosti; poznámky, bod 11.]]`
+(včetně nevyžádaných sdělení). Odkaz sdílejte jen jako svůj osobní odkaz ke
+zkopírování; Portfyl za vás nerozesílá e-maily ani nenabízí import kontaktů.
+**Při každém sdílení odkazu musíte uvést, že za doporučení dostanete odměnu.**
+Při šíření odkazu nesmíte o Službě uvádět nepravdivé ani klamavé údaje.
+Klamavé šíření odkazu můžete nahlásit na support@portfyl.com; odkaz, jehož
+šíření je klamavé, můžeme odebrat. Doporučení, u něhož zjistíme nebo se důvodně
+domníváme, že jde o zneužití, nebo u něhož se pozvaný shoduje s doporučovatelem
+v porovnání otisků podle čl. 4.5 písm. (b) (stejný účet u brokera nebo stejná
+historie transakcí), nesplňuje podmínky programu a odměna nevznikne. Odmítnutí
+**neprobíhá potichu**: ve Službě u doporučení uvidíte, že „doporučení nesplnilo
+podmínky programu“, bez důvodu a bez osobních údajů pozvaného. Účet pozvaného
+tím není dotčen a zůstává funkční. O **přezkum člověkem** můžete požádat na
+support@portfyl.com; rozhodovat o něm bude člověk, ne automatické porovnání.
+`[[PRÁVNÍK: DirectCase (odpověď 6, bod 6.5) doporučuje neutrální oznámení a
+lidský přezkum (čl. 22 GDPR); potvrdit text oznámení. Závisí na úloze T4.3
+(počet „nesplnilo podmínky“ ve Službě, signál jen u brokera). Poznámky, bod
+11.]]`
 
 4a.7 **Soukromí.** Doporučovateli neukazujeme, kdo se podle jeho odkazu
 zaregistroval ani zaplatil; vidí jen souhrnné počty. Pozvanému nesdělujeme,
 kdo ho doporučil. Zpracování osobních údajů v programu popisují
 [Zásady ochrany osobních údajů](zasady-ochrany-osobnich-udaju-cs.md).
 
-4a.8 **Změna a ukončení programu.** Program můžeme kdykoli změnit, pozastavit
-nebo ukončit. `[[PRÁVNÍK: jak se změna programu oznamuje, zda se na ni vztahuje
-čl. 16 a co se stane s již vzniklými nároky; zatím nerozhodnuto.]]`
+4a.8 **Změna a ukončení programu.** Program můžeme změnit, pozastavit nebo
+ukončit jen postupem podle **čl. 16**, tedy z důvodů tam uvedených a s
+oznámením e-mailem nejméně **30 dní předem**. Změna se týká jen budoucích
+doporučení. **Již vzniklé nároky na odměnu se vždy splní**; při ukončení
+programu odměnu dočerpáte nebo vám ji nahradíme rovnocenně.
+`[[PRÁVNÍK: DirectCase (odpověď 6, bod 6.6) doporučuje podřídit program čl. 16;
+potvrdit.]]`
 
 ## 5. Platby a předplatné
 
@@ -649,19 +672,25 @@ o výsledku vás bez zbytečného odkladu informujeme. Omezíme-li váš obsah n
 11.1 Software, design, značka a logo Portfyl, texty a další obsah Služby
 (kromě dat, která do Služby nahrajete) jsou chráněny autorským zákonem č.
 121/2000 Sb. a dalšími předpisy a náleží Provozovateli nebo jeho
-poskytovatelům licencí.
+poskytovatelům licencí. Chráněny jsou i **databáze Služby** (§ 2 odst. 2
+autorského zákona) a Provozovateli náležejí **práva pořizovatele databáze**.
 
 11.2 Po dobu trvání smlouvy vám Provozovatel uděluje **nevýhradní,
 nepřenositelnou a nepodlicencovatelnou licenci** k užívání Služby pro vaši
 vlastní potřebu v rozsahu a za podmínek těchto podmínek. Licence zaniká
-spolu se smlouvou. Zákonná oprávnění uživatele (např. podle § 66 autorského
-zákona) tím nejsou dotčena.
+spolu se smlouvou. Licence se řídí ustanoveními občanského zákoníku o licenční
+smlouvě (§ 2358 a násl.). Zákonná oprávnění uživatele (např. podle § 66
+autorského zákona) tím nejsou dotčena.
 
 11.3 Práva k datům, která do Služby nahrajete, zůstávají vám (čl. 8.1).
-Žádná další práva k Službě vám těmito podmínkami nepřecházejí.
+Žádná další práva k Službě vám těmito podmínkami nepřecházejí. Na tržní data
+třetích stran zobrazovaná ve Službě se vztahují omezení podle čl. 10.1 a 10.2.
 
-`[[OVĚŘIT: přesné ustanovení o licenční smlouvě (§ 2358 a násl. občanského
-zákoníku, resp. § 46 a násl. autorského zákona) a § 66 autorského zákona.]]`
+`[[PRÁVNÍK: DirectCase (odpověď 10, bod 10.5) potvrzuje, že § 46 a násl.
+autorského zákona byl zrušen k 1. 1. 2014 a nahrazen § 2358 a násl. občanského
+zákoníku, a že se na smlouvu o užívání Služby použije i § 2389a odst. 2
+občanského zákoníku; potvrdit odkazy a odkaz na databázi (§ 2 odst. 2
+autorského zákona).]]`
 
 ## 12. Zpětná vazba
 
@@ -678,10 +707,16 @@ dostupnosti však **nezaručujeme**. Služba může být dočasně nedostupná k
 zákonná práva z vadného plnění (čl. 7). Přerušení Služby, které je více než
 zanedbatelné nebo se opakuje, je vadou Služby podle čl. 7.
 
-13.2 Službu průběžně vyvíjíme. Funkce můžeme měnit z oprávněných důvodů
-(bezpečnost, požadavky právních předpisů, přizpůsobení novému technickému
-prostředí nebo většímu počtu uživatelů, změny dat nebo rozhraní třetích
-stran, jiné závažné provozní důvody) a bez dalších nákladů pro vás.
+13.2 Službu průběžně vyvíjíme. Funkce můžeme měnit jen z těchto oprávněných
+důvodů: (a) bezpečnost Služby; (b) požadavky právních předpisů nebo
+rozhodnutí orgánu veřejné moci; (c) přizpůsobení novému technickému prostředí
+(např. nové verzi prohlížeče nebo zařízení) nebo většímu počtu uživatelů;
+(d) změna, omezení nebo ukončení dat, rozhraní či podmínek třetích stran, na
+nichž Služba závisí (zejména brokeři, poskytovatelé tržních dat, platební
+služby a přihlašování). Změny provádíme bez dalších nákladů pro vás.
+`[[PRÁVNÍK: DirectCase (odpověď 4, bod 4.6) žádá zúžit „jiné závažné provozní
+důvody“ na konkrétní katalog; potvrdit, že výčet (a) až (d) stačí jako
+„spravedlivý důvod“ podle § 2389q občanského zákoníku.]]`
 Aktualizace nutné k udržení souladu Služby se smlouvou, včetně
 bezpečnostních, nejsou změnou podle tohoto odstavce. O změně, která zhorší
 vaši možnost Službu používat nebo k ní přistupovat více než nepatrně, vás
@@ -690,9 +725,10 @@ mění, a poučí vás o právu smlouvu ukončit nebo namísto toho zůstat u p�
 podoby Služby. V takovém případě můžete smlouvu bez jakékoli sankce ukončit
 do 30 dnů od oznámení nebo od změny, podle toho, co nastane později, a
 vrátíme vám poměrnou část ceny za dobu po ukončení; je-li to technicky
-možné, můžete **namísto toho** zůstat u původní podoby Služby bez změny; v
-takovém případě právo ukončit podle tohoto odstavce nemáte. Ostatní změny
-oznámíme srozumitelně ve Službě nebo v poznámkách k verzi.
+možné, můžete **namísto toho** zůstat u původní podoby Služby bez změny a bez
+dodatečných nákladů; v takovém případě právo ukončit podle tohoto odstavce
+nemáte. Ostatní změny, které užívání nezhoršují více než nepatrně, oznámíme
+srozumitelně ve Službě nebo v poznámkách k verzi.
 
 ## 14. Odpovědnost
 
@@ -709,9 +745,11 @@ nemůžeme ovlivnit, ledaže jsme je převzali nebo zpracovali chybně my.
 
 14.3 Jednáte-li jako podnikatel, je naše celková odpovědnost za škodu
 omezena částkou, kterou jste nám zaplatili za posledních 12 měsíců, nejméně
-však `[[PRÁVNÍK: výše stropu – fixní minimální částka, aby strop nebyl u
-tarifu Free nulový]]`. Jste-li spotřebitel, odpovídáme v rozsahu stanoveném
-zákonem a toto omezení se na vás nevztahuje.
+však **250 EUR** `[[ROZHODNOUT: majitel potvrdí výši minimálního stropu; DirectCase
+(odpověď 10, bod 10.4) doporučuje 120 nebo 250 EUR, částka pod 100 EUR snadno
+narazí na námitku nepřiměřenosti]]`. Strop se netýká práv z vadného plnění
+(sleva, vrácení ceny; čl. 7). Jste-li spotřebitel, odpovídáme v rozsahu
+stanoveném zákonem a toto omezení se na vás nevztahuje.
 
 14.4 Žádné ustanovení těchto podmínek nevylučuje ani neomezuje odpovědnost za
 škodu způsobenou úmyslně nebo z hrubé nedbalosti, odpovědnost za újmu na
@@ -719,10 +757,11 @@ přirozených právech člověka (§ 2898 občanského zákoníku) ani zákonná
 spotřebitele, zejména práva z vadného plnění (čl. 7) a právo na odstoupení
 od smlouvy (čl. 6).
 
-`[[PRÁVNÍK: výše stropu pro podnikatele a zda pro spotřebitele vůbec zavést
-nějaký strop (musí být slučitelný s § 1814 občanského zákoníku a přílohou
-bodem 1 písm. b) směrnice 93/13/EHS); do rozhodnutí platí pro spotřebitele
-pouze zákon.]]`
+`[[PRÁVNÍK: DirectCase (odpověď 10, bod 10.4) potvrzuje, že vůči spotřebiteli
+strop zavést nelze (§ 1814 odst. 1 písm. a) a § 1812 odst. 2 občanského
+zákoníku), takže pro spotřebitele platí pouze zákon. Vůči podnikateli, který
+je slabší stranou adhezní smlouvy (§ 1799 a 1800), může být strop při běžné
+nedbalosti neúčinný; potvrdit.]]`
 
 ## 15. Ukončení
 
@@ -764,9 +803,11 @@ předplatného vám vrátíme.
 
 ## 17. Kontakt a spory
 
-17.1 Veškerou komunikaci, včetně kontaktního místa podle nařízení (EU)
-2022/2065 (Akt o digitálních službách), vyřizujeme na **support@portfyl.com**
-v češtině nebo angličtině.
+17.1 Veškerou komunikaci vyřizujeme na **support@portfyl.com** v češtině nebo
+angličtině. Tato adresa je **jednotným kontaktním místem** podle nařízení (EU)
+2022/2065 (Akt o digitálních službách) pro **orgány** členských států, Evropskou
+komisi a Evropskou radu pro digitální služby (čl. 11) i pro **uživatele**
+Služby (čl. 12). Jazyky komunikace jsou **čeština a angličtina**.
 
 17.2 Smlouva se řídí českým právem. Jste-li spotřebitel s bydlištěm v jiném
 státě EU, nepřicházíte o ochranu, kterou vám poskytují kogentní předpisy

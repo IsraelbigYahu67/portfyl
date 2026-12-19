@@ -119,13 +119,16 @@ VAT. We charge no further fees.
 
 4.2 Paid plans are paid **monthly**.
 
-4.3 A new account gets a **free** trial of the **Pro** plan; there is one
-trial per person (Section 4.5). The length of the trial is shown at
-registration (currently 10 days). No payment card is needed and nothing is
-charged automatically. When the trial ends, the
-account **switches to the Free plan** unless you explicitly order a
-subscription. A trial never turns into a paid subscription by itself, and your
-data is not deleted when it ends.
+4.3 A new user who has not yet used a trial gets, at registration, **10 days
+of the Pro plan free to try (once per person, no payment card)** under the
+conditions of Section 4.5. The length of the trial is shown at registration.
+No payment card is needed, nothing is charged automatically and you pay nothing
+after the trial. When the trial ends, the account **switches to the Free plan**
+unless you explicitly order a subscription. A trial never turns into a paid
+subscription by itself, and your data is not deleted when it ends. Whether you
+are entitled to the trial is decided by an **automatic comparison of
+fingerprints** under Section 4.5. You can ask for a **review by a person** at
+support@portfyl.com; we will tell you the result.
 `[[DECIDE: if the trial requires a payment card and converts automatically,
 this clause must be rewritten and the User reminded before the first
 charge.]]`
@@ -139,7 +142,7 @@ these cases:
 - (a) **at registration:** the same e-mail mailbox already had a trial (e-mail
   addresses are compared without upper/lower case, without a `+tag` part and,
   for Gmail, without dots); the e-mail domain is on a list of disposable
-  e-mail domains; or three accounts with a trial have already been registered
+  e-mail domains; or five accounts with a trial have already been registered
   from the same network (IP) address in the last 30 days;
 - (b) **after a broker import or sync:** the same broker account or the same
   transaction history was already used for a trial by another Portfyl account;
@@ -148,14 +151,19 @@ these cases:
 Deleting an account and registering again does not renew the trial. The
 account itself is not affected: it stays on the Free plan, your data is kept
 and you can order a paid plan at any time. The Service shows that the trial
-was withheld or ended early; in case (b) it also shows the reason, in case (a)
-we do not say which reason applied. We compare keyed (pseudonymised)
+was withheld or ended early; in case (b) it also shows the reason; in case (a)
+we say neutrally that the conditions of Section 4.5 were not met and do not say
+which reason applied (we do not reveal the thresholds of the checks, so that
+they cannot be circumvented). You can always ask for a **review by a person**;
+after we verify your identity we will, on request, tell you which data about
+you we process and why the entitlement did not arise. We compare keyed (pseudonymised)
 fingerprints, not the raw data; details, retention and how to object or ask
 for erasure are in the [Privacy Policy](privacy-policy-en.md), Sections 2, 6
 and 7. If you think this is a mistake (for example a shared network), write to
-support@portfyl.com. `[[LAWYER: is withholding or ending a trial on these
-signals compatible with consumer law and with the landing claim "every new
-account gets 10 days"?]]`
+support@portfyl.com. `[[TODO: DirectCase (answer 5) recommends that the landing
+page, the pricing page and registration use the same wording as Section 4.3
+("10 days of Pro free to try, once per person, no payment card") and not "every
+new account gets 10 days"; align the texts in the Service.]]`
 
 4.6 After the trial, or on the Free plan, your data is kept. Items beyond the
 Free limits become read-only (as in 4.4) until you subscribe or remove them.
@@ -184,15 +192,18 @@ new user; the code gives them no further benefit.
 
 4a.3 **When the entitlement arises.** The referrer's entitlement to the reward
 arises only when the invitee's workspace **pays its first invoice** for a paid
-plan (Section 5). Registration, the trial or an order that has not been paid do
-not create an entitlement.
-If we refund the price the invitee paid (they withdraw under Section 6 or
-delete their account within the same period), the referrer's entitlement
-**ends** on the day of the refund: an unused reward is cancelled and a running
-one stops. We do not claim back the price of a period the referrer has already
-used free of charge.
-`[[LAWYER: owner decision of 2026-12-19; is ending a reward that has already
-arisen permissible and clear enough? Notes, point 11.]]`
+plan (Section 5) and **the invitee's withdrawal period** under Section 6.1 (14
+days) **has expired** without the invitee having withdrawn or the price paid
+having been refunded (for example after deleting the account within the same
+period). We grant the reward at the earliest on the day after that period
+expires. Registration, the trial or an order that has not been paid do not
+create an entitlement. If the invitee withdraws, or we refund the price within
+the period, no entitlement arises; a reward that has been granted is therefore
+never taken back afterwards.
+`[[LAWYER: DirectCase (answer 6, point 6.1) recommends postponing the
+entitlement until after the withdrawal period; confirm that a refund after the
+period (for example for a defect under Section 7) does not affect a reward that
+has arisen. Notes, point 11.]]`
 
 4a.4 **The reward.** If you have no paid subscription when the entitlement
 arises, the reward is **1 month of the Pro plan** (30 days), granted as a right
@@ -201,7 +212,9 @@ next monthly billing period of your plan free of charge**; later periods are
 charged as usual until you cancel. If the subscription ends before the reward
 is applied, you get 1 month of the Pro plan instead. Several rewards are applied
 one after another, one per billing period. The reward cannot be paid out in
-money, transferred to another user or exchanged.
+money, transferred to another user or exchanged. The reward is a **bonus** (a
+month of Pro free of charge) for meeting the conditions of the program, not a
+discount on the price of a plan.
 `[[VERIFY before switching on: that Stripe Managed Payments allows a discount on
 the next invoice (CHECK 14.3); otherwise change this paragraph.]]`
 
@@ -211,15 +224,25 @@ the W3-a1 report.]]`
 
 4a.6 **No abuse.** You must not refer yourself, create duplicate or sham
 accounts, or use the program in a way that breaches Section 10 (including
-unsolicited messages). When sharing the link you must not make false or
-misleading statements about the Service. A referral that we find, or have
-reasonable grounds to believe, to be abuse, or that matches the referrer on the
-signals we use for the trial (Section 4.5), is rejected and no reward arises.
-The rejection is **silent**: we do not tell anyone that a referral was rejected
-or why. The invitee's account is not affected and stays fully usable.
-`[[LAWYER: is a silent rejection of a referral, without telling the referrer,
-compatible with consumer law and the principle of transparency; notes, point
-11.]]`
+unsolicited messages). Share the link only as your personal link to copy;
+Portfyl does not send e-mails on your behalf and does not offer a contact
+import. **Every time you share the link you must say that you get a reward for
+the referral.** When sharing the link you must not make false or misleading
+statements about the Service. You can report misleading sharing at
+support@portfyl.com; we may remove a link whose sharing is misleading. A
+referral that we find, or have reasonable grounds to believe, to be abuse, or
+where the invitee matches the referrer in the fingerprint comparison under
+Section 4.5(b) (the same broker account or the same transaction history), does
+not meet the conditions of the program and no reward arises. The rejection is
+**not silent**: in the Service you will see, for that referral, that it "did not
+meet the conditions", without the reason and without the invitee's personal
+data. The invitee's account is not affected and stays fully usable. You can ask
+for a **review by a person** at support@portfyl.com; a person, not the
+automatic comparison, will decide it.
+`[[LAWYER: DirectCase (answer 6, point 6.5) recommends a neutral notice and a
+human review (Art. 22 GDPR); confirm the wording of the notice. Depends on task
+T4.3 (the "did not meet the conditions" count in the Service, a signal only for
+brokers). Notes, point 11.]]`
 
 4a.7 **Privacy.** We do not show the referrer who registered or paid through
 their link; they see only summary counts. We do not tell the invitee who
@@ -227,9 +250,13 @@ referred them. How personal data is processed in the program is described in
 the [Privacy Policy](privacy-policy-en.md).
 
 4a.8 **Changing or ending the program.** We may change, suspend or end the
-program at any time. `[[LAWYER: how a change to the program is announced,
-whether Section 16 applies to it and what happens to entitlements that have
-already arisen; not decided yet.]]`
+program only under the procedure in **Section 16**, that is, for the reasons
+stated there and with notice by e-mail at least **30 days** in advance. A change
+affects only future referrals. **Entitlements that have already arisen are
+always honoured**; if the program ends, you will use up the reward or we will
+replace it with an equivalent one.
+`[[LAWYER: DirectCase (answer 6, point 6.6) recommends subjecting the program to
+Section 16; confirm.]]`
 
 ## 5. Payments and subscriptions
 
@@ -686,20 +713,27 @@ account, we will send you a statement of reasons (Section 15.2).
 11.1 The software, design, the Portfyl name and logo, texts and other content
 of the Service (other than data you upload) are protected by Czech Act No.
 121/2000 Coll. (the Copyright Act) and other laws and belong to the Operator
-or its licensors.
+or its licensors. The **databases of the Service** are also protected (Section
+2(2) of the Copyright Act) and the Operator holds the **rights of a database
+maker**.
 
 11.2 For the duration of the contract the Operator grants you a
 **non-exclusive, non-transferable and non-sublicensable licence** to use the
 Service for your own purposes within the scope and under the conditions of
-these terms. The licence ends with the contract. Users' statutory rights
-(for example under Section 66 of the Copyright Act) are not affected.
+these terms. The licence ends with the contract. The licence is governed by the provisions of
+the Civil Code on licence contracts (Section 2358 et seq.). Users' statutory
+rights (for example under Section 66 of the Copyright Act) are not affected.
 
 11.3 Rights to the data you upload remain yours (Section 8.1). No further
-rights in the Service pass to you under these terms.
+rights in the Service pass to you under these terms. The restrictions in
+Sections 10.1 and 10.2 apply to third-party market data displayed in the
+Service.
 
-`[[VERIFY: the exact provision on licence contracts (Section 2358 et seq. of
-the Civil Code, or Section 46 et seq. of the Copyright Act) and Section 66 of
-the Copyright Act.]]`
+`[[LAWYER: DirectCase (answer 10, point 10.5) confirms that Section 46 et seq.
+of the Copyright Act was repealed on 1 January 2014 and replaced by Section
+2358 et seq. of the Civil Code, and that Section 2389a(2) of the Civil Code
+also applies to the contract for use of the Service; confirm the references and
+the reference to the database (Section 2(2) of the Copyright Act).]]`
 
 ## 12. Feedback
 
@@ -717,10 +751,16 @@ This does not affect your statutory rights for defects (Section 7). An
 interruption of the Service that is more than negligible or that recurs is a
 defect of the Service under Section 7.
 
-13.2 We continuously develop the Service and may change features for valid
-reasons (security, legal requirements, adaptation to a new technical
-environment or to a larger number of users, changes to third-party data or
-interfaces, other serious operational reasons) and at no extra cost to you.
+13.2 We continuously develop the Service and may change features only for
+these valid reasons: (a) security of the Service; (b) requirements of law or a
+decision of a public authority; (c) adaptation to a new technical environment
+(for example a new browser or device version) or to a larger number of users;
+(d) a change, restriction or end of the data, interfaces or terms of third
+parties the Service depends on (in particular brokers, market-data providers,
+payment services and sign-in). We make changes at no extra cost to you.
+`[[LAWYER: DirectCase (answer 4, point 4.6) asks to narrow "other serious
+operational reasons" to a specific list; confirm that the list (a) to (d) is
+enough as a "fair reason" under Section 2389q of the Civil Code.]]`
 Updates needed to keep the Service in conformity with the contract, including
 security updates, are not a change under this paragraph. If a change negatively
 affects your access to or use of the Service more than minimally, we will tell
@@ -730,8 +770,9 @@ or instead keep the Service in its original form. You may then terminate the
 contract without any penalty within 30 days of the notice or of the change,
 whichever is later, and we will refund the proportionate price for the time
 after termination; where technically possible, you may **instead** keep the
-Service unchanged, in which case you do not have the right to terminate under
-this paragraph. We will announce other changes clearly in the Service or in the
+Service unchanged and at no additional cost, in which case you do not have the
+right to terminate under this paragraph. We will announce other changes, which
+do not worsen your use more than minimally, clearly in the Service or in the
 release notes.
 
 ## 14. Liability
@@ -749,10 +790,13 @@ business, we are not liable for errors in data that we cannot influence, unless
 we took the data over or processed it incorrectly.
 
 14.3 If you act as a business, our total liability for damage is limited to
-the amount you paid us in the previous 12 months, but at least
-`[[LAWYER: amount of the cap – a fixed minimum so that the cap is not zero on
-the Free plan]]`. If you are a consumer, we are liable to the extent provided
-by law and this limit does not apply to you.
+the amount you paid us in the previous 12 months, but at least **EUR 250**
+`[[DECIDE: the owner confirms the amount of the minimum cap; DirectCase (answer
+10, point 10.4) recommends EUR 120 or EUR 250, and an amount below EUR 100 easily
+meets an objection of disproportion]]`. The cap does not apply to rights for
+defective performance (price reduction, refund; Section 7). If you are a
+consumer, we are liable to the extent provided by law and this limit does not
+apply to you.
 
 14.4 Nothing in these terms excludes or limits liability for damage caused
 intentionally or by gross negligence, liability for harm to a person's natural
@@ -760,10 +804,11 @@ rights (Section 2898 of the Civil Code), or a consumer's statutory rights, in
 particular rights for defects (Section 7) and the right of withdrawal
 (Section 6).
 
-`[[LAWYER: amount of the cap for businesses, and whether any cap should be
-introduced for consumers at all (it must be compatible with Section 1814 of
-the Civil Code and point 1(b) of the Annex to Directive 93/13/EEC); until
-decided, only the statute applies to consumers.]]`
+`[[LAWYER: DirectCase (answer 10, point 10.4) confirms that a cap cannot be
+introduced against a consumer (Section 1814(1)(a) and Section 1812(2) of the
+Civil Code), so only the statute applies to consumers. Against a business that
+is the weaker party to a contract of adhesion (Sections 1799 and 1800), a cap
+may be ineffective for ordinary negligence; confirm.]]`
 
 ## 15. Termination
 
@@ -810,9 +855,12 @@ unused prepaid period.
 
 ## 17. Contact and disputes
 
-17.1 All communication, including the single point of contact under
-Regulation (EU) 2022/2065 (Digital Services Act), is handled at
-**support@portfyl.com** in Czech or English.
+17.1 All communication is handled at **support@portfyl.com** in Czech or
+English. This address is the **single point of contact** under Regulation (EU)
+2022/2065 (Digital Services Act) for the **authorities** of the Member States,
+the European Commission and the European Board for Digital Services (Article
+11) and for the **users** of the Service (Article 12). The languages of
+communication are **Czech and English**.
 
 17.2 The contract is governed by Czech law. If you are a consumer resident in
 another EU country, you keep the protection of the mandatory laws of your
