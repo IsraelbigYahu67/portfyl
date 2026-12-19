@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { APP_LANGUAGES, SOURCE_LANGUAGE } from "../i18n/languages";
 import { markNoticeSeen, noticeKey, noticeValue, readNoticeSeen, trialMessage, trialState } from "./trial";
 
 const NOW = Date.parse("2026-11-20T12:00:00Z");
@@ -77,4 +78,26 @@ describe("notice storage", () => {
     });
     expect(readNoticeSeen("ws-1")).toBeNull();
   });
+});
+
+// The refusal text must tell the person where a human can review a mistaken
+// withholding (DirectCase 2026-12-19). Tested for every language by key, not by
+// literal wording.
+describe("withheld trial message", () => {
+  const DICTIONARIES = import.meta.glob("../i18n/messages/*.js", { import: "default", eager: true });
+  const t = (key) => key;
+  const key = trialMessage({ phase: "not_eligible" }, t);
+
+  it("withheld_message_points_to_support in the English source", () => {
+    expect(key).toContain("support@portfyl.com");
+  });
+
+  it.each(APP_LANGUAGES.filter(({ code }) => code !== SOURCE_LANGUAGE).map(({ code }) => code))(
+    "withheld_message_points_to_support in %s",
+    (code) => {
+      const text = DICTIONARIES[`../i18n/messages/${code}.js`][key];
+      expect(text).toBeTruthy();
+      expect(text).toContain("support@portfyl.com");
+    },
+  );
 });

@@ -50,7 +50,7 @@ export function trialMessage(state, t) {
     return t("Your Pro trial has ended. The account is on the Free plan now: your data stays, and anything over the Free limits is read-only.");
   }
   if (state.phase === "not_eligible") {
-    return t("This account starts on the Free plan, because a free trial was already used for this e-mail address or network.");
+    return t("This account starts on the Free plan, because a free trial was already used for this e-mail address or network. If this is a mistake, write to support@portfyl.com and a person will review it.");
   }
   return null;
 }

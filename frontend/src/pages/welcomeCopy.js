@@ -30,7 +30,7 @@ export const COPY = {
     status: ["Uzavřená beta.", "Ukázky funkcí jsou otevřené všem."],
     heading: "Všechny akcie a ETF v jednom přehledu.",
     lead: "Portfyl načte obchody od vašeho brokera a spočítá výkonnost, rozložení a dividendy celého portfolia. Bez tabulek v Excelu.",
-    trialCta: "Vyzkoušet Pro zdarma", trialCtaShort: "Vyzkoušet zdarma", trialNote: "Nový účet získá 10 dní plánu Pro zdarma, bez platební karty. Zkušební období je jedno na osobu.",
+    trialCta: "Vyzkoušet Pro zdarma", trialCtaShort: "Vyzkoušet zdarma", trialNote: "10 dní Pro zdarma na vyzkoušení (1× na osobu, bez karty).",
     examplesCta: "Vyzkoušet ukázky", examplesCtaShort: "Ukázky", examplesNote: "Bez registrace. Vymyšlená čísla.",
     heroAlt: "Screenshot Portfylu: vývoj výkonnosti testovacího portfolia",
     caption: "Obrazovka aplikace s testovacím portfoliem; křivka vychází z historických tržních cen. Obrázek ukazuje anglické rozhraní.",
@@ -124,7 +124,7 @@ export const COPY = {
     ],
     pricing: {
       heading: "Ceník", note: "Platí se měsíčně, ceny jsou včetně DPH. Zrušit můžete kdykoli.",
-      trial: "Nový účet získá 10 dní plánu Pro zdarma, bez platební karty. Zkušební období je jedno na osobu.", perMonth: "/ měsíc",
+      trial: "10 dní Pro zdarma na vyzkoušení (1× na osobu, bez karty).", perMonth: "/ měsíc",
       plans: [
         { name: "Free", features: ["1 portfolio", "Neomezeně pozic a transakcí", "3 upozornění", "Import ze souborů"] },
         { name: "Investor", features: ["5 portfolií", "2 napojení na brokery", "Kompletní analytika", "Synchronizace jednou denně"] },
@@ -136,7 +136,7 @@ export const COPY = {
       {
         q: "Můžu si Portfyl vyzkoušet už teď?",
         a: "Ano. U každé funkce je ukázka na vymyšlených datech a nepotřebujete k ní účet. Registrace jsou zatím jen na pozvánku.",
-        aOpen: "Ano. U každé funkce je ukázka na vymyšlených datech a nepotřebujete k ní účet. Vlastní účet si založíte zdarma. Nový účet získá 10 dní plánu Pro zdarma, bez platební karty; zkušební období je jedno na osobu a nemusí se poskytnout například při opakovaném použití stejného e-mailu, sítě nebo účtu u brokera.",
+        aOpen: "Ano. U každé funkce je ukázka na vymyšlených datech a nepotřebujete k ní účet. Vlastní účet si založíte zdarma. Nový účet může získat 10 dní Pro zdarma na vyzkoušení (1× na osobu, bez karty); zkušební období se nemusí poskytnout například při opakovaném použití stejného e-mailu, sítě nebo účtu u brokera.",
       },
       { q: "Umí Portfyl za mě obchodovat?", a: "Ne. Portfyl data od brokera pouze čte a zobrazuje. Nákupy a prodeje děláte dál u svého brokera." },
       { q: "Co když můj broker v seznamu není?", a: "Transakce můžete nahrát ve vlastním souboru CSV. Další brokery průběžně přidáváme." },
@@ -169,7 +169,7 @@ export const COPY = {
     status: ["Closed beta.", "The feature examples are open to everyone."],
     heading: "All your stocks and ETFs in one view.",
     lead: "Portfyl reads the trades from your broker and calculates performance, allocation and dividends for the whole portfolio. No spreadsheets.",
-    trialCta: "Try Pro free", trialCtaShort: "Try it free", trialNote: "New accounts get 10 days of the Pro plan for free, no card needed. One trial per person.",
+    trialCta: "Try Pro free", trialCtaShort: "Try it free", trialNote: "10 days of Pro free to try (once per person, no card).",
     examplesCta: "Try the live examples", examplesCtaShort: "Examples", examplesNote: "No sign-up. Made-up numbers.",
     heroAlt: "Portfyl screenshot: performance of a test portfolio",
     caption: "A screen from the app with a test portfolio; the curve is based on historical market prices. The picture shows the English interface.",
@@ -260,7 +260,7 @@ export const COPY = {
     ],
     pricing: {
       heading: "Pricing", note: "You pay monthly, prices include VAT. You can cancel at any time.",
-      trial: "New accounts get 10 days of the Pro plan for free, no card needed. One trial per person.", perMonth: "/ month",
+      trial: "10 days of Pro free to try (once per person, no card).", perMonth: "/ month",
       plans: [
         { name: "Free", features: ["1 portfolio", "Unlimited positions and transactions", "3 alerts", "Import from files"] },
         { name: "Investor", features: ["5 portfolios", "2 broker connections", "Complete analytics", "Sync once a day"] },
@@ -272,7 +272,7 @@ export const COPY = {
       {
         q: "Can I try Portfyl right now?",
         a: "Yes. Each feature has an example on made-up data, and you need no account for it. Sign-ups are invite-only for now.",
-        aOpen: "Yes. Each feature has an example on made-up data, and you need no account for it. You can create your own account for free. New accounts get 10 days of the Pro plan for free, no card needed; there is one trial per person, and it may not be given, for example, when the same e-mail address, network or broker account has already used one.",
+        aOpen: "Yes. Each feature has an example on made-up data, and you need no account for it. You can create your own account for free. A new account can get 10 days of Pro free to try (once per person, no card); the trial may not be given, for example, when the same e-mail address, network or broker account has already used one.",
       },
       { q: "Can Portfyl trade for me?", a: "No. Portfyl only reads and shows the data from your broker. You still buy and sell at your broker." },
       { q: "What if my broker is not on the list?", a: "You can upload your transactions in your own CSV file. We keep adding more brokers." },
@@ -305,7 +305,7 @@ export const COPY = {
     status: ["Geschlossene Beta.", "Die Funktionsbeispiele stehen allen offen."],
     heading: "Alle Aktien und ETFs in einer Übersicht.",
     lead: "Portfyl liest die Trades von Ihrem Broker ein und berechnet Performance, Aufteilung und Dividenden für das ganze Portfolio. Ohne Excel-Tabellen.",
-    trialCta: "Pro kostenlos testen", trialCtaShort: "Kostenlos testen", trialNote: "Neue Konten erhalten 10 Tage den Pro-Tarif gratis, ohne Zahlungskarte. Eine Testphase pro Person.",
+    trialCta: "Pro kostenlos testen", trialCtaShort: "Kostenlos testen", trialNote: "10 Tage Pro kostenlos zum Ausprobieren (1× pro Person, ohne Karte).",
     examplesCta: "Beispiele ausprobieren", examplesCtaShort: "Beispiele", examplesNote: "Ohne Registrierung. Erfundene Zahlen.",
     heroAlt: "Portfyl-Screenshot: Entwicklung eines Testportfolios",
     caption: "Ein Bildschirm der App mit einem Testportfolio; die Kurve beruht auf historischen Marktpreisen. Das Bild zeigt die englische Oberfläche.",
@@ -396,7 +396,7 @@ export const COPY = {
     ],
     pricing: {
       heading: "Preise", note: "Sie zahlen monatlich, die Preise enthalten die Mehrwertsteuer. Sie können jederzeit kündigen.",
-      trial: "Neue Konten erhalten 10 Tage den Pro-Tarif gratis, ohne Zahlungskarte. Eine Testphase pro Person.", perMonth: "/ Monat",
+      trial: "10 Tage Pro kostenlos zum Ausprobieren (1× pro Person, ohne Karte).", perMonth: "/ Monat",
       plans: [
         { name: "Free", features: ["1 Portfolio", "Unbegrenzt Positionen und Transaktionen", "3 Benachrichtigungen", "Import aus Dateien"] },
         { name: "Investor", features: ["5 Portfolios", "2 Broker-Anbindungen", "Vollständige Analysen", "Synchronisierung einmal täglich"] },
@@ -408,7 +408,7 @@ export const COPY = {
       {
         q: "Kann ich Portfyl schon jetzt ausprobieren?",
         a: "Ja. Bei jeder Funktion gibt es ein Beispiel mit erfundenen Daten, ein Konto brauchen Sie dafür nicht. Registrierungen gibt es vorerst nur auf Einladung.",
-        aOpen: "Ja. Bei jeder Funktion gibt es ein Beispiel mit erfundenen Daten, ein Konto brauchen Sie dafür nicht. Ein eigenes Konto legen Sie kostenlos an. Neue Konten erhalten 10 Tage den Pro-Tarif gratis, ohne Zahlungskarte; es gibt eine Testphase pro Person, und sie wird zum Beispiel nicht gewährt, wenn dieselbe E-Mail-Adresse, dasselbe Netzwerk oder dasselbe Broker-Konto sie schon genutzt hat.",
+        aOpen: "Ja. Bei jeder Funktion gibt es ein Beispiel mit erfundenen Daten, ein Konto brauchen Sie dafür nicht. Ein eigenes Konto legen Sie kostenlos an. Ein neues Konto kann 10 Tage Pro kostenlos zum Ausprobieren erhalten (1× pro Person, ohne Karte); die Testphase wird zum Beispiel nicht gewährt, wenn dieselbe E-Mail-Adresse, dasselbe Netzwerk oder dasselbe Broker-Konto sie schon genutzt hat.",
       },
       { q: "Kann Portfyl für mich handeln?", a: "Nein. Portfyl liest die Daten Ihres Brokers nur und zeigt sie an. Kaufen und Verkaufen machen Sie weiterhin bei Ihrem Broker." },
       { q: "Was, wenn mein Broker nicht in der Liste steht?", a: "Sie können Ihre Transaktionen in einer eigenen CSV-Datei hochladen. Weitere Broker fügen wir laufend hinzu." },

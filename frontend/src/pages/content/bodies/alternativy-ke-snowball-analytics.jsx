@@ -151,7 +151,7 @@ export default function AlternativyKeSnowballAnalytics() {
       <p>
         <strong>Cena:</strong> platby zatím nejsou zapnuté. Plánované ceny jsou 5,99 EUR (Investor) a 9,99 EUR (Pro)
         měsíčně včetně DPH, nejsou závazné a mohou se před spuštěním plateb změnit. Plánovaná zkušební doba je 10 dní
-        Pro bez karty.
+        Pro zdarma na vyzkoušení (1× na osobu, bez karty).
       </p>
       <p>
         Podrobnější srovnání: <a href="/porovnani-portfyl-vs-snowball-analytics/">Portfyl vs Snowball Analytics</a>.

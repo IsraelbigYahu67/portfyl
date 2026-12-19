@@ -82,7 +82,7 @@ export default function PorovnaniPortfylVsParqet() {
           </tr>
           <tr>
             <th scope="row">Zkušební doba</th>
-            <td>Plánovaně 10 dní Pro bez karty</td>
+            <td>Plánovaně 10 dní Pro zdarma na vyzkoušení (1× na osobu, bez karty)</td>
             <td>14 dní zdarma u plánů Plus a Investor</td>
           </tr>
           <tr>
@@ -192,7 +192,7 @@ export default function PorovnaniPortfylVsParqet() {
       <p>
         Portfyl je v uzavřené betě a platby zatím nejsou zapnuté. Plánované ceny jsou 5,99 EUR (Investor) a 9,99 EUR
         (Pro) měsíčně včetně DPH, bez závazku a s možností změny před spuštěním plateb. Plánovaná zkušební doba je
-        10 dní Pro bez karty.
+        10 dní Pro zdarma na vyzkoušení (1× na osobu, bez karty).
       </p>
       <p>
         Parqet uvádí ceny v EUR: Basic zdarma, <strong>Plus 11,99 EUR měsíčně</strong> (5 portfolií, 5 napojení)

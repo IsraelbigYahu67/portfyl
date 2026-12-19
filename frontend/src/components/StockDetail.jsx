@@ -108,7 +108,7 @@ const RATIO_ROWS = [
   { key: "forward_pe", label: msg("Forward P/E"), lowerIsBetter: true, yearKey: "forward_pe_fy1_year", labelYearSuffix: true,
     tooltip: msg("Forward Price to Earnings. Like P/E, but the denominator is analysts' estimated EPS for a future fiscal year. Current share price ÷ estimated future EPS. Because earnings are usually expected to grow, forward P/E is typically lower than trailing P/E. Reliability drops the further out the projected year, since estimates get less accurate.") },
   { key: "peg", label: msg("PEG"), lowerIsBetter: true,
-    tooltip: msg("Price/Earnings to Growth. P/E ÷ the expected annual earnings growth rate (in %). Contextualizes P/E by accounting for growth. Rule of thumb: ≈1 is fairly valued, below 1 may be undervalued relative to growth, above 1 may be overvalued. Only as good as the growth estimate plugged in.") },
+    tooltip: msg("Price/Earnings to Growth. P/E ÷ the expected annual earnings growth rate (in %). Puts P/E in the context of expected growth: a lower value means a lower price relative to that growth. It describes the price, it is not a recommendation, and it is only as good as the growth estimate.") },
   { key: "de", label: msg("D/E"), lowerIsBetter: true,
     tooltip: msg("Debt to Equity. Total debt ÷ shareholders' equity. Measures financial leverage — how much the company is funded by borrowing versus owners' capital. A high D/E indicates heavy reliance on debt. Nuance: aggressive buybacks shrink the equity base and can inflate D/E, overstating true financial risk for cash-rich firms.") },
   { key: "current_ratio", label: msg("Current Ratio"), lowerIsBetter: false,

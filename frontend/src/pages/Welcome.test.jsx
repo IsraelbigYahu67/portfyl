@@ -375,18 +375,27 @@ describe("mini demo copy", () => {
 describe("the free-trial claim stays true in every landing language", () => {
   const claims = (copy) => [copy.trialNote, copy.pricing.trial, copy.questions[0].aOpen];
 
-  it.each(Object.keys(COPY))("%s: never promises the trial to every new account and names the one-per-person rule", (code) => {
+  it.each(Object.keys(COPY))("%s: never promises the trial to every new account and states 'once per person, no card'", (code) => {
     const copy = COPY[code];
     const unqualified = /every new account|each new account|every account|jede[sm]? neue[nm]? (konto|account)|každý nový účet|každému novému účtu|všechny nové účty|bez výjimky|ausnahmslos|without exception/i;
+    // DirectCase wording (2026-12-19): "10 days of Pro free to try (once per person, no card)".
     const onePerPerson = {
-      cs: /jedno na osobu/i,
-      en: /one trial per person/i,
-      de: /eine testphase pro person/i,
+      cs: /1× na osobu/i,
+      en: /once per person/i,
+      de: /1× pro person/i,
+    }[code];
+    const noCard = {
+      cs: /bez karty/i,
+      en: /no card/i,
+      de: /ohne karte/i,
     }[code];
     expect(onePerPerson, `no one-per-person pattern for ${code}`).toBeDefined();
+    expect(noCard, `no no-card pattern for ${code}`).toBeDefined();
     for (const text of claims(copy)) {
       expect(text).not.toMatch(unqualified);
       expect(text).toMatch(onePerPerson);
+      expect(text).toMatch(noCard);
+      expect(text).toMatch(/10/);
     }
     // No sentence anywhere in the language may state the trial for "every" account.
     expect(JSON.stringify(copy)).not.toMatch(unqualified);

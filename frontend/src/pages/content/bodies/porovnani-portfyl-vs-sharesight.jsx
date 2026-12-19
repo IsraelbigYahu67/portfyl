@@ -177,7 +177,7 @@ export default function PorovnaniPortfylVsSharesight() {
       <p>
         Portfyl je v uzavřené betě a platby zatím nejsou zapnuté. Plánované ceny jsou 5,99 EUR (Investor) a 9,99 EUR
         (Pro) měsíčně včetně DPH, bez závazku a s možností změny před spuštěním plateb. Plánovaná zkušební doba je
-        10 dní Pro bez karty.
+        10 dní Pro zdarma na vyzkoušení (1× na osobu, bez karty).
       </p>
       <p>Sharesight uvádí na své evropské stránce ceny v EUR včetně DPH:</p>
       <table>

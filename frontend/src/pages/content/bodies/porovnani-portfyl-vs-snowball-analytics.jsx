@@ -85,7 +85,7 @@ export default function PorovnaniPortfylVsSnowballAnalytics() {
           </tr>
           <tr>
             <th scope="row">Zkušební doba</th>
-            <td>Plánovaně 10 dní Pro bez karty</td>
+            <td>Plánovaně 10 dní Pro zdarma na vyzkoušení (1× na osobu, bez karty)</td>
             <td>14 dní bez karty u placených plánů (v době zkoušky lze přidat 2 portfolia)</td>
           </tr>
           <tr>
