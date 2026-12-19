@@ -20,7 +20,6 @@ needs_user:
   - "Seznam Webmaster: web je ověřený, zbývá zkontrolovat odeslanou sitemapu (CHECK.md 9.11). Google a Bing jsou hotové."
   - "Srovnávací stránky S12: schválit tvrzení o konkurenci (CHECK.md 9.14). Stránky jsou v main, ale z buildu jsou záměrně vynechané."
   - "Návod na export z Trading 212: ověřit se skutečným exportem (CHECK.md 9.13)."
-  - "Dodat rok vzniku a krátký příběh na stránku O nás; podpis je rozhodnutý: jméno a role zakladatele (CHECK.md 9.15)."
   - "Přečíst stránku Zdroje dat a soukromí česky i anglicky a projít ji v prohlížeči (CHECK.md 9.12)."
 ---
 # Portfyl SEO — research and plan
@@ -303,7 +302,7 @@ and `CHECK.md` section 9. The code wins if this table disagrees.
 | S0 live baseline | done | `docs/operations/2026-11-22-seo-baseline.md`: SEO 100 on all three landings, search bots not challenged; CLS on `/en/` and `/de/` fixed afterwards (4f6e38e, CLS 0 in the lab). Performance measured 2026-12-14 (`docs/operations/2026-12-14-seo-performance.md`): 98-100 on 3 landings and 3 content pages, SEO 100, LCP <= 2.1 s, CLS 0; sitemap has 38 URLs, all 200. Lab data only. |
 | S1 register properties | **open (owner)** | Only the Seznam verification is in git (6a604f3, tag is live). Step-by-step runbook: `docs/operations/2026-12-14-seo-registrace-vyhledavacu.md` (CHECK 9.9-9.11). IndexNow: Bing supports it, Seznam unverified, recommendation: not yet. |
 | S2-S5 foundation | done | Merged 2026-11-10, live. W9 added real HTTP 404s, immutable `/assets`, 301 for http to https and www to apex (CHECK 9.3-9.6 ticked 2026-12-11); JSON-LD emits no `offers` (9.8). |
-| S6 trust pages | partly | `metodika-vypoctu` (+ EN) published. `zdroje-dat-a-soukromi` + `en/data-sources-and-privacy` live since 2026-12-14 (CHECK 9.12 still open). `o-nas` is not registered: O5 and operator details (name, IČO, address) are open. |
+| S6 trust pages | partly | `metodika-vypoctu` (+ EN) published. `zdroje-dat-a-soukromi` + `en/data-sources-and-privacy` live since 2026-12-14 (CHECK 9.12 still open). `o-nas` + `en/about` and the founder's byline were added 2026-12-19; earlier note: `o-nas` is not registered: O5 and operator details (name, IČO, address) are open. |
 | S7 Trading 212 broker page | done | `sledovani-portfolia-trading-212`, EN `en-trading-212-portfolio-tracker`. |
 | S8 T212 CSV import guide | **open (owner)** | Draft only, corrected 2026-12-14 against the parser: of 39 claims 17 are confirmed by code or tests, 9 only as how Portfyl reads them, 13 need a real export (`...-overeni.md`, CHECK 9.13). Help article 2 no longer links it (8483decd). |
 | S9 feature pages | done | `sledovani-dividend`, `rozlozeni-portfolia`, `vykonnost-portfolia-vs-benchmark` (+ EN). |

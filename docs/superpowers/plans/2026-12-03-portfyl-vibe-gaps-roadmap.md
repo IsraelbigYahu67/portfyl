@@ -31,7 +31,7 @@ needs_user:
   - "W4 data: první nálezy kontroly součtů (CHECK.md 7.5) a kontroly 7.7 až 7.9. Další přechod na přesná čísla jen s tvým výslovným souhlasem."
   - "W5 právo: právník. Majitel 2026-12-19 plánuje EU, Spojené království i USA; co to vyžaduje, je otázka 39 v poznámkách pro právníka."
   - "W6 platby: oprávnění testovacího klíče Stripe (CHECK.md 1.2), potom může Claude dodělat vrácení peněz (3.x, 8.4); kontrola překladů tlačítka."
-  - "W7 a W8: změna hesla a e-mailu na skutečném účtu (B9), aplikace na telefonu (CHECK.md 13.1 až 13.3), stránka O nás (rok a příběh), posouzení přístupnosti (117)."
+  - "W7 a W8: změna hesla a e-mailu na skutečném účtu (B9), aplikace na telefonu (CHECK.md 13.1 až 13.3), posouzení přístupnosti (117)."
   - "W10: zbývající body CHECK.md oddílu 10, analytika po schválení právníkem (178, 179) a přísnější DMARC (181)."
 ---
 # Portfyl: plán oprav mezer z auditu (roadmapa)

@@ -125,8 +125,10 @@ is not left to memory.
 - **On-call = the founder** (Jakub Zoubek, `support@portfyl.com` is the
   contact for incident reports).
 - **Deputy: none during the private beta** (founder's decision 2026-12-19, risk
-  accepted). The founder plans a scheduled Claude task that reads Sentry and checks
-  that Portfyl works. It is **not set up yet**, and it is a watcher, not a deputy:
+  accepted). A cloud scheduled Claude task reads Sentry and checks the public
+  website every day at 7:30 Czech time (https://claude.ai/code/routines/trig_014Jmd9jufoddvFdwYt7jSAC; first run
+  2026-12-19, all OK). It may prepare a fix as a draft pull request, never merges or
+  deploys, and cannot see inside the signed-in app. It is a watcher, not a deputy:
   it cannot decide on a breach notification. Name a person before the public launch.
 - The 72 hour GDPR clock (see the playbook) runs regardless of who is on call.
 

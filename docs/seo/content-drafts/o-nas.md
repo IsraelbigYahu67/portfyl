@@ -5,7 +5,7 @@ title: "O nás | Portfyl"
 meta_description: "Co je Portfyl, kdo ho provozuje, co aplikace pro sledování portfolia umí a co nedělá, jak se financuje, co dělá s daty a jak nás kontaktovat."
 h1: "O Portfylu a o tom, kdo za ním stojí"
 language: cs
-status: draft-needs-owner-review
+status: published-in-code-2026-12-19 # live text: frontend/src/pages/content/bodies/o-nas.jsx and en-about.jsx; this file is the research record
 owner_inputs_needed:
   - "Provozovatel: forma (OSVČ, nebo s.r.o.) a celé jméno nebo obchodní firma (plán O5, revenue-launch plán §2.1)"
   - "IČO, případně DIČ a plátcovství DPH"

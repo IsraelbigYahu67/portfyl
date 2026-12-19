@@ -1013,7 +1013,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Proč:** odkazy a zmínky jsou jediná část plánu mimo kód; texty jsou připravené, ale nic se bez tvého jména a souhlasu neodesílá.
 - **Postup:** `docs/seo/2026-12-14-earned-links-plan.md`: nejdřív rozhodni O5 (kdo se podepíše pod obsah, jméno na stránce „O nás“), pak projdi, které cíle jdou hned a které čekají na veřejnou registraci a platby.
 - **Má vyjít:** rozhodnutí O5 zapsané v plánu SEO; první odeslané pitche uvedené v tabulce plánu odkazů.
-- **Stav:** 2026-12-19, rozhodnutí majitele (O5): pod články a na „O nás“ bude jméno a role zakladatele, bez fotky a osobních údajů. Zbývá dodat rok vzniku a krátký příběh. Sociální sítě a komunity naopak jen pod značkou Portfyl.
+- **Stav:** 2026-12-19, rozhodnutí majitele (O5): pod články a na „O nás“ bude jméno a role zakladatele, bez fotky a osobních údajů. Zbývá dodat rok vzniku a krátký příběh. Sociální sítě a komunity naopak jen pod značkou Portfyl. Doplněno týž den: rok 2026 a příběh dodal majitel, stránky `/o-nas/` a `/en/about/` i podpis pod články jsou v kódu, čekají na nasazení. Zbývá jen odesílání podle plánu odkazů.
 
 ## 10. Růst a interní nástroje (W10, 2026-12-10)
 
@@ -1349,7 +1349,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
   Trading 212 / Finalizing history / Failed (potřebují dlouhý nebo selhávající import), Classic
   motivy, jiné jazyky, „snížit pohyb“ v OS.
 
-### [ ] 12.3 Staré hlášky v `broker_connections.last_error`
+### [x] 12.3 Staré hlášky v `broker_connections.last_error`
 - **Proč:** oprava nepřepisuje už uložené texty výjimek. Připojení, která byla označena jako vyžadující
   pozornost, je ukazují, dokud uživatel autosync znovu nezapne nebo se sync nepovede.
 - **Postup:** SQL (read-only): `SELECT count(*) FROM broker_connections WHERE last_error LIKE 'Instance %';`
@@ -1359,6 +1359,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Stav:** NESPUŠTĚNO, 2026-12-12: SQL potřebuje přístup k produkční DB (tajný přístup). Z prohlížeče vidět
   jen to, že hláška z karty majitele zmizela po zapnutí autosyncu.
   2026-12-13, Claude (produkce, read-only SQL): dotaz `SELECT count(*) FROM broker_connections WHERE last_error LIKE 'Instance %';` vrátil 2 řádky. ROZHODNUTÍ MAJITELE ČEKÁ: nechat to vyčistit uživatelům (zapnutí autosyncu nebo úspěšný sync hlášku smaže), nebo jednorázově vynulovat `last_error` u těch 2 řádků (zápis do produkce, jen po výslovném souhlasu majitele). Neodškrtávat do rozhodnutí.
+  2026-12-19, rozhodnutí majitele „smaž“, Claude (zápis do produkce): `last_error` vynulován přesně u 2 řádků, kontrola po zápisu vrátila 0. Obě připojení mají dál vypnutou automatickou synchronizaci (vypnula se sama po 5 neúspěších) a kartu „Připojení vyžaduje pozornost“; obojí zmizí, až ji tester v Nastavení znovu zapne.
 
 ## 13. Frontend a PWA: ruční kontroly (W8, 2026-12-13)
 

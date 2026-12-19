@@ -17,8 +17,7 @@ phases:
     status: in-progress
 needs_user:
   - "SPĚCHÁ, do 2026-12-26: povýšit účet Google Cloud na placený (A1)."
-  - "Napsat rok vzniku a krátký příběh na stránku O nás (M1)."
-  - "Schválit srovnávací stránky s konkurencí (M2) a rozhodnout staré hlášky dvou testerů (M7)."
+  - "Schválit srovnávací stránky s konkurencí (M2). Napsat dvěma testerům, ať si v Nastavení znovu zapnou automatickou synchronizaci Trading 212 (M7)."
   - "Testy na telefonu: e-maily (M11), aplikace a PWA (M12), stránky o datech (M13), e-mail o smazání účtu (M14)."
   - "Stripe: oprávnění testovacího klíče (CHECK.md 1.2) a snímek účtenky (B2)."
   - "Soubory: skutečný export z Trading 212 (B4) a z dalších brokerů (B5)."
@@ -95,7 +94,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
   - **B:** „O nás“ se zveřejní bez jména, články bez autora; pitche z plánu odkazů zůstanou slabší, a rozhodnutí D4 u růstových kanálů (M9) bude „ne“.
 - **Doplň k odpovědi (krátce):** rok vzniku a 2 až 3 věty „proč Portfyl vznikl“; zda smíme napsat „Na Portfylu nejsou reklamy“ (v kódu žádná není, ale slib jsi nikde výslovně nedal; jinak zkrátíme na „vaše data neprodáváme“); zda uvést ceny přímo na „O nás“ (doporučení: ne, jen odkaz na ceník); odkazy na profily (LinkedIn, X, GitHub), pokud existují, jinak žádné. Telefon sem nepatří (řeší ho CHECK.md 5.1).
 - **Věta pro Claude:** „O5: varianta A. Podepisuji obsah jako zakladatel pod svým jménem a jméno na ‚O nás‘ ano, foto ne. Rok vzniku …, příběh: …. Reklamy: slib ‚žádné reklamy‘ ano/ne. Ceny na ‚O nás‘ ne.“
-- **Stav:** 2026-12-19, majitel: jméno a role zakladatele pod články i na „O nás“, bez fotky. Zbývá dodat rok vzniku a krátký příběh.
+- **Stav:** 2026-12-19, majitel: jméno a role zakladatele pod články i na „O nás“, bez fotky. Rok (2026) a příběh dodané, stránka `/o-nas/` je v kódu a čeká na nasazení. HOTOVO.
 
 ### M2. Srovnávací stránky S12: co odškrtnout a co říct Claudovi
 
@@ -184,7 +183,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
 - **MOJE DOPORUČENÍ: A, po jedné kontrole.** Důvod: jde o 2 řádky, nikdo jiný text nevidí než majitel daného účtu, a zásah do produkčních dat nemá smysl pro kosmetiku. Kontrola: ať Claude (jen čtením) zjistí, čí ty 2 řádky jsou. Jsou-li to tvoje testovací účty, nech je být. Jsou-li to skuteční testeři a pořád se jim ukazuje chyba, rozhodni se pro B nebo jim napiš, ať autosync zapnou znovu.
 - **Co se stane po volbě:** A: Claude zapíše do CHECK.md 12.3 „rozhodnuto: nechat vyčistit uživatelům, <datum>“ a položku zaškrtne. B: Claude po tvém výslovném „ano“ provede jednorázový UPDATE na těch 2 řádcích a zapíše to.
 - **Věta pro Claude:** „CHECK 12.3: zjisti jen čtením, čí jsou ty 2 řádky; pokud moje testovací, nech je být (varianta A) a zapiš rozhodnutí.“ (nebo: „Vynuluj last_error u těch 2 řádků, souhlasím.“)
-- **Stav:** 2026-12-19, Claude (produkce, read-only): hlášky patří dvěma testerům, ne majiteli. Čeká na volbu: napsat jim, nebo text vymazat.
+- **Stav:** 2026-12-19, Claude (produkce, read-only): hlášky patří dvěma testerům, ne majiteli. Majitel: smazat. HOTOVO, smazáno u obou (`CHECK.md` 12.3). Automatickou synchronizaci si musí testeři zapnout znovu sami.
 
 ### M8. Pohotovostní zástup a doby reakce (provozní incidenty)
 
@@ -196,7 +195,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
 - **MOJE DOPORUČENÍ:** zástup **(b) teď, (c) před veřejným spuštěním**; doby reakce **schválit v zjednodušené, splnitelné podobě**. Důvod: dokud je to uzavřená beta, žádná osoba navíc nemá smysl, ale 72hodinová lhůta GDPR běží, i když spíš, takže po spuštění někdo musí být k zastižení. Slib „30 minut v noci“ sám nesplníš. Navrhuji SEV-1: převzít do 2 hodin mezi 7:00 a 23:00 a do rána v noci (upozornění ti musí zvonit na mobilu), SEV-2 do následujícího dne, SEV-3 do 3 pracovních dnů. Kdybys chtěl původní čísla, jen napiš „schvaluji tabulku beze změn“.
 - **Co se stane po volbě:** Claude přepíše oddíl „On-call“ (zástup, schválené časy, „schváleno <datum>“), zkontroluje, že upozornění z `deploy/monitoring-policies.json` jdou na tvůj telefon, a odstraní tento bod z „čeká na tebe“ u W3. Zástup a čísla `UNVERIFIED` v `docs/operations/free-tier-limits.md` jsou v roadmapě vedle sebe; to druhé je jiná položka a v této části se neřeší.
 - **Věta pro Claude:** „Zástup: zatím nikdo (přijaté riziko do veřejného spuštění). Doby reakce schvaluji v téhle podobě: SEV-1 do 2 hodin v době 7 až 23, v noci do rána; SEV-2 do dalšího dne; SEV-3 do 3 pracovních dnů.“
-- **Stav:** 2026-12-19, majitel: zástup zatím žádný; vážné poruchy do 2 hodin mezi 8:00 a 21:00, střední do dalšího dne, malé do 3 pracovních dnů. Plán: naplánovaná úloha Claude, která bude číst Sentry a zkoušet aplikaci (zatím není nastavená).
+- **Stav:** 2026-12-19, majitel: zástup zatím žádný; vážné poruchy do 2 hodin mezi 8:00 a 21:00, střední do dalšího dne, malé do 3 pracovních dnů. Plán: naplánovaná úloha Claude, která bude číst Sentry a zkoušet aplikaci (nastavená, denně v 7:30: https://claude.ai/code/routines/trig_014Jmd9jufoddvFdwYt7jSAC).
 
 ### M9. Růstové kanály D2 až D6
 

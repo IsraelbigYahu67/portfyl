@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Frontend structure]]
-**Source:** `frontend/src/pages/content/ContentPage.jsx` (102 lines)
+**Source:** `frontend/src/pages/content/ContentPage.jsx` (105 lines)
 **Exports:** `formatUpdated`
 
 ## Imports
@@ -22,3 +22,4 @@ generated: true
 - [[lib.signupIntent]]
 - [[pages.Welcome]]
 - [[pages.welcomeCopy]]
+- [[seo (folder)]]
