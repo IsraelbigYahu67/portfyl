@@ -127,7 +127,7 @@ data processing agreement:
 | Neon, LLC (a Databricks, Inc. company) | database (PostgreSQL) and backups (continuous backup with point-in-time recovery, PITR; the history is currently set to 6 hours and never exceeds 7 days, see Section 6) `[[VERIFY: name of the Neon plan the database runs on; the length of the PITR history depends on the plan]]` | EU – Frankfurt (AWS `eu-central-1`; region verified in the Neon console on 2026-12-06); data is not stored in the US and can reach the US only through access by the supplier's support or its parent company |
 | Cloudflare, Inc. | **processor** for DNS, delivery through Cloudflare's network (CDN), encrypted connections (TLS) and attack protection. The bot check when a new account is created (Turnstile) is described separately in Section 8 `[[VERIFY: read the current data processing agreement (DPA) and the Turnstile terms, store the version]]` | global network |
 | PostHog Inc. (PostHog Cloud EU) | usage analytics – **only with your consent** | EU – Frankfurt |
-| Functional Software, Inc. (Sentry) | server error tracking: when the application fails, Sentry receives a technical description of the error (error type and message, stack trace, request URL and method, browser type, application version and time). We do not send it your IP address, cookies, the request body, your name or e-mail, and we strip access keys and passwords from error messages beforehand. We send request URLs without the portfolio identifier (depends on task T3.6) | EU – Germany (Frankfurt), Sentry's EU data region |
+| Functional Software, Inc. (Sentry) | server error tracking: when the application fails, Sentry receives a technical description of the error (error type and message, stack trace, request URL and method, browser type, application version and time). We do not send it your IP address, cookies, the request body, your name or e-mail, and we strip access keys and passwords from error messages beforehand. We remove the portfolio identifier from request URLs and from the event trail recorded before an error | EU – Germany (Frankfurt), Sentry's EU data region |
 | **Brevo SAS** (Paris, France; registered office 9-17 rue Salneuve, 75017 Paris; registered in the Paris Trade and Companies Register under number 498 019 298) `[[VERIFY: contracting entity and registered office against the Brevo account and invoicing]]` | sending transactional e-mails from your account (e-mail verification, password reset, password-changed notice, account-deletion notice, and a security e-mail about a sign-in from a new device or country, which contains the device type, the country and the time of the sign-in). Brevo receives the recipient's e-mail address and the content of the message (including a link and the date and time of the event); links in the e-mails go through Brevo's tracking domain. If sending through the Brevo API fails, the verification or reset e-mail is sent by Firebase Authentication, which also goes through Brevo | EU – France (OVH) and Belgium (Google Cloud); Brevo's sub-processors in the US (Brevo, Inc.), India and Germany; the data processing agreement (DPA) is part of Brevo's terms and comes into being when they are accepted `[[VERIFY: list of sub-processors, store the version of the DPA and verify transfers outside the EEA]]` |
 
 **Independent controllers** – these process data under their own policies:
@@ -147,7 +147,7 @@ data processing agreement:
   click the "Continue with Google" button (and, in the dialog for deleting a
   workspace, after you click "Confirm with Google"), so **Google may receive
   your IP address and technical browser data only once you click the button**
-  (depends on task T3.5). Hovering over or focusing the button does not load
+  Hovering over or focusing the button does not load
   the script. After you click and
   choose an account, Google processes data under its own policies as an
   independent controller; Portfyl receives from it (through Firebase) the
@@ -227,7 +227,7 @@ Framework certified companies is at https://www.dataprivacyframework.gov.
 | Referral program records (code, link between referrer and invited user, referral status, reward) | `[[TODO: retention and what happens when the referrer's or the invited user's account is deleted; to be filled in from the W3-a1 report and the RLS decision]]` |
 | Support communication | 1 year after resolution. **A longer period of 3 years after resolution** applies to complaints, withdrawals from the contract, grievances and requests under the GDPR (for example objections), to the extent needed to defend legal claims |
 | Subscription data we hold (customer and subscription: identifiers at the Payment Partner, plan, status, end of period) | deleted at once with the workspace |
-| Technical records of notices from Stripe (identifier, type and status of the event and the related object; no name, e-mail or payment details) | 90 days from the processing of the notice; not part of the workspace and not deleted when the account is deleted, deleted when this period ends (depends on task T3.6; the code deletes after 180 days today). They contain identifiers of Stripe objects, so we treat them as pseudonymised personal data |
+| Technical records of notices from Stripe (identifier, type and status of the event and the related object; no name, e-mail or payment details) | 90 days from the processing of the notice; not part of the workspace and not deleted when the account is deleted, deleted when this period ends. They contain identifiers of Stripe objects, so we treat them as pseudonymised personal data |
 | Receipts, payment details, payment and refund history | kept by the Payment Partner as an independent controller under its policies and the law; we do not keep them |
 | Our accounting and tax records (for example statements of payouts from the Payment Partner and records of refunds, where they contain personal data) | documents subject to the Czech VAT Act **10 years** from the end of the tax period in which the supply took place (Section 35 of the VAT Act); other tax records for the period for assessing the tax (usually 3 to 10 years). Receipts for payments are issued by the Payment Partner; we keep only our own records. Legal basis: legal obligation (Art. 6(1)(c) GDPR) `[[LAWYER: verify which documents under Section 35 of the VAT Act we actually keep ourselves, and whether we keep a tax record or full accounts (the periods differ)]]` |
 | Analytics data (with consent) | events at most 1 year; retention of the person profile in PostHog `[[VERIFY: we do not delete the PostHog profile ourselves; task T3.5 verifies this before analytics is switched on, it is off today]]` (see below) |
@@ -257,7 +257,12 @@ service.
   of withdrawal and refund, from its creation) for accounts that paid or
   withdrew with a refund, 1 year from the deletion of the account for the
   others. Without the e-mail, under a pseudonymous
-  identifier. They serve to defend legal claims (Art. 17(3)(e) GDPR).
+  identifier. They serve to defend legal claims (Art. 17(3)(e) GDPR). A record
+  contains only a pseudonymous identifier (a keyed hash), versions of the
+  documents, amounts and times, no e-mail and no name. On an access request
+  (Art. 15 GDPR) we will release it if you enable us to identify it (for
+  example by the e-mail address from which the hash is computed)
+  `[[LAWYER: verify that this identification method is sufficient]]`.
 - **Trial abuse-prevention records** – keyed hashes of the e-mail address and
   of the broker data for 90 days and the hash of the IP address for 30 days,
   always from the creation of the hash (deleting the account does not extend
@@ -353,7 +358,7 @@ remember your settings:
 | Name | Type | Purpose | Duration |
 |---|---|---|---|
 | `__Host-portfyl_session` | cookie | keeps you signed in (random session identifier) | up to 30 days (ends sooner after 14 days without use) |
-| `portfyl_analytics_consent` | first-party cookie shared by `portfyl.com` and subdomains | remembers your analytics consent choice; it stores the decision (accepted or rejected), the version of the banner text and the time of the decision, so that we can prove consent (depends on task T3.5) | 180 days |
+| `portfyl_analytics_consent` | first-party cookie shared by `portfyl.com` and subdomains | remembers your analytics consent choice; it stores the decision (accepted or rejected), the version of the banner text and the time of the decision (in the form `decision.version.time`, the time as Unix seconds), so that we can prove consent; an older value without version and time (just "accepted" or "rejected") is still read as a valid decision | 180 days |
 | `sb_theme`, `sb_theme_style`, `sb_palette`, `sb_currency`, `sb_portfolio_id`, `sb_view_mode`, `portfyl_language`, `portfyl_landing_language` | localStorage | appearance, currency, selected portfolio, view mode, and app and landing-page language | until you clear them |
 | `portfyl_intended_broker` | localStorage | remembers the broker you checked before signing up `[[LAWYER: DirectCase notes weaker support for this item in the "necessary" exemption of Section 89(3); see answer 7.3]]` | until you clear it or create your first portfolio |
 | `portfyl_onboarding_connect` | localStorage | remembers that you chose to connect a broker during first-run setup (only the broker key and a time), so the step reopens after a closed tab or a return from checkout | 24 hours, then deleted on the next read |
@@ -383,7 +388,7 @@ to PostHog**, and no analytics cookies or storage are created.
 loaded **only when you click the "Continue with Google" button**, and also
 when a user signed in with Google clicks "Confirm with Google" in the dialog
 for deleting a workspace (to re-confirm identity before deletion). Hovering
-over or focusing the button does not load it (depends on task T3.5). Only
+over or focusing the button does not load it. Only
 after the click does Google receive your IP address and browser data and
 may store its own data in your browser under its own policies (see Section 4).
 For users who sign in with a password, the Google script is not loaded in that

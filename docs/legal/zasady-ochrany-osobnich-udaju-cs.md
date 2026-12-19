@@ -123,7 +123,7 @@ základě smlouvy o zpracování osobních údajů:
 | Neon, LLC (společnost skupiny Databricks, Inc.) | databáze (PostgreSQL) a zálohy (průběžná záloha s možností obnovy k okamžiku v čase, PITR; historie je dnes nastavena na 6 hodin a nikdy nepřesáhne 7 dní, viz čl. 6) `[[OVĚŘIT: název tarifu Neon, na kterém databáze běží; délka historie PITR závisí na tarifu]]` | EU – Frankfurt (AWS `eu-central-1`; region ověřen v konzoli Neonu 2026-12-06); data nejsou uložena v USA, do USA se mohou dostat jen při přístupu podpory dodavatele nebo jeho mateřské společnosti |
 | Cloudflare, Inc. | **zpracovatel** pro DNS, doručování přes síť Cloudflare (CDN), šifrované spojení (TLS) a ochranu proti útokům. Kontrolu proti robotům při vytvoření nového účtu (Turnstile) popisujeme zvlášť v čl. 8 `[[OVĚŘIT: číst aktuální smlouvu o zpracování (DPA) a podmínky Turnstile, uložit verzi]]` | globální síť |
 | PostHog Inc. (PostHog Cloud EU) | analytika používání – **jen pokud udělíte souhlas** | EU – Frankfurt |
-| Functional Software, Inc. (Sentry) | zachytávání chyb serveru: když aplikace selže, dostane technický popis chyby (typ a text chyby, výpis volání v kódu, adresa a metoda požadavku, typ prohlížeče, verze aplikace a čas). Neposíláme mu vaši IP adresu, cookies, tělo požadavku, jméno ani e-mail a z textu chyb předem odstraňujeme přístupové klíče a hesla. Adresy požadavků odesíláme bez identifikátoru portfolia (závisí na úloze T3.6) | EU – Německo (Frankfurt), datový region Sentry pro EU |
+| Functional Software, Inc. (Sentry) | zachytávání chyb serveru: když aplikace selže, dostane technický popis chyby (typ a text chyby, výpis volání v kódu, adresa a metoda požadavku, typ prohlížeče, verze aplikace a čas). Neposíláme mu vaši IP adresu, cookies, tělo požadavku, jméno ani e-mail a z textu chyb předem odstraňujeme přístupové klíče a hesla. Identifikátor portfolia odstraňujeme z adres požadavků i ze záznamů o událostech před chybou | EU – Německo (Frankfurt), datový region Sentry pro EU |
 | **Brevo SAS** (Paříž, Francie; sídlo 9-17 rue Salneuve, 75017 Paříž; zapsaná v obchodním rejstříku v Paříži pod číslem 498 019 298) `[[OVĚŘIT: smluvní strana a sídlo podle účtu a fakturace u Brevo]]` | odesílání transakčních e-mailů z účtu (ověření e-mailu, obnovení hesla, upozornění na změnu hesla, oznámení o smazání účtu a bezpečnostní e-mail o přihlášení z nového zařízení nebo země, který obsahuje typ zařízení, zemi a čas přihlášení). Brevo dostává e-mailovou adresu příjemce a obsah zprávy (včetně odkazu, data a času události); odkazy v e-mailech vedou přes sledovací doménu Brevo. Pokud odeslání přes Brevo API selže, pošle ověřovací nebo resetovací e-mail Firebase Authentication, který jde rovněž přes Brevo | EU – Francie (OVH) a Belgie (Google Cloud); podzpracovatelé Brevo v USA (Brevo, Inc.), Indii a Německu; smlouva o zpracování (DPA) je součástí podmínek Brevo a vzniká jejich přijetím `[[OVĚŘIT: seznam podzpracovatelů, uložit verzi DPA a ověřit předání mimo EHP]]` |
 
 **Samostatní správci** – tyto subjekty zpracovávají údaje podle vlastních
@@ -145,7 +145,7 @@ zásad:
   se načte až po kliknutí na tlačítko „Pokračovat přes Google“ (a v okně pro
   smazání pracovního prostoru po kliknutí na „Potvrdit přes Google“), takže
   **Google může obdržet vaši IP adresu a technické údaje prohlížeče, teprve
-  když na tlačítko kliknete** (závisí na úloze T3.5). Najetí myší nebo
+  když na tlačítko kliknete**. Najetí myší nebo
   zaměření tlačítka skript nenačte. Po kliknutí a výběru účtu zpracovává Google
   údaje podle vlastních zásad
   jako samostatný správce; Portfyl od něj (přes Firebase) dostane ověřený
@@ -225,7 +225,7 @@ Framework je na https://www.dataprivacyframework.gov.
 | Záznamy doporučovacího programu (kód, propojení doporučovatele a pozvaného, stav doporučení, odměna) | `[[DOPLNIT: doba uchování a chování při smazání účtu doporučovatele i pozvaného; doplní se podle zprávy W3-a1 a rozhodnutí o RLS]]` |
 | Komunikace s podporou | 1 rok od vyřízení. **Delší lhůta 3 roky od vyřízení** platí pro reklamace, odstoupení od smlouvy, stížnosti a žádosti podle GDPR (např. námitky), v rozsahu nutném k obhajobě právních nároků |
 | Údaje o předplatném u nás (zákazník a předplatné: identifikátory u Platebního partnera, tarif, stav, konec období) | smažou se okamžitě spolu s pracovním prostorem |
-| Technické záznamy o oznámeních od Stripe (identifikátor, typ a stav události a související objekt; bez jména, e-mailu a platebních údajů) | 90 dní od zpracování oznámení; nejsou součástí pracovního prostoru a smazáním účtu se nemažou, mažou se po uplynutí této lhůty (závisí na úloze T3.6; kód dnes maže po 180 dnech). Obsahují identifikátory objektů u Stripe, proto je považujeme za pseudonymizované osobní údaje |
+| Technické záznamy o oznámeních od Stripe (identifikátor, typ a stav události a související objekt; bez jména, e-mailu a platebních údajů) | 90 dní od zpracování oznámení; nejsou součástí pracovního prostoru a smazáním účtu se nemažou, mažou se po uplynutí této lhůty. Obsahují identifikátory objektů u Stripe, proto je považujeme za pseudonymizované osobní údaje |
 | Doklady, platební údaje, historie plateb a vracení peněz | uchovává Platební partner jako samostatný správce podle svých zásad a právních předpisů; my je neuchováváme |
 | Naše účetní a daňové záznamy (např. vyúčtování výplat od Platebního partnera a záznamy o vratkách, pokud obsahují osobní údaje) | doklady podléhající zákonu o dani z přidané hodnoty **10 let** od konce zdaňovacího období, v němž se plnění uskutečnilo (§ 35 zákona o DPH); ostatní daňové záznamy po dobu lhůty pro stanovení daně (obvykle 3 až 10 let). Doklady o platbě vystavuje Platební partner, my uchováváme jen své záznamy. Právní základ: právní povinnost (čl. 6 odst. 1 písm. c) GDPR) `[[PRÁVNÍK: ověřit, jaké doklady podle § 35 zákona o DPH skutečně vedeme my a zda vedeme daňovou evidenci, nebo účetnictví (liší se lhůty)]]` |
 | Analytická data (se souhlasem) | události nejvýše 1 rok; doba uchování profilu osoby v PostHogu `[[OVĚŘIT: PostHog profil sám nemažeme; ověří úloha T3.5 před zapnutím analytiky, dnes je vypnutá]]` (viz níže) |
@@ -253,7 +253,11 @@ při vadném plnění digitální služby.
   smlouvy nebo smazání účtu (u záznamu o odstoupení a vrácení peněz od jeho
   vzniku) u účtů, které platily nebo odstoupily s vrácením peněz, 1 rok od
   smazání účtu u ostatních. Bez e-mailu, pod pseudonymním identifikátorem. Slouží k obhajobě
-  právních nároků (čl. 17 odst. 3 písm. e) GDPR).
+  právních nároků (čl. 17 odst. 3 písm. e) GDPR). Záznam obsahuje jen
+  pseudonymní identifikátor (klíčovaný otisk), verze dokumentů, částky a časy,
+  žádný e-mail ani jméno. Na žádost o přístup (čl. 15 GDPR) ho vydáme, pokud
+  nám umožníte identifikaci (např. e-mailem, ze kterého otisk spočítáme)
+  `[[PRÁVNÍK: ověřit, že je tento postup identifikace dostatečný]]`.
 - **Záznamy proti zneužití zkušebního období** – klíčované otisky e-mailu a
   údajů o brokerovi 90 dní a otisk IP adresy 30 dní, vždy od vzniku otisku
   (smazání účtu lhůtu neprodlužuje). Nejde o vaše surové
@@ -344,7 +348,7 @@ nastavení:
 | Název | Typ | K čemu slouží | Doba |
 |---|---|---|---|
 | `__Host-portfyl_session` | cookie | udržení přihlášení (náhodný identifikátor relace) | nejvýše 30 dní (po 14 dnech bez použití končí dříve) |
-| `portfyl_analytics_consent` | cookie první strany, sdílená mezi `portfyl.com` a subdoménami | zapamatování vaší volby souhlasu s analytikou; ukládá rozhodnutí (přijato nebo odmítnuto), verzi textu lišty a čas rozhodnutí, abychom souhlas dokázali prokázat (závisí na úloze T3.5) | 180 dní |
+| `portfyl_analytics_consent` | cookie první strany, sdílená mezi `portfyl.com` a subdoménami | zapamatování vaší volby souhlasu s analytikou; ukládá rozhodnutí (přijato nebo odmítnuto), verzi textu lišty a čas rozhodnutí (ve tvaru `rozhodnutí.verze.čas`, čas jako unixové sekundy), abychom souhlas dokázali prokázat; starší hodnota bez verze a času (jen „přijato“ nebo „odmítnuto“) se dál čte jako platné rozhodnutí | 180 dní |
 | `sb_theme`, `sb_theme_style`, `sb_palette`, `sb_currency`, `sb_portfolio_id`, `sb_view_mode`, `portfyl_language`, `portfyl_landing_language` | localStorage | vzhled, měna, vybrané portfolio, režim zobrazení a jazyk aplikace a úvodní stránky | dokud je nesmažete |
 | `portfyl_intended_broker` | localStorage | zapamatování brokera, kterého jste si zvolili před registrací `[[PRÁVNÍK: DirectCase u této položky upozorňuje na slabší oporu ve výjimce „nezbytné“ podle § 89 odst. 3; viz odpověď 7.3]]` | dokud ho nesmažete nebo nevytvoříte první portfolio |
 | `portfyl_onboarding_connect` | localStorage | zapamatování, že jste při úvodním nastavení vybrali připojení brokera (jen klíč brokera a čas), aby se krok po zavření karty nebo návratu z platby znovu otevřel | 24 hodin, poté se smaže při dalším čtení |
@@ -376,7 +380,7 @@ Services) se načte, **až když kliknete na tlačítko „Pokračovat přes Goo
 a dále když jako uživatel přihlášený přes Google v okně pro smazání
 pracovního prostoru kliknete na „Potvrdit přes Google“ (kvůli novému ověření
 totožnosti před smazáním). Najetí myší ani zaměření tlačítka skript nenačte
-(závisí na úloze T3.5). Teprve po kliknutí Google obdrží vaši IP adresu a
+Teprve po kliknutí Google obdrží vaši IP adresu a
 údaje o prohlížeči a může ukládat vlastní údaje v prohlížeči podle svých zásad
 (viz čl. 4). Uživatelům s heslem se skript Google v okně pro smazání nenačítá. Jde o službu, kterou si výslovně vyžádáte, proto k tomu
 nepotřebujeme souhlas (§ 89 odst. 3 zákona č. 127/2005 Sb.). Portfyl tyto údaje

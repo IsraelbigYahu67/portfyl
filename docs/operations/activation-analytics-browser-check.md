@@ -69,8 +69,10 @@ For every page in scope:
       privacy review 2026-11-06, finding A1) and the PostHog SDK is never
       loaded; `localStorage` contains no PostHog keys and no
       `portfyl_captured_once:*` entries; `document.cookie` contains only
-      `portfyl_analytics_consent=rejected` (plus Portfyl's own session/CSRF
-      cookies) — no PostHog cookie.
+      `portfyl_analytics_consent=rejected.2026-12-19.<unix seconds>` (the
+      decision, the consent-text version and the decision time; the older bare
+      `rejected` is still read as a valid decision) plus Portfyl's own
+      session/CSRF cookies — no PostHog cookie.
 - [ ] **Accepted consent, first-party persistence.** After clicking Accept,
       a PostHog identity key appears in `localStorage`, and expected
       `portfyl_captured_once:*` keys appear for any once-per-session event
@@ -169,7 +171,8 @@ locally, so nothing left the machine.
   fixed to 13px. `/login` and `/register` showed no issue.
 - Pending consent: 0 PostHog requests, no storage. Rejected: 0 requests, SDK not
   loaded, no `ph_*` or `portfyl_captured_once:*` keys, cookie only
-  `portfyl_analytics_consent=rejected`, including after using all five mini demos.
+  `portfyl_analytics_consent=rejected.2026-12-19.<unix seconds>`, including after
+  using all five mini demos.
 - Accepted: `landing_viewed` (`language`, `referrer_class`, `utm_*`) and exactly
   one `landing_minidemo_used` per mini demo with only `minidemo` and `language`;
   nothing on scrolling a demo into view. Onboarding demo path:
