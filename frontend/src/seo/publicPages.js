@@ -10,6 +10,7 @@ import { COPY } from "../pages/welcomeCopy";
 import { LANDING_PATHS } from "../lib/routes";
 import { normalizeContentPages } from "./contentPages";
 import { CONTENT_PAGES } from "./pages";
+import { AUTHOR } from "./author";
 
 export const SITE_ORIGIN = "https://portfyl.com";
 export const SITE_NAME = "Portfyl";
@@ -78,8 +79,8 @@ export function structuredData(page) {
   const organization = { "@type": "Organization", "@id": `${SITE_ORIGIN}/#organization`, name: SITE_NAME, url: `${SITE_ORIGIN}/`, logo: absoluteUrl("/logo.png") };
   const website = { "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`, name: SITE_NAME, url: `${SITE_ORIGIN}/`, publisher: { "@id": `${SITE_ORIGIN}/#organization` }, inLanguage: ["cs", "en", "de"] };
   if (page.kind === "content") {
-    // An article by the publisher: no `author` (nobody is credited until a
-    // real, named author exists) and no datePublished (only lastmod is known).
+    // Signed by the same person as the visible byline (seo/author.js). No
+    // datePublished: only lastmod is known.
     const url = absoluteUrl(page.path);
     return {
       "@context": "https://schema.org",
@@ -96,6 +97,7 @@ export function structuredData(page) {
           image: absoluteUrl(page.ogImage),
           inLanguage: page.language,
           dateModified: page.lastmod,
+          author: { "@type": "Person", name: AUTHOR.name, jobTitle: AUTHOR.role[page.language], url: absoluteUrl(AUTHOR.path[page.language]) },
           publisher: { "@id": `${SITE_ORIGIN}/#organization` },
         },
       ],

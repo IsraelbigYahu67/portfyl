@@ -6,6 +6,7 @@ import LandingFooter from "../../components/landing/LandingFooter";
 import { CLAY_STYLE } from "../../lib/clayStyle";
 import { LANDING_PATHS } from "../../lib/routes";
 import { registerUrl } from "../../lib/signupIntent";
+import { AUTHOR } from "../../seo/author";
 import "../Welcome.css";
 import "./ContentPage.css";
 import "../../fonts.css";
@@ -53,7 +54,7 @@ export function formatUpdated(lastmod, language) {
 }
 
 // The landing's own header and footer around one article column: one <h1>,
-// readable body text, a "not investment advice" note, and a call to action
+// the date and the author's name (seo/author.js), readable body text, a "not investment advice" note, and a call to action
 // that matches the landing's (the trial when sign-up is open, else the
 // examples). `languagePaths` sends the language links to this page's sibling
 // versions where they exist (see seo/contentPages.js languagePathsFor).
@@ -79,7 +80,9 @@ export default function ContentPage({ page, languagePaths = LANDING_PATHS, signu
         <a className="content-back" href={landingPath}><ArrowLeft size={16} aria-hidden="true" />{t.back}</a>
         <article className="content-article">
           <h1>{page.heading}</h1>
-          <p className="content-updated">{t.updated} <time dateTime={page.lastmod}>{formatUpdated(page.lastmod, language)}</time></p>
+          <p className="content-updated">{t.updated} <time dateTime={page.lastmod}>{formatUpdated(page.lastmod, language)}</time>
+            {" · "}{page.path === AUTHOR.path[language] ? AUTHOR.name : <a href={AUTHOR.path[language]} rel="author">{AUTHOR.name}</a>}, {AUTHOR.role[language]}
+          </p>
           <div className="content-body">{children}</div>
           {page.adviceNote && (
             <aside className="content-note" role="note"><strong>{t.note}</strong> {t.noteText}</aside>

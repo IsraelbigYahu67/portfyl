@@ -167,7 +167,7 @@ describe("content pages in the public list", () => {
     expect(head).toContain('<script type="application/ld+json">');
   });
 
-  it("describes a content page as an Article without an author or offers", () => {
+  it("describes a content page as an Article signed by the founder, without offers", () => {
     const graph = structuredData(page(fixtureSolo.path))["@graph"];
     expect(graph.map((node) => node["@type"])).toEqual(["Organization", "WebSite", "Article"]);
     const article = graph[2];
@@ -177,8 +177,9 @@ describe("content pages in the public list", () => {
       dateModified: "2026-11-19",
       url: "https://portfyl.com/fixture-samostatna-stranka/",
       publisher: { "@id": "https://portfyl.com/#organization" },
+      author: { "@type": "Person", name: "Jakub Zoubek", jobTitle: "zakladatel Portfylu", url: "https://portfyl.com/o-nas/" },
     });
-    for (const key of ["author", "datePublished", "offers"]) expect(article).not.toHaveProperty(key);
+    for (const key of ["datePublished", "offers"]) expect(article).not.toHaveProperty(key);
   });
 
   it("keeps a noindex page out of hreflang and the sitemap, and tells crawlers so", () => {

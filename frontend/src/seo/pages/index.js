@@ -84,6 +84,8 @@ import calculatorXirr from "./calculator-xirr";
 import calculators from "./calculators";
 import zdrojeDatASoukromi from "./zdroje-dat-a-soukromi";
 import enDataSourcesAndPrivacy from "./en-data-sources-and-privacy";
+import oNas from "./o-nas";
+import enAbout from "./en-about";
 // HELD (2026-12-17): S12 comparison pages wait for the legal reading (plan
 // co-udelat-majitel M2, CHECK.md 9.14). Files stay in the repo; to release them
 // uncomment these imports and the four entries at the end of CONTENT_PAGES, and
@@ -131,6 +133,8 @@ export const CONTENT_PAGES = [
   calculators,
   zdrojeDatASoukromi,
   enDataSourcesAndPrivacy,
+  oNas,
+  enAbout,
   // HELD, see the note above the imports:
   // porovnaniPortfylVsSnowballAnalytics,
   // porovnaniPortfylVsSharesight,
