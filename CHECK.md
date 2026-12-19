@@ -478,7 +478,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   doporučení Portfylu, a dnešní datum načtení dat (EN „Data fetched {date}“, CS „Data načtena
   {date}“). U akcie bez pokrytí poznámka není. Překlady do dalších šesti jazyků (de, es, fr, it,
   nl, pl, pt) nejsou nativně zkontrolované (CHECK 5.5).
-- **Stav:**
+- **Stav:** 2026-12-19, rozhodnutí majitele: hodnocení analytiků ve veřejné verzi zůstává, se zdrojem, datem a větou, že nejde o investiční doporučení. Konečné slovo má právník a licence na data.
 
 ## 5. Texty a právo
 
@@ -540,7 +540,7 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
 - **Má vyjít:** u všech pěti bodů je zapsáno rozhodnutí s datem a text i aplikace říkají totéž.
   Bod (b) je od 2026-12-16 v aplikaci vyřešen variantou „doplnit zdroj a datum“ (CHECK 4.8);
   zbývá jen rozhodnutí vlastníka, zda widget přesto neskrýt.
-- **Stav:**
+- **Stav:** 2026-12-19, rozhodnutí majitele: (a) stránka „Co je nového“ se vrací do aplikace; (b) hodnocení analytiků zůstává, doplněno „nejde o investiční doporučení“; (c) nová lhůta při změně tarifu zůstává OTEVŘENÁ otázka pro právníka; (e) kdo přestane platit, přejde na Free a data zůstávají, čl. 8.6 je upravený. Zbývá (c), (d) telefon a ruční smazání dat, když smlouvu ukončí provozovatel (nejdřív po 30 dnech).
 
 ---
 
@@ -1013,7 +1013,7 @@ dokázat jen ve Stripe test režimu nebo okem. Platby zůstávají vypnuté.
 - **Proč:** odkazy a zmínky jsou jediná část plánu mimo kód; texty jsou připravené, ale nic se bez tvého jména a souhlasu neodesílá.
 - **Postup:** `docs/seo/2026-12-14-earned-links-plan.md`: nejdřív rozhodni O5 (kdo se podepíše pod obsah, jméno na stránce „O nás“), pak projdi, které cíle jdou hned a které čekají na veřejnou registraci a platby.
 - **Má vyjít:** rozhodnutí O5 zapsané v plánu SEO; první odeslané pitche uvedené v tabulce plánu odkazů.
-- **Stav:**
+- **Stav:** 2026-12-19, rozhodnutí majitele (O5): pod články a na „O nás“ bude jméno a role zakladatele, bez fotky a osobních údajů. Zbývá dodat rok vzniku a krátký příběh. Sociální sítě a komunity naopak jen pod značkou Portfyl.
 
 ## 10. Růst a interní nástroje (W10, 2026-12-10)
 
@@ -1365,6 +1365,7 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 Kód W8 je hotový a ověřený testy a buildy (report `docs/reports/2026-12-13-w8-verification.md`
 na větvi `worktree-agent-a130fbd3ab9a0fba2`). Tady je to, co jde ověřit jen na skutečném
 zařízení nebo s přihlášením a nasazenou verzí.
+  2026-12-19, Claude (produkce, read-only): obě hlášky patří testerům, ne majiteli, a obě připojení je pořád ukazují. Čeká na rozhodnutí majitele: napsat jim, nebo text jednorázově vymazat.
 
 ### [ ] 13.1 Přihlášená aplikace na šířce 375 px
 - **Proč:** veřejné stránky se na 375 px ověřily, přihlášená aplikace ne (potřebuje backend a účet).
@@ -1471,7 +1472,7 @@ se nedá dokázat jen testy: potřebuje skutečné přihlášení přes Firebase
   4. Dokud není výsledek a rozhodnutí vlastníka, nic dalšího nestav.
 - **Má vyjít:** zapsáno, zda Managed Payments kredit či slevu u předplatného umožňuje. Teprve
   podle toho se rozhodne, zda kód vůbec stavět.
-- **Stav:**
+- **Stav:** 2026-12-19, rozhodnutí majitele: platící doporučovatel má mít příští měsíc zdarma a potom zase platí. Dokumentace Stripe říká, že jednorázový kupón na existující předplatné se uplatní na příští faktuře; u Managed Payments to výslovně nepotvrzuje, takže zkouška v sandboxu je pořád nutná.
 
 ### [ ] 14.4 Odměna po vrácení první platby pozvaného (rozhodnutí vlastníka)
 - **Proč:** podle rozhodnutí z 2026-12-08 se při odstoupení do 14 dnů vrací celá cena. Odměna
@@ -1486,7 +1487,7 @@ se nedá dokázat jen testy: potřebuje skutečné přihlášení přes Firebase
      až po uplynutí 14denní lhůty pozvaného. Rozhodnutí zapiš sem a do čl. 4a.3.
 - **Má vyjít:** zapsané rozhodnutí. Pokud je „rušit“ nebo „čekat 14 dnů“, je to nový úkol pro kód
   (`billing_withdrawal.py` nebo `referrals.py`), ne součást tohoto kroku.
-- **Stav:**
+- **Stav:** 2026-12-19, rozhodnutí majitele: když pozvaný dostane peníze zpět (odstoupení nebo smazání účtu ve lhůtě), odměna doporučovatele se hned zruší. Pozvanému se vrací celá částka jako dosud. Postup výše pak ověří, že odměna opravdu zmizela.
 
 ### [ ] 14.5 Po nasazení je program vypnutý a nikde se nic neukazuje
 - **Proč:** program nesmí být vidět ani nic ukládat, dokud ho vlastník nezapne (fail closed).

@@ -124,21 +124,21 @@ is not left to memory.
 
 - **On-call = the founder** (Jakub Zoubek, `support@portfyl.com` is the
   contact for incident reports).
-- **Named deputy: TBD by founder.** Until a deputy is named, there is no backup
-  and a SEV-1 during the founder's absence is not covered. This is a known gap,
-  not a decision.
+- **Deputy: none during the private beta** (founder's decision 2026-12-19, risk
+  accepted). The founder plans a scheduled Claude task that reads Sentry and checks
+  that Portfyl works. It is **not set up yet**, and it is a watcher, not a deputy:
+  it cannot decide on a breach notification. Name a person before the public launch.
 - The 72 hour GDPR clock (see the playbook) runs regardless of who is on call.
 
-Severity to response times. These targets are **proposed and not yet approved by
-the founder**; no earlier runbook defines response times, only the playbook's
-"First 30 minutes" rule for the first actions. Times are from the moment the
-alert or report is seen.
+Severity to response times, **approved by the founder on 2026-12-19**. Times are
+from the moment the alert or report arrives; hours are Czech local time. The
+playbook's "First 30 minutes" describes what to do once someone has started.
 
 | Severity | Acknowledge and assign lead | First containment step | Status update cadence | Post-mortem due |
 | --- | --- | --- | --- | --- |
-| SEV-1 | within 30 minutes, any hour | within the first 30 minutes (playbook) | at least every 2 hours while open | within 5 working days |
-| SEV-2 | within 4 hours, also at night if an alert fired | same working day | at least daily while open | within 10 working days |
-| SEV-3 | next working day | when scheduled | when the status changes | optional, a short note is enough |
+| SEV-1 | within 2 hours between 8:00 and 21:00; at night by the next morning | within 30 minutes of starting (playbook) | at least every 2 hours while open and awake | within 5 working days |
+| SEV-2 | by the next day | next day | at least daily while open | within 10 working days |
+| SEV-3 | within 3 working days | when scheduled | when the status changes | optional, a short note is enough |
 
 When uncertain between two levels, start at the higher one (playbook).
 

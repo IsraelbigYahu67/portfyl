@@ -23,7 +23,6 @@ phases:
 needs_user:
   - "Právník: plná vrácená cena a souhlas s okamžitým zahájením (poznámky, otázka 38), forma potvrzení smlouvy (A4), nová lhůta při přechodu na vyšší tarif (B13)."
   - "Dodat telefonní číslo do kontaktů (A1, CHECK.md 5.1). Bez něj se platby nezapínají."
-  - "Potvrdit, že u hodnocení analytiků stačí zdroj a datum (CHECK.md 4.8)."
   - "Snímek účtenky ze Stripe (CHECK.md 2.5). Text tlačítka už je hotový (2.2)."
   - "Zjistit u Link, jak řeší žádosti o vrácení po 14 dnech."
 ---

@@ -20,7 +20,7 @@ needs_user:
   - "Seznam Webmaster: web je ověřený, zbývá zkontrolovat odeslanou sitemapu (CHECK.md 9.11). Google a Bing jsou hotové."
   - "Srovnávací stránky S12: schválit tvrzení o konkurenci (CHECK.md 9.14). Stránky jsou v main, ale z buildu jsou záměrně vynechané."
   - "Návod na export z Trading 212: ověřit se skutečným exportem (CHECK.md 9.13)."
-  - "Rozhodnout, kdo se podepíše pod obsah a zda bude jméno na stránce O nás (CHECK.md 9.15)."
+  - "Dodat rok vzniku a krátký příběh na stránku O nás; podpis je rozhodnutý: jméno a role zakladatele (CHECK.md 9.15)."
   - "Přečíst stránku Zdroje dat a soukromí česky i anglicky a projít ji v prohlížeči (CHECK.md 9.12)."
 ---
 # Portfyl SEO — research and plan

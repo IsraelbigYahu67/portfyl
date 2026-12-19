@@ -15,9 +15,8 @@ phases:
   - name: "Wave 3: referral program (W3-a) a sdílené odkazy (W3-b)"
     status: in-progress
 needs_user:
-  - "Wave 0 bez kódu: komunity, BetaList, adresáře a stavba veřejně (návod: 2026-12-14-portfyl-co-udelat-majitel, M9)."
-  - "Doporučovací program: rozhodnout odměnu pro toho, kdo už platí, a co s odměnou po vrácení platby; potřebuje i právníka a bezpečnostní kontrolu (CHECK.md oddíl 14). Zapíná se až po platbách."
-  - "Potvrdit zásady D3 až D6: syntetické ceny ve videích, stavba veřejně pod vlastním jménem (M9)."
+  - "Wave 0 bez kódu: komunity, BetaList a adresáře, vše pod značkou Portfyl (návod: 2026-12-14-portfyl-co-udelat-majitel, M9)."
+  - "Doporučovací program: právník (čl. 4a), bezpečnostní kontrola tabulek a zkouška slevy ve Stripe sandboxu (CHECK.md oddíl 14). Zapíná se až po platbách."
 ---
 # Portfyl growth channels: traffic and SEO beyond the SEO plan
 
@@ -519,13 +518,17 @@ the content is there with JavaScript off.
   it first. Until then the reward is only recorded (`stripe_credit` /
   `earned`) and not applied on Stripe. Wave 3 status: W3-a in progress behind
   `PORTFYL_REFERRALS_ENABLED`; W3-b not started (see G5).
-- **D2.** Year card: where the button lives (Dashboard or Analytics), and
+  **Decided 2026-12-19:** a referrer who already pays gets the **next monthly invoice free** (month 1
+  paid, month 2 free, month 3 paid again unless they cancel). When the invitee gets the money back
+  (withdrawal, or account deletion within the 14 days), the referrer's reward is **cancelled at once**;
+  the invitee's refund does not change. The Stripe sandbox test (CHECK 14.3) is still required.
+- **D2 (void, the card was removed 2026-12-11).** Year card: where the button lives (Dashboard or Analytics), and
   confirm the default is percentages and weights only, amounts opt-in.
-- **D3.** Videos and public screenshots use synthetic or blurred prices until
+- **D3 (confirmed 2026-12-19, synthetic prices).** Videos and public screenshots use synthetic or blurred prices until
   market-data rights cover public display (recommended).
-- **D4.** Building in public under the owner's own name? (Ties into SEO plan O5.)
-- **D5.** Help centre paths: `/napoveda/`, `/en/help/`, `/de/hilfe/` (recommended).
-- **D6.** Calculators: Czech only first (recommended), English after
+- **D4 (decided 2026-12-19: no).** Building in public runs under the Portfyl brand, not the owner's name. Articles and the About page do carry the name (SEO plan O5).
+- **D5 (done, the paths are live).** Help centre paths: `/napoveda/`, `/en/help/`, `/de/hilfe/` (recommended).
+- **D6 (confirmed 2026-12-19).** Calculators: Czech only first (recommended), English after
   impressions show up.
 
 ## Related

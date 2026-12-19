@@ -15,16 +15,15 @@ phases:
   - name: "Task 4: legal pages and legal text"
     status: done
   - name: "Task 5: screenshots, social images, docs"
-    status: todo
+    status: skipped
   - name: "Task 6: integration and verification"
-    status: in-progress
+    status: blocked
 needs_user:
-  - "Screenshoty na landing: rozhodnout, jak je nafotit bez živých cen, nebo zůstat u živých mini ukázek (návod: 2026-12-14-portfyl-co-udelat-majitel, B12)."
   - "Právník: texty o zkušební době a hashování e-mailu před otevřením registrace (docs/legal/poznamky-pro-pravnika.md, bod 10; CHECK.md 5.3). Teprve potom zapnout trial (PORTFYL_TRIAL_DAYS je v produkci 0)."
 ---
 # Landing Redesign + 10-Day Free Trial Implementation Plan
 
-> **Stav 2026-12-19:** kód je nasazený. Task 6 krok 4 splněn 2026-12-19: živý web na 1440x900 a 390x844 v češtině, angličtině a němčině nemá vodorovný posuv, rozbité obrázky ani odkazy na chybějící sekce; Lighthouse Performance 98 až 100, Accessibility 100 (2026-12-14, `docs/operations/2026-12-14-seo-performance.md`).
+> **Stav 2026-12-19:** kód je nasazený. Task 5 vynechán: majitel rozhodl zůstat u živých mini ukázek s vymyšlenými daty. Task 6 krok 4 splněn 2026-12-19: živý web na 1440x900 a 390x844 v češtině, angličtině a němčině nemá vodorovný posuv, rozbité obrázky ani odkazy na chybějící sekce; Lighthouse Performance 98 až 100, Accessibility 100 (2026-12-14, `docs/operations/2026-12-14-seo-performance.md`).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

@@ -27,13 +27,12 @@ phases:
   - name: "W10 Růst a interní nástroje (K + Z)"
     status: in-progress
 needs_user:
-  - "W3 provoz: záloha mimo Neon (CHECK.md 7.11, příkaz je připravený), zástup pro pohotovost a doby reakce (M8), druhý kanál alertů (54), status page (74) a rozhodnutí, zda chceš staging (45)."
+  - "W3 provoz: záloha mimo Neon (CHECK.md 7.11, příkaz je připravený), před spuštěním jmenovat zástup; volitelně upozornění na mobil přes aplikaci Google Cloud (54, zdarma). Status page (74) a staging (45) majitel zatím nechce."
   - "W4 data: první nálezy kontroly součtů (CHECK.md 7.5) a kontroly 7.7 až 7.9. Další přechod na přesná čísla jen s tvým výslovným souhlasem."
-  - "W5 právo: právník a rozhodnutí „jen EU“ nebo i USA."
+  - "W5 právo: právník. Majitel 2026-12-19 plánuje EU, Spojené království i USA; co to vyžaduje, je otázka 39 v poznámkách pro právníka."
   - "W6 platby: oprávnění testovacího klíče Stripe (CHECK.md 1.2), potom může Claude dodělat vrácení peněz (3.x, 8.4); kontrola překladů tlačítka."
-  - "W7 a W8: změna hesla a e-mailu na skutečném účtu (B9), aplikace na telefonu (CHECK.md 13.1 až 13.3), stránka O nás, posouzení přístupnosti (117)."
+  - "W7 a W8: změna hesla a e-mailu na skutečném účtu (B9), aplikace na telefonu (CHECK.md 13.1 až 13.3), stránka O nás (rok a příběh), posouzení přístupnosti (117)."
   - "W10: zbývající body CHECK.md oddílu 10, analytika po schválení právníkem (178, 179) a přísnější DMARC (181)."
-  - "Rozhodnout, zda mají všichni beta uživatelé vidět přepínač zkušebních tarifů, dokud jsou platby vypnuté."
 ---
 # Portfyl: plán oprav mezer z auditu (roadmapa)
 

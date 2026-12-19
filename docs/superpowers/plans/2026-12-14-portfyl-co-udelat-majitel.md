@@ -17,12 +17,14 @@ phases:
     status: in-progress
 needs_user:
   - "SPĚCHÁ, do 2026-12-26: povýšit účet Google Cloud na placený (A1)."
-  - "Rozhodnutí v chatu: podpis pod obsah (M1), srovnávací stránky (M2), staré hlášky Trading 212 (M7), zástup a doby reakce (M8), růstové kanály (M9), větev fix/review-batch v Plan Manageru (M10)."
-  - "Testy na telefonu: e-maily (M11), aplikace a PWA (M12), stránky o datech (M13), e-mail o smazání účtu (M14), notifikace projektu dashboard (M16)."
+  - "Napsat rok vzniku a krátký příběh na stránku O nás (M1)."
+  - "Schválit srovnávací stránky s konkurencí (M2) a rozhodnout staré hlášky dvou testerů (M7)."
+  - "Testy na telefonu: e-maily (M11), aplikace a PWA (M12), stránky o datech (M13), e-mail o smazání účtu (M14)."
   - "Stripe: oprávnění testovacího klíče (CHECK.md 1.2) a snímek účtenky (B2)."
-  - "Soubory: skutečný export z Trading 212 (B4) a z dalších brokerů (B5), rozhodnutí o screenshotech (B12)."
-  - "Účty: Seznam sitemapa (B3), Brevo (B7), seznam beta pozvánek (B8), zkouška změny hesla a e-mailu (B9)."
-  - "Právník a telefonní číslo (B11); teprve potom PostHog (B10)."
+  - "Soubory: skutečný export z Trading 212 (B4) a z dalších brokerů (B5)."
+  - "Účty: Seznam sitemapa (B3), odpověď podpoře Breva a placený tarif (B7), seznam beta pozvánek (B8), zkouška změny hesla a e-mailu (B9)."
+  - "Právník a telefonní číslo (B11), nově i spuštění pro Spojené království a USA; teprve potom PostHog (B10)."
+  - "Mimo Portfyl: větev fix/review-batch v Plan Manageru (M10), notifikace projektu dashboard (M16)."
 ---
 # Portfyl: co musí udělat majitel (krok za krokem)
 
@@ -93,7 +95,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
   - **B:** „O nás“ se zveřejní bez jména, články bez autora; pitche z plánu odkazů zůstanou slabší, a rozhodnutí D4 u růstových kanálů (M9) bude „ne“.
 - **Doplň k odpovědi (krátce):** rok vzniku a 2 až 3 věty „proč Portfyl vznikl“; zda smíme napsat „Na Portfylu nejsou reklamy“ (v kódu žádná není, ale slib jsi nikde výslovně nedal; jinak zkrátíme na „vaše data neprodáváme“); zda uvést ceny přímo na „O nás“ (doporučení: ne, jen odkaz na ceník); odkazy na profily (LinkedIn, X, GitHub), pokud existují, jinak žádné. Telefon sem nepatří (řeší ho CHECK.md 5.1).
 - **Věta pro Claude:** „O5: varianta A. Podepisuji obsah jako zakladatel pod svým jménem a jméno na ‚O nás‘ ano, foto ne. Rok vzniku …, příběh: …. Reklamy: slib ‚žádné reklamy‘ ano/ne. Ceny na ‚O nás‘ ne.“
-- **Stav:**
+- **Stav:** 2026-12-19, majitel: jméno a role zakladatele pod články i na „O nás“, bez fotky. Zbývá dodat rok vzniku a krátký příběh.
 
 ### M2. Srovnávací stránky S12: co odškrtnout a co říct Claudovi
 
@@ -182,7 +184,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
 - **MOJE DOPORUČENÍ: A, po jedné kontrole.** Důvod: jde o 2 řádky, nikdo jiný text nevidí než majitel daného účtu, a zásah do produkčních dat nemá smysl pro kosmetiku. Kontrola: ať Claude (jen čtením) zjistí, čí ty 2 řádky jsou. Jsou-li to tvoje testovací účty, nech je být. Jsou-li to skuteční testeři a pořád se jim ukazuje chyba, rozhodni se pro B nebo jim napiš, ať autosync zapnou znovu.
 - **Co se stane po volbě:** A: Claude zapíše do CHECK.md 12.3 „rozhodnuto: nechat vyčistit uživatelům, <datum>“ a položku zaškrtne. B: Claude po tvém výslovném „ano“ provede jednorázový UPDATE na těch 2 řádcích a zapíše to.
 - **Věta pro Claude:** „CHECK 12.3: zjisti jen čtením, čí jsou ty 2 řádky; pokud moje testovací, nech je být (varianta A) a zapiš rozhodnutí.“ (nebo: „Vynuluj last_error u těch 2 řádků, souhlasím.“)
-- **Stav:**
+- **Stav:** 2026-12-19, Claude (produkce, read-only): hlášky patří dvěma testerům, ne majiteli. Čeká na volbu: napsat jim, nebo text vymazat.
 
 ### M8. Pohotovostní zástup a doby reakce (provozní incidenty)
 
@@ -194,7 +196,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
 - **MOJE DOPORUČENÍ:** zástup **(b) teď, (c) před veřejným spuštěním**; doby reakce **schválit v zjednodušené, splnitelné podobě**. Důvod: dokud je to uzavřená beta, žádná osoba navíc nemá smysl, ale 72hodinová lhůta GDPR běží, i když spíš, takže po spuštění někdo musí být k zastižení. Slib „30 minut v noci“ sám nesplníš. Navrhuji SEV-1: převzít do 2 hodin mezi 7:00 a 23:00 a do rána v noci (upozornění ti musí zvonit na mobilu), SEV-2 do následujícího dne, SEV-3 do 3 pracovních dnů. Kdybys chtěl původní čísla, jen napiš „schvaluji tabulku beze změn“.
 - **Co se stane po volbě:** Claude přepíše oddíl „On-call“ (zástup, schválené časy, „schváleno <datum>“), zkontroluje, že upozornění z `deploy/monitoring-policies.json` jdou na tvůj telefon, a odstraní tento bod z „čeká na tebe“ u W3. Zástup a čísla `UNVERIFIED` v `docs/operations/free-tier-limits.md` jsou v roadmapě vedle sebe; to druhé je jiná položka a v této části se neřeší.
 - **Věta pro Claude:** „Zástup: zatím nikdo (přijaté riziko do veřejného spuštění). Doby reakce schvaluji v téhle podobě: SEV-1 do 2 hodin v době 7 až 23, v noci do rána; SEV-2 do dalšího dne; SEV-3 do 3 pracovních dnů.“
-- **Stav:**
+- **Stav:** 2026-12-19, majitel: zástup zatím žádný; vážné poruchy do 2 hodin mezi 8:00 a 21:00, střední do dalšího dne, malé do 3 pracovních dnů. Plán: naplánovaná úloha Claude, která bude číst Sentry a zkoušet aplikaci (zatím není nastavená).
 
 ### M9. Růstové kanály D2 až D6
 
@@ -208,7 +210,7 @@ Stav ověřen v repu a na živém webu k **2026-12-14**.
   - **D6 (kalkulačky nejdřív česky):** de facto splněno, česká `/kalkulacky/` i anglická `/en/calculators/` jsou živé (200). **Doporučení: potvrdit; další jazyky podle dat ze Search Console.**
 - **Co se stane po volbě:** Claude zapíše rozhodnutí do plánu, uzavře D2 jako zrušené, odstraní bod „D3 až D6“ z „čeká na tebe“. Ostatní body (D1 odměna pro stávajícího platícího doporučitele, komunity G6, G7, G8, W3-b) zůstávají samostatně otevřené.
 - **Věta pro Claude:** „Growth D2 zrušeno (karta smazaná). D3 ano, vymyšlené nebo rozmazané ceny. D4 stejně jako O5. D5 potvrzuji cesty. D6 potvrzuji, česky první.“
-- **Stav:**
+- **Stav:** 2026-12-19, majitel: vymyšlené ceny ano, kalkulačky nejdřív česky ano, propagace jen pod značkou Portfyl, bez jména majitele.
 
 ### M10. Plan Manager: sloučit větev `fix/review-batch` do `main`
 
@@ -999,7 +1001,7 @@ Obecná pravidla pro všechny položky: žádný klíč, heslo ani token nikdy n
 - **Kam je dát a co dál:** soubory zůstanou v `frontend/public/landing/raw/` (do gitu se nepřidávají, dokud neřekneš). Claude je převede na WebP (kvalita 82, plná a poloviční šířka), doplní `landingImages.js` skutečnými rozměry, vytvoří sociální obrázky `frontend/public/og/portfyl-{cs,en,de}.jpg` (1200×630) z `hero.png` a smaže složku `raw/`.
 - **Má vyjít:** 11 PNG v `raw/` s rozměry z tabulky (ověř vlastnostmi souboru), bez kurzoru, tooltipů, chyb a osobních údajů; vzhled Clay, angličtina, EUR.
 - **Co napsat Claudovi:** `Screenshoty jsou v frontend/public/landing/raw (11 souborů, bez živých cen nebo podle rozhodnutí: <…>). Proveď Task 5 z plánu landing-redesign.`
-- **Stav:**
+- **Stav:** 2026-12-19, majitel: screenshoty se fotit nebudou, zůstávají živé ukázky s vymyšlenými daty.
 
 ---
 

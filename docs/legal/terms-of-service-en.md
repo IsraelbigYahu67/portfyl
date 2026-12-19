@@ -57,7 +57,8 @@ they may be delayed or incomplete; Section 9.3 and the Pricing page describe
 the extent of the delay and refresh, and this is an agreed characteristic of
 the Service. Analyst ratings (e.g. "Buy", "Sell") and price targets are shown as
 published by third parties, with their source and date; Portfyl does not
-create, modify or assess them, and they are not Portfyl's recommendation. You
+create, modify or assess them; **they are neither investment advice nor a
+recommendation by Portfyl**. You
 make every investment decision yourself and at your own risk. Past performance does not guarantee future returns. This does not
 affect your rights for defects under Section 7 where the Service itself does
 not work as we described it or as you can reasonably expect. It is also a
@@ -185,16 +186,24 @@ new user; the code gives them no further benefit.
 arises only when the invitee's workspace **pays its first invoice** for a paid
 plan (Section 5). Registration, the trial or an order that has not been paid do
 not create an entitlement.
-`[[DECIDE: what happens to the reward if the invitee's first payment is
-refunded (for example on withdrawal under Section 6); not decided yet.]]`
+If we refund the price the invitee paid (they withdraw under Section 6 or
+delete their account within the same period), the referrer's entitlement
+**ends** on the day of the refund: an unused reward is cancelled and a running
+one stops. We do not claim back the price of a period the referrer has already
+used free of charge.
+`[[LAWYER: owner decision of 2026-12-19; is ending a reward that has already
+arisen permissible and clear enough? Notes, point 11.]]`
 
-4a.4 **The reward.** The reward is **1 month of the Pro plan**, granted as a
-right of access to the Service. It is not a payment, a discount or a credit; it
-has no monetary value and cannot be paid out, transferred to another user or
-exchanged. If you have a paid subscription when the entitlement arises, the
-reward is for now only recorded; it is not applied to the price or to the
-subscription payment, and the Operator does not promise any other way of
-applying it.
+4a.4 **The reward.** If you have no paid subscription when the entitlement
+arises, the reward is **1 month of the Pro plan** (30 days), granted as a right
+of access to the Service. If you have a paid subscription, the reward is **the
+next monthly billing period of your plan free of charge**; later periods are
+charged as usual until you cancel. If the subscription ends before the reward
+is applied, you get 1 month of the Pro plan instead. Several rewards are applied
+one after another, one per billing period. The reward cannot be paid out in
+money, transferred to another user or exchanged.
+`[[VERIFY before switching on: that Stripe Managed Payments allows a discount on
+the next invoice (CHECK 14.3); otherwise change this paragraph.]]`
 
 4a.5 **Limit.** At most **12 referrals per year** are rewarded for one
 referrer. `[[TODO: calendar year or the last 12 months; to be filled in from
@@ -539,19 +548,20 @@ incorrectly.
 8.5 Personal data is processed in accordance with the
 [Privacy Policy](privacy-policy-en.md).
 
-8.6 **Retrieving your data after the contract ends.** Ending the contract is
-not deleting your data. After the contract ends (whether you or we ended it) we
-make your data available for export free of charge, without hindrance and
-without undue delay, also on the Free plan, for at least 30 days after the
-contract ends, in a machine-readable format (JSON, CSV); we then delete it. If
+8.6 **Retrieving your data after the contract ends.** When you stop paying, you
+move to the Free plan: the contract continues and your data stays in the Service
+until you delete the account yourself (Sections 8.3 and 15.1). Export is free of
+charge, also on the Free plan. If we end the contract, we make your data
+available for export without hindrance and without undue delay for at least 30
+days after the contract ends, in a machine-readable format (JSON, CSV); we then
+delete it. If
 you cannot sign in to the Service because we blocked your account or ended the
 contract, we will send you the export on request to support@portfyl.com. The
 export also covers data of features your plan no longer offers. We do not use
 the content you uploaded to or created in the Service after the contract ends
 for any purpose other than storing it for that period and keeping it in
 backups under Section 8.3. We charge nothing for export or for switching
-provider. Merely moving from a paid plan to Free does not end the contract;
-your data stays in the Service.
+provider.
 
 ## 9. Broker connections and third-party services
 

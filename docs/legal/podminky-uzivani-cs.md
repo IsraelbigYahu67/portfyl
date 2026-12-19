@@ -51,7 +51,7 @@ nástroje a neposkytuje daňové ani účetní poradenství.
 dividend) mají **pouze informativní charakter**. Vycházejí z dat brokerů a
 třetích stran a z odhadů, proto mohou být (zejména u dat třetích stran)
 zpožděné nebo neúplné; míru zpoždění a aktualizace popisuje čl. 9.3 a
-stránka Ceník a je sjednanou vlastností Služby. Hodnocení analytiků (např. „Koupit“, „Prodat“) a cílové ceny zobrazujeme tak, jak je zveřejnili třetí strany, s uvedením zdroje a data; Portfyl je nevytváří, neupravuje ani nehodnotí a nejde o jeho doporučení. Každé investiční rozhodnutí děláte sami a na vlastní odpovědnost.
+stránka Ceník a je sjednanou vlastností Služby. Hodnocení analytiků (např. „Koupit“, „Prodat“) a cílové ceny zobrazujeme tak, jak je zveřejnili třetí strany, s uvedením zdroje a data; Portfyl je nevytváří, neupravuje ani nehodnotí; **nejde o investiční doporučení ani o doporučení Portfylu**. Každé investiční rozhodnutí děláte sami a na vlastní odpovědnost.
 Minulá výkonnost nezaručuje budoucí výnosy. Tím nejsou dotčena vaše práva
 z vadného plnění podle čl. 7, pokud Služba samotná nefunguje tak, jak jsme
 ji popsali nebo jak lze rozumně očekávat. Vadou je i to, když data ve Službě
@@ -180,15 +180,23 @@ nový uživatel; kód mu žádnou další výhodu nepřináší.
 když pracovní prostor pozvaného **poprvé zaplatí fakturu** za placený tarif
 (čl. 5). Registrace, zkušební období ani objednávka, která nebyla zaplacena,
 nárok nezakládají.
-`[[ROZHODNOUT: co se stane s odměnou, když je první platba pozvaného vrácena
-(např. odstoupením podle čl. 6); zatím nerozhodnuto.]]`
+Vrátíme-li pozvanému zaplacenou cenu (odstoupí-li od smlouvy podle čl. 6 nebo
+smaže-li ve stejné lhůtě účet), nárok doporučovatele **zaniká** ke dni vrácení:
+nevyužitou odměnu zrušíme a běžící odměna skončí. Cenu za období, které už
+doporučovatel díky odměně zdarma využil, zpětně nepožadujeme.
+`[[PRÁVNÍK: rozhodnutí vlastníka z 2026-12-19; je zánik již vzniklé odměny takto
+přípustný a dostatečně srozumitelný? Poznámky, bod 11.]]`
 
-4a.4 **Odměna.** Odměnou je **1 měsíc tarifu Pro**, poskytnutý jako přístupové
-právo ke Službě. Není to peněžní plnění, sleva ani kredit; nemá peněžní
-hodnotu, nelze ji vyplatit, převést na jiného uživatele ani vyměnit. Máte-li
-v době vzniku nároku placené předplatné, odměna se zatím pouze eviduje; neuplatní
-se na ceně ani na platbě předplatného a jiný způsob jejího uplatnění
-Provozovatel neslibuje.
+4a.4 **Odměna.** Nemáte-li v době vzniku nároku placené předplatné, je odměnou
+**1 měsíc tarifu Pro** (30 dnů), poskytnutý jako přístupové právo ke Službě.
+Máte-li placené předplatné, je odměnou **příští měsíční zúčtovací období
+vašeho tarifu zdarma**; další období se platí jako obvykle, dokud předplatné
+nezrušíte. Skončí-li předplatné dřív, než se odměna uplatní, dostanete místo ní
+1 měsíc tarifu Pro. Více odměn se uplatňuje postupně, vždy jedna na jedno
+období. Odměnu nelze vyplatit v penězích, převést na jiného uživatele ani
+vyměnit.
+`[[OVĚŘIT před zapnutím: že Stripe Managed Payments slevu na další fakturu
+umožňuje (CHECK 14.3); jinak tento odstavec upravit.]]`
 
 4a.5 **Limit.** Za jednoho doporučovatele se odmění nejvýše **12 doporučení za
 rok**. `[[DOPLNIT: kalendářní rok, nebo posledních 12 měsíců; doplní se podle
@@ -513,18 +521,17 @@ práva, pokud Služba data z podporovaného formátu zpracuje chybně.
 8.5 Zpracování osobních údajů se řídí
 [Zásadami ochrany osobních údajů](zasady-ochrany-osobnich-udaju-cs.md).
 
-8.6 **Vydání dat po ukončení smlouvy.** Ukončení smlouvy není smazání dat. Po
-ukončení smlouvy (ať jste ji ukončili vy, nebo my) vám data zpřístupníme k
-exportu bezplatně, bez překážek a bez zbytečného odkladu, i na tarifu Free,
-nejméně po dobu 30 dnů od skončení smlouvy, ve strojově čitelném formátu
-(JSON, CSV); poté je smažeme. Pokud se do Služby nemůžete přihlásit, protože
+8.6 **Vydání dat po ukončení smlouvy.** Když přestanete platit, přejdete na
+tarif Free: smlouva trvá a vaše data zůstávají ve Službě, dokud účet sami
+nesmažete (čl. 8.3 a 15.1). Export je bezplatný, i na tarifu Free. Ukončíme-li
+smlouvu my, zpřístupníme vám data k exportu bez překážek a bez zbytečného
+odkladu nejméně po dobu 30 dnů od skončení smlouvy, ve strojově čitelném
+formátu (JSON, CSV); poté je smažeme. Pokud se do Služby nemůžete přihlásit, protože
 jsme váš účet zablokovali nebo smlouvu ukončili, pošleme vám export na požádání
 zaslané na support@portfyl.com. Export zahrnuje i data funkcí, které váš tarif
 již nenabízí. Obsah, který jste do Služby nahráli nebo vytvořili, po skončení
 smlouvy nepoužíváme k jiným účelům než k uložení po tuto lhůtu a k záloze
 podle čl. 8.3. Za export ani přechod k jinému poskytovateli nic neúčtujeme.
-Pouhý přechod z placeného tarifu na Free smlouvu neukončuje; vaše data
-zůstávají ve Službě.
 
 ## 9. Připojení k brokerům a služby třetích stran
 

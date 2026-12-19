@@ -750,6 +750,17 @@ record; ověřit právníkem, zda to platí i vůči spotřebiteli):
     po využití služby pro někoho zneužitelná způsobem, který by měl vliv na
     právní posouzení (např. opakované objednávky a odstoupení, viz
     `docs/operations/withdrawal-refund.md`, „Known, accepted risk“)?
+39. **NOVÉ (2026-12-19)** Vlastník plánuje veřejné spuštění pro EU, Spojené
+    království a USA. Co je nutné doplnit pro spotřebitele ve Spojeném
+    království (UK GDPR a případný zástupce, Consumer Contracts Regulations,
+    nová pravidla pro předplatné) a v USA (zákony států o automatickém
+    obnovování a o ochraně soukromí, rozhodné právo a soudy v čl. 17)?
+    Nespadá hodnocení analytiků nebo výpočet férové ceny pod regulaci
+    investičního poradenství (FCA, SEC)? Dá se spustit nejdřív jen EU a ostatní
+    země přidat později?
+40. **NOVÉ (2026-12-19)** Odměna za doporučení po vrácení peněz pozvanému zaniká
+    (čl. 4a.3) a platícímu doporučovateli se odpouští příští měsíc (čl. 4a.4).
+    Je to srozumitelné a přiměřené? Navazuje na otázky 18, 19 a 21.
 
 ## Co musí doplnit provozovatel
 
