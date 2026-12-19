@@ -13,9 +13,9 @@ phases:
   - name: "V1 Texty: podmínky, zásady, testy vyváženosti"
     status: in-progress
   - name: "V2 Platby I: důkazní tabulka, ceník, potvrzovací e-mail"
-    status: todo
+    status: in-progress
   - name: "V3 Platby II, zkušební období, cookies, Sentry"
-    status: todo
+    status: in-progress
   - name: "V4 Upgrade, hodnocení analytiků, doporučovací program"
     status: todo
   - name: "V5 Úklid sloupce, logy v EU, zveřejnění textů"
@@ -42,6 +42,59 @@ needs_user:
 **Technologie:** FastAPI + SQLAlchemy + Alembic (PostgreSQL), React + Vite + Vitest, Stripe Managed Payments, Brevo, Firebase Auth.
 
 **Podklady:** odpovědi `C:\Users\tomzo\Documents\Portfyl-DirectCase\odpoved-1.txt` až `odpoved-10.txt`; dotazy `docs/legal/directcase-dotazy.md`; souhrn výsledků `docs/legal/poznamky-pro-pravnika.md`, oddíl „Výsledky DirectCase.ai (2026-12-19)“ (číslování bodů 1–38 níže odkazuje tam); směrnice 2011/83 v `docs/legal/eu-law/`.
+
+## Stav k 2026-12-19 (práce zastavena majitelem)
+
+Všechny commity jsou na větvi `docs/directcase-compliance-plan` (pracovní kopie
+`.claude/worktrees/directcase-compliance`). Nic není sloučené do `main`, odeslané ani nasazené.
+Celé sady testů po vlně (backend, PostgreSQL, `npm test`, `npm run test:cloud`, buildy) zatím
+neproběhly; agenti spouštěli jen testy svých úkolů.
+
+**Hotovo (commitnuto, prošlo kontrolou):**
+- T0.1 Zápis výsledků DirectCase, CHECK.md 5.7–5.9.
+- T2.1 Tabulka `legal_evidence` (migrace 0039), včetně opravy po kontrole: důkaz i pro starší účty
+  při smazání, cloud s platbami nenastartuje bez `PORTFYL_TRIAL_FINGERPRINT_KEY`. PostgreSQL testy
+  neproběhly (testovací kontejner neběžel).
+- T2.4 Tlačítko pro odstoupení svítí 3 dny po konci lhůty, zobrazený konec lhůty beze změny.
+- T3.2 Texty zkušebního období „1× na osobu, bez karty“ (9 jazyků), hláška o odmítnutí s
+  odkazem na support@, neutrální nápověda PEG. `lastmod` srovnávacích stránek záměrně beze změny.
+- T3.3 Limit 5 zkušebních období z jedné sítě za 30 dní, neověřená registrace 14 dní.
+- T3.5 Skript Google až po kliknutí (i v dialogu smazání účtu), cookie souhlasu s verzí a časem.
+- T3.6 Sentry bez `portfolio_id` (adresy i breadcrumbs), Stripe události 90 dní, beta pozvánky 30 dní.
+
+**Hotovo, ale čeká oprava po kontrole:**
+- T1.1, T1.2, T1.3 Texty (podmínky, zásady, testy vyváženosti, záznamy o činnostech, DPIA) jsou
+  napsané a commitnuté. Kontrola vlny V1 našla 6 nesrovnalostí mezi dokumenty (DPIA zastaralá;
+  různý popis porovnání u doporučení; chybí doba uchování záznamů o doporučení; čl. 4a.6 slibuje
+  oznámení u jednotlivého doporučení; evidence žádostí o výmaz; výmaz otisku podmíněný vs.
+  nepodmíněný). Oprava byla zastavena v půlce: necommitnuté změny ve 4 souborech
+  (`docs/compliance/dpia-screening.md`, `referral-balancing-test.md`,
+  `trial-fingerprint-balancing-test.md`, `zaznamy-o-cinnostech-zpracovani.md`); podmínky a
+  zásady ještě opravené nejsou.
+- T2.3 Potvrzovací e-mail s PDF podmínek, telefonem a větou o online odstoupení; e-mail při
+  přechodu na Free (commitnuto). Kontrola našla 2 důležité nedostatky (předplatné bez záznamu z
+  checkoutu nedostane potvrzení ani stopu; chybějící PDF se nikde nehlásí). Oprava zastavena v
+  půlce: necommitnuté změny v `backend/billing_notices.py`, `backend/emails/locales/*.py` (7
+  jazyků), `backend/tests/test_contract_confirmation.py`, `test_contract_confirmation_pdf.py`.
+  Přiložená PDF jsou z návrhu podmínek, při zveřejnění se musí vygenerovat znovu.
+
+**Nehotovo:**
+- T2.2 Ceník, souhlas s cenou, jen EU/EHP, jazyky: nezačato, čeká na rozhodnutí majitele
+  (jazyky, země). `backend/operator_identity.py` už existuje (z T2.3).
+- T3.1 Odstoupení přes podporu Link (`charge.refunded`) a zápis důkazu u odstoupení tlačítkem:
+  zastaveno, bez změn v kódu.
+- T3.4 Zapnutí úklidu neověřených účtů v produkci: čeká na souhlas majitele.
+- T4.1 Nová lhůta při upgradu: nezačato (zadání připraveno).
+- T4.2 Hodnocení analytiků a férová cena v cloudu: nezačato, čeká na rozhodnutí majitele.
+- T4.3 Doporučovací program: zastaveno, bez změn v kódu (zadání a rozhodnutí připravena).
+- T5.1–T5.4 Smazání sloupce, logy v EU, zveřejnění textů, závěrečné ověření: nezačato.
+- Body do `CHECK.md`, které agenti připravili jen v reportech a nejsou zapsané: 3.9 (důkaz po
+  smazání účtu), 2.3 a 8.8 (PDF v potvrzení, e-mail o přechodu na Free), ruční kontrola
+  přihlášení přes Google v prohlížeči (včetně Safari), neúspěšná platba a konec odkladu ve Stripe
+  test režimu, nastavení uchování v Sentry, smazání přijatých beta pozvánek při spuštění.
+
+Podrobný záznam (zadání, reporty, kontroly, rozhodnutí) je v
+`.superpowers/sdd/2026-12-19-portfyl-soulad-directcase/` (mimo git).
 
 ## Globální omezení
 
