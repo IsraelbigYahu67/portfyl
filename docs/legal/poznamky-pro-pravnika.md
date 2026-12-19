@@ -876,9 +876,13 @@ record; ověřit právníkem, zda to platí i vůči spotřebiteli):
     Nespadá hodnocení analytiků nebo výpočet férové ceny pod regulaci
     investičního poradenství (FCA, SEC)? Dá se spustit nejdřív jen EU a ostatní
     země přidat později?
-40. **NOVÉ (2026-12-19)** Odměna za doporučení po vrácení peněz pozvanému zaniká
-    (čl. 4a.3) a platícímu doporučovateli se odpouští příští měsíc (čl. 4a.4).
-    Je to srozumitelné a přiměřené? Navazuje na otázky 18, 19 a 21.
+40. **NOVÉ (2026-12-19), upraveno po DirectCase** Odměna za doporučení vzniká až po
+    uplynutí 14denní lhůty pro odstoupení pozvaného zákazníka, pokud neodstoupil ani mu
+    nebyla vrácena cena; vzniklá odměna se později neodebírá (čl. 4a.3; odpověď 6, bod
+    6.1). Platícímu doporučovateli se odpouští příští měsíc (čl. 4a.4), odměna je bonus,
+    ne sleva. Závisí na úloze T4.3 (kód). Zůstává otevřené pro právníka: je text
+    srozumitelný a přiměřený a neovlivní vrácení ceny po lhůtě (např. pro vadu podle
+    čl. 7) již vzniklou odměnu? Navazuje na otázky 18, 19 a 21.
 
 ## Co musí doplnit provozovatel
 

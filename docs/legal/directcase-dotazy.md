@@ -510,6 +510,12 @@ POŽADOVANÝ TVAR ODPOVĚDI
 Stav práva k prosinci 2026; upozorni na změny účinné v roce 2027. Odpovídej česky a podle čísel otázek.
 ```
 
+> Oprava 2026-12-19 k otázce 10.2 (odeslaný text výše se nemění): „férová cena“
+> z průměrného P/E za 5 let se v aplikaci nezobrazuje. Server ji počítá ze
+> současného P/E a mediánu sektoru (`backend/routers/market.py`,
+> `_build_valuation`), frontend ji nevykresluje a v cloudu ji server přestane
+> posílat (úloha T4.2). Odpověď 10.2 posuzuje hypotetickou funkci.
+
 ## Related
 
 - [[poznamky-pro-pravnika]]
