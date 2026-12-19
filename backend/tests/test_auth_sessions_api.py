@@ -176,6 +176,35 @@ def test_login_ignores_a_country_that_is_not_one(db_session, client, header):
     assert db_session.scalars(select(AuthSession)).one().country is None
 
 
+def _login_country(db_session, client, **extra_headers):
+    headers = {"User-Agent": CHROME_WIN, **extra_headers}
+    assert client.post("/api/auth/session", json={"id_token": "tok"}, headers=headers).status_code == 201
+    return db_session.scalars(select(AuthSession)).one().country
+
+
+def test_login_stores_the_country_from_the_worker_header(db_session, client):
+    assert _login_country(db_session, client, **{"X-Portfyl-Country": "cz"}) == "CZ"
+
+
+def test_worker_country_wins_over_cf_ipcountry(db_session, client):
+    country = _login_country(db_session, client, **{"X-Portfyl-Country": "DE", "CF-IPCountry": "CZ"})
+    assert country == "DE"
+
+
+def test_cf_ipcountry_is_the_fallback_when_the_worker_header_is_missing(db_session, client):
+    assert _login_country(db_session, client, **{"CF-IPCountry": "CZ"}) == "CZ"
+
+
+@pytest.mark.parametrize("worker", ["XX", "T1", "", "CZE", "1A"])
+def test_an_invalid_worker_country_falls_back_to_cf_ipcountry(db_session, client, worker):
+    assert _login_country(db_session, client, **{"X-Portfyl-Country": worker, "CF-IPCountry": "CZ"}) == "CZ"
+
+
+@pytest.mark.parametrize("worker", ["XX", "T1", "", "CZE", "1A"])
+def test_an_invalid_worker_country_alone_gives_null(db_session, client, worker):
+    assert _login_country(db_session, client, **{"X-Portfyl-Country": worker}) is None
+
+
 def test_delete_another_own_session_is_204_and_it_disappears(db_session, test_user, client):
     token, mine = issue(db_session, test_user)
     _t, phone = issue(db_session, test_user, ua=SAFARI_IPHONE)
