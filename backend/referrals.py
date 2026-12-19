@@ -6,14 +6,42 @@ attributes the new account to the referrer. When that account's workspace first
 pays an invoice, the referrer earns one reward:
 
 * a referrer who does not pay gets one month (30 days) of Pro as a
-  Portfyl-owned entitlement (`referral_rewards`, kind `pro_grant`), the same
-  idea as the trial and not a Stripe coupon;
-* a referrer who already pays would gain nothing from such a grant (Stripe still
-  charges them), so the reward is only recorded (`stripe_credit`, status
-  `earned`). Applying it to Stripe is a later step behind
-  `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED`; nothing in this module talks to
-  Stripe and that switch is only a constant until the Managed Payments credit
-  question is tested in the sandbox.
+  Portfyl-owned entitlement (`referral_rewards`, kind `pro_grant`, status
+  `granted`), the same idea as the trial and not a Stripe coupon;
+* a referrer who already pays gets their NEXT monthly invoice free (kind
+  `stripe_credit`): a 100 % once-coupon, created once by the owner and named in
+  `PORTFYL_REFERRAL_COUPON_ID`, is put on their Stripe subscription
+  (`referral_credit.py`, only with `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED=1`
+  and the coupon id; otherwise the reward is only recorded as `earned`).
+
+Reward life cycle (`referral_rewards.status`):
+
+    stripe_credit:  earned -> applied -> consumed
+                      |          |
+                      |          +-> revoked (discount taken off again)
+                      +-> revoked        consumed -> revoked_late (kept)
+                      +-> (subscription ended) becomes a normal pro_grant
+    pro_grant:      granted -> revoked (ends now, later grants move forward)
+                      expired -> revoked_late (kept)
+
+* at most ONE credit is on a subscription at a time: further earned credits
+  wait their turn (`earned`), so a referrer never gets two invoices free at
+  once; `applied` becomes `consumed` only when Stripe shows an invoice that the
+  discount reduced (never from elapsed time alone);
+* if the paying referrer's subscription ends before the credit is consumed,
+  the reward turns into the normal 30-day `pro_grant` instead of being lost.
+
+Revocation (`revoke_for_referred_workspace`): when the invitee gets the money
+back (a withdrawal within 14 days, deleting the account inside the window, or a
+full refund made in Stripe), the referral becomes `revoked` and the reward is
+cancelled at once, whatever it is (see the function). The invitee's refund is
+never touched. A discount already used up by an invoice is NEVER charged back to
+the referrer: it is kept and recorded as `revoked_late`. A revoked referral
+keeps its `rewarded_at`, so it still uses up its slot of the yearly cap (no
+farming by paying, withdrawing and starting over), and it can never earn again:
+only a `pending` referral qualifies, so subscribing again after a withdrawal
+earns nothing. An invitee who deletes their account AFTER the 14 days without a
+refund leaves the reward in place.
 
 Rules:
 
@@ -25,23 +53,28 @@ Rules:
   `rejected` without anyone being told, and a workspace whose broker account or
   history was first seen in the referrer's workspace is rejected the same way
   (`reject_on_broker_match`, called by `trials.record_broker_marks`);
-* at most `MAX_REWARDS_PER_YEAR` rewarded referrals per referrer in 365 days;
+* at most `MAX_REWARDS_PER_YEAR` rewarded referrals per referrer in 365 days
+  (revoked ones included);
 * the referrer only ever sees counts (`referral_counts`), never who joined,
-  and no count or reason reveals a rejection;
+  and no count or reason reveals a rejection or a refund;
 * everything here is plain synchronous code (no `async def`) and every step is
   idempotent: a referral becomes `qualified` once, and `referral_rewards` has
-  one row per referral (a unique key backs the check).
+  one row per referral (a unique key backs the check). Stripe is only called
+  from `referral_credit.py`, never inside a transaction that holds locks, and a
+  Stripe failure never fails a webhook, a withdrawal or a deletion: the daily
+  maintenance retries.
 
-When the switch is off nothing is stored, qualified or rewarded. Rewards that
-were already granted keep working: the switch stops earning, it does not revoke.
+When the switch is off nothing is stored, qualified, rewarded or revoked.
+Rewards that were already granted keep working: the switch stops earning, it
+does not revoke.
 """
-
 from __future__ import annotations
 
 import base64
 import logging
 import os
 import re
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Mapping
 from uuid import UUID
@@ -59,9 +92,10 @@ logger = logging.getLogger(__name__)
 
 
 REFERRALS_ENABLED_ENV = "PORTFYL_REFERRALS_ENABLED"
-# Defined for the documentation and the "does nothing" test only: applying a
-# `stripe_credit` reward to Stripe has no implementation yet.
+# Applying a `stripe_credit` reward to the referrer's Stripe subscription needs
+# both: the switch and the id of the coupon the owner created in Stripe.
 STRIPE_CREDIT_ENABLED_ENV = "PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED"
+COUPON_ID_ENV = "PORTFYL_REFERRAL_COUPON_ID"
 LINK_BASE_ENV = "PORTFYL_REFERRAL_LINK_BASE"
 DEFAULT_LINK_BASE = "https://portfyl.com"
 
@@ -82,6 +116,14 @@ PRO_GRANT = "pro_grant"
 STRIPE_CREDIT = "stripe_credit"
 EARNED = "earned"
 GRANTED = "granted"
+APPLIED = "applied"
+CONSUMED = "consumed"
+REVOKED = "revoked"
+REVOKED_LATE = "revoked_late"
+
+REASON_WITHDRAWAL = "withdrawal"
+REASON_ACCOUNT_DELETED = "account_deleted"
+REASON_REFUNDED = "refunded"
 
 EMAIL_MATCH = "email_match"
 IP_MATCH = "ip_match"
@@ -108,10 +150,21 @@ def referrals_enabled(env: Mapping[str, str] | None = None) -> bool:
 
 
 def stripe_credit_enabled(env: Mapping[str, str] | None = None) -> bool:
-    """The switch for applying earned Stripe credits (default off). Nothing
-    reads it yet: that step does not exist in this version."""
+    """The switch for applying earned Stripe credits (default off)."""
     env = os.environ if env is None else env
     return env.get(STRIPE_CREDIT_ENABLED_ENV, "0").strip() == "1"
+
+
+def referral_coupon_id(env: Mapping[str, str] | None = None) -> str | None:
+    """The Stripe coupon (100 % off, duration once) the owner created, or None."""
+    env = os.environ if env is None else env
+    return env.get(COUPON_ID_ENV, "").strip() or None
+
+
+def stripe_credit_active(env: Mapping[str, str] | None = None) -> bool:
+    """Credits are applied only with the switch on AND a coupon id set; with
+    either missing an earned credit just stays `earned`."""
+    return stripe_credit_enabled(env) and referral_coupon_id(env) is not None
 
 
 def link_for(code: str, env: Mapping[str, str] | None = None) -> str:
@@ -376,7 +429,10 @@ def _rewards_in_window(db: Session, referrer_user_id: UUID, now: datetime) -> in
     return db.scalar(
         select(func.count()).select_from(Referral).where(
             Referral.referrer_user_id == referrer_user_id,
-            Referral.status == REWARDED,
+            # A revoked referral keeps its slot: paying, withdrawing and starting
+            # over must not be a way to farm more than the limit.
+            Referral.status.in_((REWARDED, REVOKED)),
+            Referral.rewarded_at.is_not(None),
             Referral.rewarded_at > now - REWARD_WINDOW,
         )
     ) or 0
@@ -508,6 +564,236 @@ def process_pending_rewards(
     return summary
 
 
+# --- revocation ------------------------------------------------------------
+
+
+def _lock_chain(db: Session, referral_id: UUID) -> Referral | None:
+    """Lock a referral and then its referrer's code row, always in this order.
+    The code row is the referrer's mutex: rewards (the yearly cap, the stacking
+    of Pro grants), revocations and credit changes of ONE referrer take it, so
+    they never interleave. Returns the freshly read referral, or None."""
+    referral = db.scalar(
+        select(Referral).where(Referral.id == referral_id)
+        .with_for_update().execution_options(populate_existing=True)
+    )
+    if referral is None:
+        return None
+    db.execute(
+        select(ReferralCode.id).where(ReferralCode.user_id == referral.referrer_user_id)
+        .with_for_update()
+    )
+    return referral
+
+
+def _locked_reward(db: Session, referral_id: UUID) -> ReferralReward | None:
+    return db.scalar(
+        select(ReferralReward).where(ReferralReward.referral_id == referral_id)
+        .with_for_update().execution_options(populate_existing=True)
+    )
+
+
+@dataclass(frozen=True)
+class Revocation:
+    """What `revoke_for_referred_workspace` did. `outcome` is `cancelled` (the
+    benefit was taken back, or never given) or `too_late` (it was already used
+    up and is kept). `settlement_owed`: a reward exists, so the referrer-side
+    bookkeeping (taking a Stripe discount off, the audit event) is still to be
+    done by `referral_credit.settle_revocations`."""
+
+    referral_public_id: UUID
+    outcome: str
+    settlement_owed: bool
+
+
+def _revoke_reward(db: Session, reward: ReferralReward, now: datetime) -> str:
+    """Cancel one reward in place (the caller holds the chain locks) and say
+    whether it was `cancelled` or `too_late`. Idempotent."""
+    if reward.status in (REVOKED, REVOKED_LATE):
+        return "cancelled" if reward.status == REVOKED else "too_late"
+    if reward.reward_kind == PRO_GRANT:
+        end = _utc(reward.grant_expires_at)
+        if end <= now:
+            reward.status = REVOKED_LATE  # the month was used up already
+            return "too_late"
+        _pull_later_grants_forward(db, reward, end, now)
+        reward.status = REVOKED
+        # An old instance only reads `grant_expires_at`: it must see the grant
+        # as ended, whether it was running or had not started yet.
+        reward.grant_expires_at = now
+        return "cancelled"
+    # stripe_credit
+    if reward.status == CONSUMED:
+        logger.warning("referral_revoked_too_late reward_kind=%s", reward.reward_kind)
+        reward.status = REVOKED_LATE  # never charged back to the referrer
+        return "too_late"
+    # earned: nothing was given. applied: the discount is still on the
+    # subscription and is taken off by the settlement (status stays `revoked`).
+    reward.status = REVOKED
+    return "cancelled"
+
+
+def _pull_later_grants_forward(
+    db: Session, revoked: ReferralReward, end: datetime, now: datetime
+) -> None:
+    """A revoked grant that was running (or had not started) leaves a hole in
+    the chain of stacked grants of its workspace. Later grants that followed it
+    without a gap move forward so each still gets exactly 30 days and none of
+    them starts before the revoked one would have (no extra days, none lost).
+    A grant that started after a gap (it waited for a trial to end) keeps its
+    place: the trial is still what holds it back."""
+    span = timedelta(days=REWARD_GRANT_DAYS)
+    previous_old = end
+    previous_new = max(end - span, now)  # where the revoked grant effectively ends
+    later = db.scalars(
+        select(ReferralReward).where(
+            ReferralReward.workspace_id == revoked.workspace_id,
+            ReferralReward.reward_kind == PRO_GRANT,
+            ReferralReward.status == GRANTED,
+            ReferralReward.id != revoked.id,
+            ReferralReward.grant_expires_at > end,
+        ).order_by(ReferralReward.grant_expires_at)
+    ).all()
+    for grant in later:
+        old_end = _utc(grant.grant_expires_at)
+        new_end = previous_new + span if old_end - span <= previous_old else old_end
+        grant.grant_expires_at = new_end
+        previous_old, previous_new = old_end, new_end
+
+
+def revoke_for_referred_workspace(
+    db: Session,
+    workspace_id: UUID,
+    *,
+    reason: str,
+    now: datetime | None = None,
+    env: Mapping[str, str] | None = None,
+) -> Revocation | None:
+    """The invitee of `workspace_id` got their money back: cancel the referral.
+
+    Called by the withdrawal endpoint and by the deletion inside the withdrawal
+    window (BEFORE the erasure, while `referred_workspace_id` is still set), and
+    by the daily check for a full refund made in Stripe. Works on the global
+    referral tables only (no tenant scope change, no Stripe call), flushes and
+    never commits: the caller's transaction owns it. One idempotent function:
+
+    * pending or qualified, not yet rewarded: becomes `revoked`, so it can never
+      be rewarded later (the reward pass only takes `qualified` rows);
+    * rewarded, a running `pro_grant`: ends now and the grants stacked behind it
+      move forward; one that has not started yet is dropped the same way; one
+      that already ran out is kept (`revoked_late`);
+    * rewarded, an `earned` credit: cancelled; an `applied` one: cancelled and
+      its discount is taken off the subscription by the settlement (retried
+      until Stripe agrees); a `consumed` one: kept, recorded as `revoked_late`,
+      never charged back.
+
+    Returns None when there is nothing to do (program off, no referral, already
+    revoked, rejected) or when anything fails (logged without personal data; a
+    savepoint keeps the caller's transaction usable): a referral problem must
+    not stop a withdrawal or an erasure."""
+    env = os.environ if env is None else env
+    if not referrals_enabled(env):
+        return None
+    now = now or datetime.now(timezone.utc)
+    try:
+        with db.begin_nested():
+            referral_id = db.scalar(
+                select(Referral.id).where(
+                    Referral.referred_workspace_id == workspace_id,
+                    Referral.status.in_((PENDING, QUALIFIED, REWARDED)),
+                )
+            )
+            if referral_id is None:
+                return None
+            referral = _lock_chain(db, referral_id)
+            if referral is None or referral.status not in (PENDING, QUALIFIED, REWARDED):
+                return None
+            reward = _locked_reward(db, referral.id)
+            referral.status = REVOKED
+            referral.revoked_at = now
+            referral.reason = reason
+            outcome = "cancelled"
+            if reward is not None:
+                outcome = _revoke_reward(db, reward, now)
+                reward.revoked_at = now
+            db.flush()
+            return Revocation(referral.public_id, outcome, reward is not None)
+    except Exception as exc:
+        logger.error("referral_revocation_failed error=%s", type(exc).__name__)
+        return None
+
+
+def convert_credit_to_grant(db: Session, reward_id: UUID, now: datetime) -> bool:
+    """The referrer's paid subscription ended before their Stripe credit was
+    used: turn the reward into the normal 30-day `pro_grant` (it starts after a
+    running trial or earlier grant, like every grant). True when converted.
+    Does nothing if the referrer subscribes again meanwhile or the reward is no
+    longer `earned`/`applied`. The caller commits; it changes the session's RLS
+    scope to the referrer's workspace."""
+    from billing_sync import live_subscription, scope_to_workspace
+
+    reward = db.get(ReferralReward, reward_id)
+    if reward is None:
+        return False
+    referral = _lock_chain(db, reward.referral_id)
+    if referral is None:
+        return False
+    reward = _locked_reward(db, referral.id)
+    if (
+        reward is None
+        or reward.reward_kind != STRIPE_CREDIT
+        or reward.status not in (EARNED, APPLIED)
+    ):
+        return False
+    workspace_id = reward.workspace_id
+    scope_to_workspace(db, workspace_id)
+    if live_subscription(db, workspace_id) is not None:
+        return False
+    start = _grant_start(db, workspace_id, now)
+    reward.reward_kind = PRO_GRANT
+    reward.status = GRANTED
+    reward.granted_at = now
+    reward.grant_expires_at = start + timedelta(days=REWARD_GRANT_DAYS)
+    db.flush()
+    record_audit_event(
+        db,
+        actor_user_id=referral.referrer_user_id,
+        workspace_id=workspace_id,
+        action="referral.credit_converted",
+        target_type="referral",
+        target_id=str(referral.public_id),
+        metadata={"reward_kind": PRO_GRANT},
+    )
+    return True
+
+
+def convert_orphaned_credits(
+    db: Session, *, now: datetime | None = None, limit: int = BATCH
+) -> dict[str, int]:
+    """Earned credits whose referrer no longer has a live subscription become
+    Pro grants (the `applied` ones are handled by `referral_credit`, which has
+    to ask Stripe whether the discount was used first). Own transaction per
+    reward; changes the session's RLS scope."""
+    now = now or datetime.now(timezone.utc)
+    summary = {"converted": 0, "convert_errors": 0}
+    ids = list(db.scalars(
+        select(ReferralReward.id)
+        .where(ReferralReward.reward_kind == STRIPE_CREDIT, ReferralReward.status == EARNED)
+        .order_by(ReferralReward.earned_at, ReferralReward.id)
+        .limit(limit)
+    ))
+    db.commit()
+    for reward_id in ids:
+        try:
+            if convert_credit_to_grant(db, reward_id, now):
+                summary["converted"] += 1
+            db.commit()
+        except Exception as exc:
+            db.rollback()
+            summary["convert_errors"] += 1
+            logger.warning("referral_conversion_failed error=%s", type(exc).__name__)
+    return summary
+
+
 def purge_stale_fingerprints(db: Session, now: datetime) -> int:
     """Drop IP fingerprints older than the 30-day guard window. The caller commits."""
     cutoff = now - IP_WINDOW
@@ -527,15 +813,24 @@ def purge_stale_fingerprints(db: Session, now: datetime) -> int:
 
 
 def run_maintenance(
-    db: Session, *, now: datetime | None = None, env: Mapping[str, str] | None = None
+    db: Session,
+    *,
+    now: datetime | None = None,
+    env: Mapping[str, str] | None = None,
+    client=None,
 ) -> dict[str, int]:
-    """Daily housekeeping: reward qualified referrals, then purge old IP
-    fingerprints. A no-op while the program is off."""
+    """Daily housekeeping: reward qualified referrals, the Stripe-side steps of
+    `referral_credit.run_credit_maintenance` (`client` is the Stripe client, or
+    None when billing is off: only the steps that need no Stripe run), then
+    purge old IP fingerprints. A no-op while the program is off."""
+    import referral_credit  # it imports this module
+
     env = os.environ if env is None else env
     if not referrals_enabled(env):
         return {}
     now = now or datetime.now(timezone.utc)
     summary = process_pending_rewards(db, now=now, env=env)
+    summary.update(referral_credit.run_credit_maintenance(db, client, now=now, env=env))
     summary["purged"] = purge_stale_fingerprints(db, now)
     db.commit()
     return summary

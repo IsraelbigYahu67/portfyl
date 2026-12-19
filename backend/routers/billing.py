@@ -27,6 +27,8 @@ from account_deletion import (
     _cancel_subscription_before_erasure as cancel_subscription_now,
     _refund_subscription_payments as refund_all_payments,
 )
+import referral_credit
+import referrals
 from audit import record_audit_event
 from billing_config import (
     CHECKOUT_CONSENT_VERSION,
@@ -665,6 +667,15 @@ def withdraw_from_contract(
             "currency": outcome.currency,
         },
     )
+    # The invitee got their money back: a referral reward that this order
+    # earned someone is cancelled with it (a no-op while the program is off,
+    # and a referral problem never fails the withdrawal).
+    revoked = (
+        referrals.revoke_for_referred_workspace(
+            db, workspace_id, reason=referrals.REASON_WITHDRAWAL, now=now
+        )
+        if outcome.refunded else None
+    )
     result = _status_payload(db, request, context)
     db.commit()
 
@@ -689,6 +700,10 @@ def withdraw_from_contract(
         )
         for recipient in recipients
     ]
+    if revoked is not None:
+        # After the confirmation went out: it may call Stripe (taking a free
+        # month off the referrer's subscription) and never raises.
+        referral_credit.settle_after_commit(db, client=client)
     return {
         **result,
         "withdrawal": {
@@ -808,5 +823,5 @@ def stripe_webhook(
     notify_past_due_if_needed(db, workspace_id, app_url=config.app_url)
     # Last: it moves the session's workspace scope to the referrer's. A no-op
     # while PORTFYL_REFERRALS_ENABLED is off.
-    reward_referrals_after_commit(db)
+    reward_referrals_after_commit(db, lambda: make_stripe_client(config))
     return {"received": True}

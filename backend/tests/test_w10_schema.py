@@ -39,7 +39,7 @@ def _feedback(workspace, user, **overrides) -> FeedbackMessage:
 def test_the_migration_is_the_expected_head_and_sits_on_0035():
     text = MIGRATION.read_text(encoding="utf-8")
     # 0037 (finite-number CHECK) now sits on top of it.
-    assert EXPECTED_ALEMBIC_HEAD == "0037_transactions_finite_numbers"
+    assert EXPECTED_ALEMBIC_HEAD == "0038_referral_revocation"
     assert 'revision: str = "0036_w10_notifications_feedback"' in text
     assert re.search(r'down_revision[^=]*=\s*"0035_money_numeric_shadow"', text)
     # alembic_version.version_num is VARCHAR(32).

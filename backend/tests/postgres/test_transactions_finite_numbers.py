@@ -150,7 +150,7 @@ def test_downgrade_drops_the_constraint_and_upgrade_restores_it(
     config = Config(str(BACKEND_ROOT / "alembic.ini"))
     query = text("SELECT count(*) FROM pg_constraint WHERE conname = :n")
     with patch.dict(os.environ, {"DATABASE_URL": postgres_url}):
-        command.downgrade(config, "-1")
+        command.downgrade(config, "0036_w10_notifications_feedback")
         try:
             with postgres_engine.connect() as conn:
                 assert conn.execute(query, {"n": CONSTRAINT}).scalar_one() == 0

@@ -262,7 +262,7 @@ def test_the_daily_reconcile_does_not_resend_but_retries_a_failed_one(
     for key, value in ENV.items():
         monkeypatch.setenv(key, value)
     monkeypatch.setattr(billing_sync, "make_stripe_client", lambda _config: stripe)
-    monkeypatch.setattr(billing_sync, "_run_referral_maintenance", lambda db: None)
+    monkeypatch.setattr(billing_sync, "_run_referral_maintenance", lambda db, client: None)
 
     asyncio.run(billing_sync.billing_reconcile_pass(db_session))
     assert len(mailer.transport.sent) == 1  # the retry of the failed one

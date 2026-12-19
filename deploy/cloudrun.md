@@ -1517,29 +1517,97 @@ texts.
 ## Referral program switches
 
 The referral program (plan `docs/superpowers/plans/2026-11-28-portfyl-growth-channels.md`
-section G5; decision D1) is built behind two env vars. **Both are off in
+section G5; decision D1) is built behind three env vars. **All are off in
 production and stay off until the conditions below are met.** The program is
 Portfyl-owned state like the trial: an invited user gets the normal trial, and
-the referrer earns 1 month of Pro (an entitlement grant, not a Stripe coupon)
-when the invited workspace first pays an invoice. It adds three global tables
-(`referral_codes`, `referrals`, `referral_rewards`), so run the migration
-Job (step 5) before deploying the image that contains it.
+the referrer earns one reward when the invited workspace first pays an invoice:
+1 month (30 days) of Pro as an entitlement grant, not a Stripe coupon, or, for a
+referrer who already pays, the **next monthly invoice free** (a Stripe coupon,
+see "Free invoice for a referrer who already pays"). It adds three global
+tables (`referral_codes`, `referrals`, `referral_rewards`), and migration
+`0038_referral_revocation` widens them (new statuses and columns, expand only),
+so **run the migration Job (step 5, Alembic head `0038_referral_revocation`)
+before deploying the image that contains it.**
 
 | Variable | Where | Notes |
 | --- | --- | --- |
 | `PORTFYL_REFERRALS_ENABLED` | env var | Default `0` (off). Off means no code is issued, `referral_code` at registration is ignored, and nothing is written. Applied only after `PORTFYL_BILLING_ENABLED=1`: the reward needs a paying customer, so do not set it earlier. |
 | `PORTFYL_REFERRAL_LINK_BASE` | env var | Optional. Base of the personal referral link; default `https://portfyl.com` (the link is `<base>/?ref=<code>`). Set it only if the public site moves. |
-| `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` | env var | Default `0`. **Not implemented in this wave: setting it has no effect.** It is reserved for a Stripe credit for a referrer who already pays. Until it is built, such a reward is only recorded as earned (`stripe_credit` / `earned`) and never applied on Stripe. |
+| `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` | env var | Default `0`. Switch for the free-invoice credit for a referrer who already pays (`backend/referral_credit.py`). Works only together with `PORTFYL_REFERRAL_COUPON_ID`; with either missing, such a reward stays recorded as `earned` and is never put on Stripe. Turn it on only after the sandbox check below. |
+| `PORTFYL_REFERRAL_COUPON_ID` | env var | The id of the Stripe coupon the owner creates once (100 % off, duration once; see below). Not a secret. Without it the credit switch does nothing. |
 
 `PORTFYL_REFERRALS_ENABLED` also needs a valid `PORTFYL_TRIAL_FINGERPRINT_KEY` (at least 32 characters): the referral codes and guards use the same key as the trial guards, so with no key the program stays off (fail closed). Rotating the key invalidates referral links already in circulation.
 
-**Stripe credit, why it is not built:** Stripe's Managed Payments
-documentation neither confirms nor rules out a customer credit balance or a
-discount on a subscription (checked 2026-11-29). Test it in the **sandbox**
-account first (see "Stripe Managed Payments"): create a customer credit or a
-subscription discount on a Managed Payments subscription and check that the
-next invoice, the receipt and the VAT treatment are correct. Only then decide
-whether to build it. Never test it with the live account.
+### Free invoice for a referrer who already pays
+
+A live subscription already gives the referrer Pro, so a 30-day grant would add
+nothing. Instead their NEXT monthly invoice is free: a Stripe coupon
+(`percent_off` 100, `duration` once) is put on their subscription through a
+Subscription update with `discounts` (existing discounts are kept). Status flow
+of such a reward (`referral_rewards`, kind `stripe_credit`): `earned` ->
+`applied` (the discount is on the subscription) -> `consumed` (only when a
+Stripe invoice shows the discount reduced it; never from elapsed time alone).
+Rules:
+
+- One credit at a time per subscription; further credits stay `earned` and wait.
+- It is not applied while the subscription is cancelling (`cancel_at_period_end`)
+  or a plan change is scheduled (the schedule would replace the discount); it
+  waits. If the referrer's subscription ends before the credit is consumed, the
+  reward becomes the normal 30-day `pro_grant` instead of being lost.
+- Applying needs `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED=1` AND
+  `PORTFYL_REFERRAL_COUPON_ID`. With either missing the reward stays `earned`.
+- A Stripe failure never fails a webhook, a withdrawal or a deletion; the daily
+  `billing_reconcile` job retries.
+
+**Create the coupon once (sandbox first, then live):**
+
+1. Stripe Dashboard (switch to the sandbox first) -> Product catalog ->
+   Coupons -> New coupon. Type: percentage, **100 % off**. Duration: **Once**.
+   Name: `Portfyl referral - one free month`. No redemption limit, no
+   expiry. Create it.
+2. Copy the coupon id and set it as `PORTFYL_REFERRAL_COUPON_ID` (plain env
+   var; sandbox and live have different coupons and different ids).
+3. Restricted key: no new permission is expected. *Subscriptions* Write covers
+   updating `discounts`, *Invoices* Read is how Portfyl sees that an invoice used
+   the discount, and *Refunds* Write already includes read (the daily check
+   lists refunds). **To verify, not confirmed:** if the sandbox test returns a
+   permission error when the coupon is applied, add *Coupons* Read to the key.
+4. Set `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED=1` only after the sandbox check.
+
+**Verify in sandbox before switching on (what Managed Payments does with a
+subscription discount is unverified):** Stripe's Managed Payments documentation
+neither confirms nor rules out a discount on a subscription (checked
+2026-11-29), so nothing here has been proven yet. In the **sandbox** account,
+with a paying test referrer: put the coupon on the subscription, advance the
+test clock to the next renewal and check that the invoice total is 0, the
+discount shows on the invoice (reward becomes `consumed`), the receipt and the
+VAT treatment are correct, and the following invoice is full price again. Never
+test it with the live account first.
+
+**Rollback:** unset `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED`. Discounts already
+on subscriptions (`applied`) stay and are consumed normally by the next invoice;
+rewards still `earned` stay `earned`. Nothing is removed from Stripe by turning
+the switch off.
+
+### Reward cancelled when the invitee gets the money back
+
+A reward is cancelled at once (`referrals.revoke_for_referred_workspace`) when
+the invited workspace's money goes back: a withdrawal (`/api/billing/withdraw`),
+deleting the workspace inside the 14 days with a refund, or a full refund made
+in Stripe (the daily job checks the refunds of referrals that qualified in the
+last 16 days). Effect: a pending or qualified referral can never be rewarded
+later; a running 30-day grant ends now and grants stacked behind it move
+forward; an `applied` discount is taken off the subscription again (retried
+daily until Stripe agrees); a discount an invoice already used is **kept**,
+never charged back (`revoked_late`). A revoked referral still counts toward the
+12-per-year cap, and subscribing again after a withdrawal earns nothing. An
+invitee who deletes their workspace after the 14 days without a refund leaves
+the reward in place. The referrer is never told who was refunded.
+
+**Daily order** (`referral_credit.run_credit_maintenance`, from
+`billing_reconcile`): refunds made in Stripe, settle revocations, sync applied
+credits (applied -> consumed), convert orphaned credits to Pro grants, apply
+the next credits.
 
 **Turn `PORTFYL_REFERRALS_ENABLED` on only when all of these are true:**
 
@@ -1563,9 +1631,12 @@ guard fingerprints earns no reward and nothing visible tells the referrer why;
 the first paid invoice of an invited workspace (sandbox first) creates exactly
 one reward and a second invoice creates none; the 12-per-year limit holds.
 **Roll back** by unsetting `PORTFYL_REFERRALS_ENABLED`; no new code or
-referral is recorded afterwards. What happens to rewards already granted is
-not decided here: take it from the W3-a1 report and update this section when
-the exact behaviour is known.
+referral is recorded afterwards. Rewards already granted keep working (a 30-day
+grant runs out, an `applied` discount is consumed by its invoice): the switch
+stops earning, applying and revoking, it does not undo anything. Nothing is
+revoked while the program is off, so a withdrawal made in that time does not
+cancel the reward. To stop only the Stripe part, unset
+`PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` (see above).
 
 ## Sign-up bot check (Cloudflare Turnstile)
 
