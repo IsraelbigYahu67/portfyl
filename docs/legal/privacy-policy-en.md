@@ -125,9 +125,9 @@ data processing agreement:
 | Google Cloud (Google Cloud EMEA Ltd. / Google LLC) | application hosting (Cloud Run), encryption keys (KMS), application secrets (Secret Manager), operational logs (Cloud Run logs, kept 30 days and stored by Google), scheduled jobs | application: EU – Belgium (`europe-west1`); encryption keys: EU – Frankfurt (`europe-west3`); operational logs: region `[[DECIDE: EU region for logs; today the default global location, either move to an EU region or state it openly]]`; application secrets: region `[[DECIDE: EU region for Secret Manager; today automatic (global) replication]]`; support may access from the US |
 | Google Firebase Authentication | registration, sign-in, e-mail verification, Google sign-in (e-mail, account identifier, password hash, name from the Google account) | **US only** (Firebase Authentication processes data exclusively in the United States); the transfer relies on the EU-U.S. Data Privacy Framework (Google LLC) and, as a fallback, on Standard Contractual Clauses (Section 5) |
 | Neon, LLC (a Databricks, Inc. company) | database (PostgreSQL) and backups (continuous backup with point-in-time recovery, PITR; the history is currently set to 6 hours and never exceeds 7 days, see Section 6) `[[VERIFY: name of the Neon plan the database runs on; the length of the PITR history depends on the plan]]` | EU – Frankfurt (AWS `eu-central-1`; region verified in the Neon console on 2026-12-06); data is not stored in the US and can reach the US only through access by the supplier's support or its parent company |
-| Cloudflare, Inc. | DNS, encrypted connections (TLS), attack protection, and a bot check when a new account is created (Turnstile) `[[LAWYER: processor or independent controller; DPA]]` | global network |
+| Cloudflare, Inc. | **processor** for DNS, delivery through Cloudflare's network (CDN), encrypted connections (TLS) and attack protection. The bot check when a new account is created (Turnstile) is described separately in Section 8 `[[VERIFY: read the current data processing agreement (DPA) and the Turnstile terms, store the version]]` | global network |
 | PostHog Inc. (PostHog Cloud EU) | usage analytics – **only with your consent** | EU – Frankfurt |
-| Functional Software, Inc. (Sentry) | server error tracking: when the application fails, Sentry receives a technical description of the error (error type and message, stack trace, request URL and method, browser type, application version and time). We do not send it your IP address, cookies, the request body, your name or e-mail, and we strip access keys and passwords from error messages beforehand. The request URL may contain an internal portfolio identifier (pseudonymous data) | EU – Germany (Frankfurt), Sentry's EU data region |
+| Functional Software, Inc. (Sentry) | server error tracking: when the application fails, Sentry receives a technical description of the error (error type and message, stack trace, request URL and method, browser type, application version and time). We do not send it your IP address, cookies, the request body, your name or e-mail, and we strip access keys and passwords from error messages beforehand. We send request URLs without the portfolio identifier (depends on task T3.6) | EU – Germany (Frankfurt), Sentry's EU data region |
 | **Brevo SAS** (Paris, France; registered office 9-17 rue Salneuve, 75017 Paris; registered in the Paris Trade and Companies Register under number 498 019 298) `[[VERIFY: contracting entity and registered office against the Brevo account and invoicing]]` | sending transactional e-mails from your account (e-mail verification, password reset, password-changed notice, account-deletion notice, and a security e-mail about a sign-in from a new device or country, which contains the device type, the country and the time of the sign-in). Brevo receives the recipient's e-mail address and the content of the message (including a link and the date and time of the event); links in the e-mails go through Brevo's tracking domain. If sending through the Brevo API fails, the verification or reset e-mail is sent by Firebase Authentication, which also goes through Brevo | EU – France (OVH) and Belgium (Google Cloud); Brevo's sub-processors in the US (Brevo, Inc.), India and Germany; the data processing agreement (DPA) is part of Brevo's terms and comes into being when they are accepted `[[VERIFY: list of sub-processors, store the version of the DPA and verify transfers outside the EEA]]` |
 
 **Independent controllers** – these process data under their own policies:
@@ -137,16 +137,18 @@ data processing agreement:
   through Link, LLC]]` – accepts payments as *merchant of record* and payment
   partner (the seller is the Operator, not the Payment Partner), issues
   receipts for the payment, handles tax and deals with payment questions,
-  refunds and subscription management on link.com. **We send the Payment Partner (Stripe)**, when a payment is
+  refunds and subscription management on link.com. For the transfer to the US see Section 5. **We send the Payment Partner (Stripe)**, when a payment is
   started, the e-mail address of your account, the identifier of your
   workspace in Portfyl (a random UUID we use to match the payment to your
   account) and the plan you chose. You enter your card details directly with
   the Payment Partner and we never receive them.
 - **Google** – provider of sign-in with a Google account (only if you use or
-  merely display that option). Google's sign-in script is loaded only when you
-  hover over, focus or click the Google button, so **Google may receive your
-  IP address and technical browser data only once you show interest in
-  signing in with Google**. After you click and
+  merely display that option). Google's sign-in script is loaded only after you
+  click the "Continue with Google" button (and, in the dialog for deleting a
+  workspace, after you click "Confirm with Google"), so **Google may receive
+  your IP address and technical browser data only once you click the button**
+  (depends on task T3.5). Hovering over or focusing the button does not load
+  the script. After you click and
   choose an account, Google processes data under its own policies as an
   independent controller; Portfyl receives from it (through Firebase) the
   verified e-mail and name of the Google account. Google gets no access to
@@ -154,12 +156,10 @@ data processing agreement:
 - **Your broker** (e.g. Trading 212, Interactive Brokers, eToro) – only if you
   connect it; we send it your API credentials and receive your account data.
 - **Discord** – only if you set up Discord notifications.
-- **Polymarket** – only if you use the Polymarket positions feature: we send
-  its public interface the address of your wallet (a public blockchain
-  identifier) to load your positions. Polymarket is not on the EU-U.S. Data
-  Privacy Framework list; we send it the address on your instruction (by using
-  the feature). `[[LAWYER: verify the basis for transferring the wallet address
-  outside the EEA]]`
+- **Polymarket** – today the Service has no Polymarket interface, so we send
+  it nothing. When we add one, we will pass it the address of your wallet (a
+  public blockchain identifier) only with your explicit consent, because
+  Polymarket is not on the EU-U.S. Data Privacy Framework list.
 - **Market and instrument data providers** (e.g. Yahoo Finance, SEC EDGAR,
   Alpha Vantage, Shibui Finance and OpenFIGI, which converts an ISIN and
   exchange into a ticker) – receive only tickers, ISINs or exchange
@@ -178,23 +178,26 @@ reach the US only through access by the supplier's support or its parent
 company. **Google Firebase Authentication
 processes sign-in data (e-mail, account identifier, password hash) exclusively
 in the United States**, so every registration and sign-in is a transfer to the
-US. Transfers to the US rely on the European Commission's adequacy decision
-(**EU-U.S. Data Privacy Framework**) where the supplier is certified (per the
-list: Google LLC including Firebase, Cloudflare, Inc., Databricks, Inc.
-including Neon, LLC, PostHog Inc., Stripe, LLC, Brevo, Inc. and Functional Software, Inc. (Sentry)), and as a
-fallback or otherwise on the Commission's **Standard Contractual Clauses**. `[[LAWYER: verify each supplier's certification and
-DPA]]` We will provide a copy of the Standard Contractual Clauses on request
-at support@portfyl.com; the list of EU-U.S. Data Privacy Framework certified
-companies is at https://www.dataprivacyframework.gov.
+US. For each recipient, this is the legal basis of the transfer:
 
-Brevo SAS is a French company; its sub-processors in the US (Brevo, Inc.) rely
-on the EU-U.S. Data Privacy Framework and its sub-processors in India on
-Standard Contractual Clauses. For the Payment Partner (Sold through Link, LLC,
-USA, which processes data under its own policies as an independent controller)
-and for Google in its role as an independent controller at sign-in we are still
-verifying whether, and under what safeguards, data may be processed outside the
-European Economic Area. `[[VERIFY: DPA, DPF certification and transfers outside
-the EEA for Brevo, the Payment Partner and Google]]`
+| Recipient | Legal basis of the transfer |
+|---|---|
+| Google LLC (Firebase Authentication, Google Cloud; Google as an independent controller at sign-in) | the European Commission's adequacy decision under the **EU-U.S. Data Privacy Framework** (Google LLC is certified); as a fallback the **Standard Contractual Clauses** in the data processing agreement `[[VERIFY: extract from the DPF list and acceptance of the clauses in the console, CHECK.md 5.9]]` |
+| Cloudflare, Inc. | Data Privacy Framework (Cloudflare, Inc. is certified); as a fallback the Standard Contractual Clauses `[[VERIFY: CHECK.md 5.9]]` |
+| Databricks, Inc. and Neon, LLC (database) | Data Privacy Framework (Databricks, Inc. is certified); Standard Contractual Clauses in the data processing agreement `[[VERIFY: whether the certification covers Neon, LLC, and acceptance of the clauses, CHECK.md 5.9]]`. The data is in Frankfurt and can reach the US only through support access |
+| PostHog Inc. (only with consent; currently off) | Data Privacy Framework (PostHog Inc. is certified); Standard Contractual Clauses (module 2) in the data processing agreement `[[VERIFY: sign the data processing agreement before switching it on, CHECK.md 5.9]]` |
+| Functional Software, Inc. (Sentry) | Data Privacy Framework (Functional Software, Inc. is certified) `[[VERIFY: Standard Contractual Clauses in the data processing agreement, CHECK.md 5.9]]` |
+| Brevo SAS and its sub-processors | Brevo SAS is a French company. Sub-processor in the US (Brevo, Inc.): Data Privacy Framework; sub-processors in India: Standard Contractual Clauses `[[VERIFY: current list of sub-processors and version of the data processing agreement, CHECK.md 5.9]]` |
+| Stripe, LLC | Data Privacy Framework (Stripe, LLC is certified); as a fallback the Standard Contractual Clauses `[[VERIFY: CHECK.md 5.9]]` |
+| Sold through Link, LLC (Link, the Payment Partner) | `[[VERIFY: not on the Data Privacy Framework list under this name; find out whether the transfer is covered by Stripe's Standard Contractual Clauses or by another basis; ask Stripe support, CHECK.md 5.8 and 5.9]]` |
+| Polymarket (once there is an interface, see Section 4) | explicit consent to the transfer under Art. 49(1)(a) GDPR, obtained before the first transfer |
+
+The General Court's judgment T-553/23 (Latombe) of 3 September 2025 upheld the
+Data Privacy Framework (it dismissed the action). An appeal, C-703/25 P, is
+pending and not yet decided. That is why we keep the Standard Contractual
+Clauses as a fallback. We will provide a copy of the Standard Contractual
+Clauses on request at support@portfyl.com; the list of EU-U.S. Data Privacy
+Framework certified companies is at https://www.dataprivacyframework.gov.
 
 ## 6. How long we keep data
 
@@ -208,7 +211,7 @@ the EEA for Brevo, the Payment Partner and Google]]`
 | Session records (including the browser, system and country shown in your device list) | a session ends after 30 days, or after 14 days without use, or when you sign out; the record is then deleted after 30 days |
 | Record of acceptance of the terms (in the workspace) | while your account exists; deleted with it; a narrow copy of it survives account deletion as an evidence record (row below) |
 | Unfinished registration | a record of acceptance of the terms created before your e-mail is verified is removed after 14 days at the latest. A Firebase sign-in account that was neither verified nor completed is removed automatically after 14 days `[[VERIFY: the automatic clean-up is not yet switched on in production (dry run first); confirm it in production before publication, CHECK.md]]` |
-| Evidence records: acceptance of the terms, confirmation of age 18+, versions of the terms and of this policy, withdrawal from the contract and refund (time, way, amount and currency) | **survive account deletion.** We keep them separately from the in-app data, without the e-mail, under a pseudonymous identifier (a keyed hash of the account identifier) and with restricted access. **3 years** from the creation of the record if the account paid or withdrew with a refund; **1 year** for accounts that never paid. We keep them to prove the conclusion of the contract, the information given, your age and the withdrawal in a possible dispute (Art. 6(1)(f) and Art. 17(3)(e) GDPR) |
+| Evidence records: acceptance of the terms, confirmation of age 18+, versions of the terms and of this policy, withdrawal from the contract and refund (time, way, amount and currency) | **survive account deletion.** We keep them separately from the in-app data, without the e-mail, under a pseudonymous identifier (a keyed hash of the account identifier) and with restricted access. **3 years** from the end of the contract or the deletion of the account (for the record of withdrawal and refund, from its creation) if the account paid or withdrew with a refund; **1 year** from the deletion of the account for accounts that never paid. The period does not run from the creation of the record of acceptance of the terms. We keep them to prove the conclusion of the contract, the information given, your age and the withdrawal in a possible dispute (Art. 6(1)(f) and Art. 17(3)(e) GDPR) |
 | Request rate-limit counters (a keyed digest, not the IP address itself) | until the relevant time window ends (minutes); expired records are removed hourly |
 | Feature-usage records (plan-limit reservations) | 90 days after they are completed or released; at the latest when your account is deleted |
 | Notification delivery records (e.g. to Discord) | sent or finally failed records 90 days; at the latest when your account is deleted |
@@ -224,10 +227,10 @@ the EEA for Brevo, the Payment Partner and Google]]`
 | Referral program records (code, link between referrer and invited user, referral status, reward) | `[[TODO: retention and what happens when the referrer's or the invited user's account is deleted; to be filled in from the W3-a1 report and the RLS decision]]` |
 | Support communication | 1 year after resolution. **A longer period of 3 years after resolution** applies to complaints, withdrawals from the contract, grievances and requests under the GDPR (for example objections), to the extent needed to defend legal claims |
 | Subscription data we hold (customer and subscription: identifiers at the Payment Partner, plan, status, end of period) | deleted at once with the workspace |
-| Technical records of notices from Stripe (identifier, type and status of the event and the related object; no name, e-mail or payment details) | not part of the workspace and not deleted when the account is deleted `[[TODO: retention period; the code does not delete these records today, owner decision pending]]` |
+| Technical records of notices from Stripe (identifier, type and status of the event and the related object; no name, e-mail or payment details) | 90 days from the processing of the notice; not part of the workspace and not deleted when the account is deleted, deleted when this period ends (depends on task T3.6; the code deletes after 180 days today). They contain identifiers of Stripe objects, so we treat them as pseudonymised personal data |
 | Receipts, payment details, payment and refund history | kept by the Payment Partner as an independent controller under its policies and the law; we do not keep them |
 | Our accounting and tax records (for example statements of payouts from the Payment Partner and records of refunds, where they contain personal data) | documents subject to the Czech VAT Act **10 years** from the end of the tax period in which the supply took place (Section 35 of the VAT Act); other tax records for the period for assessing the tax (usually 3 to 10 years). Receipts for payments are issued by the Payment Partner; we keep only our own records. Legal basis: legal obligation (Art. 6(1)(c) GDPR) `[[LAWYER: verify which documents under Section 35 of the VAT Act we actually keep ourselves, and whether we keep a tax record or full accounts (the periods differ)]]` |
-| Analytics data (with consent) | at most 1 year; the profile in PostHog may remain for up to 1 year after your account is deleted (see below) |
+| Analytics data (with consent) | events at most 1 year; retention of the person profile in PostHog `[[VERIFY: we do not delete the PostHog profile ourselves; task T3.5 verifies this before analytics is switched on, it is off today]]` (see below) |
 
 **Deleting your account:** go to Settings → Data & privacy. For security, we
 first ask you to sign in again and to confirm the deletion after a warning.
@@ -250,8 +253,10 @@ service.
 
 - **Evidence records** (acceptance of the terms, confirmation of age 18+,
   versions of the terms and of this policy, withdrawal and refund) – 3 years
-  from the creation of the record for accounts that paid or withdrew with a
-  refund, 1 year for the others. Without the e-mail, under a pseudonymous
+  from the end of the contract or the deletion of the account (for the record
+  of withdrawal and refund, from its creation) for accounts that paid or
+  withdrew with a refund, 1 year from the deletion of the account for the
+  others. Without the e-mail, under a pseudonymous
   identifier. They serve to defend legal claims (Art. 17(3)(e) GDPR).
 - **Trial abuse-prevention records** – keyed hashes of the e-mail address and
   of the broker data for 90 days and the hash of the IP address for 30 days,
@@ -270,8 +275,8 @@ service.
   erasure after a restore from a backup and prove it – 30 days, longer only
   until the record at Stripe is deleted.
 - **E-mails at Brevo** – delivery records for as long as Brevo keeps them.
-- **The analytics profile in PostHog**, if you gave consent to analytics: it
-  may remain for up to 1 year.
+- **The analytics profile in PostHog**, if you gave consent to analytics:
+  retention `[[VERIFY: see the table above]]`.
 - **Support communication** – 1 year after resolution; for complaints,
   withdrawals, grievances and GDPR requests 3 years after resolution.
 - **Accounting and tax records** – as stated in the table above (documents
@@ -348,12 +353,15 @@ remember your settings:
 | Name | Type | Purpose | Duration |
 |---|---|---|---|
 | `__Host-portfyl_session` | cookie | keeps you signed in (random session identifier) | up to 30 days (ends sooner after 14 days without use) |
-| `portfyl_analytics_consent` | first-party cookie shared by `portfyl.com` and subdomains | remembers your analytics consent choice | 180 days |
-| `sb_theme`, `sb_theme_style`, `sb_palette`, `sb_currency`, `sb_portfolio_id`, `sb_view_mode`, `portfyl_landing_language` | localStorage | appearance, currency, selected portfolio, view mode and landing-page language | until you clear them |
-| `portfyl_intended_broker` | localStorage | remembers the broker you checked before signing up | until you clear it or create your first portfolio |
+| `portfyl_analytics_consent` | first-party cookie shared by `portfyl.com` and subdomains | remembers your analytics consent choice; it stores the decision (accepted or rejected), the version of the banner text and the time of the decision, so that we can prove consent (depends on task T3.5) | 180 days |
+| `sb_theme`, `sb_theme_style`, `sb_palette`, `sb_currency`, `sb_portfolio_id`, `sb_view_mode`, `portfyl_language`, `portfyl_landing_language` | localStorage | appearance, currency, selected portfolio, view mode, and app and landing-page language | until you clear them |
+| `portfyl_intended_broker` | localStorage | remembers the broker you checked before signing up `[[LAWYER: DirectCase notes weaker support for this item in the "necessary" exemption of Section 89(3); see answer 7.3]]` | until you clear it or create your first portfolio |
+| `portfyl_onboarding_connect` | localStorage | remembers that you chose to connect a broker during first-run setup (only the broker key and a time), so the step reopens after a closed tab or a return from checkout | 24 hours, then deleted on the next read |
 | `portfyl_preferences_confirmed` | localStorage | remembers that you confirmed your language and currency | until you clear it |
-| `portfyl_getting_started:<workspaceId>` | localStorage | remembers your getting-started checklist progress | until you clear it |
-| `sb_dashboard_layout_v3`, `sb_dashboard_widget_order_v4`, `sb_dashboard_widgets_hidden`, `sb_stock_report_sections`, `sb_stock_report_tabs` | localStorage | dashboard layout and stock-detail settings | until you clear them |
+| `portfyl_trial_notice:<workspaceId>` | localStorage | remembers that you closed the trial notice | until you clear it |
+| `sb_dashboard_layout_v3`, `sb_dashboard_widget_order_v4`, `sb_dashboard_widgets_hidden`, `sb_dashboard_phone_open_v1`, `sb_stock_report_sections`, `sb_stock_report_tabs`, `sb_bottom_nav_items` | localStorage | dashboard layout, stock-detail settings and the phone bottom bar | until you clear them |
+| `sb_dismissed_alerts:<portfolioId>` | localStorage | which signals on the dashboard you closed | until you clear them |
+| `portfyl.pastDueHidden.<workspaceId>`, `portfyl_stale_build_reload_at`, `portfyl_landing_suggestion_dismissed` | sessionStorage | hiding the failed-payment notice, a one-off reload after a new version is deployed, and hiding the language offer on the landing page | until you close the browser tab |
 | `__cf_bm` and other Cloudflare cookies | cookie | bot and attack protection | up to 30 minutes |
 
 **Analytics (consent only)** – PostHog Cloud EU. These are stored only after
@@ -372,18 +380,29 @@ disabled. **If you reject analytics or have not yet decided, we send nothing
 to PostHog**, and no analytics cookies or storage are created.
 
 **Sign-in with Google.** Google's sign-in script (Google Identity Services) is
-loaded **only when you hover over, focus or click the "Continue with Google"
-button**, and also when a user signed in with Google opens the dialog for
-deleting a workspace (to re-confirm identity before deletion). Only then does Google receive your IP address and browser data and
+loaded **only when you click the "Continue with Google" button**, and also
+when a user signed in with Google clicks "Confirm with Google" in the dialog
+for deleting a workspace (to re-confirm identity before deletion). Hovering
+over or focusing the button does not load it (depends on task T3.5). Only
+after the click does Google receive your IP address and browser data and
 may store its own data in your browser under its own policies (see Section 4).
+For users who sign in with a password, the Google script is not loaded in that
+dialog.
 This is a service you explicitly request, so no consent is needed (Section
 89(3) of Czech Act No. 127/2005). Portfyl does not see this data.
 
 When a new account is created, the Cloudflare Turnstile bot check runs in
 your browser (Cloudflare's script and frame, `challenges.cloudflare.com`) and
-we verify its one-time result with Cloudflare, passing it your IP address.
-Nothing is stored by Portfyl for it. `[[LAWYER: does Turnstile's device check
-fall under the ePrivacy "strictly necessary" exemption?]]`
+we verify its one-time result with Cloudflare, passing it your IP address and
+browser data. Nothing is stored by Portfyl for it. For DNS, the network and
+protection, Cloudflare is our processor (Section 4); for Turnstile it may also
+use the data for its own purposes (improving its service, recognising bots), and
+would then be an independent controller for that part `[[VERIFY: the current
+Turnstile terms and Cloudflare's data processing agreement, what Turnstile
+stores and reads in the browser and for what purpose; the role and the need for
+consent follow from that; DirectCase answers 7.1 and 8.5, CHECK.md 5.9]]`.
+`[[LAWYER: does Turnstile's device check fall under the ePrivacy "strictly
+necessary" exemption?]]`
 
 We do not use advertising or third-party tracking cookies.
 

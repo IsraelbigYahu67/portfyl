@@ -579,6 +579,34 @@ položka má postup krok po kroku a výsledek, který má vyjít. Pravidlo je v 
   že ho nemá) a DPA; seznam s datem zapsaný sem.
 - **Stav:**
 
+### [ ] 5.10 Schránka podpory: uchování 1 rok, reklamace, odstoupení a žádosti GDPR 3 roky; evidence žádostí o výmaz
+- **Proč:** zásady (čl. 6) slibují, že běžnou komunikaci s podporou smažeme 1 rok po vyřízení a
+  reklamace, odstoupení, stížnosti a žádosti podle GDPR držíme 3 roky (čl. 5 odst. 1 písm. e)
+  GDPR, omezení uložení; DirectCase odpověď 9.6). Slib platí jen tehdy, když se ve schránce
+  opravdu maže. Adresa `support@portfyl.com` není samostatná schránka: je to přeposílací adresa
+  Cloudflare Email Routing (viz `deploy/cloudrun.md`), zprávy končí ve tvé vlastní poštovní
+  službě, a tam je třeba nastavit pořádek. Zásady také slibují stručnou evidenci žádostí o
+  výmaz a námitek (datum, druh, výsledek), bez smazaného e-mailu.
+- **Postup:**
+  1. Otevři poštovní schránku, do které `support@portfyl.com` přeposílá (v Cloudflare:
+     Email → Email Routing → Routes, sloupec „Destination“; nevíš-li, ve své poštovní službě).
+  2. Založ dva štítky (v Gmailu) nebo dvě složky (v jiné službě): `Podpora-1rok` a
+     `Podpora-3roky`. V Gmailu: vlevo **Vytvořit nový štítek**.
+  3. Každou zprávu z podpory po vyřízení zařaď: běžný dotaz do `Podpora-1rok`; reklamaci,
+     odstoupení od smlouvy, stížnost a žádost podle GDPR (přístup, výmaz, námitka) do
+     `Podpora-3roky`.
+  4. Do kalendáře si nastav opakovanou připomínku **jednou za čtvrt roku** („Uklidit schránku
+     podpory“). Při ní otevři `Podpora-1rok`, vyhledej starší než rok (v Gmailu do
+     vyhledávání napiš `label:Podpora-1rok older_than:1y`), označ všechny a smaž je včetně
+     koše. Stejně v `Podpora-3roky` s `older_than:3y`.
+  5. Založ tabulku (např. soubor `evidence-zadosti.csv` mimo repozitář) se sloupci: datum,
+     druh žádosti (výmaz, námitka proti otisku, přístup), výsledek, datum výmazu. Nikdy do ní
+     nepiš smazaný e-mail ani otisk. Při každé žádosti o výmaz nebo námitce přidej řádek.
+- **Má vyjít:** ve schránce jsou oba štítky nebo složky, v kalendáři je čtvrtletní připomínka,
+  po prvním úklidu nezůstala žádná zpráva podpory starší než rok mimo `Podpora-3roky`, a
+  evidence žádostí existuje.
+- **Stav:**
+
 ---
 
 ## 6. Technika
