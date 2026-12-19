@@ -1460,35 +1460,33 @@ se nedá dokázat jen testy: potřebuje skutečné přihlášení přes Firebase
   nezvýší. V databázi mají C a D `status = rejected` a důvod `ip_match`, resp. `email_match`.
 - **Stav:**
 
-### [ ] 14.3 Stripe kredit pro platícího doporučovatele (otevřená otázka D1)
-- **Proč:** doporučovatel, který už platí, nezíská od odměny „1 měsíc Pro“ nic, protože ho Stripe
-  dál účtuje. Vlastník chce Stripe kredit. Dokumentace Managed Payments zákaznický kredit ani slevu
-  na předplatné nepotvrzuje ani nevylučuje; kód odměnu jen eviduje (`stripe_credit` / `earned`)
-  a `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED` nic nedělá.
+### [ ] 14.3 Faktura zdarma pro platícího doporučovatele
+- **Proč:** kdo už platí, má podle rozhodnutí z 2026-12-19 příští měsíc zdarma a potom zase platí. Kód je
+  hotový a vypnutý. Ve zkušebním Stripe prošel na běžném předplatném, **ne** na předplatném přes Managed
+  Payments, které Portfyl používá.
 - **Postup:**
-  1. Ve Stripe sandboxu „Portfyl sandbox“ vytvoř zákazníka s předplatným Managed Payments.
-  2. Zkus mu přidat zůstatek zákazníka (Customer balance, záporná částka) a zkontroluj, zda
-     další faktura kredit použije; zkus také sleva (kupón) na existující předplatné.
-  3. Výsledek (povoleno, zamítnuto, chybová hláška) zapiš sem a do plánu růstových kanálů, D1.
-  4. Dokud není výsledek a rozhodnutí vlastníka, nic dalšího nestav.
-- **Má vyjít:** zapsáno, zda Managed Payments kredit či slevu u předplatného umožňuje. Teprve
-  podle toho se rozhodne, zda kód vůbec stavět.
-- **Stav:** 2026-12-19, rozhodnutí majitele: platící doporučovatel má mít příští měsíc zdarma a potom zase platí. Dokumentace Stripe říká, že jednorázový kupón na existující předplatné se uplatní na příští faktuře; u Managed Payments to výslovně nepotvrzuje, takže zkouška v sandboxu je pořád nutná.
+  1. Ve Stripe sandboxu vytvoř kupón podle `deploy/cloudrun.md`, „Free invoice for a referrer who already
+     pays“ (sleva 100 %, Duration: Once), a jeho ID nastav jako `PORTFYL_REFERRAL_COUPON_ID`.
+  2. Ve zkušebním prostředí zapni `PORTFYL_REFERRALS_ENABLED=1` a `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED=1`.
+  3. Účet A si koupí předplatné. Účet B se zaregistruje přes odkaz A a zaplatí.
+  4. Ve Stripe otevři předplatné A a zkontroluj slevu. Potom v sandboxu posuň čas (test clock) za další
+     platbu a ještě jednou o měsíc dál.
+- **Má vyjít:** další faktura A je 0 EUR, ta následující má zase plnou cenu. Když Stripe slevu odmítne pro
+  chybějící oprávnění, přidej klíči *Coupons: Read* a zkus to znovu. Když ji odmítne kvůli Managed Payments,
+  nech `PORTFYL_REFERRAL_STRIPE_CREDIT_ENABLED=0` a zapiš to sem.
+- **Stav:**
 
-### [ ] 14.4 Odměna po vrácení první platby pozvaného (rozhodnutí vlastníka)
-- **Proč:** podle rozhodnutí z 2026-12-08 se při odstoupení do 14 dnů vrací celá cena. Odměna
-  doporučovatele ale vzniká už při první zaplacené faktuře a po vrácení peněz **zůstává** (čl. 4a.3
-  podmínek má značku `[[ROZHODNOUT]]`, poznámky pro právníka bod 11 a). Kdo by chtěl program zneužít,
-  může zaplatit, odstoupit a odměnu si nechat; zbrzdí to jen roční limit 12 a kontrola zneužití.
+### [ ] 14.4 Vrácení peněz pozvanému zruší odměnu
+- **Proč:** rozhodnutí majitele z 2026-12-19: když pozvaný dostane peníze zpět, odměna doporučovatele se hned
+  zruší, aby program nešel zneužít. Pozvanému se vrací celá částka jako dosud.
 - **Postup:**
-  1. Se zapnutým programem (CHECK 14.1) nech účet B zaplatit a pak ve lhůtě odstoupit tlačítkem
-     „Zde odstoupit od smlouvy“ (CHECK 3.1).
-  2. U A zkontroluj, zda odměna zůstala.
-  3. Rozhodni (nebo nech rozhodnout advokáta), zda odměnu při vrácení rušit, nebo odměnu vyplácet
-     až po uplynutí 14denní lhůty pozvaného. Rozhodnutí zapiš sem a do čl. 4a.3.
-- **Má vyjít:** zapsané rozhodnutí. Pokud je „rušit“ nebo „čekat 14 dnů“, je to nový úkol pro kód
-  (`billing_withdrawal.py` nebo `referrals.py`), ne součást tohoto kroku.
-- **Stav:** 2026-12-19, rozhodnutí majitele: když pozvaný dostane peníze zpět (odstoupení nebo smazání účtu ve lhůtě), odměna doporučovatele se hned zruší. Pozvanému se vrací celá částka jako dosud. Postup výše pak ověří, že odměna opravdu zmizela.
+  1. Se zapnutým programem (14.1) nech B zaplatit a ověř, že A má odměnu.
+  2. Na účtu B klikni na „Zde odstoupit od smlouvy“ (3.1).
+  3. Zopakuj to s novým účtem, který místo odstoupení do 14 dnů smaže účet.
+  4. Zopakuj to s doporučovatelem, který sám platí (14.3), dokud slevu ještě nevyužil.
+- **Má vyjít:** B dostane celou částku zpět. A odměnu ztratí (Pro skončí, nebo ve Stripe zmizí sleva). Už
+  využitá faktura zdarma se A zpětně neúčtuje. Zrušená odměna se dál počítá do limitu 12 za rok.
+- **Stav:**
 
 ### [ ] 14.5 Po nasazení je program vypnutý a nikde se nic neukazuje
 - **Proč:** program nesmí být vidět ani nic ukládat, dokud ho vlastník nezapne (fail closed).

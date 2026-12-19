@@ -14,7 +14,7 @@ generated: true
 The referral program (cloud edition, behind `PORTFYL_REFERRALS_ENABLED`).
 
 **Hub:** [[Referrals]]
-**Source:** `backend/referrals.py` (589 lines)
+**Source:** `backend/referrals.py` (884 lines)
 
 ## Imports
 - [[audit]]
@@ -22,6 +22,7 @@ The referral program (cloud edition, behind `PORTFYL_REFERRALS_ENABLED`).
 - [[edition]]
 - [[entitlements]]
 - [[models]]
+- [[referral_credit]]
 - [[trials]]
 
 ## Tables used

@@ -13,10 +13,10 @@ generated: true
 
 **Hub:** [[Backend]] · [[Database and migrations]]
 **Source:** `backend/database.py` (229 lines)
-`EXPECTED_ALEMBIC_HEAD` = `0037_transactions_finite_numbers`
+`EXPECTED_ALEMBIC_HEAD` = `0038_referral_revocation`
 
 ## Expected Alembic head
-- [[0037_transactions_finite_numbers]]
+- [[0038_referral_revocation]]
 
 ## Mentioned in docs
 - [[operations/sqlite-to-neon-migration]]

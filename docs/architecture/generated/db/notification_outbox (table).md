@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/jobs-and-cloud-scheduler, hub/database-and-migrations]
-source: "backend/models.py:607"
+source: "backend/models.py:627"
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Jobs and Cloud Scheduler]] · [[Database and migrations]]
-**Source:** `backend/models.py:607`
+**Source:** `backend/models.py:627`
 **SQLAlchemy model:** `NotificationOutbox`
 
 ## Defined in

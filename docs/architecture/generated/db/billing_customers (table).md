@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/billing-and-stripe, hub/database-and-migrations]
-source: "backend/models.py:629"
+source: "backend/models.py:649"
 generated: true
 ---
 
@@ -14,7 +14,7 @@ generated: true
 The one Stripe Customer that pays for a workspace (cloud only).
 
 **Hub:** [[Billing and Stripe]] · [[Database and migrations]]
-**Source:** `backend/models.py:629`
+**Source:** `backend/models.py:649`
 **SQLAlchemy model:** `BillingCustomer`
 
 ## Defined in

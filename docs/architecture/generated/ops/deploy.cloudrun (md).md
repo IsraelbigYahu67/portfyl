@@ -14,7 +14,7 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `deploy/cloudrun.md` (1894 lines)
+**Source:** `deploy/cloudrun.md` (1965 lines)
 
 ## Headings
 - Cloud Run deploy — Neon PostgreSQL + Firebase identity, multi-instance
@@ -50,6 +50,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[0028_password_changed_seen]]
 - [[0032_billing_notice_state]]
 - [[0034_retention_grants]]
+- [[0038_referral_revocation]]
 - [[Dockerfile]]
 - [[analytics (folder)]]
 - [[auth]]
@@ -79,6 +80,7 @@ Markdown outside the vault; its top headings are listed below.
 - [[pages.Legal]]
 - [[provider_budget]]
 - [[rate_limit]]
+- [[referral_credit]]
 - [[routers.auth]]
 - [[routers.auth_email]]
 - [[routers.billing]]

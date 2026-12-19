@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/referrals, hub/database-and-migrations]
-source: "backend/models.py:492"
+source: "backend/models.py:497"
 generated: true
 ---
 
@@ -14,7 +14,7 @@ generated: true
 Global, non-tenant: one invited user and what became of the invitation. Spans two workspaces, so it is reached only through backend code and holds user ids and status, no portfolio data. `referred_*` become NULL when the invited account is deleted (the row stays, so the yearly reward cap cannot be …
 
 **Hub:** [[Referrals]] · [[Database and migrations]]
-**Source:** `backend/models.py:492`
+**Source:** `backend/models.py:497`
 **SQLAlchemy model:** `Referral`
 
 ## Defined in

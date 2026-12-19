@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/edition-boundary, hub/database-and-migrations]
-source: "backend/models.py:1067"
+source: "backend/models.py:1087"
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 > Rerun the script after code changes; manual edits here are overwritten.
 
 **Hub:** [[Edition boundary]] · [[Database and migrations]]
-**Source:** `backend/models.py:1067`
+**Source:** `backend/models.py:1087`
 **SQLAlchemy model:** `OptionsTrade`
 
 ## Defined in

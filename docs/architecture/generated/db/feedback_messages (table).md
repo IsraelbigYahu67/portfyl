@@ -2,7 +2,7 @@
 type: table
 layer: db
 tags: [arch/db, arch/table, hub/database-and-migrations]
-source: "backend/models.py:1632"
+source: "backend/models.py:1652"
 generated: true
 ---
 
@@ -14,7 +14,7 @@ generated: true
 A message typed into the in-app feedback form (roadmap W10, item 185).
 
 **Hub:** [[Database and migrations]]
-**Source:** `backend/models.py:1632`
+**Source:** `backend/models.py:1652`
 **SQLAlchemy model:** `FeedbackMessage`
 
 ## Defined in

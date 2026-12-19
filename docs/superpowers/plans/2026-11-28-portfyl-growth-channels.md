@@ -323,6 +323,10 @@ Rules (owner decision D1 confirms the reward):
   reward on withdrawal or paying it only after the 14-day window, changes decision D1 and is a
   later code task), and the retention period of `referrals` and `email_fingerprint`. Manual
   checks: `CHECK.md` section 14.
+- **Code status 2026-12-19 (replaces the two open points above):** the free next invoice for a paying
+  referrer (`backend/referral_credit.py`, `PORTFYL_REFERRAL_COUPON_ID`) and the cancellation of the
+  reward on a refund are in code and tests behind the switches (migration `0038_referral_revocation`).
+  Proven in the Stripe sandbox on a plain subscription, not on a Managed Payments one (CHECK 14.3, 14.4).
 - **Status of wave 3 (2026-11-29):** W3-a (this program) is **in progress
   behind the switch**: backend, docs and legal drafts are being written and
   nothing is switched on. W3-b (read-only share links, G4 part B) is **not

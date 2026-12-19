@@ -14,7 +14,7 @@ generated: true
 Minimal Stripe REST boundary for cloud billing.
 
 **Hub:** [[Billing and Stripe]]
-**Source:** `backend/stripe_client.py` (354 lines)
+**Source:** `backend/stripe_client.py` (447 lines)
 
 ## Imports
 - [[provider_health]]

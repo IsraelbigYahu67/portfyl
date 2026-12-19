@@ -14,7 +14,7 @@ generated: true
 Markdown outside the vault; its top headings are listed below.
 
 **Hub:** [[Deploy and operations]]
-**Source:** `CLAUDE.md` (464 lines)
+**Source:** `CLAUDE.md` (470 lines)
 
 ## Headings
 - Portfyl
@@ -67,6 +67,8 @@ Markdown outside the vault; its top headings are listed below.
 - [[main]]
 - [[models]]
 - [[money]]
+- [[referral_credit]]
+- [[referrals]]
 - [[routers.auth]]
 - [[routers.auth_email]]
 - [[routers.billing]]
