@@ -479,14 +479,10 @@ describe("Register field errors", () => {
   });
 });
 
-// A person reaches for the button (hover/focus/press) before clicking it; that
-// is what makes Google ready, so the popup can open inside the click.
-async function clickGoogle() {
-  const button = screen.getByRole("button", { name: /continue with google/i });
-  await act(async () => {
-    fireEvent.pointerEnter(button);
-  });
-  fireEvent.click(button);
+// Google is contacted only by the click itself. jsdom has no user activation,
+// so each test declares it live, as it is right after a real click.
+function clickGoogle() {
+  fireEvent.click(screen.getByRole("button", { name: /continue with google/i }));
 }
 
 describe("Continue with Google", () => {
@@ -495,11 +491,13 @@ describe("Continue with Google", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     firebaseMocks.isGoogleSignInEnabled.mockReturnValue(true);
+    Object.defineProperty(navigator, "userActivation", { value: { isActive: true }, configurable: true });
     firebaseMocks.signInWithGoogle.mockResolvedValue(googleUser);
     authMocks.loginWithIdToken.mockResolvedValue({ account_created: false });
   });
 
   afterEach(() => {
+    delete navigator.userActivation;
     firebaseMocks.isGoogleSignInEnabled.mockReturnValue(false);
     firebaseMocks.signInWithGoogle.mockReset();
     authMocks.loginWithIdToken.mockReset().mockImplementation(() => Promise.resolve({}));
@@ -518,18 +516,27 @@ describe("Continue with Google", () => {
     expect(firebaseMocks.prepareGoogleSignIn).not.toHaveBeenCalled();
   });
 
-  it.each(["/login", "/register"])("prepares Google on the first hover over the button on %s", async (path) => {
+  it.each(["/login", "/register"])("does not contact Google on hover or focus on %s", async (path) => {
     renderAt(path);
     if (path === "/register") fireEvent.click(screen.getByRole("checkbox", { name: /18 or older/i }));
+    const button = screen.getByRole("button", { name: /continue with google/i });
     await act(async () => {
-      fireEvent.pointerEnter(screen.getByRole("button", { name: /continue with google/i }));
+      fireEvent.pointerEnter(button);
+      fireEvent.focus(button);
     });
-    expect(firebaseMocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1);
+    expect(firebaseMocks.prepareGoogleSignIn).not.toHaveBeenCalled();
+  });
+
+  it.each(["/login", "/register"])("prepares Google on the click on %s", async (path) => {
+    renderAt(path);
+    if (path === "/register") fireEvent.click(screen.getByRole("checkbox", { name: /18 or older/i }));
+    clickGoogle();
+    await waitFor(() => expect(firebaseMocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1));
   });
 
   it("logs a returning Google user in and goes home without a signup event", async () => {
     const { adapter } = renderAt("/login");
-    await clickGoogle();
+    clickGoogle();
 
     await waitFor(() => expect(firebaseMocks.getIdToken).toHaveBeenCalledWith(googleUser));
     expect(authMocks.loginWithIdToken).toHaveBeenCalledWith("id-token-123");
@@ -542,7 +549,7 @@ describe("Continue with Google", () => {
 
     renderAt("/register");
     fireEvent.click(screen.getByRole("checkbox", { name: /18 or older/i }));
-    await clickGoogle();
+    clickGoogle();
 
     expect(await screen.findByText("Home")).toBeInTheDocument();
     expect(authMocks.loginWithIdToken).toHaveBeenCalledWith("id-token-123", { termsAccepted: true });
@@ -554,7 +561,7 @@ describe("Continue with Google", () => {
     });
 
     renderAt("/login");
-    await clickGoogle();
+    clickGoogle();
 
     expect(await screen.findByRole("checkbox", { name: /18 or older/i })).toBeInTheDocument();
     expect(authMocks.loginWithIdToken).toHaveBeenCalledWith("id-token-123");
@@ -567,7 +574,7 @@ describe("Continue with Google", () => {
 
     const { adapter } = renderAt("/register?source=landing_broker_check");
     fireEvent.click(screen.getByRole("checkbox", { name: /18 or older/i }));
-    await clickGoogle();
+    clickGoogle();
 
     expect(await screen.findByText("Home")).toBeInTheDocument();
     expect(adapter.events).toContainEqual(["signup_completed", { source_surface: "landing_broker_check", auth_method: "google" }]);
@@ -580,7 +587,7 @@ describe("Continue with Google", () => {
 
     renderAt("/login");
     const button = screen.getByRole("button", { name: /continue with google/i });
-    await clickGoogle();
+    clickGoogle();
 
     await waitFor(() => expect(button).not.toBeDisabled());
     expect(authMocks.loginWithIdToken).not.toHaveBeenCalled();
@@ -597,7 +604,7 @@ describe("Continue with Google", () => {
 
     renderAt("/register");
     fireEvent.click(screen.getByRole("checkbox", { name: /18 or older/i }));
-    await clickGoogle();
+    clickGoogle();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/private beta invitation/i);
     expect(screen.queryByText("Home")).not.toBeInTheDocument();
@@ -607,7 +614,7 @@ describe("Continue with Google", () => {
     firebaseMocks.signInWithGoogle.mockRejectedValue({ code: "auth/popup-blocked" });
 
     renderAt("/login");
-    await clickGoogle();
+    clickGoogle();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("auth/popup-blocked");
     expect(authMocks.loginWithIdToken).not.toHaveBeenCalled();

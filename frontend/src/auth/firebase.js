@@ -265,9 +265,13 @@ function loadGoogleIdentity() {
 }
 
 // Browsers only allow a popup while the click's user activation is still
-// live, so a page offering Google sign-in calls this on mount. Once it has
-// resolved, signInWithGoogle/reauthenticateWithGoogle open Google's popup
-// without awaiting anything first.
+// live, and an async load in between can use that up. Callers therefore call
+// this from the click on their Google button, never earlier: loading Google's
+// script contacts Google (IP address, browser data), which must wait for the
+// person's click, not hover, focus or a dialog opening. Once it has resolved,
+// signInWithGoogle/reauthenticateWithGoogle open Google's popup without
+// awaiting anything first. A caller whose activation lapsed during the load
+// asks for one more click (see GoogleSignInButton).
 export async function prepareGoogleSignIn() {
   await Promise.all([readyAuth(), loadFirebaseSdk(), loadGoogleIdentity()]);
 }

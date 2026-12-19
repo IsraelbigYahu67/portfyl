@@ -29,24 +29,19 @@ function GoogleMark() {
  * is no /verify-email step.
  *
  * Privacy: nothing here contacts Google (script, Firebase SDK, auth helper)
- * while the page is merely displayed. Loading Google's script hands Google the
- * visitor's IP address and browser data, which needs a decision by the
- * visitor, so it starts only on the first sign that they reach for this
- * button: pointer hover, keyboard focus, or touch/pointer press.
+ * until the visitor clicks this button. Loading Google's script hands Google
+ * the visitor's IP address and browser data, so hovering, focusing or pressing
+ * the button does not start it (DirectCase finding, 2026-12-19); only the
+ * click does.
  *
  * Popups: a browser only opens a popup while the click's user activation is
- * live, and a popup requested after an async gap is blocked. So:
- *  - if the intent signal already got Google ready (desktop hover and keyboard
- *    focus nearly always do), the click opens the popup synchronously, as
- *    before;
- *  - if the click comes first (a fast mobile tap, where touchstart and click
- *    are only milliseconds apart), the button shows "Loading Google…" while
- *    the script loads. Once ready, the popup is opened by itself only when
- *    the browser says the tap's activation is still live
- *    (`navigator.userActivation.isActive`, so it cannot be blocked). Otherwise
- *    the button asks for one more tap, which is then a fresh, synchronous
- *    user gesture. We never show an error for this and never gamble on a
- *    popup that might be blocked.
+ * live, and a popup requested after an async gap is blocked. So the first
+ * click loads Google and the button shows "Loading Google…". Once ready, the
+ * popup is opened by itself only when the browser says the click's activation
+ * is still live (`navigator.userActivation.isActive`, so it cannot be
+ * blocked). Otherwise the button asks for one more click, which is then a
+ * fresh, synchronous user gesture and opens the popup straight away. We never
+ * show an error for this and never gamble on a popup that might be blocked.
  */
 export default function GoogleSignInButton({ sourceSurface = "direct", disabled = false, termsAccepted = false }) {
   const t = useT();
@@ -69,7 +64,7 @@ export default function GoogleSignInButton({ sourceSurface = "direct", disabled 
   }, []);
 
   // Idempotent: one load per mount. A failure clears the cached promise so the
-  // next intent signal or click retries; the click reports it with a message.
+  // next click retries; the click that hit it reports it with a message.
   function prepare() {
     if (!prepareRef.current) {
       prepareRef.current = prepareGoogleSignIn().then(
@@ -83,13 +78,6 @@ export default function GoogleSignInButton({ sourceSurface = "direct", disabled 
       );
     }
     return prepareRef.current;
-  }
-
-  function handleIntent() {
-    if (disabled) return;
-    prepare().catch(() => {
-      // A failure here resurfaces, with a message, on the actual click.
-    });
   }
 
   async function signIn() {
@@ -123,6 +111,7 @@ export default function GoogleSignInButton({ sourceSurface = "direct", disabled 
   async function handleClick() {
     setError(null);
     if (!readyRef.current) {
+      // Only now does anything contact Google.
       setPhase("loading");
       try {
         await prepare();
@@ -151,11 +140,6 @@ export default function GoogleSignInButton({ sourceSurface = "direct", disabled 
       <button
         type="button"
         onClick={handleClick}
-        onPointerEnter={handleIntent}
-        onMouseEnter={handleIntent}
-        onFocus={handleIntent}
-        onPointerDown={handleIntent}
-        onTouchStart={handleIntent}
         disabled={busy || disabled}
         aria-busy={busy}
         className="btn-ghost w-full min-h-11 flex items-center justify-center gap-2.5 bg-surface text-ink font-medium disabled:opacity-60"

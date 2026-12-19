@@ -127,6 +127,8 @@ describe("DataPrivacySettings", () => {
     mocks.reauthenticateWithGoogle.mockReset().mockResolvedValue("fresh-google-token");
     mocks.prepareGoogleSignIn.mockReset().mockResolvedValue(undefined);
     mocks.isGoogleSignInEnabled.mockReset().mockReturnValue(false);
+    // jsdom has no user activation; a real click leaves it live.
+    Object.defineProperty(navigator, "userActivation", { value: { isActive: true }, configurable: true });
     vi.stubGlobal("URL", {
       ...URL,
       createObjectURL: vi.fn(() => "blob:workspace-export"),
@@ -135,6 +137,7 @@ describe("DataPrivacySettings", () => {
   });
 
   afterEach(() => {
+    delete navigator.userActivation;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -353,7 +356,8 @@ describe("DataPrivacySettings", () => {
     mocks.isGoogleSignInEnabled.mockReturnValue(true);
     mount();
     await openDialogPastWarning();
-    expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1);
+    // Opening the dialog must not contact Google; only the click does.
+    expect(mocks.prepareGoogleSignIn).not.toHaveBeenCalled();
 
     const google = screen.getByRole("button", { name: /confirm with google/i });
     expect(google).toBeDisabled();
@@ -365,6 +369,7 @@ describe("DataPrivacySettings", () => {
     fireEvent.click(google);
 
     await waitFor(() => expect(mocks.reauthenticateWithGoogle).toHaveBeenCalledWith("alice@example.com"));
+    expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1);
     expect(mocks.reauthenticateWithPassword).not.toHaveBeenCalled();
     expect(mocks.deleteWorkspaceNow).toHaveBeenCalledWith({
       reauth_id_token: "fresh-google-token",
@@ -372,6 +377,59 @@ describe("DataPrivacySettings", () => {
       lang: "en",
     });
     await waitFor(() => expect(mocks.accountDeleted).toHaveBeenCalledTimes(1));
+  });
+
+  it("password_user_never_loads_google_script: opening the dialog and deleting with a password never prepares Google", async () => {
+    mocks.isGoogleSignInEnabled.mockReturnValue(true);
+    mount();
+    await openDialogPastWarning();
+    expect(mocks.prepareGoogleSignIn).not.toHaveBeenCalled();
+
+    fillAndSubmit();
+    await waitFor(() => expect(mocks.deleteWorkspaceNow).toHaveBeenCalledTimes(1));
+    expect(mocks.reauthenticateWithPassword).toHaveBeenCalled();
+    expect(mocks.prepareGoogleSignIn).not.toHaveBeenCalled();
+    expect(mocks.reauthenticateWithGoogle).not.toHaveBeenCalled();
+  });
+
+  it("loads Google on the first click, and asks for one more click when the activation has lapsed", async () => {
+    mocks.isGoogleSignInEnabled.mockReturnValue(true);
+    Object.defineProperty(navigator, "userActivation", { value: { isActive: false }, configurable: true });
+    try {
+      mount();
+      await openDialogPastWarning();
+      fireEvent.change(screen.getByLabelText(/type alice workspace/i), {
+        target: { value: "Alice workspace" },
+      });
+      const google = screen.getByRole("button", { name: /confirm with google/i });
+      fireEvent.click(google);
+
+      await waitFor(() => expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1));
+      expect(await screen.findByRole("status")).toHaveTextContent(/tap the button again/i);
+      expect(mocks.reauthenticateWithGoogle).not.toHaveBeenCalled();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+      // The second click is a fresh gesture: popup straight away, no second load.
+      fireEvent.click(screen.getByRole("button", { name: /confirm with google/i }));
+      await waitFor(() => expect(mocks.reauthenticateWithGoogle).toHaveBeenCalledTimes(1));
+      expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1);
+    } finally {
+      delete navigator.userActivation;
+    }
+  });
+
+  it("shows a message and no popup when Google could not be loaded", async () => {
+    mocks.isGoogleSignInEnabled.mockReturnValue(true);
+    mocks.prepareGoogleSignIn.mockRejectedValueOnce({ code: "auth/network-request-failed" });
+    mount();
+    await openDialogPastWarning();
+    fireEvent.change(screen.getByLabelText(/type alice workspace/i), {
+      target: { value: "Alice workspace" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /confirm with google/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("auth/network-request-failed");
+    expect(mocks.reauthenticateWithGoogle).not.toHaveBeenCalled();
   });
 
   it("keeps the dialog open without an error when the Google popup is dismissed", async () => {

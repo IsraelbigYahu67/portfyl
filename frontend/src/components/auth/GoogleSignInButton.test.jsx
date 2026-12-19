@@ -63,7 +63,7 @@ afterEach(() => {
   delete navigator.userActivation;
 });
 
-describe("GoogleSignInButton: no contact with Google before the visitor reaches for it", () => {
+describe("GoogleSignInButton: no contact with Google before the click", () => {
   it("does not prepare Google when it is only rendered", async () => {
     renderButton();
     await act(async () => {});
@@ -76,67 +76,45 @@ describe("GoogleSignInButton: no contact with Google before the visitor reaches 
     await act(async () => {
       fireEvent.pointerEnter(button);
       fireEvent.focus(button);
+      fireEvent.click(button);
     });
     expect(mocks.prepareGoogleSignIn).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["pointerenter", (button) => fireEvent.pointerEnter(button)],
-    ["mouseenter", (button) => fireEvent.mouseEnter(button)],
-    ["focus (keyboard)", (button) => fireEvent.focus(button)],
-    ["pointerdown", (button) => fireEvent.pointerDown(button)],
-    ["touchstart", (button) => fireEvent.touchStart(button)],
-  ])("prepares Google on %s, once", async (_name, signal) => {
+  it("does_not_load_script_on_hover: hover, focus and press alone never prepare Google", async () => {
     const button = renderButton();
     await act(async () => {
-      signal(button);
       fireEvent.pointerEnter(button);
+      fireEvent.mouseEnter(button);
       fireEvent.focus(button);
+      fireEvent.pointerDown(button);
+      fireEvent.touchStart(button);
     });
-    expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1);
+    expect(mocks.prepareGoogleSignIn).not.toHaveBeenCalled();
     expect(mocks.signInWithGoogle).not.toHaveBeenCalled();
   });
 });
 
 describe("GoogleSignInButton: click", () => {
-  it("starts the popup synchronously inside the click once Google is prepared", async () => {
-    const button = renderButton();
-    await act(async () => {
-      fireEvent.pointerEnter(button);
-    });
-
-    // No await between the click and this assertion: the popup request has to
-    // happen while the browser's user activation is live.
-    fireEvent.click(button);
-    expect(mocks.signInWithGoogle).toHaveBeenCalledTimes(1);
-
-    await waitFor(() => expect(mocks.loginWithIdToken).toHaveBeenCalledWith("id-token"));
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-  });
-
-  it("on a fast tap shows a pending state, then opens the popup when the activation is still live", async () => {
+  it("loads_script_on_click: the first click prepares Google and opens the popup while the activation is live", async () => {
     const script = deferred();
     mocks.prepareGoogleSignIn.mockReturnValue(script.promise);
     const button = renderButton();
 
-    await act(async () => {
-      fireEvent.pointerDown(button);
-      fireEvent.touchStart(button);
-    });
-    fireEvent.click(button); // the tap's click arrives before Google is ready
-
+    fireEvent.click(button);
+    expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1);
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute("aria-busy", "true");
     expect(button).toHaveTextContent("Loading Google…");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(mocks.signInWithGoogle).not.toHaveBeenCalled();
-    expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       script.resolve();
     });
     await waitFor(() => expect(mocks.signInWithGoogle).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(mocks.loginWithIdToken).toHaveBeenCalled());
+    await waitFor(() => expect(mocks.loginWithIdToken).toHaveBeenCalledWith("id-token"));
+    expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -175,45 +153,20 @@ describe("GoogleSignInButton: click", () => {
     expect(mocks.signInWithGoogle).not.toHaveBeenCalled();
   });
 
-  it("joins the load already started by the hover instead of starting a second one", async () => {
-    const script = deferred();
-    mocks.prepareGoogleSignIn.mockReturnValue(script.promise);
-    const button = renderButton();
-
-    await act(async () => {
-      fireEvent.pointerEnter(button);
-    });
-    fireEvent.click(button);
-    await act(async () => {
-      script.resolve();
-    });
-
-    expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(mocks.signInWithGoogle).toHaveBeenCalledTimes(1));
-  });
-
-  it("reports a load failure with a message, then retries on the next attempt", async () => {
+  it("reports a load failure with a message, then retries on the next click", async () => {
     mocks.prepareGoogleSignIn
-      .mockImplementationOnce(() => Promise.reject({ code: "auth/network-request-failed" })) // the hover
-      .mockImplementationOnce(() => Promise.reject({ code: "auth/network-request-failed" })) // the click retries
+      .mockImplementationOnce(() => Promise.reject({ code: "auth/network-request-failed" }))
       .mockImplementation(() => Promise.resolve());
     const button = renderButton();
 
-    await act(async () => {
-      fireEvent.pointerEnter(button);
-    });
     fireEvent.click(button);
-
     expect(await screen.findByRole("alert")).toHaveTextContent("auth/network-request-failed");
     expect(button).toBeEnabled();
     expect(mocks.signInWithGoogle).not.toHaveBeenCalled();
 
-    await act(async () => {
-      fireEvent.pointerEnter(button);
-    });
-    expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(3);
     fireEvent.click(button);
-    expect(mocks.signInWithGoogle).toHaveBeenCalledTimes(1);
+    expect(mocks.prepareGoogleSignIn).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(mocks.signInWithGoogle).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
   });
 });

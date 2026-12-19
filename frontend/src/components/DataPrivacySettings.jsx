@@ -137,6 +137,11 @@ export default function DataPrivacySettings() {
   // Firebase token belongs to this user. Offering both avoids having to know
   // which providers the account has.
   const googleEnabled = isGoogleSignInEnabled();
+  // Google's script is loaded only when the person clicks "Confirm with
+  // Google", never when the dialog opens: a password user then never contacts
+  // Google. idle | loading | tap-again (see handleGoogleConfirm).
+  const [googlePhase, setGooglePhase] = useState("idle");
+  const googleReadyRef = useRef(false);
 
   const { data: deletion, isLoading } = useQuery({
     queryKey,
@@ -288,6 +293,31 @@ export default function DataPrivacySettings() {
   const canDelete = confirmationMatches && password.length > 0 && !deleteMutation.isPending && !amountsPending;
   const canDeleteWithGoogle = confirmationMatches && !deleteMutation.isPending && !amountsPending;
   const pendingMethod = deleteMutation.isPending ? deleteMutation.variables : null;
+
+  // A browser opens the Google popup only while the click's user activation is
+  // live. The first click loads Google; if the browser says the activation is
+  // still live afterwards the popup opens at once, otherwise the person is
+  // asked to click once more (that click is a fresh gesture, no load needed).
+  async function handleGoogleConfirm() {
+    setError(null);
+    if (!googleReadyRef.current) {
+      setGooglePhase("loading");
+      try {
+        await prepareGoogleSignIn();
+      } catch (err) {
+        setError(t(mapFirebaseAuthError(err)));
+        setGooglePhase("idle");
+        return;
+      }
+      googleReadyRef.current = true;
+      if (navigator.userActivation?.isActive !== true) {
+        setGooglePhase("tap-again");
+        return;
+      }
+    }
+    setGooglePhase("idle");
+    deleteMutation.mutate("google");
+  }
   const errorAlert = error && (
     <div className="flex items-start gap-2 text-sm text-loss bg-loss/10 border border-loss/30 rounded-lg px-4 py-3" role="alert">
       <AlertTriangle size={16} className="shrink-0 mt-0.5" />
@@ -389,9 +419,7 @@ export default function DataPrivacySettings() {
               setError(null);
               setNotice(null);
               setConsent({ live: false, refund: false });
-              // Warm Firebase up so the Google popup opens straight from the
-              // click instead of being blocked after an async load.
-              if (googleEnabled) prepareGoogleSignIn().catch(() => {});
+              setGooglePhase("idle");
             }}
             className="btn-ghost text-loss flex items-center gap-2 text-sm font-medium min-h-11 md:min-h-0"
           >
@@ -593,13 +621,18 @@ export default function DataPrivacySettings() {
                     </p>
                     <button
                       type="button"
-                      onClick={() => deleteMutation.mutate("google")}
-                      disabled={!canDeleteWithGoogle}
+                      onClick={handleGoogleConfirm}
+                      disabled={!canDeleteWithGoogle || googlePhase === "loading"}
                       className="btn-ghost text-loss w-full flex items-center justify-center gap-2 min-h-11 md:min-h-0 text-sm font-semibold disabled:opacity-40"
                     >
-                      {pendingMethod === "google" && <Loader2 size={16} className="animate-spin" />}
-                      {t("Confirm with Google")}
+                      {(pendingMethod === "google" || googlePhase === "loading") && <Loader2 size={16} className="animate-spin" />}
+                      {googlePhase === "loading" ? t("Loading Google…") : t("Confirm with Google")}
                     </button>
+                    {googlePhase === "tap-again" && (
+                      <p role="status" className="text-xs text-muted">
+                        {t("Google is ready. Tap the button again to continue.")}
+                      </p>
+                    )}
                   </>
                 )}
               </>
