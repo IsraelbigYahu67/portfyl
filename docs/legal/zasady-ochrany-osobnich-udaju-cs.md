@@ -37,7 +37,7 @@ nejmenovali, protože nám tato povinnost nevzniká. `[[PRÁVNÍK: ověřit]]`
 | **Přihlášená zařízení** | u každé přihlášené relace: typ prohlížeče a operačního systému (z textu user-agent prohlížeče), země (určuje Cloudflare podle vaší IP adresy; **samotnou IP adresu s relací neukládáme**) a čas vytvoření a posledního použití. Používáme je jen k tomu, abychom vám v Nastavení ukázali přihlášená zařízení a e-mailem vás upozornili na přihlášení z neznámého zařízení nebo země | automaticky při přihlášení |
 | **Záznamy proti zneužití zkušebního období** | klíčované otisky (HMAC-SHA256 s tajným klíčem) kanonického e-mailu (malá písmena, bez `+tagu`, u Gmailu bez teček), IP adresy (IPv6 zkrácená na /64), čísel účtů u brokerů a identifikátorů 5 nejstarších importovaných transakcí; značka, že zkušební období nebylo přiznáno. Samotné hodnoty neukládáme; protože klíč držíme my, jde o **pseudonymizované osobní údaje** | vytváříme je my při registraci a při importu či synchronizaci dat od brokera |
 | **Doporučovací program** (návrh, program je vypnutý, dokud ho nezapneme; viz čl. 4a podmínek) | váš osobní doporučovací kód (náhodný řetězec, není odvozen z e-mailu ani z jména); doporučovací kód z odkazu, přes který se zaregistrujete; propojení doporučovatele a pozvaného uživatele (interní identifikátory účtů); stav doporučení a zaznamenaná odměna. Doporučovatel vidí jen souhrnné počty, nikdy identitu pozvaných; pozvaný se o doporučovateli nedozví. `[[PRÁVNÍK: nová kategorie je nerevidovaný návrh; viz poznámky, bod 11.]]` | vytváříme my; doporučovací kód přebíráme z odkazu při registraci |
-| **Záznam o přijetí podmínek** | potvrzení věku alespoň 18 let, verze obchodních podmínek a těchto zásad, které byly při registraci zobrazeny, čas a způsob registrace (e-mailem, nebo přes Google); před ověřením e-mailu je záznam veden pod identifikátorem Firebase (nedokončená registrace, viz čl. 6) | vytváří server při registraci |
+| **Záznam o přijetí podmínek** | potvrzení věku alespoň 18 let, verze obchodních podmínek a těchto zásad, které byly při registraci zobrazeny, čas a způsob registrace (e-mailem, nebo přes Google); před ověřením e-mailu je záznam veden pod identifikátorem Firebase (nedokončená registrace, viz čl. 6). Úzká kopie tohoto záznamu (bez e-mailu, s pseudonymním identifikátorem) a záznamy o odstoupení a vrácení peněz **přežijí smazání účtu** jako důkazní záznamy (viz čl. 6) | vytváří server při registraci, odstoupení a vrácení peněz |
 | **Pozvánky do uzavřené bety** | e-mailová adresa pozvaného, stav pozvánky (pozváno, přijato, zrušeno) a časy vytvoření, přijetí a vypršení | vytváříme my při pozvání do uzavřené bety |
 | **Komunikace s podporou** | obsah e-mailů, které nám pošlete | od vás |
 | **Analytika (jen se souhlasem)** | pseudonymní události o používání aplikace – po přihlášení je spojujeme s interním identifikátorem účtu, nikoli s e-mailem ani jménem; viz čl. 8 | automaticky, pouze pokud souhlasíte |
@@ -71,7 +71,7 @@ nemá vliv.
 |---|---|
 | Vytvoření a správa účtu, poskytování Služby (výpočty, importy, synchronizace s brokerem, upozornění) | **plnění smlouvy** – čl. 6 odst. 1 písm. b) |
 | Správa předplatného a komunikace o něm; přijímání a zpracování oznámení od Stripe o platbách a předplatném | **plnění smlouvy** – čl. 6 odst. 1 písm. b) |
-| Doložení, že jste při registraci potvrdili věk alespoň 18 let a přijali podmínky a že vám byly tyto zásady zpřístupněny | **oprávněný zájem** na prokázání uzavření smlouvy a splnění informační povinnosti – čl. 6 odst. 1 písm. f) `[[PRÁVNÍK: ověřit právní základ]]` |
+| Doložení, že jste při registraci potvrdili věk alespoň 18 let a přijali podmínky, že vám byly tyto zásady zpřístupněny a že jste odstoupili od smlouvy nebo vám byly vráceny peníze; tento důkazní záznam uchováváme v úzkém rozsahu i po smazání účtu (čl. 6) | **oprávněný zájem** na prokázání uzavření smlouvy a splnění informační povinnosti a na obhajobě právních nároků – čl. 6 odst. 1 písm. f); proti žádosti o výmaz se uplatní výjimka podle čl. 17 odst. 3 písm. e) GDPR (určení, výkon nebo obhajoba právních nároků) |
 | Zasílání transakčních e-mailů k účtu: ověření e-mailu, obnovení hesla, upozornění na změnu hesla a oznámení o smazání účtu (odesíláme je přes dodavatele Brevo, viz čl. 4) | **plnění smlouvy** – čl. 6 odst. 1 písm. b) |
 | Zaslání bezpečnostního e-mailu, když se přihlásíte z nového zařízení nebo z nové země (obsahuje typ zařízení, zemi a čas přihlášení; odesíláme ho přes dodavatele Brevo, viz čl. 4) | **oprávněný zájem** na zabezpečení účtu – čl. 6 odst. 1 písm. f) |
 | Evidence pozvaných e-mailových adres a řízení přístupu do uzavřené bety | **oprávněný zájem** na řízení přístupu do uzavřené bety – čl. 6 odst. 1 písm. f) |
@@ -88,14 +88,27 @@ Transakční e-maily uvedené výše slouží jen k provozu a zabezpečení vaš
 účtu; nejsou marketingové. Marketingové e-maily neposíláme. Pokud bychom je
 v budoucnu chtěli posílat, požádáme vás předem o souhlas.
 
-Nepoužíváme automatizované rozhodování ani profilování, které by pro vás
-mělo právní nebo podobně závažné účinky. Rozpoznání, že stejná schránka,
-síť, účet u brokera nebo historie transakcí už zkušební období měly, probíhá
-automaticky; nepřiznání zkušebního období však nemá právní ani obdobně
-významný účinek – Služba vám zůstává dostupná v tarifu Free. Také odmítnutí
-doporučení v doporučovacím programu při podezření na zneužití je automatické
-a bez upozornění; účet doporučovatele ani pozvaného tím zůstává plně funkční.
-`[[PRÁVNÍK: ověřit s ohledem na čl. 22 GDPR a na nárok na odměnu]]`
+**Automatizované rozhodování (čl. 22 GDPR).** O přidělení zkušebního období
+rozhoduje automaticky počítač, bez zásahu člověka. Při registraci a při
+importu nebo propojení brokera porovná klíčované otisky vašeho e-mailu,
+IP adresy, čísla účtu u brokera a historie transakcí (čl. 2) s otisky, které
+už máme. Pokud se stejná schránka, síť, účet u brokera nebo historie
+transakcí už zkušebního období zúčastnily, zkušební období se nepřizná.
+Konkrétní prahy neuvádíme, aby je nešlo snadno obejít. Totéž platí pro
+doporučovací program: o tom, zda se doporučení uzná, rozhoduje automaticky
+porovnání otisků; neuznané doporučení se doporučovateli započítá jako
+„nesplnilo podmínky“, bez uvedení důvodu a bez identity pozvaného.
+
+*Důsledky pro vás:* Když se zkušební období nepřizná, Služba vám zůstává
+dostupná v tarifu Free a placený tarif si můžete kdykoli koupit. Když se
+doporučení neuzná, doporučovatel za něj nedostane odměnu; účet doporučovatele
+ani pozvaného tím zůstává plně funkční.
+
+*Vaše práva:* Máte právo na **lidský přezkum**, na **vyjádření svého
+stanoviska** a na **napadení** takového rozhodnutí. Napište na
+**support@portfyl.com**; případ posoudí člověk a výsledek vám sdělíme do
+1 měsíce. Pokud šlo o omyl (např. sdílená síť), výsledek opravíme.
+`[[PRÁVNÍK: ověřit, zda lze rozhodování opřít o čl. 22 odst. 2 písm. a) GDPR (nezbytnost pro smlouvu o zkušebním období) se zárukami podle čl. 22 odst. 3, nebo zda nedosahuje účinků podle čl. 22 odst. 1; viz DirectCase, odpověď 5.3]]`
 
 ## 4. Komu údaje předáváme
 
@@ -187,10 +200,12 @@ partnera a Googlu]]`
 | Účet, portfolia a všechna data v aplikaci | po dobu existence účtu; po vaší žádosti o smazání viz níže |
 | Zálohy databáze | zálohy sloužící k obnovení databáze (Neon, průběžná záloha s obnovou k okamžiku v čase, PITR) uchovávají smazaná data nejvýše 7 dní, poté jsou nenávratně přepsána; historie obnovy je dnes nastavena na 6 hodin `[[OVĚŘIT: tarif Neon; u tarifu s delší historií ji nutno před přechodem ručně nastavit na nejvýše 7 dní]]`. Kdybychom databázi obnovovali ze zálohy, účty smazané po okamžiku obnovy před spuštěním znovu vymažeme. |
 | Záznam o výmazu | jen náhodné identifikátory a čas výmazu a, dokud nesmažeme váš záznam zákazníka u Stripe, i identifikátor zákazníka u Stripe; 30 dní, déle jen do smazání záznamu u Stripe; slouží k tomu, abychom výmaz mohli zopakovat po obnově ze zálohy a doložit ho |
-| Provozní záznamy (logy) | 30 dní; neobsahují obsah portfolia ani hesla |
+| Provozní záznamy (logy) | 30 dní, uložené v EU `[[ROZHODNOUT: platí až po přesunu logů do regionu EU, viz čl. 4]]`; neobsahují obsah portfolia ani hesla |
 | Chybové záznamy (Sentry) | 90 dní, pak je Sentry automaticky smaže `[[OVĚŘIT: doba uchování podle tarifu Sentry]]` |
 | Záznamy o přihlašovacích relacích (včetně prohlížeče, systému a země ze seznamu vašich zařízení) | relace končí po 30 dnech, po 14 dnech bez použití nebo odhlášením; záznam se pak smaže po 30 dnech |
-| Záznam o přijetí podmínek | po dobu existence účtu, smaže se s ním. **Nedokončená registrace:** záznam vytvořený před ověřením e-mailu odstraníme nejpozději po 30 dnech. Účet v přihlašovací službě Firebase, který nebyl ověřen ani dokončen, odstraníme automaticky po 30 dnech `[[OVĚŘIT: po zapnutí automatického úklidu (nejdřív zkušební běh) ověřit v provozu]]` |
+| Záznam o přijetí podmínek (v pracovním prostoru) | po dobu existence účtu, smaže se s ním; jeho úzká kopie přežije smazání účtu jako důkazní záznam (viz řádek níže) |
+| Nedokončená registrace | záznam o přijetí podmínek vytvořený před ověřením e-mailu odstraníme nejpozději po 14 dnech. Účet v přihlašovací službě Firebase, který nebyl ověřen ani dokončen, odstraníme automaticky po 14 dnech `[[OVĚŘIT: automatický úklid zatím není v provozu zapnut (nejdřív zkušební běh); před zveřejněním ověřit v provozu, CHECK.md]]` |
+| Důkazní záznamy: přijetí podmínek, potvrzení věku alespoň 18 let, verze podmínek a zásad, odstoupení od smlouvy a vrácení peněz (čas, způsob, částka a měna) | **přežijí smazání účtu.** Vedeme je odděleně od dat v aplikaci, bez e-mailu, pod pseudonymním identifikátorem (klíčovaný otisk identifikátoru účtu) a s omezeným přístupem. **3 roky** od vzniku záznamu, pokud šlo o účet, který platil nebo od smlouvy odstoupil s vrácením peněz; **1 rok** u účtů bez platby. Uchováváme je k prokázání uzavření smlouvy, poskytnutých informací, věku a odstoupení v případném sporu (čl. 6 odst. 1 písm. f) a čl. 17 odst. 3 písm. e) GDPR) |
 | Čítače omezení počtu požadavků (klíčovaný otisk, ne samotná IP adresa) | do uplynutí příslušného časového okna (řádově minuty); prošlé záznamy se mažou každou hodinu |
 | Záznamy o využití funkcí (rezervace limitů tarifu) | 90 dní po dokončení nebo uvolnění rezervace; nejpozději se smazáním účtu |
 | Záznamy o doručení upozornění (např. do Discordu) | odeslané nebo definitivně neúspěšné záznamy 90 dní; nejpozději se smazáním účtu |
@@ -199,16 +214,16 @@ partnera a Googlu]]`
 | Transakční e-maily (Brevo) | my kopie odeslaných e-mailů neukládáme; doba uchování záznamů o doručení u Brevo `[[OVĚŘIT: doba uchování u Brevo]]` |
 | Bezpečnostní záznamy (audit log) | po dobu existence účtu, smažou se spolu s ním |
 | Požadavky na brokery (názvy brokerů, které nás požádáte podporovat) | po dobu existence účtu, smažou se spolu s ním |
-| Pozvánky do uzavřené bety (e-mailová adresa, stav a časy pozvánky) | nejsou součástí pracovního prostoru; e-mailovou adresu smažeme 90 dní poté, co pozvánka vyprší nebo je zrušena; přijatou pozvánku držíme, dokud máte účet (během uzavřené bety vám umožňuje přihlášení), a smažeme ji ihned při smazání vašeho účtu |
-| Záznamy o zkušebním období: otisky e-mailu a údajů o brokerovi | 90 dní; zůstávají i po smazání účtu, aby stejná osoba nemohla zkušební období opakovat `[[PRÁVNÍK: výmaz podle čl. 17 vs. uchování otisku po smazání]]` |
-| Záznam o zkušebním období: otisk IP adresy | 30 dní |
+| Pozvánky do uzavřené bety (e-mailová adresa, stav a časy pozvánky) | nejsou součástí pracovního prostoru; e-mailovou adresu smažeme 30 dní poté, co pozvánka vyprší nebo je zrušena; přijatou pozvánku držíme, dokud máte účet (během uzavřené bety vám umožňuje přihlášení), a smažeme ji ihned při smazání vašeho účtu. Po skončení uzavřené bety, tedy po spuštění veřejné registrace, smažeme všechny záznamy o pozvánkách, včetně přijatých |
+| Záznamy o zkušebním období: otisky e-mailu a údajů o brokerovi | 90 dní **od vzniku otisku**. Smazáním účtu lhůta neběží znovu: otisk, který už existuje, se smaže, až uplyne jeho původních 90 dní. Otisk zůstává i po smazání účtu do konce této lhůty, aby stejná osoba nemohla zkušební období opakovat |
+| Záznam o zkušebním období: otisk IP adresy | 30 dní **od vzniku otisku** (u IPv6 otisk prvních 64 bitů, u IPv4 celé adresy). Po tuto dobu slouží i k omezení počtu zkušebních období z jedné IP adresy: za 30 dní se z jedné IP adresy přizná nejvýše 5 zkušebních období |
 | Záznam o zkušebním období pracovního prostoru (začátek, konec, důvod, značka odepření) | smaže se spolu s účtem |
 | Záznamy doporučovacího programu (kód, propojení doporučovatele a pozvaného, stav doporučení, odměna) | `[[DOPLNIT: doba uchování a chování při smazání účtu doporučovatele i pozvaného; doplní se podle zprávy W3-a1 a rozhodnutí o RLS]]` |
-| Komunikace s podporou | 1 rok od vyřízení |
+| Komunikace s podporou | 1 rok od vyřízení. **Delší lhůta 3 roky od vyřízení** platí pro reklamace, odstoupení od smlouvy, stížnosti a žádosti podle GDPR (např. námitky), v rozsahu nutném k obhajobě právních nároků |
 | Údaje o předplatném u nás (zákazník a předplatné: identifikátory u Platebního partnera, tarif, stav, konec období) | smažou se okamžitě spolu s pracovním prostorem |
 | Technické záznamy o oznámeních od Stripe (identifikátor, typ a stav události a související objekt; bez jména, e-mailu a platebních údajů) | nejsou součástí pracovního prostoru a smazáním účtu se nemažou `[[DOPLNIT: doba uchování; kód dnes tyto záznamy nemaže, rozhodnutí provozovatele čeká]]` |
 | Doklady, platební údaje, historie plateb a vracení peněz | uchovává Platební partner jako samostatný správce podle svých zásad a právních předpisů; my je neuchováváme |
-| Naše účetní a daňové záznamy (např. o výplatách od Platebního partnera) | po dobu předepsanou daňovými a účetními předpisy `[[PRÁVNÍK: doplnit lhůtu a ověřit, jaké záznamy vedeme mimo aplikaci]]` |
+| Naše účetní a daňové záznamy (např. vyúčtování výplat od Platebního partnera a záznamy o vratkách, pokud obsahují osobní údaje) | doklady podléhající zákonu o dani z přidané hodnoty **10 let** od konce zdaňovacího období, v němž se plnění uskutečnilo (§ 35 zákona o DPH); ostatní daňové záznamy po dobu lhůty pro stanovení daně (obvykle 3 až 10 let). Doklady o platbě vystavuje Platební partner, my uchováváme jen své záznamy. Právní základ: právní povinnost (čl. 6 odst. 1 písm. c) GDPR) `[[PRÁVNÍK: ověřit, jaké doklady podle § 35 zákona o DPH skutečně vedeme my a zda vedeme daňovou evidenci, nebo účetnictví (liší se lhůty)]]` |
 | Analytická data (se souhlasem) | nejvýše 1 rok; profil v PostHogu může po smazání účtu zůstat až 1 rok (viz níže) |
 
 **Smazání účtu:** Účet smažete v Nastavení → Data a soukromí. Z
@@ -217,9 +232,10 @@ o potvrzení smazání. Smazání proběhne okamžitě a nelze je vrátit zpět.
 smazáním si můžete data bezplatně stáhnout v Nastavení → Data a soukromí
 (JSON, nebo ZIP s CSV). Okamžitě
 se odstraní data vašeho pracovního prostoru z databáze (portfolia, transakce,
-poznámky, připojení k brokerům, záznam o přijetí podmínek, naše záznamy o
-předplatném, relace a bezpečnostní záznamy) i vaše přihlašovací identita ve
-Firebase. Ze záloh databáze zmizí nejpozději po uplynutí doby uvedené výše.
+poznámky, připojení k brokerům, záznam o přijetí podmínek v pracovním prostoru,
+naše záznamy o předplatném, relace a bezpečnostní záznamy) i vaše
+přihlašovací identita ve Firebase. Jen úzký důkazní záznam (viz níže) se
+nemaže hned. Ze záloh databáze zmizí nejpozději po uplynutí doby uvedené výše.
 Máte-li aktivní předplatné, smazáním se ihned ukončí; ve lhůtě pro odstoupení
 (14 dnů, podmínky čl. 6.1) vám vrátíme zaplacenou cenu v plné výši
 (podmínky, čl. 6.3 a 8.3a), později se zbývající část
@@ -228,8 +244,14 @@ při vadném plnění digitální služby.
 
 **Co po smazání zůstává (výjimky z okamžitého výmazu):**
 
+- **Důkazní záznamy** (přijetí podmínek, potvrzení věku alespoň 18 let,
+  verze podmínek a zásad, odstoupení a vrácení peněz) – 3 roky od vzniku
+  záznamu u účtů, které platily nebo odstoupily s vrácením peněz, 1 rok u
+  ostatních. Bez e-mailu, pod pseudonymním identifikátorem. Slouží k obhajobě
+  právních nároků (čl. 17 odst. 3 písm. e) GDPR).
 - **Záznamy proti zneužití zkušebního období** – klíčované otisky e-mailu a
-  údajů o brokerovi 90 dní, otisk IP adresy 30 dní. Nejde o vaše surové
+  údajů o brokerovi 90 dní a otisk IP adresy 30 dní, vždy od vzniku otisku
+  (smazání účtu lhůtu neprodlužuje). Nejde o vaše surové
   údaje, ale (protože je klíč u nás) o pseudonymizované osobní údaje; uchováváme
   je na základě oprávněného zájmu, aby stejná osoba nemohla zkušební období
   opakovat. Námitku nebo žádost o výmaz tohoto záznamu vyřídíme podle čl. 7.
@@ -244,7 +266,10 @@ při vadném plnění digitální služby.
 - **E-maily u Brevo** – záznamy o doručení podle jeho doby uchování.
 - **Analytický profil v PostHogu**, pokud jste udělili souhlas s analytikou:
   může zůstat až 1 rok.
-- **Komunikace s podporou** – 1 rok od vyřízení.
+- **Komunikace s podporou** – 1 rok od vyřízení, u reklamací, odstoupení,
+  stížností a žádostí podle GDPR 3 roky od vyřízení.
+- **Účetní a daňové záznamy** – podle čl. 6 (u dokladů podle zákona o DPH
+  10 let).
 - **Provozní záznamy** – 30 dní.
 - **Chybové záznamy v Sentry** – nejvýše 90 dní; neobsahují jméno, e-mail, IP
   adresu ani obsah portfolia.
@@ -259,7 +284,10 @@ Máte právo:
 - **na opravu** nepřesných údajů;
 - **na výmaz** („být zapomenut“) – účet si můžete smazat sami v aplikaci;
   záznamy, které smazání účtu přežívají (viz čl. 6), vymažeme na vaši žádost,
-  pokud neexistuje důvod je uchovat;
+  pokud neexistuje důvod je uchovat. Důkazní záznamy (přijetí podmínek,
+  odstoupení, vrácení peněz) a záznamy, které musíme uchovat ze zákona,
+  vymazat nemůžeme, dokud neuplyne jejich lhůta (čl. 17 odst. 3 písm. b) a e)
+  GDPR);
 - **na omezení zpracování**;
 - **na přenositelnost a vydání obsahu** – data a obsah, které jste do Služby
   vložili nebo v ní vytvořili (včetně poznámek), si můžete kdykoli bezplatně
@@ -282,11 +310,19 @@ neprokážeme závažné oprávněné důvody, které převažují nad vašimi z
 **Otisky proti zneužití zkušebního období.** Otisk je jednosměrný (klíčovaný)
 a pseudonymizovaný: klíč i e-mail účtu držíme my, takže jde o osobní údaj a
 vztahují se na něj vaše práva. Chcete-li, aby byl váš otisk odstraněn
-(námitka nebo výmaz), napište z e-mailu, kterého se týká (u otisků brokera
-uveďte také daného brokera nebo účet): otisk z uvedeného údaje znovu
-vypočítáme a odpovídající záznam odstraníme. Po odstranění se může stát, že
+(námitka nebo výmaz), napište z e-mailu, kterého se týká. U otisku brokera
+**musíte uvést číslo účtu u brokera** (jen název brokera nestačí): po smazání
+účtu je v záznamu pouze otisk čísla účtu bez vazby na e-mail, takže bez čísla
+účtu ho nedokážeme dohledat. Takový otisk se pak smaže nejpozději automaticky
+po 90 dnech od vzniku. Otisk z uvedeného údaje znovu vypočítáme a odpovídající
+záznam odstraníme. Odpovíme jen na e-mailovou adresu, z níž žádost přišla, a
+nesdělíme třetí osobě, zda otisk existoval. Po odstranění se může stát, že
 opakované zkušební období nebude rozpoznáno; žádný jiný důsledek pro vás to
-nemá. `[[PRÁVNÍK: ověřit postup a odpovídající odpověď na námitku]]`
+nemá.
+
+O vyřízení každé žádosti o výmaz nebo námitky proti otisku vedeme stručnou
+evidenci (datum, druh žádosti, výsledek, datum výmazu). Neukládáme do ní váš
+smazaný e-mail ani otisk.
 
 Žádosti posílejte na **support@portfyl.com**. Odpovíme do 1 měsíce; v
 odůvodněných případech můžeme lhůtu prodloužit o další dva měsíce a o

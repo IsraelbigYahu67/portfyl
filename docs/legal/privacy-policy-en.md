@@ -39,7 +39,7 @@ have not appointed a Data Protection Officer because we are not required to.
 | **Signed-in devices** | for each signed-in session: the browser and operating-system type (from the browser's user-agent text), the country (derived by Cloudflare from your IP address; **the IP address itself is not stored with the session**), and the creation and last-use time. Used only to show you your signed-in devices in Settings and to warn you by e-mail about a sign-in from a device or country we have not seen for your account | automatically when you sign in |
 | **Trial abuse-prevention records** | keyed hashes (HMAC-SHA256 with a secret key) of your canonical e-mail address (lower-case, without a `+tag`, Gmail dots folded), of your IP address (IPv6 reduced to its /64), of your broker account numbers and of the identifiers of your 5 oldest imported transactions; a marker that a trial was withheld. The raw values are not stored; because we hold the key, these are **pseudonymised personal data** | derived by us at registration and when you import or sync broker data |
 | **Referral program** (draft; the program is off until we switch it on; see Section 4a of the terms) | your personal referral code (a random string, not derived from your e-mail or name); the referral code from the link through which you register; the link between the referrer and the invited user (internal account identifiers); the status of the referral and the recorded reward. The referrer sees only summary counts, never the identity of the invited users; the invited user does not learn who referred them. `[[LAWYER: this new category is an unreviewed draft; see notes, point 11.]]` | created by us; we take the referral code from the link at registration |
-| **Record of acceptance of the terms** | confirmation that you are at least 18, the versions of the terms and of this policy that were shown at registration, the time and the way you registered (by e-mail or with Google); before your e-mail is verified the record is kept under your Firebase identifier (unfinished registration, see Section 6) | created by our server at registration |
+| **Record of acceptance of the terms** | confirmation that you are at least 18, the versions of the terms and of this policy that were shown at registration, the time and the way you registered (by e-mail or with Google); before your e-mail is verified the record is kept under your Firebase identifier (unfinished registration, see Section 6). A narrow copy of this record (without the e-mail, under a pseudonymous identifier) and the records of withdrawal and refund **survive the deletion of your account** as evidence records (see Section 6) | created by our server at registration, withdrawal and refund |
 | **Closed-beta invitations** | the invited person's e-mail address, the invitation status (invited, accepted, revoked) and the times of creation, acceptance and expiry | created by us when someone is invited to the closed beta |
 | **Support communication** | the content of e-mails you send us | you |
 | **Analytics (consent only)** | pseudonymous app-usage events – after sign-in we link them to an internal account identifier, not to your e-mail or name; see Section 8 | automatically, only if you consent |
@@ -73,7 +73,7 @@ how the Service works.
 |---|---|
 | Creating and managing your account and providing the Service (calculations, imports, broker sync, notifications) | **performance of a contract** – Art. 6(1)(b) |
 | Managing your subscription and communicating about it; receiving and processing Stripe's notices about payments and subscriptions | **performance of a contract** – Art. 6(1)(b) |
-| Proving that at registration you confirmed you are at least 18 and accepted the terms, and that this policy was made available to you | **legitimate interest** in proving that the contract was concluded and the information duty was met – Art. 6(1)(f) `[[LAWYER: verify legal basis]]` |
+| Proving that at registration you confirmed you are at least 18 and accepted the terms, that this policy was made available to you, and that you withdrew from the contract or were refunded; we keep this evidence record in a narrow form after the account is deleted (Section 6) | **legitimate interest** in proving that the contract was concluded and the information duty was met and in defending legal claims – Art. 6(1)(f); against an erasure request the exemption in Art. 17(3)(e) GDPR (establishment, exercise or defence of legal claims) applies |
 | Sending transactional e-mails about your account: e-mail verification, password reset, a notice that your password changed and a notice that your account was deleted (sent through our supplier Brevo, see Section 4) | **performance of a contract** – Art. 6(1)(b) |
 | Sending a security e-mail when you sign in from a new device or country (it contains the device type, the country and the time of the sign-in; sent through our supplier Brevo, see Section 4) | **legitimate interest** in securing your account – Art. 6(1)(f) |
 | Keeping a record of invited e-mail addresses and controlling access to the closed beta | **legitimate interest** in controlling access to the closed beta – Art. 6(1)(f) |
@@ -90,14 +90,29 @@ The transactional e-mails above serve only to operate and secure your account;
 they are not marketing. We do not send marketing e-mails. If we ever want to,
 we will ask for your consent first.
 
-We do not use automated decision-making or profiling with legal or similarly
-significant effects on you. Recognising that the same mailbox, network, broker
-account or transaction history already had a free trial is automated; however,
-withholding the trial has no legal or similarly significant effect – the
-Service remains available to you on the Free plan. Rejecting a referral in the
-referral program on suspicion of abuse is likewise automated and silent; the
-account of the referrer and of the invited user stays fully usable.
-`[[LAWYER: verify with regard to Art. 22 GDPR and the entitlement to the reward]]`
+**Automated decision-making (Art. 22 GDPR).** Whether you get a free trial is
+decided automatically by a computer, without human involvement. At
+registration, and when you import or connect a broker, it compares the keyed
+hashes of your e-mail address, IP address, broker account number and
+transaction history (Section 2) with the hashes we already hold. If the same
+mailbox, network, broker account or transaction history already took part in a
+free trial, the trial is not granted. We do not publish the exact thresholds,
+so that they cannot easily be circumvented. The same applies to the referral
+program: whether a referral is recognised is decided automatically by
+comparing hashes; a referral that is not recognised is counted for the
+referrer as "did not meet the conditions", without giving a reason and
+without the identity of the invited user.
+
+*Consequences for you:* If a trial is not granted, the Service stays available
+to you on the Free plan and you can buy a paid plan at any time. If a referral
+is not recognised, the referrer receives no reward for it; the account of the
+referrer and of the invited user stays fully usable.
+
+*Your rights:* You have the right to **human review**, to **express your point
+of view** and to **contest** such a decision. Write to **support@portfyl.com**;
+a person will assess the case and we will tell you the result within 1 month.
+If it was a mistake (for example a shared network), we will correct the result.
+`[[LAWYER: verify whether this can rest on Art. 22(2)(a) GDPR (necessary for the contract on the free trial) with the safeguards of Art. 22(3), or whether it falls short of the effects in Art. 22(1); see DirectCase, answer 5.3]]`
 
 ## 4. Who receives your data
 
@@ -188,10 +203,12 @@ the EEA for Brevo, the Payment Partner and Google]]`
 | Account, portfolios and all in-app data | while your account exists; for deletion requests see below |
 | Database backups | the backups used to recover the database (Neon, continuous backup with point-in-time recovery, PITR) keep deleted data for at most 7 days, after which it is irreversibly overwritten; the recovery history is currently set to 6 hours `[[VERIFY: Neon plan; on a plan with a longer history it must first be set manually to 7 days or less]]`. If we ever restore the database from a backup, accounts deleted after the restore point are erased again before it goes live. |
 | Erasure record | only random identifiers and the time of erasure and, until we have deleted your customer record at Stripe, also your Stripe customer identifier; 30 days, longer only until the record at Stripe is deleted; it lets us repeat the erasure after a restore from a backup and prove it |
-| Operational logs | 30 days; they contain no portfolio content or passwords |
+| Operational logs | 30 days, stored in the EU `[[DECIDE: applies only after the logs are moved to an EU region, see Section 4]]`; they contain no portfolio content or passwords |
 | Error reports (Sentry) | 90 days, then Sentry deletes them automatically `[[TODO: verify the retention of the Sentry plan]]` |
 | Session records (including the browser, system and country shown in your device list) | a session ends after 30 days, or after 14 days without use, or when you sign out; the record is then deleted after 30 days |
-| Record of acceptance of the terms | while your account exists; deleted with it. **Unfinished registration:** a record created before your e-mail is verified is removed after 30 days at the latest. A Firebase sign-in account that was neither verified nor completed is removed automatically after 30 days `[[VERIFY: once the automatic clean-up is switched on (dry run first), confirm it in production]]` |
+| Record of acceptance of the terms (in the workspace) | while your account exists; deleted with it; a narrow copy of it survives account deletion as an evidence record (row below) |
+| Unfinished registration | a record of acceptance of the terms created before your e-mail is verified is removed after 14 days at the latest. A Firebase sign-in account that was neither verified nor completed is removed automatically after 14 days `[[VERIFY: the automatic clean-up is not yet switched on in production (dry run first); confirm it in production before publication, CHECK.md]]` |
+| Evidence records: acceptance of the terms, confirmation of age 18+, versions of the terms and of this policy, withdrawal from the contract and refund (time, way, amount and currency) | **survive account deletion.** We keep them separately from the in-app data, without the e-mail, under a pseudonymous identifier (a keyed hash of the account identifier) and with restricted access. **3 years** from the creation of the record if the account paid or withdrew with a refund; **1 year** for accounts that never paid. We keep them to prove the conclusion of the contract, the information given, your age and the withdrawal in a possible dispute (Art. 6(1)(f) and Art. 17(3)(e) GDPR) |
 | Request rate-limit counters (a keyed digest, not the IP address itself) | until the relevant time window ends (minutes); expired records are removed hourly |
 | Feature-usage records (plan-limit reservations) | 90 days after they are completed or released; at the latest when your account is deleted |
 | Notification delivery records (e.g. to Discord) | sent or finally failed records 90 days; at the latest when your account is deleted |
@@ -200,16 +217,16 @@ the EEA for Brevo, the Payment Partner and Google]]`
 | Transactional e-mails (Brevo) | we do not store copies of sent e-mails; Brevo's retention of delivery records `[[VERIFY: retention at Brevo]]` |
 | Security records (audit log) | while your account exists; deleted with it |
 | Broker requests (the broker names you ask us to support) | while your account exists; deleted together with your account |
-| Closed-beta invitations (e-mail address, status and times of the invitation) | not part of the workspace; we delete the e-mail address 90 days after the invitation expires or is revoked; an accepted invitation is kept while you have an account (during the closed beta it is what lets you sign in) and is deleted immediately when your account is deleted |
-| Trial records: hashes of e-mail address and broker data | 90 days, and they are kept after account deletion so the same person cannot repeat the trial `[[LAWYER: Art. 17 erasure vs. keeping the hash after deletion]]` |
-| Trial record: hash of the IP address | 30 days |
+| Closed-beta invitations (e-mail address, status and times of the invitation) | not part of the workspace; we delete the e-mail address 30 days after the invitation expires or is revoked; an accepted invitation is kept while you have an account (during the closed beta it is what lets you sign in) and is deleted immediately when your account is deleted. When the closed beta ends, that is when public registration opens, we delete all invitation records, including accepted ones |
+| Trial records: hashes of e-mail address and broker data | 90 days **from the creation of the hash**. Deleting the account does not restart the period: a hash that already exists is deleted when its original 90 days end. The hash stays after account deletion until the end of that period so the same person cannot repeat the trial |
+| Trial record: hash of the IP address | 30 days **from the creation of the hash** (for IPv6 a hash of the first 64 bits, for IPv4 of the whole address). During that time it also limits the number of trials from one IP address: at most 5 trials are granted from one IP address in 30 days |
 | Trial record of the workspace (start, end, reason, withheld marker) | deleted with the account |
 | Referral program records (code, link between referrer and invited user, referral status, reward) | `[[TODO: retention and what happens when the referrer's or the invited user's account is deleted; to be filled in from the W3-a1 report and the RLS decision]]` |
-| Support communication | 1 year after resolution |
+| Support communication | 1 year after resolution. **A longer period of 3 years after resolution** applies to complaints, withdrawals from the contract, grievances and requests under the GDPR (for example objections), to the extent needed to defend legal claims |
 | Subscription data we hold (customer and subscription: identifiers at the Payment Partner, plan, status, end of period) | deleted at once with the workspace |
 | Technical records of notices from Stripe (identifier, type and status of the event and the related object; no name, e-mail or payment details) | not part of the workspace and not deleted when the account is deleted `[[TODO: retention period; the code does not delete these records today, owner decision pending]]` |
 | Receipts, payment details, payment and refund history | kept by the Payment Partner as an independent controller under its policies and the law; we do not keep them |
-| Our accounting and tax records (for example of payouts from the Payment Partner) | for the period set by tax and accounting law `[[LAWYER: add the period and verify which records we keep outside the app]]` |
+| Our accounting and tax records (for example statements of payouts from the Payment Partner and records of refunds, where they contain personal data) | documents subject to the Czech VAT Act **10 years** from the end of the tax period in which the supply took place (Section 35 of the VAT Act); other tax records for the period for assessing the tax (usually 3 to 10 years). Receipts for payments are issued by the Payment Partner; we keep only our own records. Legal basis: legal obligation (Art. 6(1)(c) GDPR) `[[LAWYER: verify which documents under Section 35 of the VAT Act we actually keep ourselves, and whether we keep a tax record or full accounts (the periods differ)]]` |
 | Analytics data (with consent) | at most 1 year; the profile in PostHog may remain for up to 1 year after your account is deleted (see below) |
 
 **Deleting your account:** go to Settings → Data & privacy. For security, we
@@ -218,9 +235,10 @@ Deletion takes place immediately and cannot be undone. Before deleting, you can
 download your data free of charge in Settings → Data & privacy (JSON, or a ZIP
 of CSV files). The data of your
 workspace is removed from the database at once (portfolios, transactions,
-notes, broker connections, the record of acceptance of the terms, our
-subscription records, sessions and security records), and so is your sign-in
-identity in Firebase. It disappears from backups no later than the period
+notes, broker connections, the record of acceptance of the terms in the
+workspace, our subscription records, sessions and security records), and so is
+your sign-in identity in Firebase. Only the narrow evidence record (see below)
+is not deleted at once. It disappears from backups no later than the period
 stated above. If you have an active subscription, deletion ends it at once;
 within the withdrawal period (14 days, conditions in Section 6.1 of the
 terms) we refund the price paid in full (the terms, Sections 6.3 and 8.3a), later the remaining part of
@@ -230,9 +248,15 @@ service.
 
 **What remains after deletion (exceptions to immediate erasure):**
 
+- **Evidence records** (acceptance of the terms, confirmation of age 18+,
+  versions of the terms and of this policy, withdrawal and refund) – 3 years
+  from the creation of the record for accounts that paid or withdrew with a
+  refund, 1 year for the others. Without the e-mail, under a pseudonymous
+  identifier. They serve to defend legal claims (Art. 17(3)(e) GDPR).
 - **Trial abuse-prevention records** – keyed hashes of the e-mail address and
-  of the broker data for 90 days, the hash of the IP address for 30 days.
-  They are not your raw data but (because we hold the key) pseudonymised
+  of the broker data for 90 days and the hash of the IP address for 30 days,
+  always from the creation of the hash (deleting the account does not extend
+  the period). They are not your raw data but (because we hold the key) pseudonymised
   personal data; we keep them on the basis of legitimate interest so that the
   same person cannot repeat the trial. We handle an objection or an erasure
   request about this record as described in Section 7.
@@ -248,7 +272,10 @@ service.
 - **E-mails at Brevo** – delivery records for as long as Brevo keeps them.
 - **The analytics profile in PostHog**, if you gave consent to analytics: it
   may remain for up to 1 year.
-- **Support communication** – 1 year after resolution.
+- **Support communication** – 1 year after resolution; for complaints,
+  withdrawals, grievances and GDPR requests 3 years after resolution.
+- **Accounting and tax records** – as stated in the table above (documents
+  under the VAT Act 10 years).
 - **Operational logs** – 30 days.
 - **Error reports in Sentry** – at most 90 days; they contain no name, e-mail,
   IP address or portfolio content.
@@ -264,7 +291,10 @@ You have the right to:
 - **rectify** inaccurate data;
 - **erasure** ("right to be forgotten") – you can delete your account
   yourself in the app; records that survive account deletion (see Section 6)
-  we will erase on request unless there is a reason to keep them;
+  we will erase on request unless there is a reason to keep them. Evidence
+  records (acceptance of the terms, withdrawal, refund) and records we must
+  keep by law we cannot erase until their period ends (Art. 17(3)(b) and (e)
+  GDPR);
 - **restrict** processing;
 - **data portability and retrieval of content** – you can download the data
   and content you entered into or created in the Service (including notes) at
@@ -289,11 +319,19 @@ compelling legitimate grounds that override your interests.
 show whom it belongs to by itself; because we hold the key and the e-mail
 address, we can recompute it, and it therefore remains pseudonymised personal
 data. If you want your hash removed (objection
-or erasure), write from the e-mail address concerned (for broker hashes also
-name the broker or account): we will recompute the hash from that value and
-remove the matching record. After removal, a repeated trial may no longer be
-recognised; there is no other consequence for you.
-`[[LAWYER: verify the procedure and the matching reply to an objection]]`
+or erasure), write from the e-mail address concerned. For a broker hash you
+**must give the broker account number** (the broker's name alone is not
+enough): after the account is deleted, the record holds only a hash of the
+account number with no link to the e-mail, so without the number we cannot
+find it. Such a hash is then deleted automatically at the latest 90 days after
+it was created. We will recompute the hash from that value and remove the
+matching record. We reply only to the e-mail address the request came from and
+do not tell a third party whether a hash existed. After removal, a repeated
+trial may no longer be recognised; there is no other consequence for you.
+
+We keep a short record of how each erasure request or objection against a hash
+was handled (date, type of request, result, date of erasure). It does not
+contain your deleted e-mail address or the hash.
 
 Send requests to **support@portfyl.com**. We will reply within one month; in
 justified cases we may extend this by a further two months and will tell you
