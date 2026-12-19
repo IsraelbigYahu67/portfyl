@@ -1243,6 +1243,10 @@ Platí pro vše níže: **nejdřív** spusť migraci 0036 (10.1), nové funkce n
 - **Má vyjít:** u „Toto zařízení“ stojí země (Česko); `GET /api/auth/sessions` vrací `country: "CZ"`.
   Při přihlášení z jiné země přijde e-mail „Nové přihlášení“.
 - **Stav:** 2026-12-17, rozhodnutí vlastníka: odloženo na dobu před launchem, beta to neblokuje.
+  2026-12-19, Claude: krok (1) HOTOVÝ v kódu. Worker posílá `X-Portfyl-Country` z `request.cf.country` a kopii od klienta maže,
+  backend ji čte jen za kontrolou edge tokenu; testy Workeru 29/29. NENASAZENO, se skutečným Cloudflare neověřeno. Pořadí kroků
+  (2) a (3) je libovolné. Počítej s tím, že po zapnutí dostane každý stávající uživatel při prvním dalším přihlášení **jednou**
+  e-mail „Nové přihlášení“, i ze známého zařízení: jeho starší relace zemi nemají, takže se s novou neshodují.
 
 ### [x] 11.3 Odesílání pošty z `support@portfyl.com` (Gmail přes Brevo SMTP), nastavit před launchem
 - **Proč:** `support@portfyl.com` není schránka, Cloudflare Email Routing na ni poštu jen přijímá a
