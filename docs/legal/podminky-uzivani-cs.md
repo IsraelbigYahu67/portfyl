@@ -258,13 +258,19 @@ odstoupení podle čl. 6, o práva z vadného plnění podle čl. 7 nebo o pří
 podle čl. 5.4, 13.2 a 16). Okamžité
 ukončení předplatného je možné i smazáním pracovního prostoru (čl. 8.3).
 
-5.4 Cenu placeného tarifu můžeme změnit jen z těchto důvodů: (a) změna
-daňových předpisů nebo sazby DPH, nebo jiných poplatků stanovených zákonem;
-(b) podstatná změna nákladů dodavatelů, na nichž je Služba závislá (zejména
-hosting, platební služby a licence k tržním datům); (c) změna rozsahu nebo
-obsahu tarifu, kterou cena odráží. O změně ceny vás budeme informovat
-e-mailem nejméně **30 dní** předem a uvedeme důvod. Nová cena platí až od
-následujícího období předplatného. Pokud s ní nesouhlasíte, můžete
+5.4 Cena placeného tarifu se po dobu předplatného nemění, s výjimkou těchto
+důvodů: (a) změna daňových předpisů nebo sazby DPH, nebo jiných poplatků
+stanovených zákonem; (b) prokazatelné a podstatné zvýšení cen dodavatelů, na
+nichž je Služba závislá (hosting, platební služby, licence k tržním datům),
+které do ceny promítneme nejvýše v takovém poměru, v jakém zvýšilo naše
+náklady na poskytování Služby; (c) rozšíření rozsahu nebo obsahu tarifu o nové
+funkce, kterým odpovídá vyšší cena (zúžení tarifu není důvodem ke změně ceny,
+je změnou Služby podle čl. 13.2). `[[PRÁVNÍK: potvrdit zúžení důvodů (b) a (c)
+podle DirectCase, odpověď 4.3: objektivní kritérium u (b), změna rozsahu u (c)
+spíše podle čl. 13.2.]]` O změně ceny vás budeme informovat e-mailem nejméně
+**30 dní** předem; oznámení obsahuje důvod, novou cenu v EUR a datum
+účinnosti. Nová cena platí až od následujícího období předplatného. Pokud s ní
+nesouhlasíte, můžete
 předplatné zrušit bez jakékoli sankce, a to do 30 dnů od oznámení nebo od
 účinnosti změny, podle toho, co nastane později; již zaplacenou vyšší cenu
 za dobu po zrušení vám vrátíme.
@@ -272,26 +278,51 @@ za dobu po zrušení vám vrátíme.
 5.5 **Neúspěšná platba.** Nepodaří-li se strhnout platbu za další období
 předplatného, ponecháme vám placené funkce po dobu **14 dnů** (odkladná
 lhůta), během které můžete platební údaje opravit a platbu lze zopakovat.
-Není-li platba uhrazena ani do konce této lhůty, účet se **přepne na tarif
-Free**. Vaše data zůstanou zachována (jako v čl. 4.4 a 4.6) a předplatné si
-můžete kdykoli objednat znovu.
+
+Odkladná lhůta začíná dnem, kdy se o neúspěšné platbě dozvíme (zpravidla v den
+neúspěšného pokusu o platbu), a trvá 14 dnů od tohoto dne. Další neúspěšný
+pokus o platbu ji neprodlužuje ani nezačíná znovu. O neúspěšné platbě vám
+pošleme e-mail. Za dobu odkladu vám nic navíc neúčtujeme; podaří-li se platbu
+uhradit ještě v odkladné lhůtě, zaplatíte cenu za dané období jen jednou,
+předplatné pokračuje beze změny a lhůta se ruší. Pozdější neúspěšná platba
+začne novou odkladnou lhůtu.
+
+Není-li platba uhrazena ani do konce odkladné lhůty, účet se **přepne na tarif
+Free** a pošleme vám o tom e-mail. Přepnutí na Free je plnění podle smlouvy,
+ne změna Služby podle čl. 13.2. Vaše data zůstanou zachována (jako v čl. 4.4 a
+4.6) a předplatné si můžete kdykoli objednat znovu.
+`[[OVĚŘIT: že Stripe po vyčerpání svých opakovaných pokusů o platbu neukončí
+předplatné dříve než za 14 dnů; jinak by se účet přepnul na Free dříve, než zde
+slibujeme (CHECK.md).]]`
 
 5.6 **Potvrzení smlouvy.** Nejpozději před zpřístupněním placených funkcí vám
-e-mailem pošleme potvrzení o uzavření smlouvy. Obsahuje tarif a cenu za
-zúčtovací období včetně DPH, informaci o automatickém obnovování a o tom, jak
-předplatné zrušit, hlavní obsah těchto podmínek a odkaz na jejich znění platné
-při objednávce,
-poučení o odstoupení včetně informace o tlačítku „Zde odstoupit od smlouvy“ a
-o tom, kde je najdete, vzorový formulář a záznam vaší výslovné žádosti o
-okamžité zahájení služby (s datem a časem). Doklad o platbě vám zvlášť pošle
-Platební partner. `[[PRÁVNÍK: e-mail obsahuje hlavní obsah podmínek a odkaz
-na jejich znění; stačí to pro trvalý nosič (čl. 8 odst. 7 směrnice 2011/83),
-nebo podmínky přiložit jako PDF či plný text?]]`
+e-mailem pošleme potvrzení o uzavření smlouvy. Obsahuje totožnost a kontakty
+Provozovatele včetně telefonního čísla a e-mailu, tarif a cenu za zúčtovací
+období včetně DPH, informaci o automatickém obnovování a o tom, jak předplatné
+zrušit, poučení o odstoupení včetně informace o tlačítku „Zde odstoupit od
+smlouvy“ a o tom, kde je najdete, vzorový formulář (to vše přímo v textu
+e-mailu) a záznam vaší výslovné žádosti o okamžité zahájení služby (s datem a
+časem). Znění těchto podmínek platné při objednávce je k e-mailu připojeno jako
+**příloha ve formátu PDF**. Doklad o platbě vám zvlášť pošle Platební partner.
+`[[PRÁVNÍK: advokát má potvrdit, že PDF příloha podmínek v e-mailu stačí jako
+trvalý nosič (§ 1824a odst. 1 občanského zákoníku, čl. 8 odst. 7 směrnice
+2011/83); DirectCase (odpověď 1.3) odkaz samotný nebo shrnutí považuje za
+rizikové.]]`
 
 5.7 **Neaktivovaný tarif.** Nebude-li po zaplacení placený tarif aktivován,
 napište na support@portfyl.com; tarif aktivujeme bez zbytečného odkladu, a
 pokud se tak nestane, můžete smlouvu ukončit a vrátíme vám celou zaplacenou
 cenu podle čl. 7.5.
+
+5.8 **Pro koho jsou placené tarify.** `[[ROZHODNOUT: celý tento odstavec; majitel
+zvažuje, zda placené tarify nabídnout i ve Spojeném království a v USA (pak by
+bylo nutné britské zastoupení podle UK GDPR a prověrka místního spotřebitelského
+práva). Doporučení DirectCase (odpověď 10, bod 11 souhrnu): jen EU a EHP, čl. 6
+odst. 2 nařízení Řím I. Odstavec závisí na tom, že aplikace objednávku ze země
+mimo EU/EHP nepřijme.]]` Placené tarify (Investor a Pro) si mohou objednat jen
+spotřebitelé s bydlištěm v členském státě Evropské unie nebo v Evropském
+hospodářském prostoru. Objednávkou potvrzujete, že tuto podmínku splňujete.
+Tarif Free a zkušební období tím nejsou dotčeny.
 
 ## 6. Odstoupení od smlouvy (pro spotřebitele)
 
@@ -307,17 +338,20 @@ Europe/Prague)**. Připadne-li tento den na sobotu, neděli nebo svátek v míst
 vašeho bydliště, končí lhůta uplynutím nejbližšího následujícího pracovního
 dne.
 
-**Souhlas s okamžitým zahájením právo neruší.** Při objednávce vás požádáme o
-výslovný souhlas, aby Služba začala ihned (placenou službu před koncem lhůty
-poskytujeme jen na vaši výslovnou žádost, § 1824a odst. 3 občanského
-zákoníku), a upozorníme vás, že i po zahájení služby vám při odstoupení ve lhůtě
-vrátíme celou zaplacenou cenu (čl. 6.3). Tento souhlas právo odstoupit od
-měsíčního předplatného
-**neodstraňuje**: právo by zaniklo až poskytnutím služby v plném rozsahu
-(§ 1837 písm. a) občanského zákoníku), což u předplatného na dobu neurčitou
-během 14 dnů nenastane.
+**Okamžité zahájení služby.** Placený tarif vám zpřístupníme ihned po
+zaplacení, protože o to při objednávce výslovně požádáte (§ 1824a odst. 3
+občanského zákoníku). Tato žádost nemá žádný vliv na vaše právo odstoupit od
+smlouvy do 14 dnů: u předplatného na dobu neurčitou se služba během 14 dnů
+nesplní v plném rozsahu, a právo proto nezaniká (§ 1837 písm. a) občanského
+zákoníku).
 
-6.2 **Jak odstoupit.** Odstoupit od smlouvy můžete kterýmkoli z těchto způsobů:
+6.2 **Jak odstoupit.** Můžete rovněž uplatnit své právo odstoupit od smlouvy
+online na stránce *Tarify* ve Službě, v části *Vaše předplatné*. Pokud tento
+internetový prvek použijete, zašleme vám na trvalém nosiči (například
+e-mailem) potvrzení o přijetí odstoupení od smlouvy, včetně jeho obsahu a data
+a času jeho odeslání, a to bez zbytečného odkladu. Informaci o tomto tlačítku a
+o tom, kde je najdete, vidíte i při objednávce před zaplacením. Odstoupit od
+smlouvy můžete kterýmkoli z těchto způsobů:
 
 - **tlačítkem ve Službě:** na stránce *Tarify* v části *Vaše předplatné* je po
   celou dobu lhůty podle čl. 6.1 (i když předplatné mezitím zrušíte) viditelné
@@ -326,8 +360,9 @@ během 14 dnů nenastane.
   vám přijde potvrzení, a odstoupení odešlete tlačítkem **„Potvrdit
   odstoupení od smlouvy“**. Bez zbytečného odkladu vám na tento e-mail pošleme
   potvrzení o přijetí odstoupení s jeho obsahem a s datem a časem jeho
-  odeslání. Odstoupení je včasné, pokud ho takto odešlete před uplynutím
-  lhůty.
+  odeslání; pošleme ho na e-mail, který v prohlášení uvedete, i když se mezitím
+  odhlásíte nebo smažete účet. Odstoupení je včasné, pokud ho takto odešlete
+  před uplynutím lhůty.
 - **jakýmkoli jednoznačným prohlášením adresovaným Provozovateli** (Jakub
   Zoubek, Brusinková 1983, 252 28 Černošice, Česká republika,
   support@portfyl.com), například
@@ -341,22 +376,19 @@ během 14 dnů nenastane.
 Aby byla lhůta dodržena, postačuje odstoupení odeslat před jejím uplynutím.
 Přijetí odstoupení vám potvrdíme e-mailem.
 
-6.3 **Důsledky odstoupení: vrácení ceny.** Pokud odstoupíte od této smlouvy,
-vrátíme vám bez zbytečného odkladu, nejpozději do 14 dnů ode dne, kdy
-odstoupení obdržel Provozovatel nebo Platební partner, zaplacenou cenu
-v **plné výši**, a to i tehdy, když jste Službu mezitím už používal(a) a
-požádal(a) o její okamžité zahájení. Za dobu, po kterou jste placený tarif
-před odstoupením užíval(a), od vás nic nezadržíme ani nepožadujeme; vrácení
-je dobrovolně nad rámec zákonného minima, které by za splnění podmínek
-zákona dovolovalo poměrné snížení (§ 1834 občanského zákoníku). Platí to u
-každé placené objednávky bez ohledu na to, jaké znění souhlasu při ní bylo
-zobrazeno. `[[K ověření právníkem: je plné vrácení po (částečném) využití
-služby slučitelné se zněním souhlasu s okamžitým zahájením podle čl. 6.1
-(poznámky, otázka 38)?]]` Pro vrácení použijeme stejný platební prostředek,
-který jste použil(a) při platbě, pokud jste výslovně neurčil(a) jinak; v
-žádném případě vám tím nevzniknou další náklady. Odstoupením předplatné
-končí a účet se přepne na tarif Free (vaše data zůstanou, jako v čl. 4.4),
-ledaže jste smazali pracovní prostor.
+6.3 **Důsledky odstoupení: vrácení ceny.** Odstoupíte-li od smlouvy ve lhůtě,
+vrátíme vám zaplacenou cenu v **plné výši**, bez zbytečného odkladu, nejpozději
+do 14 dnů ode dne, kdy odstoupení obdržel Provozovatel nebo Platební partner.
+Platí to i tehdy, když jste Službu mezitím už používal(a): za dobu užívání před
+odstoupením nic neodečítáme, ani když by zákon poměrné snížení dovolil
+(§ 1834 občanského zákoníku). Pro vrácení použijeme stejný platební prostředek,
+který jste použil(a) při platbě, pokud jste výslovně neurčil(a) jinak; žádné
+další náklady vám tím nevzniknou. Odstoupením předplatné končí a účet se
+přepne na tarif Free (vaše data zůstanou, jako v čl. 4.4), ledaže jste smazali
+pracovní prostor.
+`[[PRÁVNÍK: DirectCase (odpověď 2.3) uvádí, že plné vrácení po využití služby je
+slučitelné s žádostí o okamžité zahájení (§ 1812 odst. 2 občanského zákoníku);
+advokát to má potvrdit.]]`
 
 6.4 **Komu odstoupení adresovat a kdo peníze vrací.** Prodávajícím je
 Provozovatel, odpovídá proto za vyřízení odstoupení; odstoupení můžete poslat
@@ -375,14 +407,22 @@ uvedenými v čl. 8.3a písm. b) a c). Předplatné můžete zrušit tak, aby tr
 konce zaplaceného období (čl. 5.3). Tím nejsou dotčena práva z vadného plnění
 (čl. 7) a další zákonná práva spotřebitele.
 
-6.6 **Obnovení a nová objednávka.** Automatické měsíční obnovení stejného
-předplatného novou lhůtu pro odstoupení nezakládá. Objednáte-li placený tarif
-znovu poté, co předchozí předplatné skončilo, jde o novou smlouvu a lhůta podle
-čl. 6.1 běží znovu. Objednáte-li během trvání předplatného vyšší tarif, vzniká
-tím nová smlouva a nová 14denní lhůta podle čl. 6.1 vám běží ode dne této
-objednávky. `[[OVĚŘIT vlastník: nová lhůta při upgradu; konzervativní znění,
-rozhodnutí vlastníka nebo advokáta čeká (poznámky, otázka 25). Pokud platí, musí
-vrácení podle čl. 6.3 a 8.3a zahrnovat i platbu za upgrade.]]`
+6.6 **Obnovení, změna tarifu a nová objednávka.** Automatické měsíční obnovení
+stejného předplatného novou lhůtu pro odstoupení nezakládá. Objednáte-li placený
+tarif znovu poté, co předchozí předplatné skončilo, jde o novou smlouvu a lhůta
+podle čl. 6.1 běží znovu.
+
+**Přechod na vyšší tarif.** Objednáte-li během trvání předplatného vyšší tarif,
+vzniká tím nová smlouva s vlastní 14denní lhůtou podle čl. 6.1, která vám běží
+ode dne objednání vyššího tarifu. Odstoupíte-li od ní v této lhůtě, vrátíme vám
+jen platbu za vyšší tarif a vaše předplatné se vrátí na původní tarif; původní
+předplatné tím nekončí a jeho lhůta se nemění.
+
+**Přechod na nižší tarif** novou lhůtu pro odstoupení nezakládá.
+`[[PRÁVNÍK: advokát má potvrdit, že přechod na vyšší tarif je novou smlouvou s
+vlastní lhůtou a že se vrací jen platba za vyšší tarif (§ 1834 občanského
+zákoníku; DirectCase, odpověď 3.5, k tomu nenašel rozhodnutí). Podle toho
+upravit i čl. 6.3 a 8.3a.]]`
 
 `[[PRÁVNÍK: otevřené otázky (nerozhodovat bez právníka): (a) potvrdit, že
 podle podmínek Stripe Managed Payments (Link je merchant of record, ne
@@ -751,6 +791,13 @@ nemá to vliv na platnost ostatních ustanovení (§ 576 občanského zákoníku
 smlouvy odstoupit; použití formuláře není povinné. Znění odpovídá vzorovému
 formuláři z přílohy nařízení vlády č. 29/2023 Sb. ve znění č. 66/2026 Sb.,
 které provádí Přílohu I část B směrnice 2011/83/EU.)*
+
+*Poučení k formuláři: Můžete rovněž uplatnit své právo odstoupit od smlouvy
+online na stránce Tarify ve Službě, v části Vaše předplatné (tlačítko „Zde
+odstoupit od smlouvy“). Pokud tento internetový prvek použijete, zašleme vám
+na trvalém nosiči (například e-mailem) potvrzení o přijetí odstoupení od
+smlouvy, včetně jeho obsahu a data a času jeho odeslání, a to bez zbytečného
+odkladu.*
 
 **Odstoupení od smlouvy**
 

@@ -266,13 +266,19 @@ for the running period (unless Section 6 on withdrawal, Section 7 on defects or
 Sections 5.4, 13.2 and 16 apply). You can also end a subscription at once by deleting the workspace
 (Section 8.3).
 
-5.4 We may change the price of a paid plan only for these reasons: (a) a
-change in tax law or the VAT rate, or in other charges set by law; (b) a
-material change in the costs of suppliers the Service depends on (in
-particular hosting, payment services and market-data licences); (c) a change in
-the scope or content of the plan that the price reflects. We will notify you
-of a price change by e-mail at least **30 days** in advance and state the
-reason. The new price applies only from your next subscription period. If you
+5.4 The price of a paid plan does not change during the subscription, except
+for these reasons: (a) a change in tax law or the VAT rate, or in other charges
+set by law; (b) a demonstrable and material increase in the prices of suppliers
+the Service depends on (hosting, payment services, market-data licences), which
+we pass on in the price at most in proportion to the increase in our costs of
+providing the Service; (c) an extension of the scope or content of the plan by
+new features, to which the higher price corresponds (a narrowing of the plan is
+not a reason to change the price; it is a change to the Service under
+Section 13.2). `[[LAWYER: confirm the narrowed reasons (b) and (c) per
+DirectCase, answer 4.3: an objective criterion for (b), a change of scope under
+(c) rather under Section 13.2.]]` We will notify you of a price change by
+e-mail at least **30 days** in advance; the notice states the reason, the new
+price in EUR and the date it takes effect. The new price applies only from your next subscription period. If you
 disagree, you may cancel without any penalty within 30 days of the notice or
 of the change taking effect, whichever is later; we will refund any higher
 price already paid for the time after cancellation.
@@ -280,28 +286,55 @@ price already paid for the time after cancellation.
 5.5 **Failed payment.** If the payment for the next subscription period
 cannot be collected, you keep the paid features for **14 days** (grace
 period), during which you can correct your payment details and the payment
-can be retried. If the payment is not made by the end of this period, the
-account **moves to the Free plan**. Your data is kept (as in 4.4 and 4.6) and
-you can subscribe again at any time.
+can be retried.
+
+The grace period starts on the day we learn that the payment failed (usually
+the day of the failed attempt) and lasts 14 days from that day. A further
+failed attempt does not extend it or start it again. We will e-mail you about
+the failed payment. We charge nothing extra for the grace period; if the
+payment is made within it, you pay the price for that period only once, the
+subscription continues unchanged and the grace period is cancelled. A later
+failed payment starts a new grace period.
+
+If the payment is not made by the end of the grace period, the account **moves
+to the Free plan** and we will e-mail you about it. Moving to Free is
+performance of the contract, not a change to the Service under Section 13.2.
+Your data is kept (as in 4.4 and 4.6) and you can subscribe again at any time.
+`[[VERIFY: that Stripe, after its own payment retries, does not end the
+subscription earlier than after 14 days; otherwise the account would move to
+Free sooner than promised here (CHECK.md).]]`
 
 5.6 **Contract confirmation.** At the latest before the paid features are made
 available to you, we will send you a confirmation of the contract by e-mail.
-It contains the plan and the price per billing period including VAT,
-information on automatic renewal and on how to cancel the subscription, these
-main content of these terms and a link to the version in force at the time of
-the order, information on the right
-of withdrawal including information on the button "Withdraw from the contract
-here" and on where to find it, the model withdrawal form and a record of your
-express request for the service to start immediately (with date and time). The
-Payment Partner sends you the payment receipt separately. `[[LAWYER: the
-e-mail contains the main content of the terms and a link to their text; is
-that enough for a durable medium (Article 8(7) of Directive 2011/83/EU), or
-should the terms be attached as a PDF or full text?]]`
+It contains the identity and contact details of the Operator including the
+telephone number and e-mail, the plan and the price per billing period
+including VAT, information on automatic renewal and on how to cancel the
+subscription, information on the right of withdrawal including information on
+the button "Withdraw from the contract here" and on where to find it, the model
+withdrawal form (all of this in the text of the e-mail itself) and a record of
+your express request for the service to start immediately (with date and
+time). The version of these terms in force at the time of the order is attached
+to the e-mail as a **PDF file**. The Payment Partner sends you the payment
+receipt separately. `[[LAWYER: the lawyer is to confirm that a PDF attachment of
+the terms in the e-mail is enough for a durable medium (Section 1824a(1) of the
+Civil Code, Article 8(7) of Directive 2011/83/EU); DirectCase (answer 1.3)
+considers a link alone or a summary risky.]]`
 
 5.7 **Plan not activated.** If the paid plan is not activated after you have
 paid, write to support@portfyl.com; we will activate the plan without undue
 delay, and if that does not happen you may terminate the contract and we will
 refund the full price paid under Section 7.5.
+
+5.8 **Who the paid plans are for.** `[[DECIDE: this whole paragraph; the owner is
+considering offering paid plans also in the United Kingdom and the USA (that
+would need a UK representative under the UK GDPR and a review of local consumer
+law). DirectCase recommendation (answer 10, point 11 of the summary): EU and
+EEA only, Article 6(2) of the Rome I Regulation. The paragraph depends on the
+app rejecting an order from a country outside the EU/EEA.]]` The paid plans
+(Investor and Pro) may be ordered only by consumers resident in a Member State
+of the European Union or in the European Economic Area. By ordering you
+confirm that you meet this condition. The Free plan and the trial are not
+affected.
 
 ## 6. Right of withdrawal (consumers)
 
@@ -317,17 +350,20 @@ concluded, at 24:00 your local time (for consumers in the Czech Republic,
 Europe/Prague time)**. If that day is a Saturday, Sunday or a public holiday at
 your place of residence, the period ends at the end of the next working day.
 
-**Consent to an immediate start does not remove the right.** When you order,
-we ask for your express consent for the Service to start at once (we provide
-the paid service before the period ends only at your express request,
-Section 1824a(3) of the Czech Civil Code), and we point out that even after
-the start you get the full price paid back if you withdraw within the period
-(Section 6.3). This consent does **not** remove the
-right to withdraw from a monthly subscription: the right would be lost only
-once the service has been fully performed (Section 1837(a) of the Civil Code),
-which does not happen within 14 days for a subscription of indefinite duration.
+**Immediate start of the service.** We make the paid plan available
+immediately after payment because you expressly ask for this when you order
+(Section 1824a(3) of the Czech Civil Code). This request has no effect on your
+right to withdraw from the contract within 14 days: for a subscription of
+indefinite duration the service is not fully performed within 14 days, so the
+right does not lapse (Section 1837(a) of the Civil Code).
 
-6.2 **How to withdraw.** You may withdraw in any of these ways:
+6.2 **How to withdraw.** You can also exercise your right of withdrawal online
+on the *Plans* page of the Service, in the *Your subscription* section. If you
+use this online feature, we will send you an acknowledgement of receipt of the
+withdrawal on a durable medium (for example by e-mail), including its content
+and the date and time of its submission, without undue delay. You see the
+information about this button and where to find it also when you order, before
+you pay. You may withdraw from the contract in any of these ways:
 
 - **with the button in the Service:** on the *Plans* page, in the *Your
   subscription* section, a visible button **"Withdraw from the contract here"**
@@ -337,8 +373,10 @@ which does not happen within 14 days for a subscription of indefinite duration.
   address to which the confirmation will be sent, and you send the withdrawal
   with the button **"Confirm withdrawal from the contract"**. Without undue
   delay we send a confirmation of receipt to that e-mail address, including the
-  content of the withdrawal and the date and time it was sent. The withdrawal
-  is in time if you send it in this way before the period expires.
+  content of the withdrawal and the date and time it was sent; we send it to
+  the e-mail address you give in the statement even if you sign out or delete
+  your account in the meantime. The withdrawal is in time if you send it in
+  this way before the period expires.
 - **by any clear statement addressed to the Operator** (Jakub Zoubek,
   Brusinková 1983, 252 28 Černošice, Czech Republic, support@portfyl.com), for
   example by letter or e-mail; you may use the model withdrawal form attached
@@ -352,22 +390,20 @@ which does not happen within 14 days for a subscription of indefinite duration.
 To meet the deadline, it is sufficient that you send your withdrawal before the
 period expires. We will confirm receipt of your withdrawal by e-mail.
 
-6.3 **Effects of withdrawal: refund.** If you withdraw from this contract, we
-will reimburse to you without undue delay, and at the latest within 14 days of
-the day on which the Operator or the Payment Partner receives your withdrawal,
-the price paid **in full**, even if you have already used the Service in the
-meantime and asked for it to start at once. We do not retain or charge anything
-for the time you used the paid plan before withdrawing; the refund is
-voluntary, above the statutory minimum, which would allow a proportionate
-deduction where the legal conditions are met (Section 1834 of the Czech Civil
-Code). This applies to every paid order whatever wording of the consent was
-shown for it. `[[VERIFY with a lawyer: is a full refund after (partial) use of
-the service compatible with the wording of the consent to an immediate start in
-Section 6.1 (notes, question 38)?]]` We will use the same means of
-payment you used for the payment, unless you expressly agree otherwise; you
-will not incur any fees as a result. On withdrawal the subscription ends and
-the account moves to the Free plan (your data is kept, as in Section 4.4),
-unless you deleted the workspace.
+6.3 **Effects of withdrawal: refund.** If you withdraw from the contract within
+the period, we will refund the price paid **in full**, without undue delay and
+at the latest within 14 days of the day on which the Operator or the Payment
+Partner receives your withdrawal. This applies even if you have already used
+the Service in the meantime: we deduct nothing for the time you used the plan
+before withdrawing, even though the law would allow a proportionate deduction
+(Section 1834 of the Czech Civil Code). We will use the same means of payment
+you used for the payment, unless you expressly agree otherwise; you will not
+incur any fees as a result. On withdrawal the subscription ends and the account
+moves to the Free plan (your data is kept, as in Section 4.4), unless you
+deleted the workspace.
+`[[LAWYER: DirectCase (answer 2.3) states that a full refund after use of the
+service is compatible with the request for an immediate start (Section 1812(2)
+of the Civil Code); the lawyer is to confirm.]]`
 
 6.4 **Whom to address the withdrawal to and who pays the refund.** The seller
 is the Operator, which is therefore responsible for handling the withdrawal;
@@ -387,15 +423,23 @@ subscription so that it runs to the end of the paid period (Section 5.3). This
 does not affect your rights for defects (Section 7) or other statutory consumer
 rights.
 
-6.6 **Renewal and a new order.** An automatic monthly renewal of the same
-subscription does not start a new withdrawal period. If you order a paid plan
-again after the previous subscription has ended, that is a new contract and the
-period in Section 6.1 runs again. If you order a higher plan during the
-subscription, this creates a new contract and a new 14-day period under
-Section 6.1 runs from the day of that order. `[[VERIFY owner: new period on an
-upgrade; conservative wording, the decision of the owner or a lawyer is pending
-(notes, question 25). If it applies, the refund under Sections 6.3 and 8.3a must
-also cover the payment for the upgrade.]]`
+6.6 **Renewal, plan change and a new order.** An automatic monthly renewal of
+the same subscription does not start a new withdrawal period. If you order a
+paid plan again after the previous subscription has ended, that is a new
+contract and the period in Section 6.1 runs again.
+
+**Moving to a higher plan.** If you order a higher plan during the
+subscription, this creates a new contract with its own 14-day period under
+Section 6.1, which runs from the day you order the higher plan. If you withdraw
+from it within that period, we refund only the payment for the higher plan and
+your subscription returns to the original plan; the original subscription does
+not end and its period does not change.
+
+**Moving to a lower plan** does not start a new withdrawal period.
+`[[LAWYER: the lawyer is to confirm that moving to a higher plan is a new
+contract with its own period and that only the payment for the higher plan is
+refunded (Section 1834 of the Civil Code; DirectCase, answer 3.5, found no
+decision on this). Adjust Sections 6.3 and 8.3a accordingly.]]`
 
 `[[LAWYER: open questions (not to be resolved without a lawyer): (a) confirm
 that under the Stripe Managed Payments terms (Link is merchant of record, not
@@ -795,6 +839,13 @@ contract; using the form is not obligatory. The wording follows the model
 withdrawal form in the annex to Czech Government Regulation No. 29/2023 Coll.
 as amended by No. 66/2026 Coll., which implements Annex I(B) of Directive
 2011/83/EU; there is no official English text of the Czech regulation.)*
+
+*Note to the form: You can also exercise your right of withdrawal online on the
+Plans page of the Service, in the Your subscription section (the button
+"Withdraw from the contract here"). If you use this online feature, we will
+send you an acknowledgement of receipt of the withdrawal on a durable medium
+(for example by e-mail), including its content and the date and time of its
+submission, without undue delay.*
 
 **Withdrawal from the contract**
 
