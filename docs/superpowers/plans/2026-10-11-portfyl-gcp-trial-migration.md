@@ -20,16 +20,15 @@ phases:
   - name: "Wave 5: fully leave old project (optional)"
     status: todo
   - name: "Day-75 checklist"
-    status: todo
+    status: done
   - name: "Track S: one-off credit spending"
     status: skipped
 needs_user:
-  - "Do 2026-12-26 povýšit účet Google Cloud na placený (návod: 2026-12-14-portfyl-co-udelat-majitel, A1). Minimum instancí je 0, není co vracet (ověřeno 2026-12-19)."
   - "Nespěchá: rozhodnout, zda přesunout šifrovací klíč a Firebase ze starého projektu (Wave 5). Do té doby nechat starý projekt i jeho fakturační účet otevřený."
 ---
 # Portfyl → new Google Cloud account (free-trial credits) Plan
 
-> **Stav 2026-12-19:** zbývá povýšení účtu (do 2026-12-26) a nepovinná Wave 5. Track S (utracení kreditu) se vynechává: jediná užitečná věc z něj, záloha mimo Neon, má vlastní položku `CHECK.md` 7.11.
+> **Stav 2026-12-19:** účet je placený (majitel 2026-12-19, konzole ukazuje „Paid account“). Zbývá jen nepovinná Wave 5. Track S (utracení kreditu) se vynechává: jediná užitečná věc z něj, záloha mimo Neon, má vlastní položku `CHECK.md` 7.11.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 > **Status (2026-10-16): Waves 0–3 DONE — all production traffic (portfyl.com and app.portfyl.com) and the scheduler run from `portfyl-prod-f6shqb`. Wave 4 decommission DONE 2026-10-18 (see Task 8). Open: day-75 checklist (upgrade to paid by 2026-12-26, `min-instances` back to 0), optional Wave 5 and Track S.**

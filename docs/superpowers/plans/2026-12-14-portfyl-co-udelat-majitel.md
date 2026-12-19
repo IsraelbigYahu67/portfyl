@@ -16,7 +16,6 @@ phases:
   - name: "B PC: Stripe, GitHub, Brevo, účty, právo, soubory (B1-B12)"
     status: in-progress
 needs_user:
-  - "SPĚCHÁ, do 2026-12-26: povýšit účet Google Cloud na placený (A1)."
   - "Schválit srovnávací stránky s konkurencí (M2). Napsat dvěma testerům, ať si v Nastavení znovu zapnou automatickou synchronizaci Trading 212 (M7)."
   - "Testy na telefonu: e-maily (M11), aplikace a PWA (M12), stránky o datech (M13), e-mail o smazání účtu (M14)."
   - "Stripe: oprávnění testovacího klíče (CHECK.md 1.2) a snímek účtenky (B2)."
@@ -371,7 +370,7 @@ Stav k 2026-12-14. Příkazy spouštěj v PowerShellu na svém PC. Kde je napsá
 
 **Úvod (pořadí podle naléhavosti)**
 
-1. **A1 (termín 2026-12-26):** povýšit Google Cloud účet na placený. Jinak se po konci zkušební doby zastaví produkce.
+1. ~~A1~~ HOTOVO 2026-12-19: Google Cloud účet je placený.
 2. **A2 a A3 (před zapnutím plateb):** A3 už je v pořádku (job existuje), zbývá jen pohled na `/health`. A2: dvě chybějící alert policies, ale „Stripe webhook rejected“ nejdřív vyřeš s CHECK.md 6.5, jinak bude hned křičet.
 3. **A5, A4, A7:** Sentry (dnes bez hlášení chyb), Neon (zapsat ověření retence a deletion protection), hlavičky (rychlá kontrola, dnes vše sedí kromě části, která jde ověřit jen po přihlášení).
 4. **A6:** projít čísla UNVERIFIED, nehoří.
@@ -382,6 +381,8 @@ Pravidla pro všechny příkazy: nejdřív v každém novém okně PowerShellu `
 ---
 
 ### A1. Povýšit Google Cloud účet na placený (do 2026-12-26)
+
+- **Stav:** HOTOVO 2026-12-19. Majitel poslal snímek konzole: účet „My Billing Account“ je „Paid account“.
 
 - **Proč:** Produkce (`portfyl.com`, `app.portfyl.com`) běží v projektu `portfyl-prod-f6shqb`, který platí zkušební kredit (6436 CZK, platí do **2027-01-10**). Podle dokumentace Googlu zkušební účet po uplynutí 90 dnů nebo po vyčerpání kreditu zastaví zdroje a data se po 30denní lhůtě trvale smažou. Povýšení před koncem nechá všechno běžet bez přerušení a **nevyužitý kredit zůstane** (musí se spotřebovat do původního 90denního okna). Termín 2026-12-26 je záměrná rezerva 15 dní (plán `2026-10-11-portfyl-gcp-trial-migration.md`, „Day-75 checklist“).
 - **Postup:**
