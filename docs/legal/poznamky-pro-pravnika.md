@@ -12,6 +12,9 @@ nezkontroluje český advokát (viz brána ve
 | Obchodní podmínky a podmínky užívání (vč. upozornění „není investiční poradenství“, reklamací, odstoupení a vzorového formuláře) | [podminky-uzivani-cs.md](podminky-uzivani-cs.md) | [terms-of-service-en.md](terms-of-service-en.md) |
 | Zásady ochrany osobních údajů a cookies (vč. seznamu zpracovatelů) | [zasady-ochrany-osobnich-udaju-cs.md](zasady-ochrany-osobnich-udaju-cs.md) | [privacy-policy-en.md](privacy-policy-en.md) |
 
+Otázky níže přepsané do 10 samostatných dotazů pro právní rešerši v DirectCase.ai
+(2026-12-19): [directcase-dotazy.md](directcase-dotazy.md).
+
 Technická kontrola zásad proti kódu a GDPR/ZEK (2026-11-06), včetně rozporů,
 které je nutné opravit před zveřejněním:
 [../compliance/2026-11-06-privacy-notice-review.md](../compliance/2026-11-06-privacy-notice-review.md).
@@ -839,6 +842,12 @@ body označené BLOKUJE a texty nezkontroluje právník.
   API v Managed Payments, plný refund včetně daně, chování při opakování
   (podrobně v [../operations/withdrawal-refund.md](../operations/withdrawal-refund.md),
   píše jiná část práce).
+- **Sentry (zjištěno 2026-12-19):** v produkci je nastaven `SENTRY_DSN`, takže
+  zachytávání chyb serveru běží (organizace v regionu EU, `de.sentry.io`). Zásady
+  ochrany osobních údajů Sentry (Functional Software, Inc.) mezi dodavateli
+  neuvádějí a záznamy o činnostech zpracování (oddíl 2.11) tvrdí, že je vypnutý.
+  Doplnit do zásad (čl. 4 a 5) a do záznamů, uzavřít DPA se Sentry; právní posouzení
+  je v dotazu 8 v [directcase-dotazy.md](directcase-dotazy.md).
 - **PostHog:** dnes je analytika v produkci vypnutá. Před zapnutím musí být
   podepsána DPA, implementováno smazání osoby v PostHogu při smazání účtu
   (dnes může profil zůstat až 1 rok) a znovu provedeno DPIA screening.
