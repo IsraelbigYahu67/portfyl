@@ -138,6 +138,10 @@ def attach_to_new_user(
     return row
 
 
+def _aware(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
 def _record_evidence(
     db: Session, row: TermsAcceptance, *, user_id: UUID, now: datetime | None
 ) -> None:
@@ -155,12 +159,36 @@ def _record_evidence(
             "privacy_notice_version": row.privacy_notice_version,
             "age_confirmed": bool(row.age_confirmed),
             "source": row.source,
-            "accepted_at": row.accepted_at.isoformat(),
+            "accepted_at": _aware(row.accepted_at).isoformat(),
         },
         stripe_ref=None,
         now=now or datetime.now(timezone.utc),
         env=os.environ,
     )
+
+
+def ensure_evidence_for_user(
+    db: Session, *, user_id: UUID, now: datetime | None = None
+) -> bool:
+    """Make sure the user has a `terms_accepted` row in `legal_evidence`: an
+    account that pre-dates that table only has its `TermsAcceptance` row, which
+    is deleted with the user. Called at erasure, before that delete. True when
+    a row was written. Raises when the fingerprint key is missing (the caller
+    logs it); the caller commits."""
+    row = get_for_user(db, user_id)
+    if row is None:
+        return False
+    ref = legal_evidence.subject_ref(user_id, os.environ)
+    existing = db.scalar(
+        select(legal_evidence.LegalEvidence.id).where(
+            legal_evidence.LegalEvidence.subject_ref == ref,
+            legal_evidence.LegalEvidence.kind == legal_evidence.KIND_TERMS_ACCEPTED,
+        ).limit(1)
+    )
+    if existing is not None:
+        return False
+    _record_evidence(db, row, user_id=user_id, now=now)
+    return True
 
 
 def purge_stale_pending(db: Session, now: datetime | None = None) -> int:

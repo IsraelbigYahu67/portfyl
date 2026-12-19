@@ -29,6 +29,7 @@ from error_monitoring import configure_sentry
 from cloud_gate import CloudApiGateMiddleware
 from security_headers import SecurityHeadersMiddleware
 import spa_serving
+import legal_evidence
 import turnstile
 from rate_limit import (
     InvalidClientIp,
@@ -65,6 +66,11 @@ app.state.billing_config = (
     BillingConfig.from_env(os.environ)
     if PORTFYL_EDITION is Edition.CLOUD
     else BillingConfig(enabled=False, app_url="")
+)
+# The proof of terms acceptance and withdrawals is keyed with the trial
+# fingerprint key; with billing on, a cloud start without it fails closed.
+legal_evidence.require_fingerprint_key(
+    os.environ, cloud=PORTFYL_EDITION is Edition.CLOUD
 )
 # Sign-up bot check (Cloudflare Turnstile). Fails closed at import: the cloud
 # edition needs PORTFYL_TURNSTILE_SECRET, or an explicit

@@ -27,6 +27,7 @@ from uuid import UUID
 from sqlalchemy import delete, event, func, select, text
 from sqlalchemy.orm import Session
 
+import legal_acceptance
 import legal_evidence
 import referrals
 from audit import record_audit_event
@@ -590,8 +591,15 @@ def _record_withdrawal_completed(
     The same transaction also writes the proof of the withdrawal and the refund
     into the global ``legal_evidence`` table, which (unlike the audit trail)
     survives the erasure that follows."""
+    # The evidence has its own try: an audit failure must not drop it (and the
+    # other way round).
     try:
         _record_withdrawal_evidence(db, context, teardown, outcome, now=now)
+        db.commit()
+    except Exception:  # noqa: BLE001
+        db.rollback()
+        logger.error("%s kind=withdrawal", legal_evidence.EVENT_WRITE_SKIPPED)
+    try:
         record_audit_event(
             db,
             actor_user_id=context.user.id,
@@ -827,7 +835,10 @@ def _erase_workspace(
             with db.begin_nested():
                 legal_evidence.mark_user_paid(db, user_id=user_id, env=os.environ)
         except Exception as exc:  # noqa: BLE001 - must never stop the erasure
-            logger.error("could not mark legal evidence paid error=%s", type(exc).__name__)
+            logger.error(
+            "%s step=mark_paid error=%s",
+            legal_evidence.EVENT_RETENTION_SKIPPED, type(exc).__name__,
+        )
     return DeletionResult(
         account_deleted=other_memberships == 0,
         farewell=farewell,
@@ -840,11 +851,18 @@ def _start_evidence_retention(
 ) -> None:
     try:
         with db.begin_nested():
+            # Accounts created before the evidence table have a
+            # `TermsAcceptance` row but no evidence: copy it now, before the
+            # row is deleted with the user.
+            legal_acceptance.ensure_evidence_for_user(db, user_id=user_id, now=now)
             legal_evidence.start_retention_for_user(
                 db, user_id=user_id, paid=paid, now=now, env=os.environ,
             )
     except Exception as exc:  # noqa: BLE001 - must never stop the erasure
-        logger.error("could not start legal evidence retention error=%s", type(exc).__name__)
+        logger.error(
+            "%s step=start_retention error=%s",
+            legal_evidence.EVENT_RETENTION_SKIPPED, type(exc).__name__,
+        )
 
 
 @dataclass(frozen=True)

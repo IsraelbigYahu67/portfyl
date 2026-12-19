@@ -7,6 +7,8 @@ from uuid import uuid4
 
 from sqlalchemy import select
 
+import os
+
 import legal_acceptance
 import legal_evidence
 from account_deletion import delete_workspace_now
@@ -278,3 +280,120 @@ def test_the_daily_cleanup_job_purges_expired_evidence(db_session, monkeypatch):
     asyncio.run(account_deletion_cleanup_pass(db_session, now=NOW, identity_admin=object()))
 
     assert [r.expires_at for r in _rows(db_session)] == [None]
+
+
+# ------------------------------------------------------- fix round 1 cases
+
+
+def test_account_without_evidence_gets_it_from_its_acceptance_row_at_erasure(
+    db_session, request_context,
+):
+    """An account created before the evidence table has only a TermsAcceptance
+    row (deleted with the user): the erasure copies it first."""
+    db_session.add(TermsAcceptance(
+        user_id=request_context.user.id,
+        firebase_uid="uid-old",
+        terms_version="2026-01-01",
+        privacy_notice_version="2026-01-02",
+        age_confirmed=True,
+        accepted_at=NOW - timedelta(days=400),
+        source="email_signup",
+    ))
+    db_session.commit()
+    assert _rows(db_session) == []
+
+    _delete_plain(db_session, request_context)
+    db_session.commit()
+
+    rows = _rows(db_session)
+    assert len(rows) == 1
+    assert rows[0].payload["terms_version"] == "2026-01-01"
+    assert rows[0].payload["privacy_notice_version"] == "2026-01-02"
+    assert _utc(rows[0].expires_at) == NOW + YEAR
+    assert db_session.scalar(select(TermsAcceptance)) is None
+
+
+def test_erasure_does_not_duplicate_existing_evidence(db_session, request_context):
+    _accept(db_session, request_context)
+    _delete_plain(db_session, request_context)
+    db_session.commit()
+    assert len(_rows(db_session, "terms_accepted")) == 1
+
+
+def test_pending_acceptance_is_copied_to_evidence_when_the_user_is_created(db_session):
+    user = User(firebase_uid="uid-pending", email="p@example.com")
+    db_session.add(user)
+    db_session.flush()
+    accepted = NOW - timedelta(hours=2)
+    legal_acceptance.record_pending(
+        db_session, firebase_uid="uid-pending", now=accepted,
+        source=legal_acceptance.SOURCE_EMAIL,
+    )
+
+    legal_acceptance.attach_to_new_user(
+        db_session, user_id=user.id, firebase_uid="uid-pending",
+        accepted_now=False, source=legal_acceptance.SOURCE_EMAIL, now=NOW,
+    )
+
+    rows = _rows(db_session, "terms_accepted")
+    assert len(rows) == 1
+    assert rows[0].subject_ref == legal_evidence.subject_ref(user.id, os.environ)
+    assert rows[0].payload["terms_version"] == legal_acceptance.LEGAL_TERMS_VERSION
+    assert rows[0].payload["accepted_at"] == accepted.isoformat()
+    assert rows[0].expires_at is None
+
+
+def test_audit_failure_does_not_drop_the_withdrawal_evidence(
+    db_session, request_context, monkeypatch,
+):
+    import account_deletion
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("audit down")
+
+    monkeypatch.setattr(account_deletion, "record_audit_event", boom)
+    _add_subscription(
+        db_session, request_context, stripe_subscription_id="sub_w", created_at=IN_WINDOW,
+    )
+
+    _delete_with_stripe(db_session, request_context, RefundStripe(), cancel=True)
+    db_session.commit()
+
+    assert {r.kind for r in _rows(db_session)} >= {"withdrawal", "refund"}
+
+
+def test_skipped_write_logs_a_stable_alertable_event(db_session, caplog):
+    with caplog.at_level("ERROR", logger="portfyl.legal_evidence"):
+        legal_evidence.record_evidence_best_effort(
+            db_session, kind="withdrawal", user_id=uuid4(), paid=True,
+            payload={}, stripe_ref=None, now=NOW, env={},
+        )
+    assert any(
+        record.getMessage().startswith("legal_evidence_write_skipped")
+        for record in caplog.records
+    )
+    assert legal_evidence.EVENT_WRITE_SKIPPED == "legal_evidence_write_skipped"
+
+
+def test_cloud_with_billing_on_refuses_to_start_without_the_key():
+    import pytest
+
+    billing_on = {"PORTFYL_BILLING_ENABLED": "1"}
+    with pytest.raises(RuntimeError, match="PORTFYL_TRIAL_FINGERPRINT_KEY"):
+        legal_evidence.require_fingerprint_key(billing_on, cloud=True)
+    with pytest.raises(RuntimeError):
+        legal_evidence.require_fingerprint_key(
+            {**billing_on, "PORTFYL_TRIAL_FINGERPRINT_KEY": "short"}, cloud=True,
+        )
+    # Fine: key present, billing off, or the local edition.
+    legal_evidence.require_fingerprint_key({**billing_on, **ENV}, cloud=True)
+    legal_evidence.require_fingerprint_key({}, cloud=True)
+    legal_evidence.require_fingerprint_key(billing_on, cloud=False)
+
+
+def test_the_app_wires_the_startup_check():
+    import inspect
+
+    import main
+
+    assert "require_fingerprint_key" in inspect.getsource(main)

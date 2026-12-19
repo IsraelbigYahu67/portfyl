@@ -1459,7 +1459,7 @@ nothing is deleted.
 | Variable | Where | Notes |
 | --- | --- | --- |
 | `PORTFYL_TRIAL_DAYS` | env var | Default `10`; `0` switches the trial off. A negative or non-integer value stops the first registration with an error. |
-| `PORTFYL_TRIAL_FINGERPRINT_KEY` | Secret Manager | **Required while the trial is on** (at least 32 characters): without it registration fails closed. It keys the HMACs of the canonical e-mail and of the client IP, so the trial tables never hold a raw e-mail or IP. Keep it stable: rotating it forgets every used mailbox. |
+| `PORTFYL_TRIAL_FINGERPRINT_KEY` | Secret Manager | **Required while the trial is on** (at least 32 characters): without it registration fails closed. It keys the HMACs of the canonical e-mail and of the client IP, so the trial tables never hold a raw e-mail or IP. Keep it stable: rotating it forgets every used mailbox. **Also required whenever `PORTFYL_BILLING_ENABLED=1`**, even with `PORTFYL_TRIAL_DAYS=0`: it keys the `subject_ref` HMAC of the `legal_evidence` table (proof of terms acceptance and of withdrawals/refunds that outlives the account), and the cloud edition refuses to start with billing on and no usable key. Alert on the log event `legal_evidence_write_skipped` / `legal_evidence_retention_skipped` (proof was not written or its retention clock did not start). |
 
 ```powershell
 gcloud secrets create portfyl-trial-fingerprint-key --replication-policy=automatic
@@ -1526,7 +1526,8 @@ referrer who already pays, the **next monthly invoice free** (a Stripe coupon,
 see "Free invoice for a referrer who already pays"). It adds three global
 tables (`referral_codes`, `referrals`, `referral_rewards`), and migration
 `0038_referral_revocation` widens them (new statuses and columns, expand only),
-so **run the migration Job (step 5, Alembic head `0038_referral_revocation`)
+so **run the migration Job (step 5, Alembic head `0039_legal_evidence`; `0038`
+is the referral change, `0039` adds the global `legal_evidence` table)
 before deploying the image that contains it.**
 
 | Variable | Where | Notes |

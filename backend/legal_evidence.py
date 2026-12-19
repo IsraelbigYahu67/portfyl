@@ -31,6 +31,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 import trials
+from billing_config import billing_enabled
 from models import LegalEvidence
 
 log = logging.getLogger("portfyl.legal_evidence")
@@ -45,6 +46,27 @@ PAID_RETENTION = timedelta(days=3 * 365)
 FREE_RETENTION = timedelta(days=365)
 
 _HMAC_PURPOSE = "legal_evidence"
+
+# Stable log event names for a skipped evidence write: monitoring can alert on
+# them (a skipped write means proof is missing or its retention clock never
+# started).
+EVENT_WRITE_SKIPPED = "legal_evidence_write_skipped"
+EVENT_RETENTION_SKIPPED = "legal_evidence_retention_skipped"
+
+
+def require_fingerprint_key(env: Mapping[str, str], *, cloud: bool) -> None:
+    """Fail closed at startup: the cloud edition with billing on must have a
+    usable `PORTFYL_TRIAL_FINGERPRINT_KEY`, because the legal evidence of a
+    terms acceptance, a withdrawal and a refund is keyed with it. (The key was
+    otherwise needed only while trials or referrals are on, and
+    `PORTFYL_TRIAL_DAYS=0` can switch those off while billing stays on.)
+    Raises RuntimeError."""
+    if cloud and billing_enabled(env) and not trials.fingerprint_key_available(env):
+        raise RuntimeError(
+            f"{trials.FINGERPRINT_KEY_ENV} must contain at least "
+            f"{trials.MIN_KEY_LENGTH} characters when PORTFYL_BILLING_ENABLED=1 "
+            "(the legal evidence of terms acceptance and withdrawals needs it)"
+        )
 
 
 def subject_ref(user_id: UUID, env: Mapping[str, str]) -> str:
@@ -108,7 +130,7 @@ def record_evidence_best_effort(
                 env=os.environ if env is None else env,
             )
     except Exception as exc:  # noqa: BLE001 - evidence must never block the flow
-        log.error("could not record legal evidence kind=%s error=%s", kind, type(exc).__name__)
+        log.error("%s kind=%s error=%s", EVENT_WRITE_SKIPPED, kind, type(exc).__name__)
         return None
 
 
